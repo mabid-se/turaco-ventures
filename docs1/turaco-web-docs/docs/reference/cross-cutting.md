@@ -1,0 +1,17 @@
+<!-- Extracted from the full requirements document (docs/requirements-full.md). Section numbers are kept so cross-references still work. -->
+
+## 8. Cross-cutting requirements
+
+- **Responsive:** design mobile-first. Breakpoints follow Tailwind defaults. Admin tables become card lists on small screens.
+- **Accessibility:** WCAG 2.1 AA as a target. All inputs have labels. Dialogs trap focus.
+- **SEO:** only the public routes are indexable. `/admin`, `/account` and `/q/[token]` are `noindex`.
+- **Error handling:** one place converts API errors to messages. 401 sends the user to login, 403 shows the 403 page.
+- **Loading states:** skeletons for lists, spinners on buttons, optimistic updates only where safe.
+- **Security:** no secrets in the browser; no price calculation trusted from the client; sanitize rich text before rendering.
+- **Images:** upload limit (for example 5 MB), accept JPEG/PNG/WebP, resize in the browser or on the server.
+- **Privacy:** customer phone numbers and emails appear only to staff and to that customer.
+- **Money:** whole rupees; display with thousand separators.
+- **Time and dates:** show Pakistan time; send ISO UTC to the API; display dates as `May 12th, 2026` through `formatDate` only (section 13.4).
+- **Styling:** no inline styles; no ternaries in `className` (use `aria-*` or `data-*` variants); avoid multiple inline ternaries (section 13.5).
+- **Code structure:** components at most 200 lines; UI and logic in separate layers (sections 13.6 and 13.7).
+- **Quality process:** spec first, strict TDD, npm only, git hooks on every commit (sections 13.1 to 13.3 and 14).

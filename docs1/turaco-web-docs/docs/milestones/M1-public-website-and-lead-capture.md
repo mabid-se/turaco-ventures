@@ -1,0 +1,55 @@
+# M1 - Public website and lead capture (GO-LIVE #1)
+
+| Field | Value |
+|---|---|
+| Repo | `turaco-web` |
+| Previous milestone | M0 |
+| Counterpart | `turaco-api` milestone M1 (contract first: the endpoint and `openapi.json` must exist before the web slice) |
+| Standards | `docs/STANDARDS.md` |
+| Also read | `docs/reference/roles-and-routes.md`, `docs/reference/cross-cutting.md`, `docs/reference/mockup-brief.md` (batch 1) |
+
+> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
+> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+
+## Suggested spec slices
+
+Suggestions only; split or merge as the work shows. Each line becomes one spec.
+
+- `M1-01-landing-page`
+- `M1-02-about-and-contact-pages`: includes the contact form
+- `M1-03-destinations-list-and-detail`
+- `M1-04-trips-list-and-detail`: itinerary, inclusions, departures display
+- `M1-05-transport-and-hotels-listings`: with "Request a quote" prefill
+- `M1-06-request-quote-form`: two steps, guest allowed, spam protection, thank-you page
+- `M1-07-seo-and-legal-pages`: metadata, sitemap, robots, structured data, privacy and terms
+
+---
+
+**Goal:** A professional public website that turns visitors into leads.
+
+**Features covered**
+- Landing page: hero, trip categories (school, college, university, family, honeymoon, corporate), featured destinations, featured trips, how it works, testimonials placeholder, contact strip
+- About page
+- Contact page with a contact form and the company's phone, WhatsApp, Facebook and Instagram links
+- Destinations list (search, filter by region) and destination detail page (photos, description, attractions, linked hotels, map location, travel tips, best season)
+- Trips list (filter by category, scheduled vs flexible) and trip detail page (day-by-day itinerary, inclusions, exclusions, price, upcoming departures if scheduled)
+- Transport page (listed vehicles) and Hotels page (listed hotels), each with a "Request a quote" button that pre-fills the quote form
+- **Quote request form** (guest allowed): name, phone, email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
+- Success page after submission ("We will contact you on WhatsApp or by phone")
+- SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
+- Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)
+- Responsive design, accessible forms, fast image loading (next/image)
+
+**Routes**
+`/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/request-quote/thank-you`, `/privacy`, `/terms`
+
+**Notes**
+- Until M3, destinations, trips, hotels and vehicles are loaded into the database with a seed script or database studio, by the developer. This is a known trade-off of going public first.
+- Until M2, new leads are read in the database studio. Consider forwarding to a shared inbox as a temporary bridge.
+- Prices on public pages are optional per item (the API sends a flag; the UI shows "From PKR X" or "Contact us").
+
+**Acceptance criteria**
+- A visitor on a phone can find a destination, open a trip and submit a quote request in under two minutes
+- Submitted requests appear in the database with all fields
+- Lighthouse scores: performance and SEO both 90+ on landing and trip detail pages (mobile)
+- Forms reject bad input with clear messages; bots are blocked

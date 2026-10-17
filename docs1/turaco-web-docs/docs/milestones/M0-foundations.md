@@ -1,0 +1,52 @@
+# M0 - Foundations
+
+| Field | Value |
+|---|---|
+| Repo | `turaco-web` |
+| Previous milestone | none |
+| Counterpart | `turaco-api` milestone M0 (contract first: the endpoint and `openapi.json` must exist before the web slice) |
+| Standards | `docs/STANDARDS.md` |
+| Also read | `docs/reference/tech-stack.md`, `docs/reference/project-structure.md`, `docs/reference/mockup-brief.md` (design system part) |
+
+> Section numbers below refer to `docs/requirements-full.md`; see `docs/milestones/README.md` for the matching files.
+> Every task in this milestone starts with an approved spec (`docs/specs/<id>-<slug>.spec.md`), then strict TDD. One spec per slice.
+
+## Suggested spec slices
+
+Suggestions only; split or merge as the work shows. Each line becomes one spec.
+
+- `M0-01-scaffold-and-tooling`: Next.js with npm, strict TypeScript, ESLint rules, Prettier, Vitest, RTL, MSW, Husky, lint-staged, commitlint (Tests: n/a for config; add a rule-trigger check)
+- `M0-02-format-helpers`: formatPKR, formatDate, formatCalendarDate, slugify (pure, tests first)
+- `M0-03-api-client-and-query-provider`: generated client from openapi.json, TanStack Query provider, API wrapper
+- `M0-04-layout-shells`: public, admin and account layouts
+- `M0-05-shared-components`: PageHeader, DataTable, MoneyText, StatusBadge, EmptyState, ConfirmDialog, form field wrappers
+- `M0-06-maestro-spike`: one flow running locally and in CI; decide the fallback if it fails
+- `M0-07-design-system-and-m1-mockups`: DESIGN.md, mockup.css, batch 1 HTML mockups (Tests: n/a, mockup)
+- `M0-08-ci-and-deploy`: CI checks and automatic deploy of main
+
+---
+
+**Goal:** Everything needed so feature work can start without setup friction.
+
+**Features covered**
+- Next.js project with TypeScript (strict), Tailwind, shadcn/ui, set up with **npm** (`package-lock.json`, `.nvmrc`, `engines`)
+- Quality tooling: ESLint with the custom rules from section 13.5 to 13.7, Prettier (+ Tailwind plugin), Vitest, React Testing Library, MSW, Husky, lint-staged, commitlint (section 13.3)
+- `docs/STANDARDS.md`, `docs/specs/_TEMPLATE.spec.md`, `AGENTS.md` and the first four skills (section 12)
+- Brand setup: logo, color palette, fonts, favicon (inputs needed from owner, see section 10)
+- Design system and mockups: `docs/design/DESIGN.md`, `mockup.css`, and approved HTML mockups for the M1 screens (section 10)
+- Layout shells: public layout (header, footer, WhatsApp floating button), admin layout (sidebar + topbar), account layout
+- Generated API client from the backend's OpenAPI spec + TanStack Query provider
+- Shared components: PageHeader, DataTable, MoneyText, StatusBadge, EmptyState, ConfirmDialog, FormField wrappers
+- Utilities with tests written first: `formatPKR`, `formatDate` and `formatCalendarDate` (`May 12th, 2026`), slugify
+- Environment config for local, preview and production
+- Maestro spike: one end-to-end flow running locally and in CI (section 13.8)
+- CI: `npm ci`, lint, format check, type-check, tests, build on every push; automatic deploy of main branch
+
+**Acceptance criteria**
+- `npm run dev` works from a clean clone with a documented `.env.example`
+- A deliberately bad commit (inline `style`, ternary in `className`, 250-line component, failing test) is blocked by the hooks or lint
+- `formatDate` tests pass, including ordinal suffixes and the midnight time-zone case
+- One Maestro flow passes in CI (or a documented fallback decision exists)
+- A sample page fetches data from the API through the generated client
+- A push to main deploys automatically
+- DESIGN.md and the M1 mockups are reviewed and approved by the owner before M1 UI work starts
