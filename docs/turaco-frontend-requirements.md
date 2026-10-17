@@ -23,52 +23,52 @@ All customer payments happen offline for now. The app only RECORDS them.
 
 ## 2. Decisions and assumptions
 
-| # | Decision / assumption | Status |
-|---|---|---|
-| 1 | Two separate repos: `turaco-web` (this document) and `turaco-api` (NestJS). No monorepo. | Decided |
-| 2 | Web app first. iOS and Android (Expo) come later and reuse the same API. | Decided |
-| 3 | English only, PKR only. WhatsApp highlight text can be generated in English and Urdu. | Decided |
-| 4 | Login: Email, Google, Facebook at launch. Apple sign-in comes with the mobile apps. | Decided |
-| 5 | Guests can submit the quote form; login is optional. | Decided |
-| 6 | Leads, quotations and bookings stay separate modules for now, but link cleanly so they can be connected later. | Decided |
-| 7 | Flat vendor rates now; UI and data must not block seasonal rates later. | Decided |
-| 8 | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call. | Assumption (easy to flip) |
-| 9 | Trips can be tagged scheduled departure, flexible date, or both. | Decided |
-| 10 | Staff roles: super admin, sales, operations, accounts. Exact permissions are in the backend doc, section 7. | Assumption |
-| 11 | No mockups exist yet. AI agents will produce them from section 10 of this document. | Decided |
-| 12 | Mobile-first design for the staff expense-entry screen. | Decided |
-| 13 | Launch order: public website goes live first (milestone M1). | Decided |
+| #   | Decision / assumption                                                                                          | Status                    |
+| --- | -------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1   | Two separate repos: `turaco-web` (this document) and `turaco-api` (NestJS). No monorepo.                       | Decided                   |
+| 2   | Web app first. iOS and Android (Expo) come later and reuse the same API.                                       | Decided                   |
+| 3   | English only, PKR only. WhatsApp highlight text can be generated in English and Urdu.                          | Decided                   |
+| 4   | Login: Email, Google, Facebook at launch. Apple sign-in comes with the mobile apps.                            | Decided                   |
+| 5   | Guests can submit the quote form; login is optional.                                                           | Decided                   |
+| 6   | Leads, quotations and bookings stay separate modules for now, but link cleanly so they can be connected later. | Decided                   |
+| 7   | Flat vendor rates now; UI and data must not block seasonal rates later.                                        | Decided                   |
+| 8   | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call.           | Assumption (easy to flip) |
+| 9   | Trips can be tagged scheduled departure, flexible date, or both.                                               | Decided                   |
+| 10  | Staff roles: super admin, sales, operations, accounts. Exact permissions are in the backend doc, section 7.    | Assumption                |
+| 11  | No mockups exist yet. AI agents will produce them from section 10 of this document.                            | Decided                   |
+| 12  | Mobile-first design for the staff expense-entry screen.                                                        | Decided                   |
+| 13  | Launch order: public website goes live first (milestone M1).                                                   | Decided                   |
 
 ---
 
 ## 3. Tech stack (frontend)
 
-| Area | Choice | Notes |
-|---|---|---|
-| Framework | Next.js (App Router) + TypeScript | SSR/ISR for public pages (SEO), client components for admin |
-| Styling | Tailwind CSS + shadcn/ui | Design tokens set once in M0 |
-| Data fetching | TanStack Query | Wraps the generated OpenAPI client |
-| API client | Generated from the backend's OpenAPI spec (`openapi-typescript` or Orval) | Re-generate on every API change; never hand-write types for API data |
-| Forms | react-hook-form + zod | Same validation rules as the API |
-| Tables | TanStack Table (shadcn data-table) | Server-side pagination and filters |
-| Auth | Better Auth client | Sessions via cookies; role read from session |
-| Rich text | Tiptap or a simple markdown textarea | For destination and trip descriptions (decide in M3) |
-| File upload | Direct upload to storage with a presigned URL from the API | Images and receipt photos |
-| Hosting | To be verified (see section 11) | Free-tier terms for commercial use must be checked |
-| PWA | Web manifest + service worker (next-pwa or Serwist) | Staff install the app on their phone |
+| Area          | Choice                                                                    | Notes                                                                |
+| ------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Framework     | Next.js (App Router) + TypeScript                                         | SSR/ISR for public pages (SEO), client components for admin          |
+| Styling       | Tailwind CSS + shadcn/ui                                                  | Design tokens set once in M0                                         |
+| Data fetching | TanStack Query                                                            | Wraps the generated OpenAPI client                                   |
+| API client    | Generated from the backend's OpenAPI spec (`openapi-typescript` or Orval) | Re-generate on every API change; never hand-write types for API data |
+| Forms         | react-hook-form + zod                                                     | Same validation rules as the API                                     |
+| Tables        | TanStack Table (shadcn data-table)                                        | Server-side pagination and filters                                   |
+| Auth          | Better Auth client                                                        | Sessions via cookies; role read from session                         |
+| Rich text     | Tiptap or a simple markdown textarea                                      | For destination and trip descriptions (decide in M3)                 |
+| File upload   | Direct upload to storage with a presigned URL from the API                | Images and receipt photos                                            |
+| Hosting       | To be verified (see section 11)                                           | Free-tier terms for commercial use must be checked                   |
+| PWA           | Web manifest + service worker (next-pwa or Serwist)                       | Staff install the app on their phone                                 |
 
 ---
 
 ## 4. Users and roles (as seen by the UI)
 
-| Role | Sees | Typical user |
-|---|---|---|
-| Guest | Public site, quote form | Anyone |
-| Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
-| Super admin | Everything, including staff management | Owner |
-| Sales | Leads, quotations; read-only on trips, destinations, vendors | Sales team |
-| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses | Trip managers |
-| Accounts | Payments, expenses, reports; read-only elsewhere | Accountant |
+| Role        | Sees                                                                    | Typical user                               |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------------ |
+| Guest       | Public site, quote form                                                 | Anyone                                     |
+| Customer    | Public site + `/account`                                                | Parent, teacher, corporate contact, family |
+| Super admin | Everything, including staff management                                  | Owner                                      |
+| Sales       | Leads, quotations; read-only on trips, destinations, vendors            | Sales team                                 |
+| Operations  | Destinations, trips, vendors, transport, hotels, trip runs and expenses | Trip managers                              |
+| Accounts    | Payments, expenses, reports; read-only elsewhere                        | Accountant                                 |
 
 The UI hides what a role cannot use, but the API is the real gatekeeper. Never rely on hiding buttons for security.
 
@@ -101,6 +101,7 @@ turaco-web/
 Conventions:
 
 - One folder per feature under `components/features/`, each with its list, form and detail components.
+- Folder names should be kebab-case and components name should be pascal-case
 - All money is shown through one `<MoneyText>` / `formatPKR()` helper (format: `PKR 12,500`).
 - All dates shown in Pakistan time (Asia/Karachi) via one helper. The API stores UTC.
 - All forms use react-hook-form + zod; show field errors inline and a toast on success or failure.
@@ -112,16 +113,16 @@ Conventions:
 
 ## 6. Milestone overview
 
-| Milestone | Name | Outcome |
-|---|---|---|
-| M0 | Foundations | Repo, design system, API client, deployment pipeline |
-| M1 | Public website and lead capture | **Go-live #1.** Public site collects quote requests |
-| M2 | Authentication and admin shell | Staff can log in; leads inbox; roles; staff management |
-| M3 | Content panels | Destinations, trips, hotels, transport, vendors managed in admin |
-| M4 | Leads tracker and quotations | Manual leads, quotation builder, PDF, share link, WhatsApp text |
-| M5 | Customer account and booking requests | Customers view quotes, itineraries, payments; submit booking requests |
-| M6 | Trip operations and finance | Trip runs, expense entry (mobile-first), payments ledger, receipts, profit/loss |
-| M7 | Hardening and launch polish | Performance, accessibility, error tracking, analytics, QA |
+| Milestone | Name                                  | Outcome                                                                         |
+| --------- | ------------------------------------- | ------------------------------------------------------------------------------- |
+| M0        | Foundations                           | Repo, design system, API client, deployment pipeline                            |
+| M1        | Public website and lead capture       | **Go-live #1.** Public site collects quote requests                             |
+| M2        | Authentication and admin shell        | Staff can log in; leads inbox; roles; staff management                          |
+| M3        | Content panels                        | Destinations, trips, hotels, transport, vendors managed in admin                |
+| M4        | Leads tracker and quotations          | Manual leads, quotation builder, PDF, share link, WhatsApp text                 |
+| M5        | Customer account and booking requests | Customers view quotes, itineraries, payments; submit booking requests           |
+| M6        | Trip operations and finance           | Trip runs, expense entry (mobile-first), payments ledger, receipts, profit/loss |
+| M7        | Hardening and launch polish           | Performance, accessibility, error tracking, analytics, QA                       |
 
 Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script (see M1 note) until M3 gives staff a real admin panel.
 
@@ -134,6 +135,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 **Goal:** Everything needed so feature work can start without setup friction.
 
 **Features covered**
+
 - Next.js project with TypeScript, Tailwind, shadcn/ui, ESLint, Prettier
 - Brand setup: logo, color palette, fonts, favicon (inputs needed from owner, see section 10)
 - Layout shells: public layout (header, footer, WhatsApp floating button), admin layout (sidebar + topbar), account layout
@@ -144,6 +146,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 - CI: lint + type-check + build on every push; automatic deploy of main branch
 
 **Acceptance criteria**
+
 - `npm run dev` works from a clean clone with a documented `.env.example`
 - A sample page fetches data from the API through the generated client
 - A push to main deploys automatically
@@ -155,6 +158,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 **Goal:** A professional public website that turns visitors into leads.
 
 **Features covered**
+
 - Landing page: hero, trip categories (school, college, university, family, honeymoon, corporate), featured destinations, featured trips, how it works, testimonials placeholder, contact strip
 - About page
 - Contact page with a contact form and the company's phone, WhatsApp, Facebook and Instagram links
@@ -171,11 +175,13 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/request-quote/thank-you`, `/privacy`, `/terms`
 
 **Notes**
+
 - Until M3, destinations, trips, hotels and vehicles are loaded into the database with a seed script or database studio, by the developer. This is a known trade-off of going public first.
 - Until M2, new leads are read in the database studio. Consider forwarding to a shared inbox as a temporary bridge.
 - Prices on public pages are optional per item (the API sends a flag; the UI shows "From PKR X" or "Contact us").
 
 **Acceptance criteria**
+
 - A visitor on a phone can find a destination, open a trip and submit a quote request in under two minutes
 - Submitted requests appear in the database with all fields
 - Lighthouse scores: performance and SEO both 90+ on landing and trip detail pages (mobile)
@@ -188,6 +194,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 **Goal:** Staff can sign in and see incoming leads; customers can create accounts.
 
 **Features covered**
+
 - Login and register pages: Email + password, Google, Facebook (Better Auth)
 - Forgot/reset password, email verification flow
 - Session handling, logout, "remember me"
@@ -203,6 +210,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 `/login`, `/register`, `/forgot-password`, `/reset-password`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
 
 **Acceptance criteria**
+
 - Each role sees only its allowed menu items
 - A customer cannot open `/admin` by typing the URL
 - Google and Facebook login work in production (apps configured by the owner)
@@ -216,31 +224,37 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 
 **Features covered**
 
-*Destinations panel*
+_Destinations panel_
+
 - List, create, edit, archive; fields: name, slug, region, short and long description, best season, travel tips, map location, cover and gallery images
 - Attractions list inside a destination (name, description, image)
 - Link hotels to a destination
 
-*Trips panel*
+_Trips panel_
+
 - List with filters (category, scheduled/flexible, active)
 - Trip form: title, slug, category (family, honeymoon, school, college, university, corporate), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
 - Day-by-day itinerary builder (add, reorder, delete days; title + details per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status
 
-*Hotels panel*
+_Hotels panel_
+
 - Hotel list and form: name, destination, address, star rating, amenities, images, vendor link
 - Room types per hotel with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates)
 
-*Transport panel*
+_Transport panel_
+
 - Vehicles list and form: type (car, van, coaster, bus...), capacity, vendor, images
 - Rate per day per vehicle (flat now, same optional validity dates)
 
-*Vendors directory (internal only)*
+_Vendors directory (internal only)_
+
 - Vendor list and form: name, type (hotel, transporter, other), contact person, phone, city, notes
 - Vendors never log in; this is just the team's address book
 
-*Shared*
+_Shared_
+
 - Image uploader with progress, reorder, delete
 - "Public price visible" toggle per item
 - Publish/unpublish toggles
@@ -249,6 +263,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 `/admin/destinations`, `/admin/destinations/new`, `/admin/destinations/[id]`, same pattern for `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`
 
 **Acceptance criteria**
+
 - A staff member with the operations role can publish a new trip with a 5-day itinerary without developer help
 - Changes appear on the public site within a minute
 - Sales role sees these panels read-only
@@ -262,14 +277,16 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 
 **Features covered**
 
-*Leads tracker*
+_Leads tracker_
+
 - Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram)
 - Lead fields: name, phone, email, city, destination, days, adults, children, category, source, notes, assigned staff member
 - Status pipeline: new, contacted, quoted, negotiating, won, lost
 - Table view with filters (status, source, assignee, date) and search; optional kanban view
 - Lead detail with notes timeline and activity log
 
-*Quotation builder*
+_Quotation builder_
+
 - "Create quotation" button on every lead; opens a form pre-filled from the lead
 - Line items: hotels (hotel, room type, rooms, nights, rate), transport (vehicle, days, rate), extras (custom description, quantity, unit price), discount
 - Rates auto-fill from M3 and can be overridden per quote
@@ -277,7 +294,8 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 - Quote statuses: draft, sent, accepted, rejected, expired; validity date
 - Auto-draft quotations created by the website form when the visitor chose services (shown with an "auto" tag for review)
 
-*Sharing*
+_Sharing_
+
 1. **Branded PDF** download (generated by the API; the UI shows a preview and a download button)
 2. **Public link** to quote details (`/q/[token]`, read-only page, no login)
 3. **WhatsApp text**: main highlights as copyable text, English and Urdu tabs, editable before copying, "Open in WhatsApp" button
@@ -286,6 +304,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 `/admin/leads`, `/admin/leads/new`, `/admin/leads/[id]`, `/admin/quotations`, `/admin/quotations/new?leadId=`, `/admin/quotations/[id]`, `/q/[token]`
 
 **Acceptance criteria**
+
 - From a new lead to a shared PDF in under five minutes
 - Totals shown in the UI always equal the API's total
 - Changing a hotel rate in M3 does NOT change old quotations
@@ -298,6 +317,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 **Goal:** Logged-in customers see their own trip information and can request bookings.
 
 **Features covered**
+
 - Customer dashboard: upcoming trip, latest quote, quick links
 - "My quotes": list and detail (same layout as the public quote page)
 - "My itineraries": day-by-day plan for confirmed trips
@@ -310,9 +330,11 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 `/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`
 
 **Staff side**
+
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
 
 **Acceptance criteria**
+
 - A customer sees only their own data (verified with two test accounts)
 - A booking request created by a customer appears for staff immediately
 - Payment receipts open and download correctly on mobile
@@ -325,24 +347,28 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 
 **Features covered**
 
-*Trip runs (a trip actually happening)*
+_Trip runs (a trip actually happening)_
+
 - Create a trip run from a quotation, a departure, or from scratch
 - Fields: title, dates, destination(s), customer/group name, number of people, status (planned, ongoing, completed, cancelled)
 - Overview tab: summary cards (total received, total spent, profit/loss)
 
-*Expense tracking (mobile-first, installable PWA)*
+_Expense tracking (mobile-first, installable PWA)_
+
 - "Add expense" screen optimized for one hand on a phone: amount, category, payment method (cash or transaction), date/time (defaults to now), note, optional receipt photo (camera or gallery)
 - Categories: accommodation, fuel, meals, toll, parking, entry tickets, activities, vehicle rent, tips, miscellaneous (custom categories allowed)
 - Expense list per trip with filters and daily subtotals; edit and delete rules by role
 - Quick-add chips for common entries (for example "Toll", "Fuel", "Breakfast")
 - Receipt photo viewer
 
-*Customer payments ledger (offline payments recorded by staff)*
+_Customer payments ledger (offline payments recorded by staff)_
+
 - Record payment: amount, date, method (cash, bank transfer, mobile wallet, cheque, other), reference, note
 - Advance and installments shown as a schedule with remaining balance
 - **PDF receipt** generated when a payment is recorded; download and share via WhatsApp text
 
-*Reports*
+_Reports_
+
 - Trip summary: income, expenses by category, profit/loss
 - Simple date-range report across trips (for accounts)
 - Export to CSV
@@ -351,6 +377,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 `/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]` (tabs: overview, expenses, payments, summary), `/admin/trip-runs/[id]/expenses/new`, `/admin/reports`
 
 **Acceptance criteria**
+
 - Adding an expense on a mid-range phone takes under 20 seconds
 - Profit/loss on the summary equals payments received minus expenses recorded
 - A recorded payment immediately produces a downloadable receipt
@@ -361,6 +388,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 ### M7 - Hardening and launch polish
 
 **Features covered**
+
 - Accessibility pass (keyboard navigation, labels, contrast, focus states)
 - Performance pass (image sizes, caching, bundle size)
 - Error tracking (Sentry free tier or similar) and basic analytics (privacy-friendly)
@@ -371,6 +399,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 - Documentation: README, deployment guide, how to regenerate the API client
 
 **Acceptance criteria**
+
 - All critical flows pass automated tests
 - No console errors on main pages
 - Lighthouse accessibility 90+ on public pages
@@ -394,12 +423,12 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 
 ## 9. Route map (summary)
 
-| Area | Routes |
-|---|---|
-| Public | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/q/[token]` |
-| Auth | `/login`, `/register`, `/forgot-password`, `/reset-password` |
-| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/profile` |
-| Admin | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |
+| Area     | Routes                                                                                                                                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public   | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/q/[token]`                                                               |
+| Auth     | `/login`, `/register`, `/forgot-password`, `/reset-password`                                                                                                                                                         |
+| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/profile`                                                                                                                          |
+| Admin    | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |
 
 ---
 
@@ -473,14 +502,14 @@ This guide explains how to build this project with AI agents (GitHub Copilot age
 
 ### 12.2 What to add to the repo (works in both Copilot and Antigravity)
 
-| Purpose | File or folder | Copilot (VS Code) | Antigravity |
-|---|---|---|---|
-| Always-on project rules (the one file to maintain) | `AGENTS.md` in the repo root | Yes, in agent mode (verify the AGENTS.md setting is enabled) | Yes |
-| Copilot-only short rules (optional) | `.github/copilot-instructions.md` | Yes | No |
-| Rules for certain files only (optional) | `.github/instructions/*.instructions.md` with an `applyTo` pattern | Yes | No (use `.agents/rules/`) |
-| **Skills** (recipes loaded on demand) | `.agents/skills/<skill-name>/SKILL.md` | Yes | Yes |
-| Slash-command workflows (optional) | `.agents/workflows/*.md` (Antigravity) or `.github/prompts/*.prompt.md` (VS Code) | Prompt files only | Workflows |
-| Progress memory | `docs/PROGRESS.md` | Read by the agent when told to | Same |
+| Purpose                                            | File or folder                                                                    | Copilot (VS Code)                                            | Antigravity               |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------- |
+| Always-on project rules (the one file to maintain) | `AGENTS.md` in the repo root                                                      | Yes, in agent mode (verify the AGENTS.md setting is enabled) | Yes                       |
+| Copilot-only short rules (optional)                | `.github/copilot-instructions.md`                                                 | Yes                                                          | No                        |
+| Rules for certain files only (optional)            | `.github/instructions/*.instructions.md` with an `applyTo` pattern                | Yes                                                          | No (use `.agents/rules/`) |
+| **Skills** (recipes loaded on demand)              | `.agents/skills/<skill-name>/SKILL.md`                                            | Yes                                                          | Yes                       |
+| Slash-command workflows (optional)                 | `.agents/workflows/*.md` (Antigravity) or `.github/prompts/*.prompt.md` (VS Code) | Prompt files only                                            | Workflows                 |
+| Progress memory                                    | `docs/PROGRESS.md`                                                                | Read by the agent when told to                               | Same                      |
 
 Recommended minimum: **`AGENTS.md` + `.agents/skills/` + `docs/` folder.** Add the rest only if you need them. Do not duplicate the same rules in several files; the copies drift apart and the agent gets conflicting instructions.
 
@@ -544,11 +573,13 @@ Reply with: a 5-line summary of what changed and anything you were unsure about.
 ```
 
 **Examples of good scope**
+
 - Good: "Implement the hotels list page with search and pagination using skill new-admin-crud-page."
 - Too big: "Build the admin panel."
 - Too vague: "Make it look better."
 
 **When the agent goes wrong**
+
 - Do not argue in a long thread. Revert to the last commit, tighten the prompt (add the missing constraint), and start a fresh chat.
 - If the same mistake happens twice, add one line to AGENTS.md or the relevant skill so it never happens again.
 
@@ -612,19 +643,19 @@ English only. PKR only.
 
 Start with the first four in the list. Add the others when you reach the milestone that needs them. Each skill is a folder `.agents/skills/<name>/SKILL.md`.
 
-| # | Skill name | Use it when | What it contains | Needed from |
-|---|---|---|---|---|
-| 1 | `api-client-sync` | Any time the API changes or a screen needs data | How to regenerate the client from `openapi.json`, naming of hooks, error handling, "never hand-write types" | M0 |
-| 2 | `design-handoff` | Turning a mockup export (Stitch, v0, Figma) into real components | Map markup to shadcn/ui, move colors to tokens, remove inline styles, check against DESIGN.md | M0 |
-| 3 | `new-public-page` | Building a public page | SEO metadata, static/ISR choice, `next/image`, structured data, accessibility checklist | M1 |
-| 4 | `money-and-dates` | Showing prices, totals or dates | `formatPKR`, Pakistan time, rounding display rules | M1 |
-| 5 | `new-admin-crud-page` | Any admin list/create/edit screen | DataTable with server pagination, zod form, mutation + refresh, states, role guard (example below) | M2-M3 |
-| 6 | `auth-and-roles` | Login, route guards, role-aware menus | Better Auth client usage, middleware, 403 page, role helper | M2 |
-| 7 | `image-upload` | Any image or receipt upload | Presigned upload flow, progress, reorder, delete, size and type limits | M3 |
-| 8 | `quotation-builder-ui` | Building the quotation form | Line items, live preview via the `preview` endpoint, no client-side totals | M4 |
-| 9 | `mobile-first-form` | Expense entry, quote request | Input types, large tap targets, camera upload, retry on weak network | M1, M6 |
-| 10 | `pwa-setup` | Making the app installable | Manifest, service worker, install prompt | M6 |
-| 11 | `e2e-flows` | Writing end-to-end tests | Playwright patterns for the five critical flows | M7 |
+| #   | Skill name             | Use it when                                                      | What it contains                                                                                            | Needed from |
+| --- | ---------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------- |
+| 1   | `api-client-sync`      | Any time the API changes or a screen needs data                  | How to regenerate the client from `openapi.json`, naming of hooks, error handling, "never hand-write types" | M0          |
+| 2   | `design-handoff`       | Turning a mockup export (Stitch, v0, Figma) into real components | Map markup to shadcn/ui, move colors to tokens, remove inline styles, check against DESIGN.md               | M0          |
+| 3   | `new-public-page`      | Building a public page                                           | SEO metadata, static/ISR choice, `next/image`, structured data, accessibility checklist                     | M1          |
+| 4   | `money-and-dates`      | Showing prices, totals or dates                                  | `formatPKR`, Pakistan time, rounding display rules                                                          | M1          |
+| 5   | `new-admin-crud-page`  | Any admin list/create/edit screen                                | DataTable with server pagination, zod form, mutation + refresh, states, role guard (example below)          | M2-M3       |
+| 6   | `auth-and-roles`       | Login, route guards, role-aware menus                            | Better Auth client usage, middleware, 403 page, role helper                                                 | M2          |
+| 7   | `image-upload`         | Any image or receipt upload                                      | Presigned upload flow, progress, reorder, delete, size and type limits                                      | M3          |
+| 8   | `quotation-builder-ui` | Building the quotation form                                      | Line items, live preview via the `preview` endpoint, no client-side totals                                  | M4          |
+| 9   | `mobile-first-form`    | Expense entry, quote request                                     | Input types, large tap targets, camera upload, retry on weak network                                        | M1, M6      |
+| 10  | `pwa-setup`            | Making the app installable                                       | Manifest, service worker, install prompt                                                                    | M6          |
+| 11  | `e2e-flows`            | Writing end-to-end tests                                         | Playwright patterns for the five critical flows                                                             | M7          |
 
 **Skill file format**
 
@@ -716,4 +747,3 @@ Any new resource screen under src/app/admin/<resource>.
 - [ ] No secrets, console logs or leftover TODOs
 - [ ] `docs/PROGRESS.md` updated
 - [ ] Committed on a branch with a clear message
-
