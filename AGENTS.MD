@@ -4,50 +4,61 @@
 
 Public website, customer account and admin panel for Turaco Ventures
 (domestic tourism, Pakistan). It talks to the NestJS API in the separate
-`turaco-api` repo. Requirements: docs/milestones/. Progress: docs/PROGRESS.md.
-Design: docs/design/DESIGN.md.
+`turaco-api` repo. Requirements: docs/milestones/. Standards: docs/STANDARDS.md.
+Specs: docs/specs/. Progress: docs/PROGRESS.md.
+Design: docs/design/DESIGN.md and approved HTML mockups in
+docs/design/mockups/ (reference only).
 
-## Commands
+## Commands (npm only, never pnpm or yarn)- Install: `npm install` (CI uses `npm ci`)- Dev server: `npm run dev`- Lint: `npm run lint` Format check: `npm run format:check`- Typecheck: `npm run typecheck`- Unit and component tests: `npm test` (one file: `npm test -- <path>`)- Coverage: `npm run test:coverage`- E2E (Maestro): `npm run test:e2e`- Build: `npm run build`- Regenerate API client from openapi.json: `npm run api:generate`
 
-- Install: `pnpm install`
-- Dev server: `pnpm	dev`
-- Lint: `pnpm lint`
-- Typecheck: `pnpm typecheck`
-- Unit tests: `pnpm	test` E2E tests: `pnpm test:e2e
-- Build: `pnpm	build`
-- Regenerate API client from openapi.json: `pnpm api:generate`
+Lint, typecheck and tests must pass before you say a task is done.
 
-Always run lint and typecheck before saying a task is done.
+## Workflow (mandatory)
+
+1. No spec, no work. Every task needs docs/specs/<id>-<slug>.spec.md with
+   "Status: approved". If it is missing, draft it from
+   docs/specs/_TEMPLATE.spec.md (all required sections; extras allowed) and
+   stop for approval.
+2. Strict TDD: write the failing test, run it and confirm it fails for the
+   right reason, write the minimum code to pass, then refactor. Skills:
+   21 / 37
+   requirements-full.md
+   2026-10-17
+   tdd-cycle, ui-logic-split. A bug fix starts with a test that reproduces it.
+3. Test-first exemptions (spec says "Tests: n/a"): HTML mockups, config and
+   dependency changes, generated code, shadcn CLI primitives, docs.
+4. Never use `--no-verify`. If a git hook fails, fix the cause.
+5. Commit messages: Conventional Commits, for example `feat(hotels): add list 
+view`.
 
 ## Stack
 
 Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, TanStack Query,
-TanStack Table, react-hook-form + zod, Better Auth client.
-English only. PKR only.
+TanStack Table, react-hook-form + zod, Better Auth client, date-fns,
+Vitest + React Testing Library + MSW, Maestro for E2E. English only. PKR only.
 
-## Rules
+## Code rules (ESLint enforces most of these)
 
-- Get all API data through the generated client in src/lib/api. Never hand-write API types or fetch URLs.
-- Never calculate prices or totals in the browser to be saved. Show what the API returns.
-- Use shadcn/ui and the design tokens. No new UI libraries. Follow DESIGN.md.
-- Money: formatPKR() / <MoneyText>. Dates: the Pakistan-time helper.
-- Server components by default. Add "use client" only when needed.
-- Forms: react-hook-form + zod, inline errors, toast on success or failure.
-- Every list page has loading, empty and error states.
-- Public pages need SEO metadata. /admin, /account and /q are noindex.
-- Mobile-first. The staff expense screen must work one-handed on a phone.
-- Hiding a button is not security. The API enforces roles.
+Layers- UI layer (features/_/views, components/shared): props in, JSX out. No
+data fetching, no mutations, no router hooks, no imports from lib/api,
+TanStack Query or features/_/hooks. Only local UI state (open/closed).- Logic layer (features/_/hooks, logic, schemas): no JSX. Hooks return a
+view-model (data, flags, handlers). Pure functions live in logic/.- Containers (features/_/containers) call one hook and render one view.- Components and views: 200 lines maximum (blank lines and comments excluded).
+Styling- No inline styles: never use the `style` prop.- No ternaries inside className or cn(). Express state with aria-* or data-*
+attributes and Tailwind variants (aria-selected:, aria-pressed:,
+aria-expanded:, aria-invalid:, data-[state=open]:, data-[status=won]:).
+Use cva for variants. Use only ARIA attributes valid for the element role;
+otherwise use data-*.- Colors, radius, fonts come from design tokens. No hard-coded hex values.
+Logic- At most one ternary per component's JSX, and never nested. Otherwise use
+early returns, a small subcomponent or a lookup object.- Dates: only through formatDate() in lib/format. Output like "May 12th, 2026".- Money: only through formatPKR() / <MoneyText>.- Get API data only through the generated client in src/lib/api. Never
+hand-write API types or fetch URLs. Never calculate totals to be saved.- Server components by default; add "use client" only when needed.- Forms: react-hook-form + zod, inline errors, toast on success or failure.- Every list page has loading, empty and error states.- Public pages need SEO metadata. /admin, /account and /q are noindex.- Hiding a button is not security. The API enforces roles.
 
-## Boundaries
+## Tests- Co-locate tests: Name.test.tsx next to Name.tsx.- Query by role, label and text. Mock only the network (MSW) and time.- No it.skip, no .only, no snapshot tests for logic.- E2E flows are Maestro YAML in e2e/maestro.
 
-- Do not add dependencies without asking.
-- Do not edit generated files (src/lib/api/generated).
-- Do not touch .env files or commit secrets.
-- Do not change files outside the folders named in the task.
-- If an endpoint is missing from the generated client, stop and report it. Do not invent it.
+## Boundaries- Do not add dependencies without asking.- Do not edit generated files (src/lib/api/generated).- Do not touch .env files or commit secrets.- Do not change files outside the folders named in the task. Do not edit
 
-## Working style
+docs/design/mockups unless the task is a mockup task.
+22 / 37
+requirements-full.md
+2026-10-17- If an endpoint is missing from the generated client, stop and report it.
 
-- For changes touching more than one file, give a short plan first.
-- Reuse components in components/shared before creating new ones.
-- Finish with a 5-line summary: what changed, what you were unsure about.
+## Working style- Give a short plan first for changes that touch more than one file.- Reuse components in components/shared before creating new ones.- Finish with a 5-line summary: what changed, tests added, what you assumed.
