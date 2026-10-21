@@ -113,3 +113,14 @@ Post-implementation evidence (run on October 22nd, 2026, Node v24.13.1, npm 11.8
 - Test result: `npm test` → `Test Files 1 passed (1)`, `Tests 1 passed (1)`.
 - Build result: `npm run build` → `Compiled successfully`, routes `/` and `/_not-found` prerendered.
 - Valid conventional commit: recorded in `docs/PROGRESS.md` (commit on `chore/m0-01-scaffold`).
+
+Independent re-verification (October 22nd, 2026, Node v24.13.1, npm 11.8.0, branch `chore/m0-01-scaffold`, clean working tree before and after):
+- `npm run format:check` → `Checking formatting... All matched files use Prettier code style!`
+- `npm run lint` → no output, exit 0
+- `npm run typecheck` → no output, exit 0
+- `npm test` → `Test Files 1 passed (1)`, `Tests 1 passed (1)`
+- `npm run build` → `Compiled successfully in 623ms`, routes `/` and `/_not-found` prerendered
+- Bad view (`src/features/demo/views/Bad.tsx`): `git commit -m "feat(demo): add bad view"` blocked in pre-commit with `6 problems (6 errors, 0 warnings)` — `no-restricted-imports` (`@tanstack/react-query`), `react/forbid-dom-props` (`style`), `no-restricted-syntax` for the `className` ternary and the ternary inside `cn()`, and `no-nested-ternary`; tail line `husky - pre-commit script failed (code 1)`. File deleted and `git reset` run.
+- Bad message (`git commit --allow-empty -m "added stuff"` with a clean stage) blocked in commit-msg: `subject may not be empty [subject-empty]`, `type may not be empty [type-empty]`, `found 2 problems, 0 warnings`.
+- Long file (`src/components/shared/TooLong.tsx`, 211 lines) rejected by `npm run lint`: `File has too many lines (211). Maximum allowed is 200  max-lines`. File deleted; lint green again.
+- Configuration fixes needed in this run: none.
