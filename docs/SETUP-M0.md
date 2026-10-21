@@ -6,7 +6,7 @@ You do the project creation and dependency install by hand. This saves agent cre
 
 | Done by you now                                   | Left for the agent (M0 slices)                                         |
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| Next.js project, TypeScript strict, Tailwind      | M0-02 format helpers (`formatDate`, `formatPKR`, `slugify`) with tests |
+| T3 project: Next.js, tRPC, Better Auth, Drizzle/SQLite, Tailwind | M0-02 format helpers (`formatDate`, `formatPKR`, `slugify`) with tests |
 | All planned dependencies installed                | M0-03 API client wrapper, Query provider, MSW handlers                 |
 | ESLint rules, Prettier, Vitest, hooks, commitlint | M0-04 layout shells                                                    |
 | shadcn/ui initialised                             | M0-05 shared components                                                |
@@ -28,39 +28,45 @@ turaco/
   turaco-web/
 ```
 
-## 1. Create the Next.js project
+## 1. Create the T3 project
+
+T3 (create-t3-app) provides the Next.js App Router base plus t3-env, tRPC, Better Auth and Drizzle. Select Tailwind, Better Auth, tRPC and Drizzle with SQLite; do **not** select Prisma or another database, because the NestJS API repo owns all business data.
 
 ```bash
 cd turaco
-npx create-next-app@latest turaco-web --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --no-agents-md --yes
+npx create-t3-app@latest turaco-web --CI --tailwind --betterAuth --trpc --drizzle --dbProvider sqlite --eslint --appRouter --import-alias "@/*" --noGit
 cd turaco-web
 ```
 
-You should now have `package.json`, `eslint.config.mjs`, `src/app`, and a `package-lock.json`. (`--no-agents-md` stops the generator from writing its own `AGENTS.md`; you add the project's own in step 6.)
+You should now have `package.json`, `next.config.js`, `src/app`, `src/server`, `src/trpc`, `src/env.js`, `drizzle.config.ts` and a `package-lock.json`. Replace the T3 defaults as described in section 4 so the repo keeps its own lint, test and hook standards, and change the `~/*` alias to `@/*` in every generated import.
+
+T3 7.40 installs `next@15`, `react@19` and `zod@3`. This repo runs Next 16, React 19.3 and zod 4, which are compatible with tRPC 11.19 and `@t3-oss/env-nextjs` 0.13; keep the newer versions and let the proof checklist prove it.
 
 If the flags are rejected, run `npx create-next-app@latest --help` and pick the equivalent options: TypeScript yes, Tailwind yes, ESLint yes, App Router yes, `src/` directory yes, alias `@/*`, package manager npm.
 
 ## 2. Install dependencies
 
-Order matters: install `@types/node@22` together with the test tools, otherwise npm reports a peer-dependency conflict with Vitest.
+T3 already installs its base (`@tanstack/react-query`, `@trpc/*`, `better-auth`, `drizzle-orm`, `@libsql/client`, `@t3-oss/env-nextjs`, `superjson`, `server-only`, `zod`, `next`, `react`, `tailwindcss`). Add the packages T3 does not ship, in one command so npm resolves them together:
 
 ```bash
-npm install @tanstack/react-query @tanstack/react-table react-hook-form zod @hookform/resolvers date-fns @date-fns/tz openapi-fetch
+npm install @tanstack/react-table react-hook-form @hookform/resolvers date-fns @date-fns/tz openapi-fetch
 
-npm install -D @types/node@22 prettier prettier-plugin-tailwindcss eslint-config-prettier eslint-plugin-testing-library @vitest/eslint-plugin vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event msw husky lint-staged @commitlint/cli @commitlint/config-conventional openapi-typescript
+npm install -D @types/node@22 prettier prettier-plugin-tailwindcss eslint-config-prettier eslint-plugin-testing-library @vitest/eslint-plugin vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event msw husky lint-staged @commitlint/cli @commitlint/config-conventional openapi-typescript @vitest/coverage-v8
 ```
 
-Left out on purpose (the spec of the milestone that needs them will add them): `better-auth` (M2), Tiptap or a markdown editor (M3), Serwist (M6), an error-tracking SDK (M7).
+Left out on purpose (the spec of the milestone that needs them will add them): Tiptap or a markdown editor (M3), Serwist (M6), an error-tracking SDK (M7). Prisma is never added: SQLite through Drizzle exists only for Better Auth sessions.
 
 If npm 12 prints "install scripts blocked", run `npm install-scripts ls` and approve only packages you recognise from this list (for example `npm install-scripts approve <package>`). None of the packages above needs a script to work for this milestone.
 
 ## 3. Add shadcn/ui (not verified: needs network access to ui.shadcn.com)
 
+T3 does not ship shadcn, so run this after the scaffold:
+
 ```bash
 npx shadcn@latest init
 ```
 
-It asks for a component base and a preset. Choose **Radix** as the base (the most common one, so examples and agents' knowledge match) and any preset; the colors, radius and fonts are replaced in M0-07 when the design system is approved. The command creates `components.json`, `src/lib/utils.ts` (the `cn` helper), updates `src/app/globals.css` and installs its own small dependencies.
+It asks for a component base and a preset. Choose **Radix** as the base and any preset; the colors, radius and fonts are replaced in M0-07 when the design system is approved. Keep the default `@/components` aliases so the folder layout in section 5 stays valid. The command creates `components.json`, `src/lib/utils.ts` (the `cn` helper) and updates `src/app/globals.css`.
 
 Do **not** add components yet. Agents add them with `npx shadcn@latest add <name>` when a spec needs one.
 
@@ -72,9 +78,10 @@ Create or replace each file exactly as shown.
 
 ### 4.1 `package.json`: scripts, engines
 
-Replace the `"scripts"` block and add `"engines"` next to it:
+Add `"type": "module"` (T3 already sets it, and `src/env.js` relies on it), then replace the `"scripts"` block and add `"engines"` next to it:
 
 ```json
+"type": "module",
 "scripts": {
   "dev": "next dev",
   "build": "next build",
@@ -90,6 +97,10 @@ Replace the `"scripts"` block and add `"engines"` next to it:
   "test:e2e": "maestro test e2e/maestro",
   "api:sync": "node scripts/api-sync.mjs",
   "api:generate": "openapi-typescript openapi/openapi.json -o src/lib/api/generated/schema.d.ts",
+  "db:generate": "drizzle-kit generate",
+  "db:migrate": "drizzle-kit migrate",
+  "db:push": "drizzle-kit push",
+  "db:studio": "drizzle-kit studio",
   "prepare": "husky"
 },
 "engines": { "node": ">=22" },
@@ -125,6 +136,14 @@ const viewRestrictedImports = {
     {
       group: ["@/lib/api", "@/lib/api/*"],
       message: "Views must not import the API client.",
+    },
+    {
+      group: ["@/trpc", "@/trpc/*", "@trpc/*"],
+      message: "Views must not call tRPC. Use a hook in the logic layer.",
+    },
+    {
+      group: ["@/server", "@/server/*", "better-auth/react"],
+      message: "Views must not import server or auth code.",
     },
     {
       group: ["**/hooks/*", "**/hooks"],
@@ -324,6 +343,9 @@ npm test
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_WHATSAPP_NUMBER=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+DATABASE_URL="file:./db.sqlite"
 ```
 
 The generated `.gitignore` already ignores `.env*`. Add this line below it so the example file is committed:
@@ -332,15 +354,22 @@ The generated `.gitignore` already ignores `.env*`. Add this line below it so th
 !.env.example
 ```
 
-The generated API types (`src/lib/api/generated`) are committed on purpose, so the app builds without the API repo next to it. The default `.gitignore` already ignores `/coverage`.
+The generated API types (`src/lib/api/generated`) are committed on purpose, so the app builds without the API repo next to it. The default `.gitignore` already ignores `/coverage`. Add the local auth database so it is never committed:
+
+```
+/db.sqlite
+/db.sqlite-journal
+/db.sqlite-wal
+/db.sqlite-shm
+```
 
 ## 5. Create the folder skeleton
 
 ```bash
-mkdir -p src/features src/components/shared src/lib/api/generated src/lib/format src/lib/auth src/test e2e/maestro openapi docs/specs docs/design/mockups docs/milestones docs/reference docs/prompts
+mkdir -p src/features src/components/shared src/lib/api/generated src/lib/format src/lib/auth src/test src/server src/trpc e2e/maestro openapi docs/specs docs/design/mockups docs/milestones docs/reference docs/prompts
 ```
 
-Git ignores empty folders, so the agent creates the files that make them real. That is fine.
+T3 creates `src/server` (Better Auth, Drizzle, tRPC) and `src/trpc` for you. Git ignores empty folders, so the agent creates the files that make the rest real. That is fine.
 
 ## 6. Add the project docs, `AGENTS.md` and skills
 

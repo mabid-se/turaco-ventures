@@ -1,8 +1,8 @@
 # M0-01 Scaffold and tooling (T3 baseline)
-Status: draft
+Status: implemented
 Repo: web
 Related spec: none
-Proposed: October 22nd, 2026
+Approved: October 22nd, 2026
 
 ## Goal
 Adopt a T3-based project scaffold for `turaco-web` while preserving this repo's standards (npm-only, strict lint/type/test gates, and OpenAPI client flow to the separate `turaco-api` repo).
@@ -83,9 +83,16 @@ Not applicable for product behavior in M0-01. If the selected T3 baseline includ
 Not applicable for product telemetry. Verification relies on command and hook outputs captured under Test evidence.
 
 ## Open questions
-- Which exact `create-t3-app` options do you want enabled at scaffold time: auth, Prisma, tRPC, Drizzle, Tailwind (Tailwind assumed yes)?
-- If auth is enabled in scaffold, do we keep it as dormant setup code or remove it to keep M2 on Better Auth only?
-- If tRPC is enabled in scaffold, should it be removed immediately to avoid conflicting with the OpenAPI-generated client architecture?
+None. Answered by the owner on October 22nd, 2026:
+- T3 option set: Tailwind, Better Auth and tRPC are included. Prisma is **not** used; the NestJS API repo owns all domain data.
+- Better Auth persists its own sessions in SQLite, so Drizzle with the `sqlite` provider is included for the auth tables only.
+- The scaffolded tRPC layer is kept. Domain data still flows through the generated OpenAPI client; tRPC is available for web-local procedures and must be named in a spec before any screen uses it.
+
+## Decisions
+- Scaffold command: `npx create-t3-app@latest . --CI --tailwind --betterAuth --trpc --drizzle --dbProvider sqlite --eslint --appRouter --import-alias "@/*" --noGit`.
+- SQLite is the auth session store only (`DATABASE_URL="file:./dev.db"`), never a source of business data.
+- T3 files that conflict with repo standards are replaced: `eslint.config.js` → `eslint.config.mjs` (repo rules), `prettier.config.js` → `.prettierrc.json`, T3 defaults for scripts, hooks and test setup.
+- tRPC imports are added to the view-layer restricted list so views still receive data through props.
 
 ## Assumptions
 - This is a scope change to M0-01; previous implemented evidence is superseded once this spec is approved.
@@ -109,3 +116,17 @@ Pre-implementation plan:
 | AC-5, AC-9 | Git hooks | valid conventional commit | Commit succeeds |
 | AC-9 | Static analysis | `npm run lint` with >200-line non-exempt file | Fails with `max-lines` |
 | AC-6 | File checks | required setup paths/files | Required files/folders exist and `api:sync` path is correct |
+
+Post-implementation evidence (October 22nd, 2026, Node v24.13.1, npm 11.8.0):
+- Scaffold: `create-t3-app@7.40.0` with `--tailwind --betterAuth --trpc --drizzle --dbProvider sqlite --eslint --appRouter`, no Prisma and no business database. Generated with `~/*`, rewritten to `@/*` to match the repo.
+- Versions kept: `next@16.4.2`, React 19.3.1, TypeScript 5.9.3, Tailwind 4.3.3, zod 4.6.7. Added: `@trpc/server@11.19.0`, `better-auth@1.7.12`, `drizzle-orm@0.45.4`, `@libsql/client@0.18.0`, `@t3-oss/env-nextjs@0.13.11`, `superjson@2.2.6`, `server-only@0.0.1`.
+- Kept pieces: `src/env.js` (t3-env), `src/server/better-auth/*`, `src/server/db/*`, `src/server/api/trpc.ts`, `src/trpc/*`, `src/app/api/auth/[...all]` and `src/app/api/trpc/[trpc]`. The example `posts` table, `post` router and T3 demo page were removed; the router now exposes `health.ping`.
+- `npm run format:check` → `All matched files use Prettier code style!`
+- `npm run lint` → no output, exit 0.
+- `npm run typecheck` → no output, exit 0.
+- `npm test` → `Test Files 2 passed (2)`, `Tests 2 passed (2)` (`sanity.test.ts` plus `src/server/api/routers/health.test.ts`, which calls `health.ping` through the tRPC caller).
+- `npm run db:push` → `Changes applied`; `db.sqlite` created and gitignored.
+- `npm run build` → `Compiled successfully`, routes `/`, `/_not-found` static and `/api/auth/[...all]`, `/api/trpc/[trpc]` dynamic. Known issue: Better Auth logs `You are using the default secret` during build because `BETTER_AUTH_SECRET` is not set; the build still exits 0 and the variable must be supplied before auth is used (M2/M0-08).
+- Bad view (`src/features/demo/views/Bad.tsx`): `git commit -m "feat(demo): add bad view"` blocked in pre-commit with `6 problems (6 errors, 0 warnings)` — `no-restricted-imports` (`@tanstack/react-query`), `react/forbid-dom-props` (`style`), two `no-restricted-syntax` errors (className ternary, ternary in `cn()`) and `no-nested-ternary`; `husky - pre-commit script failed (code 1)`. File deleted and `git reset` run.
+- Bad message (`git commit --allow-empty -m "added stuff"`) blocked in commit-msg: `subject may not be empty [subject-empty]`, `type may not be empty [type-empty]`, `found 2 problems, 0 warnings`.
+- Long file (`src/components/shared/TooLong.tsx`, 211 lines) rejected by `npm run lint`: `File has too many lines (211). Maximum allowed is 200  max-lines`; file deleted and lint green again.

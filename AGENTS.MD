@@ -46,7 +46,8 @@ The current milestone and next task are in docs/PROGRESS.md. Prompts the owner u
 ## Stack
 
 Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, TanStack Query,
-TanStack Table, react-hook-form + zod, Better Auth client, date-fns,
+TanStack Table, react-hook-form + zod, Better Auth (server + client) with
+Drizzle/SQLite for auth sessions only, tRPC for web-local procedures, date-fns,
 Vitest + React Testing Library + MSW, Maestro for E2E. English only. PKR only.
 
 ## Code rules (ESLint enforces most of these)
@@ -75,6 +76,8 @@ Layers
 - Money: only through formatPKR() / <MoneyText>.
 - Get API data only through the generated client in src/lib/api. Never
   hand-write API types or fetch URLs. Never calculate totals to be saved.
+- tRPC is for web-local procedures. Business data comes from the API above;
+  SQLite only stores Better Auth users and sessions.
 - Server components by default; add "use client" only when needed.
 - Forms: react-hook-form + zod, inline errors, toast on success or failure.
 - Every list page has loading, empty and error states.

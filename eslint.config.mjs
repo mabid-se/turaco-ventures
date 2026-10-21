@@ -22,6 +22,14 @@ const viewRestrictedImports = {
       message: 'Views must not import the API client.',
     },
     {
+      group: ['@/trpc', '@/trpc/*', '@trpc/*'],
+      message: 'Views must not call tRPC. Use a hook in the logic layer.',
+    },
+    {
+      group: ['@/server', '@/server/*', 'better-auth/react'],
+      message: 'Views must not import server or auth code.',
+    },
+    {
       group: ['**/hooks/*', '**/hooks'],
       message: 'Views receive data through props, not hooks.',
     },
