@@ -6,5 +6,6 @@ openapi/openapi.json
 src/lib/api/generated
 src/components/ui
 docs
-.agents
+.claude/skills
+.claude/settings.local.json
 AGENTS.MD

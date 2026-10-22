@@ -373,9 +373,9 @@ T3 creates `src/server` (Better Auth, Drizzle, tRPC) and `src/trpc` for you. Git
 
 ## 6. Add the project docs, `AGENTS.md` and skills
 
-Unzip `turaco-web-docs.zip` into the **repository root** so that `docs/`, `AGENTS.md` and `.agents/` land next to `package.json`. Do not put `.agents/` in `.gitignore`.
+Unzip `turaco-web-docs.zip` into the **repository root** so that `docs/`, `AGENTS.md` and `.agents/` land next to `package.json`, then move `.agents/skills/*` to `.claude/skills/` (Claude Code only auto-loads skills from there; see M0-10). Do not put `.claude/skills/` in `.gitignore`.
 
-Then check these exist: `AGENTS.md`, `.agents/skills/write-spec/SKILL.md`, `docs/STANDARDS.md`, `docs/specs/_TEMPLATE.spec.md`, `docs/milestones/M0-foundations.md`, `docs/prompts/README.md`.
+Then check these exist: `AGENTS.md`, `.claude/skills/write-spec/SKILL.md`, `docs/STANDARDS.md`, `docs/specs/_TEMPLATE.spec.md`, `docs/milestones/M0-foundations.md`, `docs/prompts/README.md`.
 
 Replace the generated `README.md` with two lines (name, and "see docs/ and AGENTS.md") to avoid stale instructions.
 

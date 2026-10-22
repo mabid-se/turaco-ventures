@@ -3,7 +3,7 @@ name: ui-prototype
 description: Design and refine polished, responsive standalone HTML UI prototypes before converting them into application components. Use when designing, mocking up or visually refining a screen, the design system or DESIGN.md (M0-07 and any later mockup task).
 ---
 
-> **Turaco repo rules win.** In this repo, also follow `.agents/skills/html-mockup/SKILL.md` (file locations, tokens from `docs/design/mockups/mockup.css`, Tailwind classes, no `<style>` blocks or `style` attributes in screen files, no hotlinked assets, a few lines of JS that only flip `aria-*`/`data-*`). Where this skill and `html-mockup` disagree, `html-mockup` wins.
+> **Turaco repo rules win.** In this repo, also follow skill `html-mockup` (`.claude/skills/html-mockup/SKILL.md`) (file locations, tokens from `docs/design/mockups/mockup.css`, Tailwind classes, no `<style>` blocks or `style` attributes in screen files, no hotlinked assets, a few lines of JS that only flip `aria-*`/`data-*`). Where this skill and `html-mockup` disagree, `html-mockup` wins.
 
 # UI Prototype Design Workflow
 
