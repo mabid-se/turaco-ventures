@@ -3,10 +3,10 @@
 ## Done
 
 - M0-01 scaffold and tooling: T3 baseline (create-t3-app 7.40.0) with Next.js 16 (App Router), strict TypeScript, Tailwind 4, shadcn (Radix), tRPC 11, Better Auth with Drizzle over SQLite (auth sessions only), t3-env, ESLint/Prettier/Vitest/RTL/MSW, Husky hooks, commitlint, lint-staged, npm lockfile. Spec: `docs/specs/M0-01-scaffold-and-tooling.spec.md`.
+- M0-02 format helpers: `formatDate` (Asia/Karachi), `formatCalendarDate` (no shift), `formatPKR` (rounds decimals, supports profit negatives) and `slugify`, with 24 unit tests. Spec: `docs/specs/M0-02-format-helpers.spec.md`.
 
 ## Next
 
-- M0-02 format helpers (`formatDate`, `formatCalendarDate`, `formatPKR`, `slugify`) with tests (web-only, no API dependency).
 - M0-07 design system and M1 mockups (needs brand inputs from the owner).
 - M0-03 API client and query provider waits for API M0-05 and M0-06.
 
