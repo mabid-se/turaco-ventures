@@ -43,7 +43,7 @@ docs/
   STANDARDS.md                    # copy of section 13 of this document
   PROGRESS.md
 AGENTS.md
-.agents/skills/                   # agent skills
+.claude/skills/                   # agent skills (auto-loaded by Claude Code)
 .husky/                           # git hooks
 ```
 

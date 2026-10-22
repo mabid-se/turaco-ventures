@@ -47,3 +47,6 @@ next-env.d.ts
 /db.sqlite-journal
 /db.sqlite-wal
 /db.sqlite-shm
+
+# Playwright MCP screenshots and traces
+/.playwright-mcp/
