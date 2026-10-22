@@ -1,0 +1,10 @@
+node_modules
+.next
+coverage
+package-lock.json
+openapi/openapi.json
+src/lib/api/generated
+src/components/ui
+docs
+.agents
+AGENTS.MD
