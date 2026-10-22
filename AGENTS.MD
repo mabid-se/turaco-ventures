@@ -106,6 +106,12 @@ Layers
 - Reuse components in components/shared before creating new ones.
 - Finish with a 5-line summary: what changed, tests added, what you assumed.
 
+## MCP servers (docs/reference/mcp-servers.md)
+
+- Context7: read current docs before coding against Next.js, Tailwind, shadcn, TanStack or Better Auth APIs.
+- shadcn: search registries (@shadcn, @tailark, @magicui, @aceternity, @reui) for ideas; rebuild to these rules, check the license; new packages need approval.
+- Playwright: screenshots at 375px and 1280px only. It is not the E2E tool (Maestro is).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -4,6 +4,7 @@
 
 - M0-01 scaffold and tooling: T3 baseline (create-t3-app 7.40.0) with Next.js 16 (App Router), strict TypeScript, Tailwind 4, shadcn (Radix), tRPC 11, Better Auth with Drizzle over SQLite (auth sessions only), t3-env, ESLint/Prettier/Vitest/RTL/MSW, Husky hooks, commitlint, lint-staged, npm lockfile. Spec: `docs/specs/M0-01-scaffold-and-tooling.spec.md`.
 - M0-02 format helpers: `formatDate` (Asia/Karachi), `formatCalendarDate` (no shift), `formatPKR` (rounds decimals, supports profit negatives) and `slugify`, with 24 unit tests. Spec: `docs/specs/M0-02-format-helpers.spec.md`.
+- M0-09 agent MCP servers: `.mcp.json` with pinned `shadcn`, `context7` and `playwright`; free shadcn community registries (`@tailark`, `@magicui`, `@aceternity`, `@reui`) in `components.json`; skill `ui-prototype` in `.claude/skills`. Guide: `docs/reference/mcp-servers.md`. Spec: `docs/specs/M0-09-agent-mcp-servers.spec.md`.
 
 ## Next
 
@@ -24,3 +25,5 @@
 - `@vitest/coverage-v8` was added because `test:coverage` requires it and the setup list omitted it.
 - Server-side tests must start with `// @vitest-environment node`; the default jsdom environment makes t3-env reject server variables.
 - Maestro CLI is not installed yet; `test:e2e` starts working in M0-06.
+- 21st.dev Magic MCP was dropped (free plan capped); free shadcn registries replace it. MCP packages are pinned exactly and bumped in `chore(mcp)` commits. Context7 runs without a key unless rate limited.
+- Claude Code only auto-loads skills from `.claude/skills`; the older skills in `.agents/skills` are read on request (for example "Use skill write-spec").
