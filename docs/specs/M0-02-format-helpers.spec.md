@@ -1,5 +1,5 @@
 # M0-02 Format helpers
-Status: approved
+Status: implemented
 Repo: web
 Related spec: none
 Approved: October 22nd, 2026
@@ -103,3 +103,16 @@ Pre-implementation plan:
 | AC-7 | Unit (Vitest) | `src/lib/format/formatPKR.test.ts` | `formats zero, large and negative values with - PKR pattern` |
 | AC-8 | Unit (Vitest) | `src/lib/format/slugify.test.ts` | `slugifies with lowercase, hyphen normalization and ascii-safe output` |
 | AC-9 | Process evidence | test run output in implementation PR | `shows red -> green progression per helper` |
+
+Post-implementation evidence (October 22nd, 2026, Node v24.13.1, npm 11.8.0):
+
+RED (tests before implementation):
+- `npm test -- src/lib/format/formatDate.test.ts src/lib/format/formatCalendarDate.test.ts src/lib/format/formatPKR.test.ts src/lib/format/slugify.test.ts`
+- Result: `Test Files 4 failed (4)`, `Tests no tests`. All four suites failed to resolve their helper modules (`./formatDate`, `./formatCalendarDate`, `./formatPKR`, `./slugify`) because the implementation files did not exist yet.
+
+GREEN (minimum implementation):
+- The same targeted command after adding the helpers: `Test Files 4 passed (4)`, `Tests 24 passed (24)`.
+- `npm run lint` → exit 0, no warnings.
+- `npm run typecheck` → exit 0.
+- `npm test` → `Test Files 6 passed (6)`, `Tests 26 passed (26)`.
+- No branch was created and no commit was made in this task.

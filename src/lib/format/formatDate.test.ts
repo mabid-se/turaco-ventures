@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { formatDate } from './formatDate'
+
+describe('formatDate', () => {
+  it('formats an iso instant as May 12th, 2026 in Asia/Karachi', () => {
+    expect(formatDate('2026-05-12T10:00:00+05:00')).toBe('May 12th, 2026')
+  })
+
+  it('formats the required ordinal suffix days correctly', () => {
+    const days = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31]
+
+    const results = days.map((day) =>
+      formatDate(`2026-05-${String(day).padStart(2, '0')}T12:00:00+05:00`),
+    )
+
+    expect(results).toEqual([
+      'May 1st, 2026',
+      'May 2nd, 2026',
+      'May 3rd, 2026',
+      'May 4th, 2026',
+      'May 11th, 2026',
+      'May 12th, 2026',
+      'May 13th, 2026',
+      'May 21st, 2026',
+      'May 22nd, 2026',
+      'May 23rd, 2026',
+      'May 31st, 2026',
+    ])
+  })
+
+  it('uses the Pakistan day for a near-midnight UTC instant', () => {
+    expect(formatDate('2026-05-12T20:30:00Z')).toBe('May 13th, 2026')
+  })
+
+  it('returns N/A for an invalid date input', () => {
+    expect(formatDate('not-a-date')).toBe('N/A')
+  })
+
+  it('returns N/A for an empty date input', () => {
+    expect(formatDate('')).toBe('N/A')
+  })
+})
