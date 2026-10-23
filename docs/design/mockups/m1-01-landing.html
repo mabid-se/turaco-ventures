@@ -1,0 +1,543 @@
+<!--
+  Screen:    Landing page
+  Route:     /
+  Milestone: M1 (public website and lead capture), spec M0-07
+  Audience:  visitor (public, indexed)
+  Direction: "Basecamp" in the style of the social ad creatives (docs/design/DESIGN.md)
+  States:    featured trips has a "Preview state" control (loaded, loading, empty, error).
+  Notes:     photos are placeholders until the owner sends final trip photos.
+             Links to screens that are not mocked up yet go to index.html#planned.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Turaco Ventures | Group and custom trips across Pakistan</title>
+    <meta
+      name="description"
+      content="Weekly group departures from Islamabad to Naran, Neelum, Swat and Galyat, plus custom trips for schools, universities, families and companies. Get a quote on WhatsApp."
+    />
+    <link rel="icon" href="assets/logo/Logo.png" />
+    <link rel="stylesheet" href="mockup.css" />
+    <script src="mockup.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+  </head>
+  <body class="min-h-screen">
+    <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+    <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+      <defs>
+        <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16" /><path d="M4 6h16" /><path d="M4 18h16" /></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+        <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></symbol>
+        <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" /></symbol>
+        <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></symbol>
+        <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><path d="M17.5 6.5h.01" /></symbol>
+        <symbol id="i-backpack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M8 10h8" /><path d="M8 18h8" /><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></symbol>
+        <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></symbol>
+        <symbol id="i-graduation-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+        <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol>
+        <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+        <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6" /><path d="M15 6v6" /><path d="M2 12h19.6" /><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" /><circle cx="7" cy="18" r="2" /><path d="M9 18h5" /><circle cx="16" cy="18" r="2" /></symbol>
+        <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></symbol>
+        <symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><path d="M4 22v-7" /></symbol>
+        <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></symbol>
+        <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+        <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" /></symbol>
+      </defs>
+    </svg>
+
+    <a href="#main" class="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+
+    <!-- Header: transparent over the hero, solid after scrolling or while the menu is open -->
+    <header
+      data-scroll-header
+      data-scrolled="false"
+      class="fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground"
+    >
+      <div class="ui-container flex h-(--header-height) items-center gap-3">
+        <a href="#top" class="flex min-h-11 items-center gap-3 rounded-lg" aria-label="Turaco Ventures, home">
+          <span class="rounded-lg bg-logo-tile p-1 shadow-sm"><img src="assets/logo/Logo.png" alt="" class="h-10 w-auto" /></span>
+          <span class="flex flex-col leading-none">
+            <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
+            <span class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains are calling you</span>
+          </span>
+        </a>
+
+        <nav aria-label="Main" class="ml-auto hidden lg:block">
+          <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+            <li><a class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline" href="#destinations">Destinations</a></li>
+            <li><a class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline" href="#trips">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline" href="index.html#planned">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline" href="index.html#planned">Transport</a></li>
+            <li><a class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline" href="index.html#planned">About</a></li>
+            <li><a class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline" href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-1 lg:ml-2">
+          <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
+            <svg class="dark:hidden" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="hidden dark:block" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="ui-button hidden sm:inline-flex" href="index.html#planned">Request a quote</a>
+          <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
+            <svg class="group-aria-expanded:hidden" aria-hidden="true"><use href="#i-menu" /></svg>
+            <svg class="hidden group-aria-expanded:block" aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile menu (Sheet) -->
+      <div id="mobile-menu" data-state="closed" class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+        <nav aria-label="Mobile" class="ui-container py-4">
+          <ul class="grid gap-1 text-lg font-semibold">
+            <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="#destinations">Destinations</a></li>
+            <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="#trips">Trips</a></li>
+            <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">Hotels</a></li>
+            <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">Transport</a></li>
+            <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">About</a></li>
+            <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="#contact">Contact</a></li>
+          </ul>
+          <div class="mt-4 grid gap-2 border-t pt-4">
+            <a class="ui-button w-full" data-size="lg" href="index.html#planned">Request a quote</a>
+            <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
+              <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp +92 305 3554532
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section id="top" class="relative isolate overflow-hidden bg-inverse text-inverse-foreground">
+        <img src="assets/images/web/hero-hunza.jpg" alt="Snow-capped peaks above blossoming apricot trees in Hunza" class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" />
+        <div class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/60 to-inverse/35 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/55 lg:to-inverse/10"></div>
+
+        <div class="ui-container grid min-h-[38rem] items-end gap-10 pb-12 pt-32 lg:min-h-[46rem] lg:grid-cols-[minmax(0,1fr)_22rem] lg:pb-20">
+          <div>
+            <p class="font-heading text-3xl font-medium italic text-primary sm:text-4xl">Explore</p>
+            <h1 class="mt-1 max-w-3xl text-display font-bold">The mountains are calling you</h1>
+            <p class="mt-5 max-w-xl text-lg text-inverse-foreground/90">
+              Weekly group departures from Islamabad, plus custom trips for schools, universities, families and companies. Tell us your plan and we reply on WhatsApp.
+            </p>
+            <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+              <a class="ui-button" data-size="lg" href="index.html#planned">Request a quote <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+              <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>Chat on WhatsApp</a>
+            </div>
+            <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-inverse-foreground/90">
+              <li class="flex items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-calendar" /></svg>Departures every Thursday</li>
+              <li class="flex items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-map-pin" /></svg>Pickup from Islamabad</li>
+              <li class="flex items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-shield-check" /></svg>Guide and first aid on every trip</li>
+            </ul>
+          </div>
+
+          <!-- Next departure (Card) -->
+          <article class="ui-card w-full max-w-lg p-5 text-card-foreground shadow-lg lg:max-w-none" aria-labelledby="next-departure-title">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Next group departure</p>
+              <span class="ui-badge" data-variant="secondary">Every Thursday</span>
+            </div>
+            <h2 id="next-departure-title" class="mt-3 text-h3">Naran, Kaghan &amp; Babusar Top</h2>
+            <dl class="mt-4 grid grid-cols-2 gap-3 border-y py-4 text-sm">
+              <div><dt class="text-muted-foreground">Departs</dt><dd class="font-semibold">October 29th, 2026</dd></div>
+              <div><dt class="text-muted-foreground">Duration</dt><dd class="font-semibold">3 days, 2 nights</dd></div>
+            </dl>
+            <div class="mt-4 flex items-end justify-between gap-3">
+              <p><span class="block text-xs text-muted-foreground">Per person</span><span class="font-heading text-3xl font-bold tabular-nums">PKR 16,500</span></p>
+              <a class="ui-button" data-variant="outline" data-size="sm" href="index.html#planned">View trip</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Trip categories -->
+      <section class="ui-section" aria-labelledby="categories-title">
+        <div class="ui-container">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Who we travel with</p>
+          <h2 id="categories-title" class="mt-2 max-w-2xl text-h2">Trips for every kind of group</h2>
+          <ul class="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <li>
+              <a href="index.html#planned" class="ui-card group flex h-full flex-col items-start gap-3 p-4 transition-colors hover:border-primary sm:flex-row sm:gap-4 sm:p-5">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground sm:size-12"><svg class="size-6" aria-hidden="true"><use href="#i-backpack" /></svg></span>
+                <span><span class="block font-heading text-lg leading-tight font-semibold sm:text-h3">School trips</span><span class="mt-1 hidden text-sm text-muted-foreground sm:block">Supervised day and overnight tours planned with teachers.</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="ui-card group flex h-full flex-col items-start gap-3 p-4 transition-colors hover:border-primary sm:flex-row sm:gap-4 sm:p-5">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground sm:size-12"><svg class="size-6" aria-hidden="true"><use href="#i-book-open" /></svg></span>
+                <span><span class="block font-heading text-lg leading-tight font-semibold sm:text-h3">College trips</span><span class="mt-1 hidden text-sm text-muted-foreground sm:block">Study tours and adventure weekends for whole classes.</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="ui-card group flex h-full flex-col items-start gap-3 p-4 transition-colors hover:border-primary sm:flex-row sm:gap-4 sm:p-5">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground sm:size-12"><svg class="size-6" aria-hidden="true"><use href="#i-graduation-cap" /></svg></span>
+                <span><span class="block font-heading text-lg leading-tight font-semibold sm:text-h3">University trips</span><span class="mt-1 hidden text-sm text-muted-foreground sm:block">Hunza, Skardu and Neelum tours at student-friendly prices.</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="ui-card group flex h-full flex-col items-start gap-3 p-4 transition-colors hover:border-primary sm:flex-row sm:gap-4 sm:p-5">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground sm:size-12"><svg class="size-6" aria-hidden="true"><use href="#i-house" /></svg></span>
+                <span><span class="block font-heading text-lg leading-tight font-semibold sm:text-h3">Family trips</span><span class="mt-1 hidden text-sm text-muted-foreground sm:block">Comfortable hotels, private transport and an easy pace.</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="ui-card group flex h-full flex-col items-start gap-3 p-4 transition-colors hover:border-primary sm:flex-row sm:gap-4 sm:p-5">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground sm:size-12"><svg class="size-6" aria-hidden="true"><use href="#i-heart" /></svg></span>
+                <span><span class="block font-heading text-lg leading-tight font-semibold sm:text-h3">Honeymoon</span><span class="mt-1 hidden text-sm text-muted-foreground sm:block">Private trips to quiet valleys, planned around the two of you.</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="ui-card group flex h-full flex-col items-start gap-3 p-4 transition-colors hover:border-primary sm:flex-row sm:gap-4 sm:p-5">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground sm:size-12"><svg class="size-6" aria-hidden="true"><use href="#i-briefcase" /></svg></span>
+                <span><span class="block font-heading text-lg leading-tight font-semibold sm:text-h3">Corporate</span><span class="mt-1 hidden text-sm text-muted-foreground sm:block">Team retreats and offsites with transport and stays handled.</span></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Featured trips, with mockup-only state preview -->
+      <section id="trips" class="ui-section bg-muted" aria-labelledby="trips-title" data-state-group="#trip-states">
+        <div class="ui-container">
+          <div class="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Weekly departures</p>
+              <h2 id="trips-title" class="mt-2 text-h2">Featured trips</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="ui-badge" data-variant="outline">Mockup only</span>
+              <div class="ui-tabs-list" role="group" aria-label="Preview state">
+                <button type="button" class="ui-tabs-trigger" data-set-state="ready" aria-pressed="true">Loaded</button>
+                <button type="button" class="ui-tabs-trigger" data-set-state="loading" aria-pressed="false">Loading</button>
+                <button type="button" class="ui-tabs-trigger" data-set-state="empty" aria-pressed="false">Empty</button>
+                <button type="button" class="ui-tabs-trigger" data-set-state="error" aria-pressed="false">Error</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="trip-states" data-state="ready" class="group mt-10">
+            <!-- Loaded -->
+            <ul class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-4 group-data-[state=ready]:grid">
+              <li>
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden sm:aspect-[4/3]">
+                    <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top" class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true"><use href="#i-calendar" /></svg>Every Thursday</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kaghan Valley, KPK</p>
+                    <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Naran, Kaghan &amp; Babusar Top</a></h3>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div><dt class="text-xs text-muted-foreground">Days</dt><dd class="font-semibold">3</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">From</dt><dd class="font-semibold">Islamabad</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">Best</dt><dd class="font-semibold">May–Sep</dd></div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-29">October 29th, 2026</time></p>
+                  </div>
+                </article>
+              </li>
+              <li>
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden sm:aspect-[4/3]">
+                    <img src="assets/images/web/trip-neelum.jpg" alt="Wooden mountain huts in Neelum Valley" class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true"><use href="#i-calendar" /></svg>Every Thursday</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Azad Kashmir</p>
+                    <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Neelum Valley: Keran, Sharda &amp; Arang Kel</a></h3>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div><dt class="text-xs text-muted-foreground">Days</dt><dd class="font-semibold">3</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">From</dt><dd class="font-semibold">Islamabad</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">Best</dt><dd class="font-semibold">May–Sep</dd></div>
+                    </dl>
+                    <p class="mt-auto flex flex-wrap items-center gap-x-2 pt-4 text-sm text-muted-foreground"><span class="ui-badge" data-variant="success">Save PKR 500</span><span>was <s class="tabular-nums">PKR 17,000</s></span></p>
+                  </div>
+                </article>
+              </li>
+              <li>
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden sm:aspect-[4/3]">
+                    <img src="assets/images/web/trip-galyat.jpg" alt="Pine forest trail in Dunga Gali, Galyat" class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true"><use href="#i-clock" /></svg>One-day tour</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span class="font-heading text-xl font-bold tabular-nums">PKR 4,000</span> <span class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Galyat, KPK</p>
+                    <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Ayubia Pipeline &amp; Mushkpuri Top</a></h3>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div><dt class="text-xs text-muted-foreground">Days</dt><dd class="font-semibold">1</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">From</dt><dd class="font-semibold">Islamabad</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">Best</dt><dd class="font-semibold">All year</dd></div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-29">October 29th, 2026</time></p>
+                  </div>
+                </article>
+              </li>
+              <li>
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden sm:aspect-[4/3]">
+                    <img src="assets/images/web/trip-skardu.jpg" alt="Shigar Fort under a dramatic sky near Skardu" class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true"><use href="#i-calendar" /></svg>Flexible dates</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-inverse px-3 py-2 text-inverse-foreground"><span class="font-heading text-xl font-bold">Price on request</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan</p>
+                    <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Skardu, Shigar &amp; Deosai Plains</a></h3>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div><dt class="text-xs text-muted-foreground">Days</dt><dd class="font-semibold">6</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">From</dt><dd class="font-semibold">Islamabad</dd></div>
+                      <div><dt class="text-xs text-muted-foreground">Best</dt><dd class="font-semibold">Jun–Sep</dd></div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Custom groups of 10 or more</p>
+                  </div>
+                </article>
+              </li>
+            </ul>
+
+            <!-- Loading -->
+            <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-4 group-data-[state=loading]:grid" aria-busy="true">
+              <span class="sr-only" role="status">Loading trips</span>
+              <div class="ui-card overflow-hidden"><div class="ui-skeleton aspect-[4/3] rounded-none"></div><div class="grid gap-3 p-5"><div class="ui-skeleton h-3 w-24"></div><div class="ui-skeleton h-6 w-4/5"></div><div class="ui-skeleton h-10"></div></div></div>
+              <div class="ui-card overflow-hidden"><div class="ui-skeleton aspect-[4/3] rounded-none"></div><div class="grid gap-3 p-5"><div class="ui-skeleton h-3 w-24"></div><div class="ui-skeleton h-6 w-4/5"></div><div class="ui-skeleton h-10"></div></div></div>
+              <div class="ui-card hidden overflow-hidden sm:block"><div class="ui-skeleton aspect-[4/3] rounded-none"></div><div class="grid gap-3 p-5"><div class="ui-skeleton h-3 w-24"></div><div class="ui-skeleton h-6 w-4/5"></div><div class="ui-skeleton h-10"></div></div></div>
+              <div class="ui-card hidden overflow-hidden sm:block"><div class="ui-skeleton aspect-[4/3] rounded-none"></div><div class="grid gap-3 p-5"><div class="ui-skeleton h-3 w-24"></div><div class="ui-skeleton h-6 w-4/5"></div><div class="ui-skeleton h-10"></div></div></div>
+            </div>
+
+            <!-- Empty -->
+            <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]:flex">
+              <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-compass" /></svg></span>
+              <h3 class="mt-5 text-h3">No group departures right now</h3>
+              <p class="mt-2 max-w-md text-muted-foreground">New departures are added every week. Tell us where you want to go and we will plan a custom trip for your group.</p>
+              <a class="ui-button mt-6" data-variant="outline" href="index.html#planned">Request a custom trip</a>
+            </div>
+
+            <!-- Error -->
+            <div class="ui-alert hidden items-start group-data-[state=error]:flex" data-variant="destructive" role="alert">
+              <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
+              <div class="flex-1">
+                <p class="font-semibold">We could not load trips</p>
+                <p class="mt-1 text-sm text-muted-foreground">Check your connection and try again. You can also message us on WhatsApp for this week's departures.</p>
+                <button type="button" class="ui-button mt-4" data-variant="outline" data-size="sm" data-set-state="ready"><svg aria-hidden="true"><use href="#i-refresh" /></svg>Try again</button>
+              </div>
+            </div>
+          </div>
+
+          <a class="ui-button mt-10" data-variant="outline" href="index.html#planned">See all trips <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+        </div>
+      </section>
+
+      <!-- Featured destinations -->
+      <section id="destinations" class="ui-section" aria-labelledby="destinations-title">
+        <div class="ui-container">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Where we go</p>
+              <h2 id="destinations-title" class="mt-2 text-h2">Featured destinations</h2>
+            </div>
+            <a class="ui-button" data-variant="link" href="index.html#planned">All destinations <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+          </div>
+
+          <ul class="mt-10 grid auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[14rem] sm:gap-4 lg:grid-cols-4">
+            <li class="col-span-2 row-span-2">
+              <a href="index.html#planned" class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+                <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza" class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                <span class="absolute inset-0 bg-linear-to-t from-inverse/90 via-inverse/20 to-transparent"></span>
+                <span class="relative p-5 sm:p-7">
+                  <span class="ui-badge" data-variant="default">Best April to October</span>
+                  <span class="mt-3 block font-heading text-h1 font-bold">Hunza Valley</span>
+                  <span class="mt-1 block text-sm font-semibold text-inverse-foreground/85">Gilgit-Baltistan · 3 trips</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+                <img src="assets/images/web/dest-skardu.jpg" alt="Skardu town lights under snowy mountains at dusk" class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                <span class="absolute inset-0 bg-linear-to-t from-inverse/90 via-inverse/20 to-transparent"></span>
+                <span class="relative p-3 sm:p-4"><span class="block font-heading text-lg leading-tight font-bold sm:text-xl">Skardu</span><span class="block text-xs font-semibold text-inverse-foreground/85">Gilgit-Baltistan · 2 trips</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+                <img src="assets/images/web/dest-neelum.jpg" alt="Saral Lake surrounded by green slopes in Neelum Valley" class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                <span class="absolute inset-0 bg-linear-to-t from-inverse/90 via-inverse/20 to-transparent"></span>
+                <span class="relative p-3 sm:p-4"><span class="block font-heading text-lg leading-tight font-bold sm:text-xl">Neelum Valley</span><span class="block text-xs font-semibold text-inverse-foreground/85">Azad Kashmir · 4 trips</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+                <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River" class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                <span class="absolute inset-0 bg-linear-to-t from-inverse/90 via-inverse/20 to-transparent"></span>
+                <span class="relative p-3 sm:p-4"><span class="block font-heading text-lg leading-tight font-bold sm:text-xl">Swat Valley</span><span class="block text-xs font-semibold text-inverse-foreground/85">KPK · 3 trips</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="index.html#planned" class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+                <img src="assets/images/web/dest-kumrat.jpg" alt="Clear river and pine forest in Kumrat Valley" class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                <span class="absolute inset-0 bg-linear-to-t from-inverse/90 via-inverse/20 to-transparent"></span>
+                <span class="relative p-3 sm:p-4"><span class="block font-heading text-lg leading-tight font-bold sm:text-xl">Kumrat Valley</span><span class="block text-xs font-semibold text-inverse-foreground/85">KPK · 2 trips</span></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="ui-section ui-topo bg-inverse text-inverse-foreground" aria-labelledby="how-title">
+        <div class="ui-container">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-primary">How it works</p>
+          <h2 id="how-title" class="mt-2 max-w-2xl text-h2">From first message to the mountains in three steps</h2>
+          <ol class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            <li class="border-t border-inverse-foreground/20 pt-6">
+              <span class="font-heading text-5xl font-bold text-primary tabular-nums">01</span>
+              <h3 class="mt-4 text-h3">Tell us your plan</h3>
+              <p class="mt-2 text-inverse-muted">Where, when and how many. The quote form takes about two minutes and needs no account.</p>
+            </li>
+            <li class="border-t border-inverse-foreground/20 pt-6">
+              <span class="font-heading text-5xl font-bold text-primary tabular-nums">02</span>
+              <h3 class="mt-4 text-h3">Get your quote on WhatsApp</h3>
+              <p class="mt-2 text-inverse-muted">Our team calls or messages you with hotels, transport and a clear price in PKR.</p>
+            </li>
+            <li class="border-t border-inverse-foreground/20 pt-6">
+              <span class="font-heading text-5xl font-bold text-primary tabular-nums">03</span>
+              <h3 class="mt-4 text-h3">Pack your bags</h3>
+              <p class="mt-2 text-inverse-muted">Confirm your booking and travel with our guides. We handle the road, the rooms and the meals.</p>
+            </li>
+          </ol>
+
+          <div class="mt-14 flex flex-col gap-6 rounded-2xl border border-inverse-foreground/15 p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p class="font-semibold">Included on every group trip</p>
+              <ul class="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+                <li class="flex items-center gap-2 rounded-full bg-inverse-foreground/10 px-3 py-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-bus" /></svg>Transport</li>
+                <li class="flex items-center gap-2 rounded-full bg-inverse-foreground/10 px-3 py-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-bed" /></svg>Hotel stays</li>
+                <li class="flex items-center gap-2 rounded-full bg-inverse-foreground/10 px-3 py-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-utensils" /></svg>Meals</li>
+                <li class="flex items-center gap-2 rounded-full bg-inverse-foreground/10 px-3 py-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-flag" /></svg>Tour guide</li>
+                <li class="flex items-center gap-2 rounded-full bg-inverse-foreground/10 px-3 py-2"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-shield-check" /></svg>First aid</li>
+              </ul>
+            </div>
+            <a class="ui-button self-start lg:self-auto" data-size="lg" href="index.html#planned">Start your quote <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials (placeholder reviews) -->
+      <section class="ui-section" aria-labelledby="reviews-title">
+        <div class="ui-container grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+          <figure>
+            <img src="assets/images/web/group-skardu.jpg" alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint" class="aspect-[4/3] w-full rounded-2xl object-cover shadow-md" loading="lazy" />
+            <figcaption class="mt-3 text-sm text-muted-foreground">6-day Skardu group at the Nanga Parbat viewpoint, March 2026</figcaption>
+          </figure>
+          <div>
+            <div class="flex flex-wrap items-center gap-3">
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Travellers say</p>
+              <span class="ui-badge" data-variant="outline">Sample reviews</span>
+            </div>
+            <h2 id="reviews-title" class="mt-2 text-h2">Groups come back with stories, not complaints</h2>
+            <ul class="mt-8 grid gap-4">
+              <li class="ui-card p-5">
+                <p class="flex gap-0.5 text-primary" aria-label="5 out of 5 stars"><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg></p>
+                <blockquote class="mt-3">"We took 42 students to Naran. The team stayed with us the whole time and every parent got updates on WhatsApp."</blockquote>
+                <p class="mt-3 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Imran Qureshi</span>, school teacher · Naran trip, June 12th, 2026</p>
+              </li>
+              <li class="ui-card p-5">
+                <p class="flex gap-0.5 text-primary" aria-label="5 out of 5 stars"><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4" aria-hidden="true"><use href="#i-star" /></svg></p>
+                <blockquote class="mt-3">"Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our kids still talk about Arang Kel."</blockquote>
+                <p class="mt-3 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Ayesha Khan</span>, family of five · Neelum Valley, August 6th, 2026</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact strip -->
+      <section id="contact" class="bg-primary py-14 text-primary-foreground sm:py-16" aria-labelledby="contact-title">
+        <div class="ui-container grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+          <div>
+            <h2 id="contact-title" class="text-h2">Plan your trip with a real person</h2>
+            <p class="mt-3 max-w-lg text-lg">Message us on WhatsApp or call. We answer questions about dates, hotels and group prices before you book anything.</p>
+            <a class="ui-button mt-6" data-variant="inverse" data-size="lg" href="index.html#planned">Request a quote <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+          </div>
+          <ul class="grid gap-3 sm:grid-cols-2">
+            <li><a class="flex min-h-16 items-center gap-3 rounded-xl bg-inverse px-4 py-3 text-inverse-foreground hover:bg-inverse/90" href="https://wa.me/923053554532"><svg class="size-6 shrink-0 text-primary" aria-hidden="true"><use href="#i-whatsapp" /></svg><span><span class="block text-xs text-inverse-muted">WhatsApp or call</span><span class="block font-semibold tabular-nums">+92 305 3554532</span></span></a></li>
+            <li><a class="flex min-h-16 items-center gap-3 rounded-xl bg-inverse px-4 py-3 text-inverse-foreground hover:bg-inverse/90" href="https://wa.me/923305978097"><svg class="size-6 shrink-0 text-primary" aria-hidden="true"><use href="#i-whatsapp" /></svg><span><span class="block text-xs text-inverse-muted">Second number</span><span class="block font-semibold tabular-nums">+92 330 5978097</span></span></a></li>
+            <li><a class="flex min-h-16 items-center gap-3 rounded-xl bg-inverse px-4 py-3 text-inverse-foreground hover:bg-inverse/90" href="https://www.facebook.com/turacoventures.pk"><svg class="size-6 shrink-0 text-primary" aria-hidden="true"><use href="#i-facebook" /></svg><span><span class="block text-xs text-inverse-muted">Facebook</span><span class="block font-semibold">turacoventures.pk</span></span></a></li>
+            <li><a class="flex min-h-16 items-center gap-3 rounded-xl bg-inverse px-4 py-3 text-inverse-foreground hover:bg-inverse/90" href="https://www.instagram.com/turacoventures.pk"><svg class="size-6 shrink-0 text-primary" aria-hidden="true"><use href="#i-instagram" /></svg><span><span class="block text-xs text-inverse-muted">Instagram</span><span class="block font-semibold">@turacoventures.pk</span></span></a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-inverse pb-24 pt-14 text-inverse-foreground">
+      <div class="ui-container">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+          <div class="col-span-2 lg:col-span-1">
+            <span class="inline-block rounded-xl bg-logo-tile p-2"><img src="assets/logo/Logo.png" alt="Turaco Ventures: Mountains are calling you" class="h-20 w-auto" /></span>
+            <p class="mt-4 max-w-xs text-sm text-inverse-muted">Domestic tours across Pakistan: weekly group departures, custom trips, hotels and transport.</p>
+          </div>
+          <nav aria-labelledby="footer-explore">
+            <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Explore</h2>
+            <ul class="mt-4 grid gap-1 text-sm">
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="#destinations">Destinations</a></li>
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="#trips">Trips</a></li>
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Hotels</a></li>
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Transport</a></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="footer-company">
+            <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Company</h2>
+            <ul class="mt-4 grid gap-1 text-sm">
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">About us</a></li>
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="#contact">Contact</a></li>
+              <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Request a quote</a></li>
+            </ul>
+          </nav>
+          <div class="col-span-2 sm:col-span-1">
+            <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+            <ul class="mt-4 grid gap-1 text-sm">
+              <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923053554532"><svg class="size-4" aria-hidden="true"><use href="#i-phone" /></svg>+92 305 3554532</a></li>
+              <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"><svg class="size-4" aria-hidden="true"><use href="#i-phone" /></svg>+92 330 5978097</a></li>
+              <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true"><use href="#i-map-pin" /></svg>Islamabad, Pakistan</li>
+            </ul>
+            <div class="mt-3 flex gap-2">
+              <a class="ui-button" data-variant="outline-inverse" data-size="icon" href="https://www.facebook.com/turacoventures.pk" aria-label="Turaco Ventures on Facebook"><svg aria-hidden="true"><use href="#i-facebook" /></svg></a>
+              <a class="ui-button" data-variant="outline-inverse" data-size="icon" href="https://www.instagram.com/turacoventures.pk" aria-label="Turaco Ventures on Instagram"><svg aria-hidden="true"><use href="#i-instagram" /></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="mt-12 flex flex-col gap-3 border-t border-inverse-foreground/15 pt-6 text-sm text-inverse-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Turaco Ventures. All prices in PKR.</p>
+          <ul class="flex gap-4">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Privacy</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating WhatsApp button -->
+    <a
+      href="https://wa.me/923053554532"
+      class="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6 sm:right-6"
+      aria-label="Chat with us on WhatsApp, +92 305 3554532"
+    >
+      <svg class="size-7" aria-hidden="true"><use href="#i-whatsapp" /></svg>
+    </a>
+  </body>
+</html>

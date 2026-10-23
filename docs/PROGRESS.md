@@ -7,9 +7,13 @@
 - M0-09 agent MCP servers: `.mcp.json` with pinned `shadcn`, `context7` and `playwright`; free shadcn community registries (`@tailark`, `@magicui`, `@aceternity`, `@reui`) in `components.json`; skill `ui-prototype` in `.claude/skills`. Guide: `docs/reference/mcp-servers.md`. Spec: `docs/specs/M0-09-agent-mcp-servers.spec.md`.
 - M0-10 line endings and agent skills: `.gitattributes` forces LF in the working copy, so `format:check` passes on Windows. All skills now live in `.claude/skills`, with new skills `design-system`, `adopt-registry-component`, `visual-check`, `accessibility-audit` and `pr-workflow`. Spec: `docs/specs/M0-10-line-endings-and-agent-skills.spec.md`.
 
+## In review
+
+- M0-07 design system and landing mockup: `docs/design/DESIGN.md`, `docs/design/mockups/mockup.css` (light and dark tokens, AA contrast recorded), `mockup.js`, `index.html` (design system preview), `m1-01-landing.html`. Direction "Basecamp" in the style of the social ad creatives; Fraunces headings and Barlow body, self-hosted OFL fonts. Waiting for owner review. Spec: `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`.
+
 ## Next
 
-- M0-07 design system and M1 mockups (needs brand inputs from the owner).
+- After M0-07 approval: mirror the tokens into `src/app/globals.css`, then the remaining batch 1 mockups (trips, destinations, hotels and transport, request quote, contact and about), two or three per round.
 - M0-03 API client and query provider waits for API M0-05 and M0-06.
 
 ## Decisions and known issues
@@ -28,3 +32,6 @@
 - Maestro CLI is not installed yet; `test:e2e` starts working in M0-06.
 - 21st.dev Magic MCP was dropped (free plan capped); free shadcn registries replace it. MCP packages are pinned exactly and bumped in `chore(mcp)` commits. Context7 runs without a key unless rate limited.
 - Claude Code only auto-loads skills from `.claude/skills`, so all skills live there (moved from `.agents/skills` in M0-10).
+- Mockups theme with `data-theme` on `<html>` and a `dark:` custom variant; the app keeps the `.dark` class (next-themes). `mockup.js` feeds the same `@theme inline` names to Tailwind's browser build, so screen classes match the app.
+- Mockup fonts: Fraunces (headings) and Barlow (body), OFL `.woff2` in `docs/design/mockups/assets/fonts`; the app will load them with `next/font`. Allessa and Rotterland stay inside the logo artwork only.
+- On dark and photo surfaces the logo sits on a cream tile until the owner supplies an SVG with a dark variant.

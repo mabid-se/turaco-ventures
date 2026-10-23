@@ -1,0 +1,130 @@
+# M0-07 Design system and landing mockup
+
+Status: approved
+Repo: web
+Related spec: none
+Approved: October 24th, 2026 (owner in chat: "approve the specs")
+
+## Goal
+
+Give Turaco Ventures an approved visual language before any M1 screen is built: a design system (`DESIGN.md` plus `mockup.css` tokens, light and dark) and one proof screen, the landing page, as a responsive HTML mockup that the owner can review in a browser.
+
+## Non-goals
+
+- No other M1 screens (trips, destinations, hotels, transport, quote form, contact, about). They follow in later mockup batches, two or three per chat.
+- No change to `src/` (the `globals.css` mirror happens after approval, per skill `design-system` step 8).
+- No new logo artwork. The supplied logo is used as is; only a single-colour rendering of it is made for dark surfaces, and an SVG redraw is listed as an owner action.
+- No npm packages. No hotlinked images or fonts.
+
+## Acceptance criteria
+
+AC-1 (Direction chosen)
+Given three written design directions,
+When the owner picks one,
+Then `DESIGN.md` names the chosen direction and every token follows it.
+
+AC-2 (Tokens, light and dark)
+Given `docs/design/mockups/mockup.css`,
+When it is read,
+Then it defines every shadcn token already in `src/app/globals.css` (with `-foreground` pairs), plus `--success`, `--warning` and `--info`, in `oklch()`, for light and dark, and the base styles for button, input, card, badge, table and tabs use tokens only.
+
+AC-3 (Contrast)
+Given the token pairs,
+When contrast is checked,
+Then body text pairs reach 4.5:1 and large text and UI borders 3:1 in both themes, and the checked pairs are recorded in `DESIGN.md`.
+
+AC-4 (Design document)
+Given `docs/design/DESIGN.md`,
+When it is read,
+Then it covers palette (name, token, value, use), typography scale, spacing, radius, shadows, tone of voice, logo usage on light and dark, the component list mapped to shadcn/ui names, and do and don't examples.
+
+AC-5 (Landing mockup content)
+Given `docs/design/mockups/m1-01-landing.html`,
+When it opens directly from disk,
+Then it shows the M1 landing sections: header, hero with one primary action (Request a quote), trip categories (school, college, university, family, honeymoon, corporate), featured destinations, featured trips, how it works, testimonials placeholder, contact strip with phone, WhatsApp, Facebook and Instagram, footer and a floating WhatsApp button.
+
+AC-6 (Responsive)
+Given the landing mockup,
+When it is viewed at 375 px, 768 px and 1280 px,
+Then there is no sideways scrolling, the mobile menu opens and closes, and tap targets are at least 44 px.
+
+AC-7 (Theme toggle)
+Given the landing mockup,
+When the theme toggle is pressed,
+Then the page switches between light and dark using only token changes, and the logo stays legible in both.
+
+AC-8 (Repo mockup rules)
+Given the screen file,
+When it is reviewed,
+Then it has the header comment (screen, route `/`, milestone M1, audience visitor), uses Tailwind classes and tokens only, has no `style` attribute, no `<style>` block and no hex colours, and its script only flips `aria-*` and `data-*` attributes.
+
+AC-9 (States and data)
+Given the featured trips section,
+When its state toggle is used,
+Then loading, empty and error versions are shown, and sample data uses Pakistani destinations, `PKR 45,000` style amounts and `May 12th, 2026` style dates.
+
+AC-10 (Index and status)
+Given `docs/design/mockups/index.html` and `README.md`,
+When they are opened,
+Then they link the design system and the landing screen, with status "needs review".
+
+## Affected modules
+
+`docs/design/DESIGN.md`, `docs/design/mockups/mockup.css`, `docs/design/mockups/m1-01-landing.html`, `docs/design/mockups/index.html`, `docs/design/mockups/README.md`, `docs/design/mockups/assets/` (new: `images/web/` resized photo copies, `fonts/` OFL font files and licence; existing originals untouched), `docs/PROGRESS.md`.
+
+## API contract
+
+Not applicable: static mockup, no data.
+
+## Data and transaction behavior
+
+Not applicable: sample data is hard-coded in the mockup.
+
+## Authorization behavior
+
+Not applicable: public screen, visitor audience. Later the route `/` is public and indexed.
+
+## Error behavior
+
+Not applicable at runtime. The mockup shows the loading, empty and error states of the featured trips section for review (AC-9).
+
+## Observability behavior
+
+Not applicable: no runtime code. The mockup must open with no console errors.
+
+## Assumptions
+
+- Tailwind's v4 browser CDN script is allowed in mockups only (mockup brief 10.2). Production uses compiled Tailwind.
+- Dark mode is in scope because the owner asked for it; the mockup uses `data-theme` on `<html>`, mapped to the app's `.dark` variant at handoff.
+- Allessa and Rotterland (the logo fonts) stay inside the logo image and are not used as web fonts, unless the owner confirms a web-embedding licence.
+- Direction: B "Basecamp", carried in the style of the owner's social ad creatives (dark mountain photo panels, amber prices and highlights, heavy serif headlines in Fraunces, one script accent word, WhatsApp "Book now" pill), with A's warm sand paper for light mode.
+- Contact: both numbers have WhatsApp. +92 305 3554532 is primary (Meta ad leads go there) and is used for the floating WhatsApp button and every "Book now" action; +92 330 5978097 is shown as the second number. The office address is shown as "Islamabad, Pakistan" until the owner supplies the full address.
+- Photos are placeholders: some are not the owner's. The owner sends high-quality trip photos after the mockup review, and they replace the placeholders file for file. Photos that are clearly stock or not from Pakistan are not used.
+- Photo source: `docs/design/mockups/assets/images`. The mockup uses web-size copies (about 1600 px wide, renamed without spaces) in `assets/images/web/`; the originals are not changed. Reference creatives are in `assets/trip ad creatives` and are not used on the page.
+- Sample trips and prices follow the ad creatives, for example "Naran 3-day trip, PKR 16,500 per person, departs every Thursday" and "Galyat one-day tour from Islamabad, PKR 4,000".
+- Fonts (both SIL Open Font Licence, self-hosted as `.woff2` in `assets/fonts/` with their licence files, plus system fallbacks):
+  - Fraunces for headings, subheadings and large display prices on public pages, with the WONK axis off and SOFT at medium. In admin it appears only on page titles.
+  - Barlow for body text, labels, buttons, forms, badges, uppercase eyebrows and every table or stat number (tabular figures).
+
+## Test evidence
+
+Tests: n/a (mockup). Evidence is browser screenshots at 375 px and 1280 px in light and dark, saved under `.playwright-mcp/`, plus the mockup acceptance checklist in `docs/reference/mockup-brief.md` section 10.5.
+
+The Playwright MCP was not approved for this project during the session, so checks ran in headless Microsoft Edge driven over the Chrome DevTools Protocol (a scratch Node script, no packages). Screenshots are in `.playwright-mcp/m0-07/` (gitignored). Results, October 24th, 2026:
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-1 | `DESIGN.md` names the direction; tokens follow it | Pass |
+| AC-2 | Every shadcn token in `globals.css` plus success, warning, info (and inverse, whatsapp, logo-tile) in oklch, light and dark; ui-* base styles use tokens only | Pass |
+| AC-3 | Contrast computed for 24 pairs per theme (table in `DESIGN.md`) | Pass, all at AA |
+| AC-4 | `DESIGN.md` sections: palette, type, spacing, radius, shadows, tone, logo, component map, do and don't | Pass |
+| AC-5 | Landing sections present; opens from `file://` with fonts, Tailwind and images loaded | Pass |
+| AC-6 | `scrollWidth == innerWidth` at 375, 768 and 1280; mobile menu opens, closes on link and on Escape; tap targets 44 px or more | Pass |
+| AC-7 | Theme toggle flips `data-theme` and `aria-pressed`, persists across a reload, follows system preference by default; logo on cream tile | Pass |
+| AC-8 | Header comment; 0 `style` attributes, 0 `<style>` blocks, 0 hex colours in screen files; script flips only `aria-*` and `data-*` | Pass |
+| AC-9 | Trip states: loaded, loading, empty, error, and "Try again" back to loaded | Pass |
+| AC-10 | `index.html` and `README.md` list the design system and landing as "needs review" | Pass |
+
+Console: no errors (apart from Edge's tracking-prevention notice for the Tailwind CDN, which is browser-specific). Repo checks: `npm run lint` pass, `npm run typecheck` pass, `npm test` 26 of 26 pass, `npm run format:check` pass.
+
+Status stays `approved` until the owner approves the design system and the landing mockup in the browser.

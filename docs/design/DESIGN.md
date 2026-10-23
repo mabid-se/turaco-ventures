@@ -1,0 +1,171 @@
+# Turaco Ventures design system
+
+Status: needs review (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
+Tokens: `docs/design/mockups/mockup.css`. After approval they are mirrored into `src/app/globals.css` (skill `design-system`, step 8).
+Live preview: `docs/design/mockups/index.html`. Proof screen: `docs/design/mockups/m1-01-landing.html`.
+
+## Direction: "Basecamp", in the style of our ads
+
+Customers arrive from our Facebook and Instagram ads, so the website continues their look:
+
+- Dark mountain photography with a navy scrim, white headlines and **amber** prices.
+- Bold serif headlines (Fraunces) and one italic accent word ("*Explore*").
+- The facts people decide on, shown upfront like a field card: days, departure city, best season, price, "Every Thursday".
+- A clear WhatsApp route on every screen.
+
+Light mode is warm "sand paper" (friendly, family). Dark mode is "night in the valley" (the ad creatives). Both themes change only token values; markup stays the same.
+
+## Tone of voice
+
+Friendly, trustworthy, family-oriented, adventurous. Short sentences, real facts, no hype.
+
+| Do | Don't |
+| --- | --- |
+| "Departures every Thursday from Islamabad" | "Unforgettable once-in-a-lifetime magic!" |
+| "We reply on WhatsApp or by phone" | "Our agents will revert shortly" |
+| "PKR 16,500 per person" | "Rs.16500/-" or "16.5k" |
+| "Price on request" when the API flag is off | Inventing a price |
+
+## Palette
+
+All values are `oklch()`. Hex is approximate, for reference only. Light primary is exactly the logo amber, light ring is exactly the logo ocean blue.
+
+| Name | Token | Light | Dark | Use |
+| --- | --- | --- | --- | --- |
+| Sand | `--background` | `oklch(0.975 0.012 85)` ≈ #faf6ee | `oklch(0.18 0.025 232)` ≈ #06131b | Page |
+| Ink | `--foreground` | `oklch(0.24 0.045 232)` ≈ #032331 | `oklch(0.955 0.018 90)` ≈ #f5f0e3 | Text |
+| Card | `--card`, `--popover` | `oklch(0.992 0.006 85)` | `oklch(0.22 0.03 232)` | Cards, menus, dialogs |
+| Sun amber | `--primary` | `oklch(0.795 0.152 70)` = #f9a93a | `oklch(0.81 0.15 72)` | The one primary action, price tags, accents |
+| On amber | `--primary-foreground` | ink | `oklch(0.2 0.035 232)` | Text on amber (never white) |
+| Dune | `--secondary` | `oklch(0.935 0.02 85)` | `oklch(0.28 0.035 232)` | Secondary buttons, soft badges |
+| Mist | `--muted`, `--muted-foreground` | `oklch(0.945 0.016 85)` / `oklch(0.48 0.03 232)` | `oklch(0.26 0.03 232)` / `oklch(0.75 0.025 232)` | Bands, helper text |
+| Glacier | `--accent` | `oklch(0.93 0.03 225)` | `oklch(0.3 0.045 232)` | Hover backgrounds |
+| Ocean | `--ring`, `--info` | `oklch(0.575 0.113 233)` = #1683b0 / `oklch(0.52 0.11 233)` | `oklch(0.7 0.11 230)` / `oklch(0.72 0.11 230)` | Focus ring, info badges |
+| Navy night | `--inverse`, `--inverse-foreground`, `--inverse-muted` | `oklch(0.26 0.05 232)` | `oklch(0.13 0.02 232)` | Photo scrims, "How it works" band, footer |
+| Lines | `--border` | `oklch(0.885 0.022 85)` | `oklch(0.32 0.03 232)` | Decorative dividers and card edges |
+| Field edge | `--input` | `oklch(0.62 0.03 232)` | `oklch(0.52 0.03 232)` | Input and outline-button borders (3:1) |
+| Pine | `--success` | `oklch(0.52 0.12 155)` | `oklch(0.72 0.14 155)` | Savings, won, paid |
+| Ember | `--warning` | `oklch(0.74 0.16 55)` | `oklch(0.78 0.15 60)` | Needs review, pending |
+| Chilli | `--destructive` | `oklch(0.55 0.2 27)` | `oklch(0.68 0.19 25)` | Errors, lost, delete |
+| WhatsApp | `--whatsapp` | `oklch(0.52 0.13 160)` | `oklch(0.6 0.13 160)` | WhatsApp buttons only |
+| Cream tile | `--logo-tile` | `oklch(0.965 0.045 95)` | same | Behind the full-colour logo on dark or photo surfaces |
+| Charts | `--chart-1..5` | amber, ocean, navy, pine, terracotta | brighter versions | Reports (M6) |
+| Sidebar | `--sidebar-*` | sand sidebar, navy active item | navy sidebar, amber active item | Admin shell (M2) |
+
+New tokens beyond shadcn: `success`, `warning`, `info`, `inverse`, `inverse-muted`, `whatsapp` (each with `-foreground`) and `logo-tile`. Add them to `@theme inline` in `globals.css` as `--color-<name>: var(--<name>)`.
+
+### Contrast checks (WCAG 2.1 AA, computed from the oklch values)
+
+| Pair | Light | Dark | Needs |
+| --- | --- | --- | --- |
+| foreground on background | 15.2 | 16.5 | 4.5 |
+| foreground on card | 16.0 | 15.1 | 4.5 |
+| muted-foreground on background / muted / card | 6.0 / 5.5 / 6.3 | 8.5 / 7.0 / 7.8 | 4.5 |
+| primary-foreground on primary | 8.4 | 9.8 | 4.5 |
+| secondary-foreground on secondary | 11.1 | 12.7 | 4.5 |
+| accent-foreground on accent | 11.1 | 11.9 | 4.5 |
+| destructive-foreground on destructive | 5.2 | 6.0 | 4.5 |
+| destructive on card (error text) | 5.3 | 5.5 | 4.5 |
+| success-foreground on success / success on card | 5.0 / 5.1 | 8.0 / 7.4 | 4.5 |
+| warning-foreground on warning | 6.8 | 9.0 | 4.5 |
+| info-foreground on info / info on card | 5.1 / 5.3 | 7.8 / 7.1 | 4.5 |
+| inverse-foreground on inverse | 13.7 | 17.6 | 4.5 |
+| inverse-muted on inverse | 7.8 | 9.1 | 4.5 |
+| primary on inverse (amber text on navy) | 7.9 | 10.9 | 4.5 |
+| whatsapp-foreground on whatsapp | 4.9 | 5.4 | 4.5 |
+| input on background / card | 3.4 / 3.5 | 3.4 / 3.2 | 3 |
+| ring on background / card | 4.0 / 4.2 | 7.2 / 6.6 | 3 |
+
+`--border` is decorative (card edges, dividers) and is not used as the only boundary of a control. White text on amber fails (about 2:1), so amber always carries ink text.
+
+## Logo
+
+- Files: `docs/design/mockups/assets/logo/`. They are used as supplied; this design system does not redraw the logo.
+- **Light surfaces:** the full-colour logo as is.
+- **Dark or photo surfaces:** the full-colour logo on the cream tile (`bg-logo-tile`, radius `lg`, 4–8 px padding). Tested on navy: the plain PNG loses its navy silhouettes and script, and a single-colour version turns the script into a blob.
+- **Header (small sizes):** the illustration is unreadable below about 80 px, so the header shows the logo on the cream tile plus the name "Turaco Ventures" set in Fraunces 600 and "Mountains are calling you" as an eyebrow.
+- **Owner action:** ask the designer for an SVG logo plus a dark-background variant (navy changed to cream, sun and wave kept). It can then replace the cream tile.
+- Allessa and Rotterland stay inside the logo artwork; they are not used as web fonts (readability and licence).
+
+## Typography
+
+Fonts are self-hosted `.woff2` (SIL Open Font Licence, licence files in `assets/fonts/`). The app loads the same families with `next/font/google` (Fraunces with axes `SOFT`, `WONK`, `opsz`; Barlow 400, 500, 600, 700).
+
+- **Fraunces** (`--font-display`, Tailwind `font-heading`): headings, the italic accent word and big display prices. Always weight 600–700 (650 for headings), axes `SOFT 50`, `WONK 0` (set on `html`). Never for body text, forms or tables. In admin, page titles only.
+- **Barlow** (`--font-body`, Tailwind `font-sans`): everything else, including buttons, labels, badges, table numbers (`tabular-nums`) and uppercase eyebrows.
+
+| Role | Token / class | Size | Weight | Line height |
+| --- | --- | --- | --- | --- |
+| Display (hero) | `text-display` | clamp 44–80 px | Fraunces 700 | 1.02 |
+| H1 | `text-h1` | clamp 36–56 px | Fraunces 650–700 | 1.08 |
+| H2 (section) | `text-h2` | clamp 30–44 px | Fraunces 650 | 1.1 |
+| H3 (card title) | `text-h3` | 20 px | Fraunces 650 | 1.25 |
+| Accent word | `font-heading italic text-primary` | 30–36 px | Fraunces italic 500 | 1.1 |
+| Body | `text-base` | 16 px | Barlow 400 | 1.6 |
+| Lead | `text-lg` | 18 px | Barlow 400 | 1.6 |
+| Small / meta | `text-sm` | 14 px | Barlow 400–600 | 1.5 |
+| Eyebrow | `text-xs font-semibold uppercase tracking-[0.14em]` | 12 px | Barlow 600 | 1.2 |
+
+## Spacing and layout
+
+- Tailwind's 4 px scale for everything inside components.
+- `--space-gutter`: 16 px phone, 24 px from 640 px, 32 px from 1024 px (`ui-container`).
+- `--container-max`: 72rem (1152 px) content width.
+- `--space-section`: clamp 64–112 px vertical rhythm between sections (`ui-section`).
+- `--header-height`: 72 px; anchors scroll below the fixed header.
+- Breakpoints: Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Designed and checked at 375, 768 and 1280.
+- Grids: categories 2 columns on phones, 3 on desktop; trips 1 / 2 / 4; destinations a bento with one large tile.
+
+## Radius
+
+`--radius: 0.625rem` (10 px), with the shadcn scale (`rounded-md` 8 px for inputs, `rounded-xl` 14 px for cards, `rounded-2xl` 18 px for photo tiles). Buttons, badges and tabs are pills (`--radius-pill`), like the "Book Now" and "Departure every Thursday" pills in the ads.
+
+## Shadows
+
+Navy-tinted in light, black in dark: `--shadow-sm` (cards at rest), `--shadow-md` (photos, raised cards), `--shadow-lg` (hero card, mobile menu, floating WhatsApp button). No coloured glows.
+
+## Imagery
+
+- Real trip photos first; group photos are the strongest trust signal.
+- Text on photos always sits on a navy scrim (`from-inverse` gradient); never bare white text on a bright photo.
+- Placeholders live in `assets/images/web/` with stable names (`hero-hunza.jpg`, `dest-*.jpg`, `trip-*.jpg`, `group-*.jpg`). Final photos replace them file for file. Confirm the rights for any photo the company did not take.
+
+## Icons
+
+Lucide (shadcn's default set, `lucide-react` in the app), 2 px stroke, 16–24 px. Brand glyphs: WhatsApp (Simple Icons), Facebook and Instagram. No emoji as icons.
+
+## Motion
+
+Only functional motion: 150 ms colour transitions, a gentle photo zoom on hover, skeleton pulse. Everything is disabled under `prefers-reduced-motion`.
+
+## Components (mockup class → shadcn/ui)
+
+State is always expressed with `aria-*` or `data-*` attributes, never class swapping.
+
+| Mockup | shadcn/ui | Variants and states |
+| --- | --- | --- |
+| `ui-button` | Button | `data-variant`: default, secondary, outline, ghost, link, plus new `inverse`, `outline-inverse`, `whatsapp`. `data-size`: sm, default (44 px), lg, icon. Pill radius. |
+| `ui-input`, `ui-label` | Input, Label (FormField wrapper) | `aria-invalid="true"` turns the border and ring destructive; error text below with an icon. |
+| `ui-card` | Card | Trip card, destination tile, category tile, stat card |
+| `ui-badge` | Badge | default, secondary, outline, success, warning, info, destructive, inverse (StatusBadge maps statuses to these) |
+| `ui-table` | Table (DataTable) | `data-align="end"` for money and counts, tabular figures; becomes a card list on phones in admin |
+| `ui-tabs-list`, `ui-tabs-trigger` | Tabs / ToggleGroup | `aria-selected` (tabs) or `aria-pressed` (segmented control) |
+| `ui-skeleton` | Skeleton | Loading states |
+| `ui-alert` | Alert | `data-variant="destructive"` for errors |
+| Empty state block | EmptyState (shared) | Icon, title, one sentence, one action |
+| Mobile menu | Sheet | `data-state="open|closed"`, Escape closes |
+| `ui-container`, `ui-section` | Layout primitives in `components/shared` | Gutter and section rhythm |
+| Header, footer, floating WhatsApp | Public layout (M0-04) | Header turns solid on scroll (`data-scrolled`) |
+| Theme toggle | next-themes + Button | `aria-pressed`; mockups use `data-theme`, the app uses the `.dark` class |
+| Price tag | MoneyText | Always `formatPKR()`; "Price on request" when the API flag is off |
+
+## Do and don't
+
+- **Do** use one amber primary action per screen ("Request a quote"); the other actions are outline, ghost or WhatsApp.
+- **Do** keep amber text off light backgrounds (it fails contrast). Amber text is fine on navy.
+- **Do** right-align PKR in tables and write dates like "October 29th, 2026".
+- **Do** put text on photos only over the navy scrim.
+- **Don't** hard-code colours in screens; use tokens.
+- **Don't** use Fraunces below 18 px or for paragraphs.
+- **Don't** put the plain logo on navy or photos; use the cream tile.
+- **Don't** add gradients beyond photo scrims, or decorative animation.
