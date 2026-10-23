@@ -68,6 +68,11 @@ Given `docs/design/mockups/index.html` and `README.md`,
 When they are opened,
 Then they link the design system and the landing screen, with status "needs review".
 
+AC-11 (Large displays, added October 24th, 2026 at the owner's request)
+Given a viewport wider than FHD (2K at 2560 px, ultrawide QHD at 3440 px),
+When the landing mockup is viewed,
+Then the page scales up proportionally (root size 125% from 2200 px, 137.5% with an 80rem container from 3000 px), layout at 1920 px and below is unchanged, and the hero photo stays sharp (a larger source through `srcset`).
+
 ## Affected modules
 
 `docs/design/DESIGN.md`, `docs/design/mockups/mockup.css`, `docs/design/mockups/m1-01-landing.html`, `docs/design/mockups/index.html`, `docs/design/mockups/README.md`, `docs/design/mockups/assets/` (new: `images/web/` resized photo copies, `fonts/` OFL font files and licence; existing originals untouched), `docs/PROGRESS.md`.
@@ -124,6 +129,7 @@ The Playwright MCP was not approved for this project during the session, so chec
 | AC-8 | Header comment; 0 `style` attributes, 0 `<style>` blocks, 0 hex colours in screen files; script flips only `aria-*` and `data-*` | Pass |
 | AC-9 | Trip states: loaded, loading, empty, error, and "Try again" back to loaded | Pass |
 | AC-10 | `index.html` and `README.md` list the design system and landing as "needs review" | Pass |
+| AC-11 | Root size 16 / 20 / 22 px and container 1216 / 1520 / 1848 px (with gutters) at 1920 / 2560 / 3440 px; no sideways scroll; hero loads `hero-hunza-2830.jpg` above FHD; 375 px unchanged | Pass |
 
 Console: no errors (apart from Edge's tracking-prevention notice for the Tailwind CDN, which is browser-specific). Repo checks: `npm run lint` pass, `npm run typecheck` pass, `npm test` 26 of 26 pass, `npm run format:check` pass.
 

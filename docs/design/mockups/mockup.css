@@ -134,6 +134,28 @@
   }
 }
 
+/*
+  Large displays: scale the whole rem-based layout instead of stretching it.
+  FHD (1920 px) and below stay at 16 px. Media queries use the browser default,
+  so Tailwind breakpoints do not move.
+  2K (2560 px):          20 px root, content about 1440 px wide.
+  Ultrawide (3440 px):   22 px root, 80rem container, content about 1760 px wide.
+*/
+:root {
+  --root-size: 100%;
+}
+@media (min-width: 2200px) {
+  :root {
+    --root-size: 125%;
+  }
+}
+@media (min-width: 3000px) {
+  :root {
+    --root-size: 137.5%;
+    --container-max: 80rem;
+  }
+}
+
 /* ---------- Tokens: dark ("night in the valley", like the ad creatives) ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
@@ -195,6 +217,7 @@
     border-color: var(--border);
   }
   html {
+    font-size: var(--root-size);
     font-family: var(--font-body);
     /* Fraunces axes: soft curves, no "wonky" letters. Barlow ignores these axes. */
     font-variation-settings:
