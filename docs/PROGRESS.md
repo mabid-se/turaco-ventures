@@ -11,7 +11,7 @@
 
 ## Next
 
-- M0-11 remaining batch 1 mockups (spec approved October 24th, 2026; five rounds in API order). Round 1 (destinations list `m1-02` and detail `m1-03`) approved October 25th, 2026 (layout only). Round 2 (trips list `m1-04` and detail `m1-05`) approved October 25th, 2026 with open decisions (filter design A, B or C on all list pages; itinerary A, B or C; photo viewer: slides, on both detail pages). Round 3 (hotels `m1-06` and transport `m1-07`) is in progress; then round 4 (request quote and thank you), 5 (contact and about).
+- M0-11 remaining batch 1 mockups (spec approved October 24th, 2026; five rounds in API order). Round 1 (destinations list `m1-02` and detail `m1-03`) approved October 25th, 2026 (layout only). Round 2 (trips list `m1-04` and detail `m1-05`) approved October 25th, 2026 with open decisions (filter design A, B or C on all list pages; itinerary A, B or C; photo viewer: slides, on both detail pages). Round 3 (hotels `m1-06` and transport `m1-07`) is built and waits for owner review; then round 4 (request quote and thank you), 5 (contact and about).
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file), the office address, and optionally a vector or redesigned logo (light and dark) to replace `Logo.png` and `logo-on-dark.png`.
 - M0-03 API client and query provider waits for API M0-05 and M0-06.
 

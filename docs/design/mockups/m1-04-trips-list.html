@@ -229,10 +229,10 @@
               href="m1-04-trips-list.html" aria-current="page">Trips</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">Hotels</a></li>
+              href="m1-06-hotels.html">Hotels</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">Transport</a></li>
+              href="m1-07-transport.html">Transport</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
               href="index.html#planned">About</a></li>
@@ -275,10 +275,10 @@
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=page]:bg-accent"
               href="m1-04-trips-list.html" aria-current="page">Trips</a>
           </li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">Hotels</a>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="index.html#planned">Transport</a></li>
+              href="m1-07-transport.html">Transport</a></li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">About</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -304,11 +304,14 @@
       <div
         class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
       </div>
-      <div class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
+      <div
+        class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
         <nav aria-label="Breadcrumb">
           <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
-            <li aria-hidden="true"><svg class="size-4"><use href="#i-chevron-right" /></svg></li>
+            <li aria-hidden="true"><svg class="size-4">
+                <use href="#i-chevron-right" />
+              </svg></li>
             <li><a class="inline-flex min-h-11 items-center" aria-current="page" href="m1-04-trips-list.html">Trips</a>
             </li>
           </ol>
@@ -321,7 +324,8 @@
     </section>
 
     <!-- Filters (shadcn ToggleGroup and Tabs as a segmented control); a collapsible panel on phones (option A) -->
-    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block" aria-label="Filter trips">
+    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block"
+      aria-label="Filter trips">
       <form id="trip-filter" data-filter="#trip-results" data-active="false"
         class="group/filters ui-card p-4 shadow-lg sm:p-5">
         <div class="flex items-center justify-between gap-3 lg:hidden">
@@ -329,7 +333,8 @@
           <button type="button" class="ui-button group" data-variant="outline" data-disclosure
             aria-controls="trip-filter-panel" aria-expanded="false"><svg aria-hidden="true">
               <use href="#i-sliders" />
-            </svg>Filters<span class="hidden size-2 rounded-full bg-primary group-data-[active=true]/filters:block"><span
+            </svg>Filters<span
+              class="hidden size-2 rounded-full bg-primary group-data-[active=true]/filters:block"><span
                 class="sr-only">(active)</span></span><svg class="transition-transform group-aria-expanded:rotate-180"
               aria-hidden="true">
               <use href="#i-chevron-down" />
@@ -341,32 +346,45 @@
             <p id="category-label" class="ui-label">Who is travelling</p>
             <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" data-filter-value="" aria-pressed="true"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">All <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">8</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">All
+                <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">8</span></button>
               <button type="button" data-filter-value="students" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Students <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">3</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Students
+                <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">3</span></button>
               <button type="button" data-filter-value="families" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Families <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">5</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Families
+                <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">5</span></button>
               <button type="button" data-filter-value="honeymoon" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Honeymoon <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Honeymoon
+                <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
               <button type="button" data-filter-value="friends" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Friends and solo <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">7</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Friends
+                and solo <span
+                  class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">7</span></button>
               <button type="button" data-filter-value="corporate" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Corporate teams <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">2</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Corporate
+                teams <span
+                  class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">2</span></button>
               <button type="button" data-filter-value="abroad" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Visitors from abroad <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">5</span></button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Visitors
+                from abroad <span
+                  class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">5</span></button>
               <button type="button" data-filter-value="custom" aria-pressed="false"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Custom trip</button>
+                class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Custom
+                trip</button>
             </div>
           </div>
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div role="group" aria-labelledby="type-label" class="w-full sm:w-auto">
               <p id="type-label" class="ui-label">Dates</p>
               <div class="ui-tabs-list mt-3 flex w-full sm:inline-flex sm:w-auto" data-filter-group="type">
-                <button type="button" class="ui-tabs-trigger min-h-11 flex-1 whitespace-nowrap sm:flex-none" data-filter-value="" aria-pressed="true">All</button>
-                <button type="button" class="ui-tabs-trigger min-h-11 flex-1 whitespace-nowrap sm:flex-none" data-filter-value="scheduled" aria-pressed="false">Fixed
+                <button type="button" class="ui-tabs-trigger min-h-11 flex-1 whitespace-nowrap sm:flex-none"
+                  data-filter-value="" aria-pressed="true">All</button>
+                <button type="button" class="ui-tabs-trigger min-h-11 flex-1 whitespace-nowrap sm:flex-none"
+                  data-filter-value="scheduled" aria-pressed="false">Fixed
                   dates</button>
-                <button type="button" class="ui-tabs-trigger min-h-11 flex-1 whitespace-nowrap sm:flex-none" data-filter-value="flexible"
-                  aria-pressed="false">Flexible dates</button>
+                <button type="button" class="ui-tabs-trigger min-h-11 flex-1 whitespace-nowrap sm:flex-none"
+                  data-filter-value="flexible" aria-pressed="false">Flexible dates</button>
               </div>
             </div>
             <button type="reset" class="ui-button hidden group-data-[active=true]/filters:inline-flex"
@@ -383,10 +401,13 @@
       <div class="flex flex-wrap items-center gap-3">
         <span class="ui-badge" data-variant="outline">Mockup only</span>
         <div class="ui-tabs-list" role="group" aria-label="Filter design option">
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A: Card</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select" aria-pressed="false">B:
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A:
+            Card</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select"
+            aria-pressed="false">B:
             Dropdowns</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C: Tabs</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C:
+            Tabs</button>
         </div>
       </div>
     </div>
@@ -398,36 +419,37 @@
         <div class="relative sm:w-64">
           <label for="trip-category-b" class="sr-only">Who is travelling</label>
           <select id="trip-category-b" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
-              <option value="">All travellers</option>
-              <option value="students">Students (3)</option>
-              <option value="families">Families (5)</option>
-              <option value="honeymoon">Honeymoon (1)</option>
-              <option value="friends">Friends and solo (7)</option>
-              <option value="corporate">Corporate teams (2)</option>
-              <option value="abroad">Visitors from abroad (5)</option>
-              <option value="custom">Custom trip</option>
+            <option value="">All travellers</option>
+            <option value="students">Students (3)</option>
+            <option value="families">Families (5)</option>
+            <option value="honeymoon">Honeymoon (1)</option>
+            <option value="friends">Friends and solo (7)</option>
+            <option value="corporate">Corporate teams (2)</option>
+            <option value="abroad">Visitors from abroad (5)</option>
+            <option value="custom">Custom trip</option>
           </select>
           <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true">
-              <use href="#i-chevron-down" />
-            </svg>
+            aria-hidden="true">
+            <use href="#i-chevron-down" />
+          </svg>
         </div>
         <div class="relative sm:w-48">
           <label for="trip-dates-b" class="sr-only">Dates</label>
           <select id="trip-dates-b" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
-              <option value="">Any dates</option>
-              <option value="scheduled">Fixed dates</option>
-              <option value="flexible">Flexible dates</option>
+            <option value="">Any dates</option>
+            <option value="scheduled">Fixed dates</option>
+            <option value="flexible">Flexible dates</option>
           </select>
           <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true">
-              <use href="#i-chevron-down" />
-            </svg>
+            aria-hidden="true">
+            <use href="#i-chevron-down" />
+          </svg>
         </div>
-        <button type="reset" class="ui-button col-span-2 hidden justify-self-start group-data-[active=true]/filters:inline-flex" data-variant="ghost"><svg
-              aria-hidden="true">
-              <use href="#i-x" />
-            </svg>Clear</button>
+        <button type="reset"
+          class="ui-button col-span-2 hidden justify-self-start group-data-[active=true]/filters:inline-flex"
+          data-variant="ghost"><svg aria-hidden="true">
+            <use href="#i-x" />
+          </svg>Clear</button>
       </form>
     </section>
 
@@ -435,7 +457,8 @@
     <section class="ui-container hidden pt-6 group-data-[state=tabs]/fopt:block" aria-label="Filter trips">
       <form id="trip-filter-c" data-filter="#trip-results" data-active="false"
         class="flex flex-col-reverse gap-3 border-b lg:flex-row lg:items-end lg:justify-between">
-        <div role="group" aria-label="Who is travelling" data-filter-group="category" class="-mb-px flex overflow-x-auto [scrollbar-width:none]">
+        <div role="group" aria-label="Who is travelling" data-filter-group="category"
+          class="-mb-px flex overflow-x-auto [scrollbar-width:none]">
           <button type="button" data-filter-value="" aria-pressed="true"
             class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">All</button>
           <button type="button" data-filter-value="students" aria-pressed="false"
@@ -445,25 +468,29 @@
           <button type="button" data-filter-value="honeymoon" aria-pressed="false"
             class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Honeymoon</button>
           <button type="button" data-filter-value="friends" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Friends and solo</button>
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Friends
+            and solo</button>
           <button type="button" data-filter-value="corporate" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Corporate teams</button>
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Corporate
+            teams</button>
           <button type="button" data-filter-value="abroad" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Visitors from abroad</button>
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Visitors
+            from abroad</button>
           <button type="button" data-filter-value="custom" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Custom trip</button>
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Custom
+            trip</button>
         </div>
         <div class="relative sm:w-48 lg:mb-3">
           <label for="trip-dates-c" class="sr-only">Dates</label>
           <select id="trip-dates-c" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
-              <option value="">Any dates</option>
-              <option value="scheduled">Fixed dates</option>
-              <option value="flexible">Flexible dates</option>
+            <option value="">Any dates</option>
+            <option value="scheduled">Fixed dates</option>
+            <option value="flexible">Flexible dates</option>
           </select>
           <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true">
-              <use href="#i-chevron-down" />
-            </svg>
+            aria-hidden="true">
+            <use href="#i-chevron-down" />
+          </svg>
         </div>
       </form>
     </section>
@@ -490,309 +517,361 @@
           <!-- Loaded: data-results flips to "none" when the filters match nothing -->
           <div id="trip-results" data-results="some" class="group/results hidden group-data-[state=ready]/states:block">
             <ul class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
-            <li data-tags="friends families abroad scheduled" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+              <li data-tags="friends families abroad scheduled" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Every Thursday</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kaghan Valley,
+                      KPK</p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html"
+                        class="after:absolute after:inset-0">Naran, Kaghan &amp; Babusar Top</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                      <li class="ui-badge" data-variant="secondary">Families</li>
+                      <li class="ui-badge" data-variant="secondary">Visitors from abroad</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">3</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">May–Sep</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-29">October
+                        29th, 2026</time></p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="friends families abroad scheduled" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/trip-neelum.jpg" alt="Wooden mountain huts in Neelum Valley"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Every Thursday</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Azad Kashmir</p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html"
+                        class="after:absolute after:inset-0">Neelum Valley: Keran, Sharda &amp; Arang Kel</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                      <li class="ui-badge" data-variant="secondary">Families</li>
+                      <li class="ui-badge" data-variant="secondary">Visitors from abroad</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">3</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">Apr–Oct</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto flex flex-wrap items-center gap-x-2 pt-4 text-sm text-muted-foreground"><span
+                        class="ui-badge" data-variant="success">Save PKR 500</span><span>was <s class="tabular-nums">PKR
+                          17,000</s></span></p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="students families friends scheduled" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Every Friday</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 12,500</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Swat Valley, KPK
+                    </p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Swat,
+                        Kalam &amp; Malam Jabba</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Students</li>
+                      <li class="ui-badge" data-variant="secondary">Families</li>
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">3</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">Apr–Oct</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-30">October
+                        30th, 2026</time></p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="students families friends scheduled" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/trip-galyat.jpg" alt="Pine forest trail in Dunga Gali, Galyat"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-clock" />
+                      </svg>Every Sunday</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 4,000</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Galyat, KPK</p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html"
+                        class="after:absolute after:inset-0">Ayubia Pipeline &amp; Mushkpuri Top</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Students</li>
+                      <li class="ui-badge" data-variant="secondary">Families</li>
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">1</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">All year</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-11-01">November
+                        1st, 2026</time></p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="families honeymoon abroad flexible" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Flexible dates</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 42,000</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan
+                    </p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Hunza
+                        &amp; Attabad Lake</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Families</li>
+                      <li class="ui-badge" data-variant="secondary">Honeymoon</li>
+                      <li class="ui-badge" data-variant="secondary">Visitors from abroad</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">5</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">Apr–Oct</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Private or group, your dates</p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="friends abroad flexible" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/slide-fairy-meadows.jpg"
+                      alt="Nanga Parbat reflected in a pond at Fairy Meadows"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Flexible dates</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 38,000</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan
+                    </p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html"
+                        class="after:absolute after:inset-0">Naran, Babusar &amp; Fairy Meadows</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                      <li class="ui-badge" data-variant="secondary">Visitors from abroad</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">5</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">Jun–Sep</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Groups of 6 or more</p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="students friends corporate flexible" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/dest-kumrat.jpg" alt="Clear river and pine forest in Kumrat Valley"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Flexible dates</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                        class="font-heading text-xl font-bold tabular-nums">PKR 24,000</span> <span
+                        class="text-xs font-semibold uppercase">/ person</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kumrat Valley,
+                      KPK</p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html"
+                        class="after:absolute after:inset-0">Kumrat Valley camping</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Students</li>
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                      <li class="ui-badge" data-variant="secondary">Corporate teams</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">4</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">Jun–Sep</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Groups of 8 or more</p>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="friends corporate abroad flexible" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[16/10] overflow-hidden">
+                    <img src="assets/images/web/trip-skardu.jpg" alt="Shigar Fort under a dramatic sky near Skardu"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg>Flexible dates</span>
+                    <p class="absolute bottom-0 left-0 rounded-tr-xl bg-inverse px-3 py-2 text-inverse-foreground"><span
+                        class="font-heading text-xl font-bold">Price on request</span></p>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan
+                    </p>
+                    <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html"
+                        class="after:absolute after:inset-0">Skardu, Shigar &amp; Deosai Plains</a></h3>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits">
+                      <li class="ui-badge" data-variant="secondary">Friends and solo</li>
+                      <li class="ui-badge" data-variant="secondary">Corporate teams</li>
+                      <li class="ui-badge" data-variant="secondary">Visitors from abroad</li>
+                    </ul>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Days</dt>
+                        <dd class="font-semibold">6</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">From</dt>
+                        <dd class="font-semibold">Islamabad</dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs text-muted-foreground">Best</dt>
+                        <dd class="font-semibold">Jun–Sep</dd>
+                      </div>
+                    </dl>
+                    <p class="mt-auto pt-4 text-sm text-muted-foreground">Custom groups of 10 or more</p>
+                  </div>
+                </article>
+              </li>
+              <!-- Custom trip tile: suits every traveller, never a fixed departure -->
+              <li data-tags="students families honeymoon friends corporate abroad custom flexible"
+                class="data-[match=false]:hidden">
+                <a href="index.html#planned"
+                  class="group relative flex h-full min-h-[24rem] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground shadow-sm">
+                  <img src="assets/images/web/aud-custom.jpg" alt=""
+                    class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Every Thursday</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kaghan Valley, KPK</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran, Kaghan &amp; Babusar Top</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Friends and solo</li><li class="ui-badge" data-variant="secondary">Families</li><li class="ui-badge" data-variant="secondary">Visitors from abroad</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">3</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">May–Sep</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-29">October 29th, 2026</time></p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="friends families abroad scheduled" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/trip-neelum.jpg" alt="Wooden mountain huts in Neelum Valley"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Every Thursday</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Azad Kashmir</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Neelum Valley: Keran, Sharda &amp; Arang Kel</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Friends and solo</li><li class="ui-badge" data-variant="secondary">Families</li><li class="ui-badge" data-variant="secondary">Visitors from abroad</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">3</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">Apr–Oct</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto flex flex-wrap items-center gap-x-2 pt-4 text-sm text-muted-foreground"><span class="ui-badge" data-variant="success">Save PKR 500</span><span>was <s class="tabular-nums">PKR 17,000</s></span></p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="students families friends scheduled" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Every Friday</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 12,500</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Swat Valley, KPK</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Swat, Kalam &amp; Malam Jabba</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Students</li><li class="ui-badge" data-variant="secondary">Families</li><li class="ui-badge" data-variant="secondary">Friends and solo</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">3</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">Apr–Oct</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-30">October 30th, 2026</time></p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="students families friends scheduled" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/trip-galyat.jpg" alt="Pine forest trail in Dunga Gali, Galyat"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-clock" />
-                    </svg>Every Sunday</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 4,000</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Galyat, KPK</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Ayubia Pipeline &amp; Mushkpuri Top</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Students</li><li class="ui-badge" data-variant="secondary">Families</li><li class="ui-badge" data-variant="secondary">Friends and solo</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">1</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">All year</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-11-01">November 1st, 2026</time></p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="families honeymoon abroad flexible" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Flexible dates</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 42,000</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Hunza &amp; Attabad Lake</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Families</li><li class="ui-badge" data-variant="secondary">Honeymoon</li><li class="ui-badge" data-variant="secondary">Visitors from abroad</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">5</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">Apr–Oct</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Private or group, your dates</p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="friends abroad flexible" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/slide-fairy-meadows.jpg" alt="Nanga Parbat reflected in a pond at Fairy Meadows"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Flexible dates</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 38,000</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran, Babusar &amp; Fairy Meadows</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Friends and solo</li><li class="ui-badge" data-variant="secondary">Visitors from abroad</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">5</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">Jun–Sep</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Groups of 6 or more</p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="students friends corporate flexible" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/dest-kumrat.jpg" alt="Clear river and pine forest in Kumrat Valley"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Flexible dates</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
-                      class="font-heading text-xl font-bold tabular-nums">PKR 24,000</span> <span
-                      class="text-xs font-semibold uppercase">/ person</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kumrat Valley, KPK</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Kumrat Valley camping</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Students</li><li class="ui-badge" data-variant="secondary">Friends and solo</li><li class="ui-badge" data-variant="secondary">Corporate teams</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">4</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">Jun–Sep</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Groups of 8 or more</p>
-                </div>
-              </article>
-            </li>
-            <li data-tags="friends corporate abroad flexible" class="data-[match=false]:hidden">
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  <img src="assets/images/web/trip-skardu.jpg" alt="Shigar Fort under a dramatic sky near Skardu"
-                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                    loading="lazy" />
-                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
-                      <use href="#i-calendar" />
-                    </svg>Flexible dates</span>
-                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-inverse px-3 py-2 text-inverse-foreground"><span
-                      class="font-heading text-xl font-bold">Price on request</span></p>
-                </div>
-                <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan</p>
-                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Skardu, Shigar &amp; Deosai Plains</a></h3>
-                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Suits"><li class="ui-badge" data-variant="secondary">Friends and solo</li><li class="ui-badge" data-variant="secondary">Corporate teams</li><li class="ui-badge" data-variant="secondary">Visitors from abroad</li></ul>
-                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Days</dt>
-                      <dd class="font-semibold">6</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">From</dt>
-                      <dd class="font-semibold">Islamabad</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-muted-foreground">Best</dt>
-                      <dd class="font-semibold">Jun–Sep</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Custom groups of 10 or more</p>
-                </div>
-              </article>
-            </li>
-            <!-- Custom trip tile: suits every traveller, never a fixed departure -->
-            <li data-tags="students families honeymoon friends corporate abroad custom flexible"
-              class="data-[match=false]:hidden">
-              <a href="index.html#planned"
-                class="group relative flex h-full min-h-[24rem] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground shadow-sm">
-                <img src="assets/images/web/aud-custom.jpg" alt=""
-                  class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy" />
-                <span class="absolute inset-0 bg-linear-to-t from-inverse/95 via-inverse/55 to-inverse/10"></span>
-                <span
-                  class="absolute left-4 top-4 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground"><svg
-                    class="size-5" aria-hidden="true">
-                    <use href="#i-route" />
-                  </svg></span>
-                <span class="relative grid gap-4 p-5 sm:p-6"><span><span
-                      class="block font-heading text-h3 font-bold">Custom trip</span><span
-                      class="mt-2 block text-sm text-inverse-foreground/85">Not seeing your plan? Your dates, your budget,
-                      your route. Tell us where you want to go and we plan the rest.</span></span><span
-                    class="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Plan
-                    my trip<svg class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
-                      <use href="#i-arrow-right" />
-                    </svg></span></span>
-              </a>
-            </li>
+                  <span class="absolute inset-0 bg-linear-to-t from-inverse/95 via-inverse/55 to-inverse/10"></span>
+                  <span
+                    class="absolute left-4 top-4 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground"><svg
+                      class="size-5" aria-hidden="true">
+                      <use href="#i-route" />
+                    </svg></span>
+                  <span class="relative grid gap-4 p-5 sm:p-6"><span><span
+                        class="block font-heading text-h3 font-bold">Custom trip</span><span
+                        class="mt-2 block text-sm text-inverse-foreground/85">Not seeing your plan? Your dates, your
+                        budget,
+                        your route. Tell us where you want to go and we plan the rest.</span></span><span
+                      class="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Plan
+                      my trip<svg class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                        <use href="#i-arrow-right" />
+                      </svg></span></span>
+                </a>
+              </li>
             </ul>
 
             <!-- No match for the current filters (EmptyState) -->
@@ -803,7 +882,8 @@
                   <use href="#i-search-x" />
                 </svg></span>
               <h3 class="mt-5 text-h3">No trips match these filters</h3>
-              <p class="mt-2 max-w-md text-muted-foreground">Try flexible dates or another kind of trip. We can also plan a
+              <p class="mt-2 max-w-md text-muted-foreground">Try flexible dates or another kind of trip. We can also
+                plan a
                 private trip on the dates you want.</p>
               <div class="mt-6 flex flex-wrap justify-center gap-3">
                 <button type="button" data-filter-reset class="ui-button" data-variant="outline">Clear filters</button>
@@ -846,8 +926,7 @@
           </div>
 
           <!-- Empty: nothing published yet -->
-          <div
-            class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex">
+          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex">
             <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                 class="size-7" aria-hidden="true">
                 <use href="#i-compass" />
@@ -897,8 +976,8 @@
             <li><a class="inline-flex min-h-11 items-center hover:underline"
                 href="m1-02-destinations-list.html">Destinations</a></li>
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Hotels</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Transport</a>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
             </li>
           </ul>
         </nav>

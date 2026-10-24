@@ -1,0 +1,832 @@
+<!--
+  Screen:    Transport (vehicles)
+  Route:     /transport
+  Milestone: M1 (public website and lead capture), spec M0-11 round 3
+  Audience:  visitor (public, indexed)
+  API:       GET /public/vehicles (price only when is_price_public)
+  Options:   filter design is still open (switch on the page): A card with chips, B dropdown, C underline tabs.
+             It is the same choice as on the destinations and trips lists.
+  States:    the results have a "Preview state" control (loaded, loading, empty, error); the filter shows a
+             "no match" state; a vehicle without photos shows the "Photos coming soon" placeholder.
+  Notes:     there is no vehicle detail page in M1. "Get a quote" will link to
+             m1-08-request-quote.html?vehicle=<slug> once round 4 exists. Vehicle list, seats, rates and facts are
+             sample data; photos are placeholders (assets/images/web/CREDITS.md). Links to screens not mocked up
+             yet go to index.html#planned.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vehicles with drivers: cars, 4x4, Hiace, Coaster and bus | Turaco Ventures</title>
+  <meta name="description"
+    content="Hire a car, 4x4, Hiace, Coaster or bus with a driver who knows the mountain roads. Day rates in PKR; get a quote on WhatsApp." />
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-screen">
+  <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12h16" />
+        <path d="M4 6h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <path d="M17.5 6.5h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol id="i-search-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m13.5 8.5-5 5" />
+        <path d="m8.5 8.5 5 5" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3" />
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+        <circle cx="18" cy="5" r="3" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M8 6v6" />
+        <path d="M15 6v6" />
+        <path d="M2 12h19.6" />
+        <path
+          d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+        <circle cx="7" cy="18" r="2" />
+        <path d="M9 18h5" />
+        <circle cx="16" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 4v16" />
+        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+        <path d="M2 17h20" />
+        <path d="M6 8v9" />
+      </symbol>
+      <symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+      </symbol>
+      <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+        <circle cx="7" cy="17" r="2" />
+        <path d="M9 17h6" />
+        <circle cx="17" cy="17" r="2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <a href="#main"
+    class="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip
+    to content</a>
+
+  <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
+  <header data-scroll-header data-scrolled="false"
+    class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
+    <div class="ui-container flex h-(--header-height) items-center gap-3">
+      <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
+        aria-label="Turaco Ventures, home">
+        <img src="assets/logo/Logo.png" alt=""
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+        <img src="assets/logo/logo-on-dark.png" alt=""
+          class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
+        <span class="flex flex-col leading-none">
+          <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
+          <span
+            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+            are calling you</span>
+        </span>
+      </a>
+
+      <nav aria-label="Main" class="ml-auto hidden lg:block">
+        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-02-destinations-list.html">Destinations</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-04-trips-list.html">Trips</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-06-hotels.html">Hotels</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+              href="m1-07-transport.html" aria-current="page">Transport</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="index.html#planned">About</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-01-landing.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-1 lg:ml-2">
+        <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle
+          aria-pressed="false" aria-label="Dark mode">
+          <svg class="dark:hidden" aria-hidden="true">
+            <use href="#i-moon" />
+          </svg>
+          <svg class="hidden dark:block" aria-hidden="true">
+            <use href="#i-sun" />
+          </svg>
+        </button>
+        <a class="ui-button hidden sm:inline-flex" href="index.html#planned">Request a quote</a>
+        <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
+          aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
+          <svg class="group-aria-expanded:hidden" aria-hidden="true">
+            <use href="#i-menu" />
+          </svg>
+          <svg class="hidden group-aria-expanded:block" aria-hidden="true">
+            <use href="#i-x" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu (Sheet) -->
+    <div id="mobile-menu" data-state="closed"
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      <nav aria-label="Mobile" class="ui-container py-4">
+        <ul class="grid gap-1 text-lg font-semibold">
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-02-destinations-list.html">Destinations</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-04-trips-list.html">Trips</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=page]:bg-accent"
+              href="m1-07-transport.html" aria-current="page">Transport</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">About</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-01-landing.html#contact">Contact</a></li>
+        </ul>
+        <div class="mt-4 grid gap-2 border-t pt-4">
+          <a class="ui-button w-full" data-size="lg" href="index.html#planned">Request a quote</a>
+          <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
+            <svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>WhatsApp +92 305 3554532
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" data-state="card" class="group/fopt">
+    <!-- Page header on a photo band -->
+    <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
+      <img src="assets/images/web/dest-naran-jalkhad.jpg" sizes="100vw"
+        alt="A jeep on the winding road below a snowy peak at Jalkhad"
+        class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" />
+      <div
+        class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
+      </div>
+      <div
+        class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
+            <li aria-hidden="true"><svg class="size-4">
+                <use href="#i-chevron-right" />
+              </svg></li>
+            <li><a class="inline-flex min-h-11 items-center" aria-current="page"
+                href="m1-07-transport.html">Transport</a></li>
+          </ol>
+        </nav>
+        <p class="mt-2 font-heading text-3xl font-medium italic text-primary sm:text-4xl">On the road</p>
+        <h1 id="page-title" class="mt-1 max-w-3xl text-h1 font-bold">Vehicles with drivers</h1>
+        <p class="mt-4 max-w-2xl text-lg text-inverse-foreground/90">Cars, 4x4s, Hiace vans, Coasters and buses, each
+          with a driver who knows the mountain roads. Prices are per day.</p>
+      </div>
+    </section>
+
+    <!-- Vehicle type filter, option A: raised card with chips (shadcn ToggleGroup) -->
+    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block"
+      aria-label="Filter vehicles">
+      <form id="vehicle-filter" data-filter="#vehicle-results" data-active="false" class="ui-card p-4 shadow-lg sm:p-5">
+        <div role="group" aria-labelledby="vehicle-legend" data-filter-group="type">
+          <p id="vehicle-legend" class="ui-label">Vehicle type</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" data-filter-value="" aria-pressed="true"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">All
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">6</span></button>
+            <button type="button" data-filter-value="car" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Cars
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+            <button type="button" data-filter-value="jeep" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">4x4
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+            <button type="button" data-filter-value="hiace" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Hiace
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+            <button type="button" data-filter-value="coaster" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Coaster
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">2</span></button>
+            <button type="button" data-filter-value="bus" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Bus
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Mockup only: compare filter designs (the owner picks one; the others are removed) -->
+    <div class="ui-container pt-6" data-state-group="#main" data-reset-filters>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="ui-badge" data-variant="outline">Mockup only</span>
+        <div class="ui-tabs-list" role="group" aria-label="Filter design option">
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A:
+            Card</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select"
+            aria-pressed="false">B:
+            Dropdowns</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C:
+            Tabs</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option B: one slim row with a dropdown (shadcn Select) -->
+    <section class="ui-container hidden pt-6 group-data-[state=select]/fopt:block" aria-label="Filter vehicles">
+      <form id="vehicle-filter-b" data-filter="#vehicle-results" data-active="false"
+        class="group/filters flex flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center">
+        <div class="relative sm:w-64">
+          <label for="vehicle-type-b" class="sr-only">Vehicle type</label>
+          <select id="vehicle-type-b" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
+            <option value="">All vehicles</option>
+            <option value="car">Cars (1)</option>
+            <option value="jeep">4x4 (1)</option>
+            <option value="hiace">Hiace (1)</option>
+            <option value="coaster">Coaster (2)</option>
+            <option value="bus">Bus (1)</option>
+          </select>
+          <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true">
+            <use href="#i-chevron-down" />
+          </svg>
+        </div>
+        <button type="reset"
+          class="ui-button hidden self-start group-data-[active=true]/filters:inline-flex sm:self-auto"
+          data-variant="ghost"><svg aria-hidden="true">
+            <use href="#i-x" />
+          </svg>Clear</button>
+      </form>
+    </section>
+
+    <!-- Option C: underline tabs -->
+    <section class="ui-container hidden pt-6 group-data-[state=tabs]/fopt:block" aria-label="Filter vehicles">
+      <form id="vehicle-filter-c" data-filter="#vehicle-results" data-active="false" class="border-b">
+        <div role="group" aria-label="Vehicle type" class="-mb-px flex overflow-x-auto [scrollbar-width:none]">
+          <button type="button" data-filter-value="" aria-pressed="true"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">All</button>
+          <button type="button" data-filter-value="car" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Cars</button>
+          <button type="button" data-filter-value="jeep" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">4x4</button>
+          <button type="button" data-filter-value="hiace" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Hiace</button>
+          <button type="button" data-filter-value="coaster" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Coaster</button>
+          <button type="button" data-filter-value="bus" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Bus</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Results, with mockup-only state preview -->
+    <section class="ui-section pt-10 sm:pt-12" aria-labelledby="results-title" data-state-group="#vehicle-states">
+      <div class="ui-container">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="results-title" class="sr-only">Vehicles</h2>
+          <p class="text-sm text-muted-foreground">Prices are a guide. Your quote has the final price for your dates.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="ui-badge" data-variant="outline">Mockup only</span>
+            <div class="ui-tabs-list" role="group" aria-label="Preview state">
+              <button type="button" class="ui-tabs-trigger" data-set-state="ready" aria-pressed="true">Loaded</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="loading"
+                aria-pressed="false">Loading</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="empty" aria-pressed="false">Empty</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="error" aria-pressed="false">Error</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="vehicle-states" data-state="ready" class="group/states mt-8">
+          <!-- Loaded: data-results flips to "none" when the filter matches nothing -->
+          <div id="vehicle-results" data-results="some"
+            class="group/results hidden group-data-[state=ready]/states:block">
+            <ul class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
+              <li data-tags="car" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
+                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
+                        <use href="#i-car" />
+                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-car" />
+                      </svg>Car</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Toyota Corolla</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Car for couples, airport and city transfers</p>
+                    <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
+                        class="size-4 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg>Up to 3 passengers</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Driver included</li>
+                      <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
+                      <li class="ui-badge" data-variant="secondary">Airport pickup</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per day</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 9,000</span></p>
+                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
+                            class="sr-only"> for Toyota Corolla</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="jeep" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/vehicle-prado.jpg"
+                      alt="A Toyota Prado 4x4 with a roof rack on a snowy road, travellers beside it"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-car" />
+                      </svg>4x4</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Toyota Prado 4x4</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">For snow, Babusar, Deosai and rough roads</p>
+                    <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
+                        class="size-4 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg>Up to 6 passengers</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Driver included</li>
+                      <li class="ui-badge" data-variant="secondary">Four-wheel drive</li>
+                      <li class="ui-badge" data-variant="secondary">Roof rack</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per day</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 22,000</span></p>
+                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
+                            class="sr-only"> for Toyota Prado 4x4</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="hiace" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
+                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg>Hiace</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Toyota Hiace Grand Cabin</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Families and small groups</p>
+                    <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
+                        class="size-4 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg>Up to 12 passengers</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Driver included</li>
+                      <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
+                      <li class="ui-badge" data-variant="secondary">Roof carrier</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per day</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 16,000</span></p>
+                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
+                            class="sr-only"> for Toyota Hiace Grand Cabin</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="coaster" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg>Coaster</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Toyota Coaster, 22 seats</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Groups and weekly departures</p>
+                    <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
+                        class="size-4 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg>22 seats</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
+                      <li class="ui-badge" data-variant="secondary">Reclining seats</li>
+                      <li class="ui-badge" data-variant="secondary">Luggage space</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per day</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 28,000</span></p>
+                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
+                            class="sr-only"> for Toyota Coaster, 22 seats</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="coaster" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/vehicle-coaster-group.jpg"
+                      alt="A travel group beside a white Coaster outside a hotel"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg>Coaster</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Toyota Coaster 4C, 29 seats</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">School and office groups</p>
+                    <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
+                        class="size-4 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg>29 seats</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
+                      <li class="ui-badge" data-variant="secondary">Luggage space</li>
+                      <li class="ui-badge" data-variant="secondary">PA system</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per day</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 32,000</span></p>
+                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
+                            class="sr-only"> for Toyota Coaster 4C, 29 seats</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="bus" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
+                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg>Bus</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Luxury bus, 45 seats</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Large groups and long routes</p>
+                    <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
+                        class="size-4 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg>45 seats</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
+                      <li class="ui-badge" data-variant="secondary">Reclining seats</li>
+                      <li class="ui-badge" data-variant="secondary">Two drivers on long routes</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">Rates</span><span
+                            class="font-heading text-2xl font-bold">Price on request</span></p>
+                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
+                            class="sr-only"> for Luxury bus, 45 seats</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            </ul>
+            <div role="status"
+              class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[results=none]/results:flex">
+              <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-7" aria-hidden="true">
+                  <use href="#i-search-x" />
+                </svg></span>
+              <h3 class="mt-5 text-h3">No vehicles match this filter</h3>
+              <p class="mt-2 max-w-md text-muted-foreground">Clear the filter, or tell us what you need and we will find
+                it.</p>
+              <button type="button" data-filter-reset class="ui-button mt-6" data-variant="outline">Clear
+                filter</button>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]/states:grid"
+            aria-busy="true">
+            <span class="sr-only" role="status">Loading vehicles</span>
+            <div class="ui-card overflow-hidden">
+              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
+            </div>
+            <div class="ui-card hidden sm:block overflow-hidden">
+              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
+            </div>
+            <div class="ui-card hidden lg:block overflow-hidden">
+              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty: nothing published yet -->
+          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex">
+            <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                class="size-7" aria-hidden="true">
+                <use href="#i-bus" />
+              </svg></span>
+            <h3 class="mt-5 text-h3">No vehicles listed yet</h3>
+            <p class="mt-2 max-w-md text-muted-foreground">We still arrange transport for any group size. Tell us your
+              route and dates.</p>
+            <a class="ui-button mt-6" data-variant="outline" href="index.html#planned">Request a quote</a>
+          </div>
+
+          <!-- Error -->
+          <div class="ui-alert hidden items-start group-data-[state=error]/states:flex" data-variant="destructive"
+            role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
+            <div class="flex-1">
+              <p class="font-semibold">We could not load vehicles</p>
+              <p class="mt-1 text-sm text-muted-foreground">Check your connection and try again, or ask us on WhatsApp.
+              </p>
+              <button type="button" class="ui-button mt-4" data-variant="outline" data-set-state="ready"><svg
+                  aria-hidden="true">
+                  <use href="#i-refresh" />
+                </svg>Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="ui-topo bg-inverse py-14 text-inverse-foreground sm:py-16" aria-labelledby="cta-title">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 id="cta-title" class="text-h2">Not sure which vehicle fits?</h2>
+          <p class="mt-2 max-w-xl text-inverse-muted">Tell us how many people and how much luggage, and where you are
+            going. We suggest the right vehicle and send the price.</p>
+        </div>
+        <div class="grid gap-3 sm:flex sm:flex-wrap">
+          <a class="ui-button" data-size="lg" href="index.html#planned">Request a quote <svg aria-hidden="true">
+              <use href="#i-arrow-right" />
+            </svg></a>
+          <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg
+              aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Ask on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-inverse pb-24 text-inverse-foreground">
+    <div class="ui-container">
+      <div
+        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div class="col-span-2 lg:col-span-1">
+          <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
+            class="h-24 w-auto" />
+          <p class="mt-4 max-w-xs text-sm text-inverse-muted">Domestic tours across Pakistan: weekly group departures,
+            custom trips, hotels and transport.</p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Explore</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-02-destinations-list.html">Destinations</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-company">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Company</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">About us</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-01-landing.html#contact">Contact</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Request a
+                quote</a></li>
+          </ul>
+        </nav>
+        <div class="col-span-2 sm:col-span-1">
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 305 3554532</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 330 5978097</a></li>
+            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+                <use href="#i-map-pin" />
+              </svg>Islamabad, Pakistan</li>
+          </ul>
+          <div class="mt-3 flex gap-2">
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.facebook.com/turacoventures.pk" aria-label="Turaco Ventures on Facebook"><svg
+                aria-hidden="true">
+                <use href="#i-facebook" />
+              </svg></a>
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.instagram.com/turacoventures.pk" aria-label="Turaco Ventures on Instagram"><svg
+                aria-hidden="true">
+                <use href="#i-instagram" />
+              </svg></a>
+          </div>
+        </div>
+      </div>
+      <div
+        class="mt-12 flex flex-col gap-3 border-t border-inverse-foreground/15 pt-6 text-sm text-inverse-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 Turaco Ventures. All prices in PKR.</p>
+        <ul class="flex gap-4">
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Privacy</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp button -->
+  <a href="https://wa.me/923053554532"
+    class="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6 sm:right-6"
+    aria-label="Chat with us on WhatsApp, +92 305 3554532">
+    <svg class="size-7" aria-hidden="true">
+      <use href="#i-whatsapp" />
+    </svg>
+  </a>
+</body>
+
+</html>

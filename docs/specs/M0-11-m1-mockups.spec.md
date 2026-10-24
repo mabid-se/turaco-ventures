@@ -209,3 +209,16 @@ All tap areas stay 44 px. Dropdowns are native `select` elements styled like the
 - Photo viewer: option A "Slides" chosen. Option B and its switch were removed from `m1-05`; `m1-03` got the same gallery (4 of 7 photos, "+3" on desktop and "+4" on phones, every photo opens the viewer) and the same slides viewer. `mockup.js` keeps only the slides viewer (`data-viewer-gallery="#viewer"`). Checked: 79 of 79 interaction checks pass on m1-02 to m1-05, no sideways scroll, no console errors.
 - Filters: all three designs (A card, B dropdowns, C tabs) stay on both list pages until the owner decides.
 - Itinerary: all three layouts (A accordion, B timeline, C day tabs) stay on the trip page until the owner decides.
+
+Owner review of round 2 (October 25th, 2026): approved with open decisions (filter design, itinerary layout).
+
+### Round 3 results (October 25th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-3 | Hotels: 8 sample hotels (photo or "Photos coming soon" placeholder, destination badge, name, location, three facts, "From PKR X per night" or "Price on request", "Get a quote" with the hotel name for screen readers), filter by destination (Naran 3, Hunza 2, Swat 1, Skardu 1, Neelum 1); `?destination=naran` preselects it (the destination page's hotel links use it). Transport: 6 sample vehicles (car, 4x4, Hiace, two Coasters, bus) with type badge, seats, facts and a day rate or "Price on request", filter by type. Both pages offer the same three filter designs as the other lists (A card, B dropdown, C tabs), because that decision is still open | Pass |
+| AC-8 | No sideways scroll at 375, 768, 1280 and 2560 in light and dark; labels present; no console errors; all real controls 44 px or more | Pass |
+| AC-9 | Preview state: loaded, loading, empty, error on both lists | Pass |
+| AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours in all seven screens; both screens listed as "needs review"; header, mobile menu and footer "Hotels" and "Transport" links on every screen, the landing "View hotels" and "View vehicles" buttons and the destination page's hotel links point at m1-06 and m1-07 | Pass |
+
+Full regression across m1-01 to m1-07: 100 of 100 interaction checks pass. Nine placeholder photos were added from the owner's library (hotel buildings, rooms and lawn, a Coaster with a group, a Prado 4x4), credited in `CREDITS.md`; the hotels shown are not the sample hotels named on the page. There are no car, Hiace or bus photos, so those cards show the "Photos coming soon" placeholder, which is also the app's fallback for items without images. Repo checks: lint, typecheck, format check pass; `npm test` 33 of 33.

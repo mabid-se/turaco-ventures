@@ -175,10 +175,10 @@
               href="m1-04-trips-list.html">Trips</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">Hotels</a></li>
+              href="m1-06-hotels.html">Hotels</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">Transport</a></li>
+              href="m1-07-transport.html">Transport</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
               href="index.html#planned">About</a></li>
@@ -218,12 +218,13 @@
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=page]:bg-accent"
               href="m1-02-destinations-list.html" aria-current="page">Destinations</a></li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-04-trips-list.html">Trips</a>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-04-trips-list.html">Trips</a>
           </li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">Hotels</a>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="index.html#planned">Transport</a></li>
+              href="m1-07-transport.html">Transport</a></li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">About</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -250,7 +251,8 @@
       <div
         class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
       </div>
-      <div class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
+      <div
+        class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
         <nav aria-label="Breadcrumb">
           <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
@@ -269,7 +271,8 @@
     </section>
 
     <!-- Search and region filter (shadcn Input + ToggleGroup), raised over the photo band (option A) -->
-    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block" aria-label="Find a destination">
+    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block"
+      aria-label="Find a destination">
       <form id="destination-filter" role="search" data-filter="#destination-results"
         class="ui-card grid gap-4 p-4 shadow-lg sm:p-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
         <div class="grid gap-2">
@@ -313,10 +316,13 @@
       <div class="flex flex-wrap items-center gap-3">
         <span class="ui-badge" data-variant="outline">Mockup only</span>
         <div class="ui-tabs-list" role="group" aria-label="Filter design option">
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A: Card</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select" aria-pressed="false">B:
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A:
+            Card</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select"
+            aria-pressed="false">B:
             Dropdowns</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C: Tabs</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C:
+            Tabs</button>
         </div>
       </div>
     </div>
@@ -328,30 +334,30 @@
         <div class="relative sm:w-80">
           <label for="destination-search-b" class="sr-only">Search destinations</label>
           <svg class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true">
-              <use href="#i-search" />
-            </svg>
+            aria-hidden="true">
+            <use href="#i-search" />
+          </svg>
           <input id="destination-search-b" type="search" class="ui-input pl-10" data-filter-search
             placeholder="Search destinations" autocomplete="off" />
         </div>
         <div class="relative sm:w-64">
           <label for="destination-region-b" class="sr-only">Region</label>
           <select id="destination-region-b" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
-              <option value="">All regions</option>
-              <option value="gb">Gilgit-Baltistan (3)</option>
-              <option value="kpk">Khyber Pakhtunkhwa (4)</option>
-              <option value="ajk">Azad Kashmir (1)</option>
-              <option value="punjab">Punjab (1)</option>
+            <option value="">All regions</option>
+            <option value="gb">Gilgit-Baltistan (3)</option>
+            <option value="kpk">Khyber Pakhtunkhwa (4)</option>
+            <option value="ajk">Azad Kashmir (1)</option>
+            <option value="punjab">Punjab (1)</option>
           </select>
           <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true">
-              <use href="#i-chevron-down" />
-            </svg>
+            aria-hidden="true">
+            <use href="#i-chevron-down" />
+          </svg>
         </div>
-        <button type="reset" class="ui-button hidden group-data-[active=true]/filters:inline-flex" data-variant="ghost"><svg
-              aria-hidden="true">
-              <use href="#i-x" />
-            </svg>Clear</button>
+        <button type="reset" class="ui-button hidden group-data-[active=true]/filters:inline-flex"
+          data-variant="ghost"><svg aria-hidden="true">
+            <use href="#i-x" />
+          </svg>Clear</button>
       </form>
     </section>
 
@@ -365,18 +371,20 @@
           <button type="button" data-filter-value="gb" aria-pressed="false"
             class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Gilgit-Baltistan</button>
           <button type="button" data-filter-value="kpk" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Khyber Pakhtunkhwa</button>
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Khyber
+            Pakhtunkhwa</button>
           <button type="button" data-filter-value="ajk" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Azad Kashmir</button>
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Azad
+            Kashmir</button>
           <button type="button" data-filter-value="punjab" aria-pressed="false"
             class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Punjab</button>
         </div>
         <div class="relative sm:mb-3 sm:w-64">
           <label for="destination-search-c" class="sr-only">Search destinations</label>
           <svg class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true">
-              <use href="#i-search" />
-            </svg>
+            aria-hidden="true">
+            <use href="#i-search" />
+          </svg>
           <input id="destination-search-c" type="search" class="ui-input pl-10" data-filter-search
             placeholder="Search destinations" autocomplete="off" />
         </div>
@@ -826,8 +834,8 @@
             <li><a class="inline-flex min-h-11 items-center hover:underline"
                 href="m1-02-destinations-list.html">Destinations</a></li>
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Hotels</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Transport</a>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
             </li>
           </ul>
         </nav>
