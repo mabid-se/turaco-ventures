@@ -34,12 +34,12 @@ Then the list has a category filter (the seven final categories plus "All", as t
 AC-3 (Round 3: hotels and transport)
 Given `m1-06-hotels.html` (route `/hotels`) and `m1-07-transport.html` (route `/transport`),
 When they are opened,
-Then hotels are listed with photo, name, destination, short facts and price or "Price on request", filterable by destination; vehicles are listed with photo, type (car, Hiace, Coaster, bus), seats, facts and price or "Price on request"; and every item has a "Request a quote" button whose link carries the item to the quote form.
+Then hotels are listed with photo, name, destination, short facts and price or "Price on request", filterable by destination; vehicles are listed with photo, type (car, Hiace, Coaster, bus), seats, facts and price or "Price on request"; and every item has a "Get a quote" button that opens a quick-quote dialog (a bottom sheet on phones) with the item summary and a short form (hotels: room type, rooms, check-in and check-out; vehicles: number of vehicles, pickup city, start date, days; then adults, children, name, phone with the country picker, preferred contact, email and notes), with error, sending, sent and failed versions. (Changed October 25th, 2026 at the owner's request; it was a link to the quote form.)
 
 AC-4 (Round 4: request quote, two steps)
 Given `m1-08-request-quote.html` (route `/request-quote`),
 When the visitor fills it,
-Then step 1 asks for trip details (destination and number of days and adults required; children, trip category from the final seven, departure city and chosen hotels and vehicles optional, the last shown as removable chips when prefilled) and step 2 asks for contact details (name and phone required; preferred contact, email and notes optional), with required fields marked, a step indicator, Back and Continue, labelled inputs, inline error versions (`aria-invalid`), a submitting state on the button, an error toast version, the honeypot field and the Turnstile placeholder.
+Then step 1 asks what the visitor needs (trip, hotel or transport, preset from the page they came from) and the details (destination or chosen trip, travel dates with a "not decided yet" option for trips, and number of days and adults required; children, trip category from the final seven, departure city and chosen hotels and vehicles optional, the last shown as removable chips when prefilled) and step 2 asks for contact details (name and phone required; preferred contact, email and notes optional), with required fields marked, a step indicator, Back and Continue, labelled inputs, inline error versions (`aria-invalid`), a submitting state on the button, an error toast version, the honeypot field and the Turnstile placeholder.
 
 AC-5 (Phone with country-code picker and preferred contact)
 Given the phone field on the quote and contact forms,
@@ -83,7 +83,7 @@ Not applicable: static mockups, no data. Fields follow the API docs (`turaco-ven
 | --- | --- |
 | Destinations list and detail | `GET /public/destinations`, `GET /public/destinations/:slug` |
 | Trips list and detail | `GET /public/trips`, `GET /public/trips/:slug` |
-| Hotels, transport | `GET /public/hotels`, `GET /public/vehicles` (price only when `is_price_public`) |
+| Hotels, transport | `GET /public/hotels`, `GET /public/vehicles` (price only when `is_price_public`); the quick-quote dialog sends `POST /public/quote-requests` with `request_type` `hotel` or `transport`, travel dates and the chosen item |
 | Request quote | `POST /public/quote-requests` (requires name, phone, destination, days, adults) |
 | Contact | `POST /public/contact` (creates a lead; requires name, phone) |
 
@@ -222,3 +222,17 @@ Owner review of round 2 (October 25th, 2026): approved with open decisions (filt
 | AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours in all seven screens; both screens listed as "needs review"; header, mobile menu and footer "Hotels" and "Transport" links on every screen, the landing "View hotels" and "View vehicles" buttons and the destination page's hotel links point at m1-06 and m1-07 | Pass |
 
 Full regression across m1-01 to m1-07: 100 of 100 interaction checks pass. Nine placeholder photos were added from the owner's library (hotel buildings, rooms and lawn, a Coaster with a group, a Prado 4x4), credited in `CREDITS.md`; the hotels shown are not the sample hotels named on the page. There are no car, Hiace or bus photos, so those cards show the "Photos coming soon" placeholder, which is also the app's fallback for items without images. Repo checks: lint, typecheck, format check pass; `npm test` 33 of 33.
+
+### Owner decisions on quotes, dates and vehicles (October 25th, 2026)
+
+The owner asked for a per-item action on hotels and transport that opens the item with booking fields, and set four rules. Checked against the API docs and aligned in both repos:
+
+- Quick-quote dialog per hotel and vehicle, mocked up now in round 3 (the M1 screen). In M1 it is a quote request, because the API has only list endpoints for hotels and vehicles and booking requests are for logged-in customers in M5; in M5 the same dialog becomes "Request booking" (mocked up in batch 5).
+- Travel dates: leads get optional `travel_start_date` and `travel_end_date` (check-in and check-out for hotels); booking requests use the same fields.
+- Three quote types: trip (quick quote made automatically for a listed trip, detailed quote built by staff), hotel and transport. Leads get `request_type` (trip, hotel, transport, general), `trip_id`, `departure_id` and `lead_item` rows for chosen hotels and vehicles; quotations get `type` and `level` (quick, detailed) instead of `is_auto_generated`; section 10 prices trip lines and uses the travel start date for rates.
+- Vehicle types: car, van (Hiace), jeep (4x4), coaster, bus.
+- Trip categories: the new seven; a trip has a list, a lead has one, and "custom" is for leads only.
+
+Files changed. API repo: `docs/requirements-full.md` (decision 12, sections 6.2 to 6.6, M1, M4, section 10), `docs/reference/database.md`, `docs/reference/quotation-pricing.md`, `docs/reference/overview-and-decisions.md`, the M1 and M4 milestones (M1-05 is now `M1-05-quick-quotes`) and a note in `docs/PROGRESS.md`. Web repo: `docs/requirements-full.md`, the M1, M3, M4 and M5 milestones and `docs/PROGRESS.md`.
+
+Round 3 dialog results: `m1-06` and `m1-07` open the dialog from every "Get a quote" (8 hotels, 6 vehicles) with that item's summary; 43 of 43 checks pass (right item, labelled fields, errors, sending, failed, "Request sent" without a page reload, Escape and backdrop close with focus back on the button, reopening on the form, bottom sheet on phones with no sideways scroll, light and dark). `mockup.js`: the photo viewer script now serves both dialogs (`data-state-initial` resets the dialog state on open; arrow keys only move photos) and mockup forms (`data-mock-form`) never submit.

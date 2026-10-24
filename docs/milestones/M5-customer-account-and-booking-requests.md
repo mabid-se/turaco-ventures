@@ -31,7 +31,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - "My quotes": list and detail (same layout as the public quote page)
 - "My itineraries": day-by-day plan for confirmed trips
 - "My payments": payment history with downloadable PDF receipts
-- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (dates, people, notes); status shown as pending, confirmed or cancelled
+- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quick quote, sent as a booking request); status shown as pending, confirmed or cancelled
 - Cancel a pending request
 - Notifications area (in-app list; email and WhatsApp automation comes later)
 

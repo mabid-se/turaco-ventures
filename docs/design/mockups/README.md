@@ -18,8 +18,8 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Destination detail (sample: Naran & Kaghan) | `m1-03-destination-detail.html` | `/destinations/[slug]` | M1 | approved (October 25th, 2026; layout only, content comes from the API); gallery "+N" and slides viewer added the same day at the owner's request |
 | Trips list | `m1-04-trips-list.html` | `/trips` | M1 | approved (October 25th, 2026, with open decisions); filter design open: A card, B dropdowns, C tabs |
 | Trip detail (sample: Naran, Kaghan & Babusar Top) | `m1-05-trip-detail.html` | `/trips/[slug]` | M1 | approved (October 25th, 2026, with open decisions); photo viewer: slides (chosen); itinerary open: A accordion, B timeline, C day tabs |
-| Hotels | `m1-06-hotels.html` | `/hotels` | M1 | needs review (M0-11 round 3); filter design open: A card, B dropdowns, C tabs |
-| Transport | `m1-07-transport.html` | `/transport` | M1 | needs review (M0-11 round 3); filter design open: A card, B dropdowns, C tabs |
+| Hotels | `m1-06-hotels.html` | `/hotels` | M1 | needs review (M0-11 round 3); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs |
+| Transport | `m1-07-transport.html` | `/transport` | M1 | needs review (M0-11 round 3); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs |
 
 Planned for later batch 1 rounds (spec `docs/specs/M0-11-m1-mockups.spec.md`): request quote (two steps) and thank you (round 4), contact and about (round 5).
 

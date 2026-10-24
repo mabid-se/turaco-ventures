@@ -98,10 +98,12 @@
     }
   });
 
-  // Photo viewer (mockup only; shadcn Dialog with Carousel in the app). A gallery
-  // [data-viewer-gallery="#viewer"] holds [data-viewer-open="n"] buttons. Opening flips data-state="open"
-  // on the viewer and shows photo n: data-active on [data-slide], aria-current on [data-viewer-go], arrow
-  // keys and [data-viewer-step] move. Escape, the close button or a click on [data-viewer-backdrop] closes.
+  // Indexed dialog: the photo viewer and the quick-quote dialog (mockup only; shadcn Dialog, with Carousel
+  // for photos, in the app). A list [data-viewer-gallery="#dialog"] holds [data-viewer-open="n"] buttons.
+  // Opening flips data-state="open" on the dialog and shows item n: data-active on [data-slide],
+  // aria-current on [data-viewer-go]; arrow keys and [data-viewer-step] move between photos. Elements with
+  // data-state-initial go back to that state on every open. Escape, the close button or a click on
+  // [data-viewer-backdrop] closes and returns focus to the button that opened it.
   var viewer = null;
   var lastFocus = null;
   function showPhoto(n) {
@@ -115,6 +117,13 @@
     var n = Number(trigger.getAttribute('data-viewer-open'));
     viewer = document.querySelector(trigger.closest('[data-viewer-gallery]').getAttribute('data-viewer-gallery'));
     lastFocus = trigger;
+    viewer.querySelectorAll('[data-state-initial]').forEach(function (el) {
+      var initial = el.getAttribute('data-state-initial');
+      el.setAttribute('data-state', initial);
+      viewer.querySelectorAll('[data-state-group="#' + el.id + '"] [data-set-state][aria-pressed]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-set-state') === initial));
+      });
+    });
     viewer.setAttribute('data-state', 'open');
     showPhoto(n);
     viewer.querySelector('[data-viewer-close]').focus();
@@ -128,8 +137,10 @@
   document.addEventListener('keydown', function (event) {
     if (viewer) {
       if (event.key === 'Escape') closeViewer();
-      if (event.key === 'ArrowRight') showPhoto(Number(viewer.getAttribute('data-index')) + 1);
-      if (event.key === 'ArrowLeft') showPhoto(Number(viewer.getAttribute('data-index')) - 1);
+      // Arrow keys move between photos only, so they keep working inside form fields.
+      var photos = viewer.querySelector('[data-viewer-go]');
+      if (photos && event.key === 'ArrowRight') showPhoto(Number(viewer.getAttribute('data-index')) + 1);
+      if (photos && event.key === 'ArrowLeft') showPhoto(Number(viewer.getAttribute('data-index')) - 1);
       return;
     }
     var tab = event.target.closest && event.target.closest('[role="tab"]');
@@ -182,7 +193,8 @@
     if (form) applyFilter(form);
   });
   document.addEventListener('submit', function (event) {
-    if (event.target.hasAttribute('data-filter')) event.preventDefault();
+    // Mockup forms never submit; the submit button's data-set-state shows the result instead.
+    if (event.target.hasAttribute('data-filter') || event.target.hasAttribute('data-mock-form')) event.preventDefault();
   });
   document.addEventListener('reset', function (event) {
     var form = event.target;

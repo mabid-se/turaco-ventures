@@ -8,8 +8,10 @@
              It is the same choice as on the destinations and trips lists.
   States:    the results have a "Preview state" control (loaded, loading, empty, error); the filter shows a
              "no match" state; a vehicle without photos shows the "Photos coming soon" placeholder.
-  Notes:     there is no vehicle detail page in M1. "Get a quote" will link to
-             m1-08-request-quote.html?vehicle=<slug> once round 4 exists. Vehicle list, seats, rates and facts are
+  Notes:     there is no vehicle detail page in M1. Every "Get a quote" opens the quick-quote dialog with that
+             vehicle (owner decision, October 25th, 2026): vehicles, pickup city, start date, days, people, contact
+             details; it sends a transport quote request (request_type = transport) and the API makes a quick quote.
+             Dates use native date inputs here; the app uses the shadcn Date Picker ("May 12th, 2026"). Vehicle list, seats, rates and facts are
              sample data; photos are placeholders (assets/images/web/CREDITS.md). Links to screens not mocked up
              yet go to index.html#planned.
 -->
@@ -28,7 +30,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
 </head>
 
-<body class="min-h-screen">
+<body class="min-h-screen has-[[data-viewer][data-state=open]]:overflow-hidden">
   <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
   <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
     <defs>
@@ -199,6 +201,21 @@
         <circle cx="7" cy="17" r="2" />
         <path d="M9 17h6" />
         <circle cx="17" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
       </symbol>
     </defs>
   </svg>
@@ -446,7 +463,7 @@
           <!-- Loaded: data-results flips to "none" when the filter matches nothing -->
           <div id="vehicle-results" data-results="some"
             class="group/results hidden group-data-[state=ready]/states:block">
-            <ul class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
+            <ul data-viewer-gallery="#quote-dialog" class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
               <li data-tags="car" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
                   <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
@@ -473,8 +490,8 @@
                       <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                         <p><span class="block text-xs text-muted-foreground">From, per day</span><span
                             class="font-heading text-2xl font-bold tabular-nums">PKR 9,000</span></p>
-                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
-                            class="sr-only"> for Toyota Corolla</span></a>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="0">Get a quote<span
+                            class="sr-only"> for Toyota Corolla</span></button>
                       </div>
                     </div>
                   </div>
@@ -507,8 +524,8 @@
                       <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                         <p><span class="block text-xs text-muted-foreground">From, per day</span><span
                             class="font-heading text-2xl font-bold tabular-nums">PKR 22,000</span></p>
-                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
-                            class="sr-only"> for Toyota Prado 4x4</span></a>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="1">Get a quote<span
+                            class="sr-only"> for Toyota Prado 4x4</span></button>
                       </div>
                     </div>
                   </div>
@@ -540,8 +557,8 @@
                       <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                         <p><span class="block text-xs text-muted-foreground">From, per day</span><span
                             class="font-heading text-2xl font-bold tabular-nums">PKR 16,000</span></p>
-                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
-                            class="sr-only"> for Toyota Hiace Grand Cabin</span></a>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="2">Get a quote<span
+                            class="sr-only"> for Toyota Hiace Grand Cabin</span></button>
                       </div>
                     </div>
                   </div>
@@ -573,8 +590,8 @@
                       <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                         <p><span class="block text-xs text-muted-foreground">From, per day</span><span
                             class="font-heading text-2xl font-bold tabular-nums">PKR 28,000</span></p>
-                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
-                            class="sr-only"> for Toyota Coaster, 22 seats</span></a>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="3">Get a quote<span
+                            class="sr-only"> for Toyota Coaster, 22 seats</span></button>
                       </div>
                     </div>
                   </div>
@@ -607,8 +624,8 @@
                       <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                         <p><span class="block text-xs text-muted-foreground">From, per day</span><span
                             class="font-heading text-2xl font-bold tabular-nums">PKR 32,000</span></p>
-                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
-                            class="sr-only"> for Toyota Coaster 4C, 29 seats</span></a>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="4">Get a quote<span
+                            class="sr-only"> for Toyota Coaster 4C, 29 seats</span></button>
                       </div>
                     </div>
                   </div>
@@ -640,8 +657,8 @@
                       <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                         <p><span class="block text-xs text-muted-foreground">Rates</span><span
                             class="font-heading text-2xl font-bold">Price on request</span></p>
-                        <a class="ui-button" data-variant="outline" href="index.html#planned">Get a quote<span
-                            class="sr-only"> for Luxury bus, 45 seats</span></a>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="5">Get a quote<span
+                            class="sr-only"> for Luxury bus, 45 seats</span></button>
                       </div>
                     </div>
                   </div>
@@ -818,6 +835,198 @@
       </div>
     </div>
   </footer>
+
+  <!-- Quick-quote dialog (shadcn Dialog on desktop, bottom Sheet on phones). Every "Get a quote" opens it with that
+       item; it sends a transport quote request (POST /public/quote-requests). Mockup-only switch previews its states. -->
+  <div id="quote-dialog" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog" aria-modal="true"
+    aria-labelledby="quote-dialog-title"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6">
+    <div class="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl"
+      data-state-group="#qq-states">
+      <div class="border-b p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="quote-dialog-title" class="text-h3">Get a quote</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Tell us your dates and group. We reply with availability and the price.</p>
+          </div>
+          <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-viewer-close
+            aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+        </div>
+        <div class="mt-4 rounded-xl bg-muted p-3">
+        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+          <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-car" /></svg></span>
+          <div class="min-w-0">
+            <p class="truncate font-heading text-lg font-semibold">Toyota Corolla</p>
+            <p class="truncate text-sm text-muted-foreground">Car, up to 3 passengers</p>
+            <p class="text-sm font-semibold tabular-nums">From PKR 9,000 per day</p>
+          </div>
+        </div>
+        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+          <img src="assets/images/web/vehicle-prado.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
+          <div class="min-w-0">
+            <p class="truncate font-heading text-lg font-semibold">Toyota Prado 4x4</p>
+            <p class="truncate text-sm text-muted-foreground">4x4, up to 6 passengers</p>
+            <p class="text-sm font-semibold tabular-nums">From PKR 22,000 per day</p>
+          </div>
+        </div>
+        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+          <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-bus" /></svg></span>
+          <div class="min-w-0">
+            <p class="truncate font-heading text-lg font-semibold">Toyota Hiace Grand Cabin</p>
+            <p class="truncate text-sm text-muted-foreground">Hiace, up to 12 passengers</p>
+            <p class="text-sm font-semibold tabular-nums">From PKR 16,000 per day</p>
+          </div>
+        </div>
+        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+          <img src="assets/images/web/svc-transport.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
+          <div class="min-w-0">
+            <p class="truncate font-heading text-lg font-semibold">Toyota Coaster, 22 seats</p>
+            <p class="truncate text-sm text-muted-foreground">Coaster, 22 seats</p>
+            <p class="text-sm font-semibold tabular-nums">From PKR 28,000 per day</p>
+          </div>
+        </div>
+        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+          <img src="assets/images/web/vehicle-coaster-group.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
+          <div class="min-w-0">
+            <p class="truncate font-heading text-lg font-semibold">Toyota Coaster 4C, 29 seats</p>
+            <p class="truncate text-sm text-muted-foreground">Coaster, 29 seats</p>
+            <p class="text-sm font-semibold tabular-nums">From PKR 32,000 per day</p>
+          </div>
+        </div>
+        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+          <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-bus" /></svg></span>
+          <div class="min-w-0">
+            <p class="truncate font-heading text-lg font-semibold">Luxury bus, 45 seats</p>
+            <p class="truncate text-sm text-muted-foreground">Bus, 45 seats</p>
+            <p class="text-sm font-semibold tabular-nums">Price on request</p>
+          </div>
+        </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="ui-badge" data-variant="outline">Mockup only</span>
+          <div class="ui-tabs-list overflow-x-auto" role="group" aria-label="Preview dialog state">
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="form" aria-pressed="true">Form</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="errors" aria-pressed="false">Errors</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending" aria-pressed="false">Sending</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent" aria-pressed="false">Sent</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed" aria-pressed="false">Failed</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qq-states" data-state="form" data-state-initial="form" class="group/qq flex min-h-0 flex-1 flex-col">
+        <form id="qq-form" data-mock-form novalidate class="min-h-0 flex-1 overflow-y-auto p-4 group-data-[state=sent]/qq:hidden sm:p-5">
+          <div class="ui-alert mb-5 hidden items-start group-data-[state=failed]/qq:flex" data-variant="destructive" role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
+            <div>
+              <p class="font-semibold">We could not send your request</p>
+              <p class="mt-1 text-sm text-muted-foreground">Your details are still here. Try again, or send them to us on WhatsApp.</p>
+            </div>
+          </div>
+          <p class="mb-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/qq:flex"
+            role="alert"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Please check the marked fields.</p>
+          <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+            <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your transport booking</legend>
+          <div>
+            <label for="qq-vehicles" class="ui-label">Vehicles</label>
+            <div class="mt-2"><input id="qq-vehicles" type="number" inputmode="numeric" min="1" value="1" class="ui-input" /></div>
+          </div>
+          <div>
+            <label for="qq-pickup" class="ui-label">Pickup city</label>
+            <div class="mt-2"><div class="relative"><select id="qq-pickup" class="ui-input cursor-pointer appearance-none pr-10"><option>Islamabad</option><option>Rawalpindi</option><option>Lahore</option><option>Peshawar</option><option>Other (say in notes)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
+          </div>
+          <div>
+            <label for="qq-start" class="ui-label">Start date</label>
+            <div class="mt-2"><input id="qq-start" type="date" min="2026-10-25" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+            <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Choose a date from today on</p>
+          </div>
+          <div>
+            <label for="qq-days" class="ui-label">Days</label>
+            <div class="mt-2"><input id="qq-days" type="number" inputmode="numeric" min="1" value="3" class="ui-input" /></div>
+          </div>
+          <div>
+            <label for="qq-adults" class="ui-label">Adults</label>
+            <div class="mt-2"><input id="qq-adults" type="number" inputmode="numeric" min="1" value="2" class="ui-input" /></div>
+          </div>
+          <div>
+            <label for="qq-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under 12)</span></label>
+            <div class="mt-2"><input id="qq-children" type="number" inputmode="numeric" min="0" value="0" class="ui-input" /></div>
+          </div>
+          </fieldset>
+          <div class="mt-6 border-t pt-6">
+            <fieldset class="grid gap-5 sm:grid-cols-2">
+              <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your details</legend>
+          <div>
+            <label for="qq-name" class="ui-label">Your name</label>
+            <div class="mt-2"><input id="qq-name" type="text" autocomplete="name" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+            <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter your name</p>
+          </div>
+          <div>
+            <label for="qq-phone" class="ui-label">Phone</label>
+            <div class="mt-2 flex gap-2">
+              <label for="qq-country" class="sr-only">Country code</label>
+              <div class="relative w-36 shrink-0"><select id="qq-country" class="ui-input cursor-pointer appearance-none pr-9"><option>Pakistan +92</option><option>UAE +971</option><option>Saudi Arabia +966</option><option>Qatar +974</option><option>UK +44</option><option>USA +1</option><option>Canada +1</option></select><svg
+                  class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"><use href="#i-chevron-down" /></svg></div>
+              <input id="qq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567"
+                aria-describedby="qq-phone-hint" class="ui-input group-data-[state=errors]/qq:border-destructive" />
+            </div>
+            <p id="qq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">We reply on this number.</p>
+            <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter a phone number, for example 300 1234567</p>
+          </div>
+          <fieldset class="sm:col-span-2">
+            <legend class="ui-label">How should we contact you?</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
+              <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                  type="radio" name="qq-contact" value="whatsapp" checked class="size-4 accent-primary" /><svg class="size-4 text-whatsapp"
+                  aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</label>
+              <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                  type="radio" name="qq-contact" value="call" class="size-4 accent-primary" /><svg class="size-4" aria-hidden="true"><use
+                    href="#i-phone" /></svg>Call</label>
+            </div>
+          </fieldset>
+          <div>
+            <label for="qq-email" class="ui-label">Email <span class="font-normal text-muted-foreground">(optional)</span></label>
+            <div class="mt-2"><input id="qq-email" type="email" autocomplete="email" class="ui-input" /></div>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qq-notes" class="ui-label">Notes <span class="font-normal text-muted-foreground">(optional)</span></label>
+            <div class="mt-2"><textarea id="qq-notes" rows="3" placeholder="Anything we should know" class="ui-input h-24 py-2"></textarea></div>
+          </div>
+            </fieldset>
+          </div>
+          <!-- Spam protection: honeypot (hidden from people and screen readers) and the Turnstile widget -->
+          <div class="hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1"
+                autocomplete="off" /></label></div>
+          <div class="mt-6 flex min-h-16 items-center gap-3 rounded-md border border-dashed px-4 text-sm text-muted-foreground">
+            <svg class="size-5 shrink-0" aria-hidden="true"><use href="#i-shield-check" /></svg>Cloudflare Turnstile check (placeholder)
+          </div>
+        </form>
+
+        <!-- Sent -->
+        <div class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=sent]/qq:flex" role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success text-success-foreground"><svg class="size-7"
+              aria-hidden="true"><use href="#i-circle-check" /></svg></span>
+          <h3 class="mt-5 text-h3">Request sent</h3>
+          <p class="mt-2 max-w-sm text-muted-foreground">Thank you. We check availability and send your quote on WhatsApp or by
+            phone, usually the same day.</p>
+          <a class="ui-button mt-6" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Chat with us now</a>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <p class="text-sm text-muted-foreground group-data-[state=sent]/qq:hidden">No payment now. We reply on WhatsApp or by phone.</p>
+          <button type="submit" form="qq-form" class="ui-button group-data-[state=sending]/qq:hidden group-data-[state=sent]/qq:hidden"
+            data-size="lg" data-set-state="sent">Send request <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/qq:inline-flex" data-size="lg" aria-disabled="true"><svg
+              class="animate-spin" aria-hidden="true"><use href="#i-loader" /></svg>Sending…</button>
+          <button type="button" class="ui-button hidden w-full group-data-[state=sent]/qq:inline-flex sm:ml-auto sm:w-auto"
+            data-variant="outline" data-size="lg" data-viewer-close>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating WhatsApp button -->
   <a href="https://wa.me/923053554532"
