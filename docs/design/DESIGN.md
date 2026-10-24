@@ -1,7 +1,7 @@
 # Turaco Ventures design system
 
 Status: approved on October 24th, 2026 (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
-Tokens: `docs/design/mockups/mockup.css`. After approval they are mirrored into `src/app/globals.css` (skill `design-system`, step 8).
+Tokens: `docs/design/mockups/mockup.css`, mirrored into `src/app/globals.css` (M0-12, parity test `src/app/globals.test.ts`).
 Live preview: `docs/design/mockups/index.html`. Proof screen: `docs/design/mockups/m1-01-landing.html`.
 
 ## Direction: "Basecamp", in the style of our ads

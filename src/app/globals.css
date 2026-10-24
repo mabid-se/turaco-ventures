@@ -2,128 +2,291 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* The mockups theme with data-theme, the app with the .dark class (next-themes). */
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Theme bridge: same list mockup.js gives to Tailwind, so screens use the same class names.
+  Raw colour values live only in :root and .dark below.
+*/
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-logo-tile: var(--logo-tile);
+
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+
+  --text-display: var(--font-size-display);
+  --text-display--line-height: 1.02;
+  --text-h1: var(--font-size-h1);
+  --text-h1--line-height: 1.08;
+  --text-h2: var(--font-size-h2);
+  --text-h2--line-height: 1.1;
+  --text-h3: var(--font-size-h3);
+  --text-h3--line-height: 1.25;
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
 }
 
+/* ---------- Tokens: light ("sand paper"), mirrored from docs/design/mockups/mockup.css ---------- */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* shadcn colour tokens */
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.24 0.045 232);
+  --card: oklch(0.992 0.006 85);
+  --card-foreground: oklch(0.24 0.045 232);
+  --popover: oklch(0.992 0.006 85);
+  --popover-foreground: oklch(0.24 0.045 232);
+  --primary: oklch(0.795 0.152 70);
+  --primary-foreground: oklch(0.24 0.045 232);
+  --secondary: oklch(0.935 0.02 85);
+  --secondary-foreground: oklch(0.3 0.06 232);
+  --muted: oklch(0.945 0.016 85);
+  --muted-foreground: oklch(0.48 0.03 232);
+  --accent: oklch(0.93 0.03 225);
+  --accent-foreground: oklch(0.3 0.06 232);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.985 0.01 85);
+  --border: oklch(0.885 0.022 85);
+  --input: oklch(0.62 0.03 232);
+  --ring: oklch(0.575 0.113 233);
+  --chart-1: oklch(0.795 0.152 70);
+  --chart-2: oklch(0.575 0.113 233);
+  --chart-3: oklch(0.328 0.064 233);
+  --chart-4: oklch(0.6 0.12 155);
+  --chart-5: oklch(0.6 0.15 40);
+  --sidebar: oklch(0.96 0.014 85);
+  --sidebar-foreground: oklch(0.24 0.045 232);
+  --sidebar-primary: oklch(0.328 0.064 233);
+  --sidebar-primary-foreground: oklch(0.96 0.02 90);
+  --sidebar-accent: oklch(0.92 0.02 85);
+  --sidebar-accent-foreground: oklch(0.24 0.045 232);
+  --sidebar-border: oklch(0.885 0.022 85);
+  --sidebar-ring: oklch(0.575 0.113 233);
+
+  /* Turaco additions (each with a foreground pair) */
+  --success: oklch(0.52 0.12 155);
+  --success-foreground: oklch(0.985 0.01 85);
+  --warning: oklch(0.74 0.16 55);
+  --warning-foreground: oklch(0.24 0.045 232);
+  --info: oklch(0.52 0.11 233);
+  --info-foreground: oklch(0.985 0.01 85);
+  --inverse: oklch(0.26 0.05 232);
+  --inverse-foreground: oklch(0.96 0.02 90);
+  --inverse-muted: oklch(0.78 0.03 232);
+  --whatsapp: oklch(0.52 0.13 160);
+  --whatsapp-foreground: oklch(0.99 0.005 90);
+  --logo-tile: oklch(0.965 0.045 95);
+
+  /* Radius */
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius-pill: 999px;
+
+  /* Shadows (navy tinted) */
+  --shadow-sm: 0 1px 2px oklch(0.24 0.045 232 / 0.06), 0 1px 3px oklch(0.24 0.045 232 / 0.08);
+  --shadow-md: 0 4px 12px oklch(0.24 0.045 232 / 0.08), 0 2px 4px oklch(0.24 0.045 232 / 0.06);
+  --shadow-lg: 0 16px 40px oklch(0.24 0.045 232 / 0.16), 0 4px 10px oklch(0.24 0.045 232 / 0.08);
+
+  /* Typography: next/font provides --font-barlow and --font-fraunces (layout.tsx) */
+  --font-body: var(--font-barlow), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, 'Times New Roman', serif;
+  --font-size-display: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+  --font-size-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --font-size-h2: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem);
+  --font-size-h3: 1.25rem;
+
+  /* Spacing and layout */
+  --space-gutter: 1rem;
+  --space-section: clamp(4rem, 2.8rem + 4.5vw, 7rem);
+  --container-max: 72rem;
+  --header-height: 4.5rem;
 }
 
+@media (min-width: 640px) {
+  :root {
+    --space-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --space-gutter: 2rem;
+  }
+}
+
+/*
+  Large displays: scale the whole rem-based layout instead of stretching it.
+  FHD (1920 px) and below stay at 16 px. Media queries use the browser default,
+  so Tailwind breakpoints do not move.
+  2K (2560 px):          20 px root, content about 1440 px wide.
+  Ultrawide (3440 px):   22 px root, 80rem container, content about 1760 px wide.
+*/
+:root {
+  --root-size: 100%;
+}
+
+@media (min-width: 2200px) {
+  :root {
+    --root-size: 125%;
+  }
+}
+
+@media (min-width: 3000px) {
+  :root {
+    --root-size: 137.5%;
+    --container-max: 80rem;
+  }
+}
+
+/* ---------- Tokens: dark ("night in the valley"), mirrored from mockup.css ---------- */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: oklch(0.18 0.025 232);
+  --foreground: oklch(0.955 0.018 90);
+  --card: oklch(0.22 0.03 232);
+  --card-foreground: oklch(0.955 0.018 90);
+  --popover: oklch(0.22 0.03 232);
+  --popover-foreground: oklch(0.955 0.018 90);
+  --primary: oklch(0.81 0.15 72);
+  --primary-foreground: oklch(0.2 0.035 232);
+  --secondary: oklch(0.28 0.035 232);
+  --secondary-foreground: oklch(0.955 0.018 90);
+  --muted: oklch(0.26 0.03 232);
+  --muted-foreground: oklch(0.75 0.025 232);
+  --accent: oklch(0.3 0.045 232);
+  --accent-foreground: oklch(0.955 0.018 90);
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.18 0.025 232);
+  --border: oklch(0.32 0.03 232);
+  --input: oklch(0.52 0.03 232);
+  --ring: oklch(0.7 0.11 230);
+  --chart-1: oklch(0.81 0.15 72);
+  --chart-2: oklch(0.7 0.11 230);
+  --chart-3: oklch(0.85 0.04 90);
+  --chart-4: oklch(0.72 0.14 155);
+  --chart-5: oklch(0.7 0.15 40);
+  --sidebar: oklch(0.2 0.028 232);
+  --sidebar-foreground: oklch(0.955 0.018 90);
+  --sidebar-primary: oklch(0.81 0.15 72);
+  --sidebar-primary-foreground: oklch(0.2 0.035 232);
+  --sidebar-accent: oklch(0.28 0.035 232);
+  --sidebar-accent-foreground: oklch(0.955 0.018 90);
+  --sidebar-border: oklch(0.32 0.03 232);
+  --sidebar-ring: oklch(0.7 0.11 230);
+
+  --success: oklch(0.72 0.14 155);
+  --success-foreground: oklch(0.18 0.025 232);
+  --warning: oklch(0.78 0.15 60);
+  --warning-foreground: oklch(0.18 0.025 232);
+  --info: oklch(0.72 0.11 230);
+  --info-foreground: oklch(0.18 0.025 232);
+  --inverse: oklch(0.13 0.02 232);
+  --inverse-foreground: oklch(0.955 0.018 90);
+  --inverse-muted: oklch(0.75 0.025 232);
+  --whatsapp: oklch(0.6 0.13 160);
+  --whatsapp-foreground: oklch(0.13 0.02 232);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.35);
+  --shadow-lg: 0 16px 40px oklch(0 0 0 / 0.5);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
-    @apply font-sans;
+    font-size: var(--root-size);
+    font-family: var(--font-body);
+    /* Fraunces axes: soft curves, no "wonky" letters. Barlow ignores these axes. */
+    font-variation-settings:
+      'SOFT' 50,
+      'WONK' 0;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: var(--header-height);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

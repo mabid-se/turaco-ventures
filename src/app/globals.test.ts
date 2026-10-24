@@ -1,0 +1,324 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import postcss, { type Rule } from 'postcss'
+import { describe, expect, it } from 'vitest'
+
+const APP_CSS = readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8')
+const MOCKUP_CSS = readFileSync(path.join(process.cwd(), 'docs/design/mockups/mockup.css'), 'utf8')
+const LAYOUT = readFileSync(path.join(process.cwd(), 'src/app/layout.tsx'), 'utf8')
+
+const FONT_TOKEN_EXCEPTIONS = new Set(['--font-body', '--font-display'])
+
+type Block = {
+  selector: string
+  media: string
+  declarations: Map<string, string>
+  important: Set<string>
+  atRules: { name: string; params: string }[]
+}
+
+function normalize(value: string): string {
+  return value.replace(/\s+/g, ' ').trim()
+}
+
+function normalizeSelector(selector: string): string {
+  return selector
+    .split(',')
+    .map((part) => part.trim())
+    .sort()
+    .join(',')
+}
+
+function mediaOf(rule: Rule): string {
+  const parts: string[] = []
+  let node = rule.parent
+  while (node && node.type !== 'root') {
+    if (node.type === 'atrule' && node.name === 'media') parts.unshift(`@media ${node.params}`)
+    node = node.parent
+  }
+  return parts.join(' and ')
+}
+
+function layerOf(rule: Rule): string | null {
+  let node = rule.parent
+  while (node && node.type !== 'root') {
+    if (node.type === 'atrule' && node.name === 'layer') return node.params.trim()
+    node = node.parent
+  }
+  return null
+}
+
+function toBlock(rule: Rule): Block {
+  const block: Block = {
+    selector: normalizeSelector(rule.selector),
+    media: mediaOf(rule),
+    declarations: new Map(),
+    important: new Set(),
+    atRules: [],
+  }
+  for (const node of rule.nodes ?? []) {
+    if (node.type === 'decl') {
+      block.declarations.set(node.prop, normalize(node.value))
+      if (node.important) block.important.add(node.prop)
+    } else if (node.type === 'atrule') {
+      block.atRules.push({ name: node.name, params: normalize(node.params) })
+    }
+  }
+  return block
+}
+
+function collectRules(css: string, predicate: (rule: Rule) => boolean): Block[] {
+  const blocks: Block[] = []
+  postcss.parse(css).walkRules((rule) => {
+    if (predicate(rule)) blocks.push(toBlock(rule))
+  })
+  return blocks
+}
+
+/** Merges rules that share a media context, which is how the cascade reads them. */
+function merged(blocks: Block[]): Map<string, Block> {
+  const result = new Map<string, Block>()
+  for (const block of blocks) {
+    const target = result.get(block.media) ?? {
+      selector: block.selector,
+      media: block.media,
+      declarations: new Map<string, string>(),
+      important: new Set<string>(),
+      atRules: [],
+    }
+    block.declarations.forEach((value, property) => target.declarations.set(property, value))
+    block.important.forEach((property) => target.important.add(property))
+    result.set(block.media, target)
+  }
+  return result
+}
+
+function tokens(css: string, selector: string): Map<string, Block> {
+  const wanted = normalizeSelector(selector)
+  return merged(collectRules(css, (rule) => normalizeSelector(rule.selector) === wanted))
+}
+
+function themeDeclarations(css: string): Map<string, string> {
+  const declarations = new Map<string, string>()
+  postcss.parse(css).walkAtRules((atRule) => {
+    if (atRule.name !== 'theme' || normalize(atRule.params) !== 'inline') return
+    atRule.walkDecls((decl) => {
+      declarations.set(decl.prop, normalize(decl.value))
+    })
+  })
+  return declarations
+}
+
+const COLOR_TOKENS = [
+  'background',
+  'foreground',
+  'card',
+  'card-foreground',
+  'popover',
+  'popover-foreground',
+  'primary',
+  'primary-foreground',
+  'secondary',
+  'secondary-foreground',
+  'muted',
+  'muted-foreground',
+  'accent',
+  'accent-foreground',
+  'destructive',
+  'destructive-foreground',
+  'border',
+  'input',
+  'ring',
+  'chart-1',
+  'chart-2',
+  'chart-3',
+  'chart-4',
+  'chart-5',
+  'sidebar',
+  'sidebar-foreground',
+  'sidebar-primary',
+  'sidebar-primary-foreground',
+  'sidebar-accent',
+  'sidebar-accent-foreground',
+  'sidebar-border',
+  'sidebar-ring',
+  'success',
+  'success-foreground',
+  'warning',
+  'warning-foreground',
+  'info',
+  'info-foreground',
+  'inverse',
+  'inverse-foreground',
+  'inverse-muted',
+  'whatsapp',
+  'whatsapp-foreground',
+  'logo-tile',
+]
+
+const THEME_MAPPINGS: Record<string, string> = {
+  '--font-sans': 'var(--font-body)',
+  '--font-heading': 'var(--font-display)',
+  '--text-display': 'var(--font-size-display)',
+  '--text-display--line-height': '1.02',
+  '--text-h1': 'var(--font-size-h1)',
+  '--text-h1--line-height': '1.08',
+  '--text-h2': 'var(--font-size-h2)',
+  '--text-h2--line-height': '1.1',
+  '--text-h3': 'var(--font-size-h3)',
+  '--text-h3--line-height': '1.25',
+  '--shadow-sm': 'var(--shadow-sm)',
+  '--shadow-md': 'var(--shadow-md)',
+  '--shadow-lg': 'var(--shadow-lg)',
+  '--radius-sm': 'calc(var(--radius) * 0.6)',
+  '--radius-md': 'calc(var(--radius) * 0.8)',
+  '--radius-lg': 'var(--radius)',
+  '--radius-xl': 'calc(var(--radius) * 1.4)',
+  '--radius-2xl': 'calc(var(--radius) * 1.8)',
+  '--radius-3xl': 'calc(var(--radius) * 2.2)',
+}
+
+describe('design tokens', () => {
+  it('globals.css :root matches mockup.css light tokens and media overrides', () => {
+    const mockup = tokens(MOCKUP_CSS, ':root')
+    const app = tokens(APP_CSS, ':root')
+
+    expect([...app.keys()].sort()).toEqual([...mockup.keys()].sort())
+
+    for (const [media, mockupBlock] of mockup) {
+      const appBlock = app.get(media)
+      const where = media || 'top level'
+      expect(appBlock, `missing :root block for ${where}`).toBeDefined()
+      if (!appBlock) continue
+
+      expect([...appBlock.declarations.keys()].sort(), `token names in ${where}`).toEqual(
+        [...mockupBlock.declarations.keys()].sort(),
+      )
+
+      for (const [property, value] of mockupBlock.declarations) {
+        if (FONT_TOKEN_EXCEPTIONS.has(property)) continue
+        expect(appBlock.declarations.get(property), `${property} in ${where}`).toBe(value)
+      }
+    }
+  })
+
+  it('globals.css .dark matches mockup.css dark tokens', () => {
+    const mockup = tokens(MOCKUP_CSS, "[data-theme='dark']").get('')
+    const app = tokens(APP_CSS, '.dark').get('')
+    expect(mockup).toBeDefined()
+    expect(app).toBeDefined()
+    if (!mockup || !app) return
+
+    const customProperties = (block: Block) =>
+      [...block.declarations.keys()].filter((property) => property.startsWith('--')).sort()
+
+    expect(customProperties(app)).toEqual(customProperties(mockup))
+    for (const [property, value] of mockup.declarations) {
+      expect(app.declarations.get(property), property).toBe(value)
+    }
+    expect(app.declarations.get('color-scheme')).toBe('dark')
+  })
+
+  it('@theme inline maps every colour, font, text, shadow and radius token', () => {
+    const theme = themeDeclarations(APP_CSS)
+
+    for (const name of COLOR_TOKENS) {
+      expect(theme.get(`--color-${name}`), `--color-${name}`).toBe(`var(--${name})`)
+    }
+    for (const [property, value] of Object.entries(THEME_MAPPINGS)) {
+      expect(theme.get(property), property).toBe(value)
+    }
+
+    const colourUtilities = [...theme.keys()].filter((key) => key.startsWith('--color-')).sort()
+    expect(colourUtilities).toEqual(COLOR_TOKENS.map((name) => `--color-${name}`).sort())
+
+    // Exactly the mockup's radius steps: sm to 3xl, nothing extra.
+    const radiusUtilities = [...theme.keys()].filter((key) => key.startsWith('--radius-')).sort()
+    expect(radiusUtilities).toEqual([
+      '--radius-2xl',
+      '--radius-3xl',
+      '--radius-lg',
+      '--radius-md',
+      '--radius-sm',
+      '--radius-xl',
+    ])
+  })
+
+  it('raw colour values appear only in token blocks', () => {
+    postcss.parse(APP_CSS).walkDecls((decl) => {
+      const value = normalize(decl.value)
+      expect(value, `${decl.prop} has a hex colour`).not.toMatch(/#[0-9a-f]{3,8}/i)
+      expect(value, `${decl.prop} has an rgb() colour`).not.toMatch(/\brgba?\(/i)
+      expect(value, `${decl.prop} has an hsl() colour`).not.toMatch(/\bhsla?\(/i)
+      if (!/oklch\(/i.test(value)) return
+      const parent = decl.parent
+      const selector = parent?.type === 'rule' ? normalizeSelector(parent.selector) : ''
+      expect([':root', '.dark'], `${decl.prop} sits in ${selector || 'unknown'}`).toContain(
+        selector,
+      )
+    })
+  })
+
+  it('font tokens point at the next/font variables', () => {
+    const root = tokens(APP_CSS, ':root').get('')
+    expect(root?.declarations.get('--font-body')).toBe(
+      "var(--font-barlow), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif",
+    )
+    expect(root?.declarations.get('--font-display')).toBe(
+      "var(--font-fraunces), ui-serif, Georgia, 'Times New Roman', serif",
+    )
+  })
+
+  it('layout.tsx loads Barlow and Fraunces through next/font', () => {
+    expect(LAYOUT).toContain("from 'next/font/google'")
+    expect(LAYOUT).toContain('Barlow(')
+    expect(LAYOUT).toContain('Fraunces(')
+    expect(LAYOUT).toContain("variable: '--font-barlow'")
+    expect(LAYOUT).toContain("variable: '--font-fraunces'")
+    expect(LAYOUT).not.toContain('Geist')
+  })
+
+  it("base layer carries the mockup's global rules", () => {
+    const rules = collectRules(APP_CSS, (rule) => layerOf(rule) === 'base')
+    const rule = (selector: string, media = '') =>
+      rules.find((block) => block.selector === selector && block.media === media)
+
+    const html = rule('html')
+    expect(html?.declarations.get('font-size')).toBe('var(--root-size)')
+    expect(html?.declarations.get('font-family')).toBe('var(--font-body)')
+    expect(html?.declarations.get('font-variation-settings')).toContain("'SOFT' 50")
+    expect(html?.declarations.get('font-variation-settings')).toContain("'WONK' 0")
+    expect(html?.declarations.get('scroll-padding-top')).toBe('var(--header-height)')
+
+    const body = rule('body')
+    expect(body?.declarations.get('background-color')).toBe('var(--background)')
+    expect(body?.declarations.get('color')).toBe('var(--foreground)')
+    expect(body?.declarations.get('line-height')).toBe('1.6')
+    expect(body?.declarations.get('-webkit-font-smoothing')).toBe('antialiased')
+
+    const headings = rule('h1,h2,h3')
+    expect(headings?.declarations.get('font-family')).toBe('var(--font-display)')
+    expect(headings?.declarations.get('font-weight')).toBe('650')
+    expect(headings?.declarations.get('line-height')).toBe('1.1')
+    expect(headings?.declarations.get('letter-spacing')).toBe('-0.01em')
+    expect(headings?.declarations.get('text-wrap')).toBe('balance')
+
+    const focus = rule(':focus-visible')
+    expect(focus?.declarations.get('outline')).toBe('2px solid var(--ring)')
+    expect(focus?.declarations.get('outline-offset')).toBe('2px')
+
+    const selection = rule('::selection')
+    expect(selection?.declarations.get('background-color')).toBe('var(--primary)')
+    expect(selection?.declarations.get('color')).toBe('var(--primary-foreground)')
+
+    const all = rule('*')
+    expect(all?.atRules).toContainEqual({ name: 'apply', params: 'border-border outline-ring/50' })
+
+    const reducedMotion = rule('*,::after,::before', '@media (prefers-reduced-motion: reduce)')
+    expect(reducedMotion?.declarations.get('animation-duration')).toBe('0.01ms')
+    expect(reducedMotion?.declarations.get('transition-duration')).toBe('0.01ms')
+    expect(reducedMotion?.important.has('animation-duration')).toBe(true)
+    expect(reducedMotion?.important.has('transition-duration')).toBe(true)
+  })
+})
