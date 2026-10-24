@@ -45,9 +45,14 @@
   }
 
   document.addEventListener('click', function (event) {
-    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [role="tab"]');
+    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [role="tab"]');
     if (!el) return;
-    if (el.getAttribute('role') === 'tab') {
+    if (el.hasAttribute('data-filter-value')) {
+      el.closest('[data-filter]').querySelectorAll('[data-filter-value]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === el));
+      });
+      applyFilter(el.closest('[data-filter]'));
+    } else if (el.getAttribute('role') === 'tab') {
       // Tabs: aria-selected on the tab, data-state="active|inactive" on its panel.
       el.closest('[role="tablist"]').querySelectorAll('[role="tab"]').forEach(function (tab) {
         var selected = tab === el;
@@ -91,6 +96,42 @@
       setOpen(b, false);
       b.focus();
     });
+  });
+
+  // Filter (mockup only; the app filters through the API and the URL). A <form data-filter="#results">
+  // holds input[data-filter-search] and toggle buttons [data-filter-value] ("" means all). Items inside
+  // #results carry data-tags and data-text. Flips data-match on items and data-results="some|none" on
+  // #results. A type="reset" button (form="<form id>") clears the search and selects the first toggle.
+  function applyFilter(form) {
+    var results = document.querySelector(form.getAttribute('data-filter'));
+    var search = form.querySelector('[data-filter-search]');
+    var query = search ? search.value.trim().toLowerCase() : '';
+    var active = form.querySelector('[data-filter-value][aria-pressed="true"]');
+    var tag = active ? active.getAttribute('data-filter-value') : '';
+    var shown = 0;
+    results.querySelectorAll('[data-tags]').forEach(function (item) {
+      var match = (!tag || item.getAttribute('data-tags').split(' ').indexOf(tag) > -1) &&
+        item.getAttribute('data-text').indexOf(query) > -1;
+      item.setAttribute('data-match', String(match));
+      if (match) shown++;
+    });
+    results.setAttribute('data-results', shown ? 'some' : 'none');
+  }
+
+  document.addEventListener('input', function (event) {
+    var form = event.target.closest && event.target.closest('[data-filter]');
+    if (form) applyFilter(form);
+  });
+  document.addEventListener('submit', function (event) {
+    if (event.target.hasAttribute('data-filter')) event.preventDefault();
+  });
+  document.addEventListener('reset', function (event) {
+    var form = event.target;
+    if (!form.hasAttribute('data-filter')) return;
+    form.querySelectorAll('[data-filter-value]').forEach(function (b, n) {
+      b.setAttribute('aria-pressed', String(n === 0));
+    });
+    setTimeout(function () { applyFilter(form); }, 0);
   });
 
   function syncThemeButtons() {

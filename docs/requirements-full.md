@@ -234,11 +234,11 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 
 - Landing page: hero, trip categories (students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip; owner decision October 24th, 2026), featured destinations, featured trips, transport and hotels, how it works, testimonials placeholder, contact strip
 - About page
-- Contact page with a contact form and the company's phone, WhatsApp, Facebook and Instagram links
+- Contact page with a contact form (name, phone, preferred contact WhatsApp or call, email, city, message) and the company's phone, WhatsApp, Facebook and Instagram links
 - Destinations list (search, filter by region) and destination detail page (photos, description, attractions, linked hotels, map location, travel tips, best season)
 - Trips list (filter by category, scheduled vs flexible) and trip detail page (day-by-day itinerary, inclusions, exclusions, price, upcoming departures if scheduled)
 - Transport page (listed vehicles) and Hotels page (listed hotels), each with a "Request a quote" button that pre-fills the quote form
-- **Quote request form** (guest allowed): name, phone (Pakistani or international), email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
+- **Quote request form** (guest allowed): name, phone (Pakistani or international), preferred contact (WhatsApp or call), email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
 - Success page after submission ("We will contact you on WhatsApp or by phone")
 - SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
 - Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)

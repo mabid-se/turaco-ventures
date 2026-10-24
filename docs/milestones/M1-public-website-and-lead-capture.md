@@ -30,11 +30,11 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Features covered**
 - Landing page (mockup approved in M0-07): hero with a destination photo slideshow (pause button, no autoplay with reduced motion), "Who we travel with" tiles for the seven trip categories (see Notes), featured trips, featured destinations, transport and hotels, how it works, testimonials placeholder, contact strip
 - About page
-- Contact page with a contact form and the company's phone, WhatsApp, Facebook and Instagram links
+- Contact page with a contact form (name, phone, preferred contact WhatsApp or call, email, city, message) and the company's phone, WhatsApp, Facebook and Instagram links
 - Destinations list (search, filter by region) and destination detail page (photos, description, attractions, linked hotels, map location, travel tips, best season)
 - Trips list (filter by category, scheduled vs flexible) and trip detail page (day-by-day itinerary, inclusions, exclusions, price, upcoming departures if scheduled)
 - Transport page (listed vehicles) and Hotels page (listed hotels), each with a "Request a quote" button that pre-fills the quote form
-- **Quote request form** (guest allowed): name, phone (Pakistani or international, because Meta ads will also target overseas Pakistanis and foreign visitors), email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
+- **Quote request form** (guest allowed): name, phone (Pakistani or international, because Meta ads will also target overseas Pakistanis and foreign visitors), preferred contact (WhatsApp or call), email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
 - Success page after submission ("We will contact you on WhatsApp or by phone")
 - SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
 - Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)

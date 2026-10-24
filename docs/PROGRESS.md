@@ -11,7 +11,7 @@
 
 ## Next
 
-- M0-11 remaining batch 1 mockups (trips, destinations, hotels and transport, request quote and thank you, contact and about), two or three per round.
+- M0-11 remaining batch 1 mockups (spec approved October 24th, 2026; five rounds in API order). Round 1 (destinations list `m1-02` and detail `m1-03`) is built and waits for owner review; then round 2 (trips list and detail), 3 (hotels and transport), 4 (request quote and thank you), 5 (contact and about).
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file), the office address, and optionally a vector or redesigned logo (light and dark) to replace `Logo.png` and `logo-on-dark.png`.
 - M0-03 API client and query provider waits for API M0-05 and M0-06.
 
@@ -35,3 +35,4 @@
 - Mockup fonts: Fraunces (headings) and Barlow (body), OFL `.woff2` in `docs/design/mockups/assets/fonts`; the app will load them with `next/font`. Allessa and Rotterland stay inside the logo artwork only.
 - Logo (accepted by the owner for now): `logo-on-dark.png` is generated from `Logo.png` (navy turned cream, white gaps cut out, script kept navy on the amber brush) and replaces the cream tile on navy, photo and dark surfaces. `Logo - Cup.png` is not used on the web.
 - Owner review of M0-07 (October 24th, 2026, approved the same day): the landing gets a hero slideshow, eight audience tiles and a transport and hotels section. The audience list (students, families, honeymoon, friends and solo, corporate, overseas Pakistanis, international visitors, custom) differs from the M1 trip categories (school, college, university, family, honeymoon, corporate). Final list (owner, same day): students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip; overseas Pakistanis and international visitors merged; friends and solo proposed by the agent and confirmed by the owner. Updated in the M1 and M3 milestones and `docs/requirements-full.md`; the API repo (`turaco-ventures-api`: `docs/requirements-full.md` and the trip category enum in `docs/reference/database.md`) still lists the old six and needs the same change in its own task. Overseas leads also mean the quote form must accept international phone numbers (added to the M1 milestone).
+- Preferred contact (owner, October 24th, 2026): leads get `preferred_contact` (`whatsapp` default, or `call`), asked on both the quote and the contact form. Added to the web M1 milestone and `requirements-full.md`, and to the API repo docs (`requirements-full.md`, `reference/database.md`, M1 milestone) as uncommitted doc changes there; the API builds it in its M1-04 slice.
