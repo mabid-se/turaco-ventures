@@ -169,3 +169,43 @@ Checked in headless Chrome over the DevTools protocol (scratch Node script, no p
 | AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; header comments; both screens in `index.html` and `README.md` as "needs review"; landing "Destinations" links (header, mobile menu, footer, "All destinations") go to m1-02 and its five destination tiles to m1-03 | Pass |
 
 Additions: `mockup.js` gained a list filter that only flips `aria-pressed`, `data-match` and `data-results`. Two placeholder photos were copied (not resized) from the owner's library: `dest-cholistan.jpg` (Punjab had no photo; it carries a photographer watermark) and `dest-naran-jalkhad.jpg`, noted in `CREDITS.md`. Repo checks: lint, typecheck, format check pass; `npm test` 33 of 33.
+
+Owner review of round 1 (October 25th, 2026): approved for layout; content was not reviewed because it comes from the API.
+
+### Round 2 results (October 25th, 2026)
+
+Same headless Chrome check as round 1.
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-2 | List: "Who is travelling" toggles (All plus the seven categories, `aria-pressed`) and a "Dates" segmented control (All, Fixed dates, Flexible dates), one pressed button per group; Families shows 5 trips plus the custom tile, Families with fixed dates shows 4; Honeymoon with fixed dates shows the no-match state; "Clear filters" resets; `?category=students` preselects (landing audience tiles use it); on phones the filters sit behind a "Filters" button with an active dot. Cards show photo, schedule, price or "Price on request", destination, category badges, days, start city and best season. Detail: title band, gallery, overview, three-day itinerary accordion (native `details`, day 1 open), included and not included, four upcoming departures with "Choose this date", sticky price card with a public price and "Price on request" preview, link to the destination, one primary action "Request a quote" | Pass |
+| AC-8 | No sideways scroll at 375, 768, 1280 and 2560, light and dark; labels present; no console errors. The "Dates" buttons were 40 px and now have `min-h-11`, and on phones the control fills the card width (it overflowed with the label "Fixed departures", now "Fixed dates") | Pass |
+| AC-9 | Preview state on trips and departures: loaded, loading, empty, error | Pass |
+| AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; both screens listed as "needs review"; landing "Trips" links, "See all trips", "View trip", trip card titles and six audience tiles (with `?category=`) and the round 1 screens' trip links point at m1-04 and m1-05 | Pass |
+
+`mockup.js`: the filter now supports several `[data-filter-group]` blocks, sets `data-active` on the form, and presses `?name=value` from the URL on load. Repo checks: lint, typecheck, format check pass; `npm test` 33 of 33.
+
+### Round 2 owner feedback (October 25th, 2026): options to choose from
+
+The owner asked for a "+N / show more" entry to a photo viewer below the trip header, and for two more itinerary layouts, and will pick one of each. `m1-05-trip-detail.html` now has a "Mockup only" switch above each:
+
+- Photo viewer: the gallery shows 4 photos (3 on phones) of 7, the last tile says "+3" ("+4" on phones), and every photo opens the viewer at that photo. Option A "Slides": full-screen Dialog with one photo at a time, previous and next, arrow keys, a "3 / 7" counter with caption and a thumbnail strip (Carousel; swipe from Embla in the app). Option B "All photos": full-screen sheet with all 7 photos in a scrolling grid with captions, opened at the clicked photo, "Back to the trip" to close. Both close with Escape, return focus to the tile and lock page scroll.
+- Itinerary: option A "Accordion" (the current one), option B "Timeline" (every day open on a vertical line, timed stops, meals and night), option C "Day tabs" (route strip, one tab per day with a photo, timed stops, meals and night; phones show "Day 1 / 2 / 3" tabs).
+
+Checked in headless Chrome: 24 of 24 interaction checks pass (viewer open at the clicked photo, next, arrow keys, thumbnails with `aria-current`, wrap-around, Escape and focus return, sheet scrolled to the photo, all three itinerary options, day tabs with arrow keys, "+4" on phones), no sideways scroll at 375, 768, 1280 and 2560, no console errors. Three placeholder photos were added from the owner's `shogran/` folder (resized to 1600 px, credited in `CREDITS.md`). After the choice, the unused options are removed and the chosen viewer is also applied to the destination detail gallery (m1-03).
+
+### Owner feedback on filters (October 25th, 2026): options to choose from
+
+The owner found the filter buttons on the destinations and trips lists too big and asked for two cleaner designs. Both pages now have a "Mockup only" filter switch; switching clears every filter:
+
+- A "Card" (the current one): raised card over the photo band with chip buttons (trips: segmented dates, a "Filters" panel on phones).
+- B "Dropdowns": one slim row below the photo band. Destinations: search plus a region dropdown with counts. Trips: "All travellers" and "Any dates" dropdowns side by side (also on phones). "Clear" appears when a filter is on.
+- C "Tabs": a light text row with an ink underline on the selected item (amber would fail the 3:1 contrast for a thin line on sand), plus a compact search (destinations) or a dates dropdown (trips) on the right. On phones the tab row scrolls sideways under the search or dropdown.
+
+All tap areas stay 44 px. Dropdowns are native `select` elements styled like the shadcn Select trigger in the mockup; the app uses shadcn Select. Checked in headless Chrome: 45 of 45 interaction checks pass on both pages (A, B and C filtering, combinations, Clear, no-match, switching resets, no sideways scroll on phones), no console errors. `mockup.js` gained dropdown support in the filter, `[data-filter-reset]` and a reset when the filter design changes. After the choice, the unused designs are removed from both pages.
+
+### Owner decisions (October 25th, 2026)
+
+- Photo viewer: option A "Slides" chosen. Option B and its switch were removed from `m1-05`; `m1-03` got the same gallery (4 of 7 photos, "+3" on desktop and "+4" on phones, every photo opens the viewer) and the same slides viewer. `mockup.js` keeps only the slides viewer (`data-viewer-gallery="#viewer"`). Checked: 79 of 79 interaction checks pass on m1-02 to m1-05, no sideways scroll, no console errors.
+- Filters: all three designs (A card, B dropdowns, C tabs) stay on both list pages until the owner decides.
+- Itinerary: all three layouts (A accordion, B timeline, C day tabs) stay on the trip page until the owner decides.

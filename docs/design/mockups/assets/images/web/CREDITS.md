@@ -19,3 +19,5 @@ Web-size copies used by the mockups. They are placeholders: replace each file wi
 hero-hunza.jpg, hero-hunza-2830.jpg, dest-*.jpg, trip-*.jpg, group-*.jpg, aud-families.jpg, aud-custom.jpg, svc-hotels.jpg. Some of these are not company photos either (see the owner's note); confirm the rights before launch.
 
 `dest-cholistan.jpg` (from `Cholistan Desert Pakistan - Islam Garh Fort.jpg`) carries a photographer watermark ("JAWAD"), so it is not a company photo; `dest-naran-jalkhad.jpg` is from `9. Beautiful View of Tiger Peak, Jalkhand KPK.jpg`. Both were added for M0-11 round 1, unresized.
+
+`trip-shogran.jpg`, `trip-siri-paye.jpg` and `trip-paye-lake.jpg` (M0-11 round 2 feedback) are resized to 1600 px from the owner's `assets/images/shogran/` folder. The original file names (`Shogran,Naran_Valley.jpg`, `Siri_Paye_-_Shogran.jpg`, `Lake_of_Paye_Meadow_and_Makra_Peak.jpg`) suggest Wikimedia Commons; confirm the author and licence before launch.

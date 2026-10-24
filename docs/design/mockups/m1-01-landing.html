@@ -10,6 +10,7 @@
   Notes:     photos are placeholders until the owner sends final trip photos.
              Links to screens that are not mocked up yet go to index.html#planned. Destination links go to
              m1-02 and m1-03 (spec M0-11 round 1); every destination tile opens the one sample detail.
+             Trip links go to m1-04 and m1-05 (round 2); audience tiles open the trips list with ?category=.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -282,7 +283,7 @@
               href="m1-02-destinations-list.html">Destinations</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="#trips">Trips</a></li>
+              href="m1-04-trips-list.html">Trips</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
               href="index.html#planned">Hotels</a></li>
@@ -329,7 +330,7 @@
           <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
               href="m1-02-destinations-list.html">Destinations</a></li>
           <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="#trips">Trips</a></li>
+              href="m1-04-trips-list.html">Trips</a></li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">Hotels</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -431,7 +432,7 @@
           <div class="mt-4 flex items-end justify-between gap-3">
             <p><span class="block text-xs text-muted-foreground">Per person</span><span
                 class="font-heading text-3xl font-bold tabular-nums">PKR 16,500</span></p>
-            <a class="ui-button" data-variant="outline" data-size="sm" href="index.html#planned">View trip</a>
+            <a class="ui-button" data-variant="outline" data-size="sm" href="m1-05-trip-detail.html">View trip</a>
           </div>
         </article>
 
@@ -491,7 +492,7 @@
         </div>
         <ul class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=students"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/group-campus.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -509,7 +510,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=families"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-families.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -527,7 +528,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=honeymoon"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-honeymoon.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -545,7 +546,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=friends"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/group-valley.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -563,7 +564,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=corporate"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-corporate.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -581,7 +582,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=abroad"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-overseas.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -664,7 +665,7 @@
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kaghan Valley, KPK
                   </p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Naran,
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran,
                       Kaghan &amp; Babusar Top</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -700,7 +701,7 @@
                 </div>
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Azad Kashmir</p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Neelum
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Neelum
                       Valley: Keran, Sharda &amp; Arang Kel</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -737,7 +738,7 @@
                 </div>
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Galyat, KPK</p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Ayubia
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Ayubia
                       Pipeline &amp; Mushkpuri Top</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -773,7 +774,7 @@
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan
                   </p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Skardu,
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Skardu,
                       Shigar &amp; Deosai Plains</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -862,7 +863,7 @@
           </div>
         </div>
 
-        <a class="ui-button mt-10" data-variant="outline" href="index.html#planned">See all trips <svg
+        <a class="ui-button mt-10" data-variant="outline" href="m1-04-trips-list.html">See all trips <svg
             aria-hidden="true">
             <use href="#i-arrow-right" />
           </svg></a>
@@ -1209,7 +1210,7 @@
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline"
                 href="m1-02-destinations-list.html">Destinations</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="#trips">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Hotels</a></li>
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Transport</a>
             </li>
