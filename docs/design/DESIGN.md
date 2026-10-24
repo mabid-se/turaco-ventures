@@ -1,6 +1,6 @@
 # Turaco Ventures design system
 
-Status: needs review (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
+Status: approved on October 24th, 2026 (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
 Tokens: `docs/design/mockups/mockup.css`. After approval they are mirrored into `src/app/globals.css` (skill `design-system`, step 8).
 Live preview: `docs/design/mockups/index.html`. Proof screen: `docs/design/mockups/m1-01-landing.html`.
 
@@ -48,7 +48,7 @@ All values are `oklch()`. Hex is approximate, for reference only. Light primary 
 | Ember | `--warning` | `oklch(0.74 0.16 55)` | `oklch(0.78 0.15 60)` | Needs review, pending |
 | Chilli | `--destructive` | `oklch(0.55 0.2 27)` | `oklch(0.68 0.19 25)` | Errors, lost, delete |
 | WhatsApp | `--whatsapp` | `oklch(0.52 0.13 160)` | `oklch(0.6 0.13 160)` | WhatsApp buttons only |
-| Cream tile | `--logo-tile` | `oklch(0.965 0.045 95)` | same | Behind the full-colour logo on dark or photo surfaces |
+| Cream tile | `--logo-tile` | `oklch(0.965 0.045 95)` | same | Fallback behind a logo file that has no dark variant (for example `Logo - Cup.png`) |
 | Charts | `--chart-1..5` | amber, ocean, navy, pine, terracotta | brighter versions | Reports (M6) |
 | Sidebar | `--sidebar-*` | sand sidebar, navy active item | navy sidebar, amber active item | Admin shell (M2) |
 
@@ -80,11 +80,13 @@ New tokens beyond shadcn: `success`, `warning`, `info`, `inverse`, `inverse-mute
 
 ## Logo
 
-- Files: `docs/design/mockups/assets/logo/`. They are used as supplied; this design system does not redraw the logo.
-- **Light surfaces:** the full-colour logo as is.
-- **Dark or photo surfaces:** the full-colour logo on the cream tile (`bg-logo-tile`, radius `lg`, 4–8 px padding). Tested on navy: the plain PNG loses its navy silhouettes and script, and a single-colour version turns the script into a blob.
-- **Header (small sizes):** the illustration is unreadable below about 80 px, so the header shows the logo on the cream tile plus the name "Turaco Ventures" set in Fraunces 600 and "Mountains are calling you" as an eyebrow.
-- **Owner action:** ask the designer for an SVG logo plus a dark-background variant (navy changed to cream, sun and wave kept). It can then replace the cream tile.
+- Files: `docs/design/mockups/assets/logo/`. `Logo.png` and `Logo - Cup.png` are the owner's originals, unchanged. `logo-on-dark.png` is generated from `Logo.png`.
+- **Light surfaces:** `Logo.png` as is.
+- **Dark, navy and photo surfaces:** `logo-on-dark.png`, no tile. Rules of the variant: navy silhouettes, outlines and birds turn cream (`oklch(0.955 0.018 90)`, the dark-theme text colour); the white gaps between outline and sun or wave become transparent, so they read as cut-outs; the sun, the wave blue and the amber brush stay; the script "Turaco Ventures" and the tagline keep their navy because they sit on the amber brush (cream on amber fails contrast). A single-colour version was rejected: it turns the script into a blob.
+- **Where:** footer (navy) and the header over the hero use the dark variant in both themes; the solid header uses `Logo.png` in light and the dark variant in dark (two `<img>` elements switched with `dark:` and the header's `data-scrolled` group variant; in the app, one `Logo` component with the same rule).
+- **Header (small sizes):** the illustration is unreadable below about 80 px, so the header shows the logo plus the name "Turaco Ventures" set in Fraunces 600 and "Mountains are calling you" as an eyebrow.
+- **Not on the web:** `Logo - Cup.png` (square with its own cream background and the number 0349 5358858, which is not one of the two current numbers). Use it for print and merchandise only after the number is checked.
+- **Status:** the owner accepted `logo-on-dark.png` on October 24th, 2026 as good enough to move ahead. A later vector rebuild or full redesign (owner's choice) replaces both files under the same names and rules; the app's `Logo` component should take its paths from one place so the swap is a file change only.
 - Allessa and Rotterland stay inside the logo artwork; they are not used as web fonts (readability and licence).
 
 ## Typography
@@ -157,7 +159,7 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 | Empty state block | EmptyState (shared) | Icon, title, one sentence, one action |
 | Mobile menu | Sheet | `data-state="open|closed"`, Escape closes |
 | Hero slideshow | Carousel (shadcn, Embla) with fade | 4 photos, 7 s cross-fade, location caption, slide buttons (`aria-current`), pause button (`aria-pressed`), no autoplay with reduced motion. Only the first photo loads eagerly. A background video is a later option, once there is company drone footage (short, muted, poster image, desktop only) |
-| Audience tile | Card (shared `PhotoTile`) | Photo, navy scrim, amber icon chip, title, one line; links to trips or the quote form |
+| Audience tile | Card (shared `PhotoTile`) | Photo, navy scrim, amber icon chip, title, one line; links to trips or the quote form. A `wide` variant spans two columns and adds a call to action (custom trip) |
 | Service card | Card | Photo, icon chip, title, three facts, "View" (outline) and "Get a quote" (link) |
 | `ui-container`, `ui-section` | Layout primitives in `components/shared` | Gutter and section rhythm |
 | Header, footer, floating WhatsApp | Public layout (M0-04) | Header turns solid on scroll (`data-scrolled`) |
@@ -172,5 +174,5 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 - **Do** put text on photos only over the navy scrim.
 - **Don't** hard-code colours in screens; use tokens.
 - **Don't** use Fraunces below 18 px or for paragraphs.
-- **Don't** put the plain logo on navy or photos; use the cream tile.
+- **Don't** put `Logo.png` on navy or photos; use `logo-on-dark.png`.
 - **Don't** add gradients beyond photo scrims, or decorative animation.

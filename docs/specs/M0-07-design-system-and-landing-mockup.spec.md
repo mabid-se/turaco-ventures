@@ -1,9 +1,11 @@
 # M0-07 Design system and landing mockup
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: none
 Approved: October 24th, 2026 (owner in chat: "approve the specs")
+Owner sign-off: October 24th, 2026 (owner in chat: "I would like to approve M0-07"), design system and landing mockup approved
+Owner sign-off of AC-13 (revised) and AC-15: October 24th, 2026 (owner in chat: "the logo that you have created for dark is good enough to move ahead. Trip categories are also confirmed")
 
 ## Goal
 
@@ -78,15 +80,20 @@ Given the landing hero,
 When it is shown,
 Then it cross-fades between four destination photos about every 7 seconds with a visible location caption, slide buttons and a pause button; with `prefers-reduced-motion` it shows the first photo without autoplay; the headline and actions stay fixed.
 
-AC-13 (Who we travel with, redesigned)
+AC-13 (Who we travel with, redesigned; revised October 24th, 2026 with the owner's final categories)
 Given the audience section,
 When it is shown,
-Then it is a grid of eight photo tiles: students (school, college and university together), families, honeymoon couples, friends and solo travellers, corporate teams, overseas Pakistanis, international visitors and custom trips; each links to its trips or the quote form.
+Then it is a grid of seven photo tiles: students (school, college and university together), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests together) and a wide custom trip tile with a "Plan my trip" call to action; each links to its trips or the quote form, and the grid has no gaps at 375 px and 1280 px.
 
 AC-14 (Transport and hotels)
 Given the landing page,
 When the visitor scrolls past destinations,
 Then a services section shows transport and hotels, each with a short description, sample facts and links to the listing and the quote form.
+
+AC-15 (Logo dark variant, added October 24th, 2026 at the owner's request)
+Given `assets/logo/logo-on-dark.png`, generated from `Logo.png` (navy shapes turned cream, white gaps cut out, sun, wave, amber brush and the navy script kept),
+When the logo sits on navy, a photo or the dark theme,
+Then the dark variant is shown without the cream tile: in the footer, in the header over the hero and in the dark-theme header; the original shows only on the solid light header; `index.html` shows both variants.
 
 ## Affected modules
 
@@ -123,6 +130,8 @@ Not applicable: no runtime code. The mockup must open with no console errors.
 - Photo source: `docs/design/mockups/assets/images`. The mockup uses web-size copies (about 1600 px wide, renamed without spaces) in `assets/images/web/`; the originals are not changed. Reference creatives are in `assets/trip ad creatives` and are not used on the page.
 - Sample trips and prices follow the ad creatives, for example "Naran 3-day trip, PKR 16,500 per person, departs every Thursday" and "Galyat one-day tour from Islamabad, PKR 4,000".
 - AC-13 changes the trip-category list in docs/milestones/M1 (school, college, university, family, honeymoon, corporate). The API enum and the quote form field follow the owner's final list. This is recorded here and in PROGRESS.md; the milestone file is not edited in this mockup task.
+- Final trip categories (owner, October 24th, 2026, confirmed): students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests merged) and custom trip. "Friends and solo" was the agent's proposal and the owner accepted it.
+- The logo dark variant is a raster recolour of the supplied PNG. The owner accepted it for now; a vector redesign of both variants (or a full new logo) may replace it later, and the owner has briefing prompts for another tool or designer. `Logo - Cup.png` is not used on the web: it carries its own background and the number 0349 5358858, which is not one of the two current numbers.
 - Internet placeholder photos are free-licence (Openverse: Creative Commons or public domain) and credited in `assets/images/web/CREDITS.md`. They are never shipped; the owner replaces them.
 - Fonts (both SIL Open Font Licence, self-hosted as `.woff2` in `assets/fonts/` with their licence files, plus system fallbacks):
   - Fraunces for headings, subheadings and large display prices on public pages, with the WONK axis off and SOFT at medium. In admin it appears only on page titles.
@@ -147,10 +156,12 @@ The Playwright MCP was not approved for this project during the session, so chec
 | AC-9 | Trip states: loaded, loading, empty, error, and "Try again" back to loaded | Pass |
 | AC-10 | `index.html` and `README.md` list the design system and landing as "needs review" | Pass |
 | AC-12 | Slides start on photo 1; a slide button moves to photo 2 (caption and `aria-current` follow); paused for 7.6 s stays put; resumed advances after 7 s; with reduced motion no autoplay and the button shows play | Pass |
-| AC-13 | Eight photo tiles in 2 columns (phone) and 4 (desktop), legible over scrims in light and dark | Pass |
+| AC-13 | (first version) Eight photo tiles in 2 columns (phone) and 4 (desktop), legible over scrims in light and dark | Pass |
 | AC-14 | Transport and hotels cards with facts, "View" and "Get a quote" links (with screen-reader context) | Pass |
+| AC-13 (revised) | Seven tiles; at 1280 px rows of 4 and 2 + wide (the wide tile matches the row height, 568 × 345 px); at 375 px three rows of 2 and the wide tile (343 × 214 px); no sideways scroll | Pass |
+| AC-15 | Header logo: over the hero the dark variant (light and dark theme); scrolled or menu open, the original in light and the dark variant in dark; footer uses the dark variant; `index.html` logo specimens on cream, navy and a photo; no sideways scroll at 375 and 1280 | Pass |
 | AC-11 | Root size 16 / 20 / 22 px and container 1216 / 1520 / 1848 px (with gutters) at 1920 / 2560 / 3440 px; no sideways scroll; hero loads `hero-hunza-2830.jpg` above FHD; 375 px unchanged | Pass |
 
 Console: no errors (apart from Edge's tracking-prevention notice for the Tailwind CDN, which is browser-specific). Repo checks: `npm run lint` pass, `npm run typecheck` pass, `npm test` 26 of 26 pass, `npm run format:check` pass.
 
-Status stays `approved` until the owner approves the design system and the landing mockup in the browser.
+The owner approved the design system and the landing mockup on October 24th, 2026, so the status is `implemented` and `index.html`, `README.md` and `DESIGN.md` show "approved". AC-10 checked "needs review" before sign-off.

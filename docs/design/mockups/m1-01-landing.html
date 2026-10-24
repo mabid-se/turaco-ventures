@@ -258,11 +258,14 @@
 
   <!-- Header: transparent over the hero, solid after scrolling or while the menu is open -->
   <header data-scroll-header data-scrolled="false"
-    class="fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
+    class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
     <div class="ui-container flex h-(--header-height) items-center gap-3">
       <a href="#top" class="flex min-h-11 items-center gap-3 rounded-lg" aria-label="Turaco Ventures, home">
-        <span class="rounded-lg bg-logo-tile p-1 shadow-sm"><img src="assets/logo/Logo.png" alt=""
-            class="h-10 w-auto" /></span>
+        <!-- Original logo only on the solid light header; the dark variant over the hero and in dark mode -->
+        <img src="assets/logo/Logo.png" alt=""
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+        <img src="assets/logo/logo-on-dark.png" alt=""
+          class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
           <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
           <span
@@ -589,45 +592,32 @@
                   <use href="#i-plane" />
                 </svg></span>
               <span class="relative p-3 sm:p-5"><span
-                  class="block font-heading text-lg leading-tight font-bold sm:text-xl">Overseas Pakistanis</span><span
-                  class="mt-1 block text-xs text-inverse-foreground/85 sm:text-sm">A family trip planned around your
-                  visit home</span></span>
+                  class="block font-heading text-lg leading-tight font-bold sm:text-xl">Visitors from abroad</span><span
+                  class="mt-1 block text-xs text-inverse-foreground/85 sm:text-sm">Overseas Pakistanis and international
+                  guests</span></span>
             </a>
           </li>
-          <li>
+          <!-- Wide tile: spans two columns and closes the grid on phone and desktop -->
+          <li class="col-span-2">
             <a href="index.html#planned"
-              class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
-              <img src="assets/images/web/aud-international.jpg" alt=""
-                class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy" />
-              <span class="absolute inset-0 bg-linear-to-t from-inverse/95 via-inverse/35 to-transparent"></span>
-              <span
-                class="absolute left-3 top-3 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground"><svg
-                  class="size-5" aria-hidden="true">
-                  <use href="#i-globe" />
-                </svg></span>
-              <span class="relative p-3 sm:p-5"><span
-                  class="block font-heading text-lg leading-tight font-bold sm:text-xl">International
-                  visitors</span><span class="mt-1 block text-xs text-inverse-foreground/85 sm:text-sm">See Pakistan
-                  with a local team</span></span>
-            </a>
-          </li>
-          <li>
-            <a href="index.html#planned"
-              class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+              class="group relative flex aspect-[8/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground lg:aspect-auto lg:h-full">
               <img src="assets/images/web/aud-custom.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
-              <span class="absolute inset-0 bg-linear-to-t from-inverse/95 via-inverse/35 to-transparent"></span>
+              <span class="absolute inset-0 bg-linear-to-tr from-inverse/95 via-inverse/50 to-transparent"></span>
               <span
                 class="absolute left-3 top-3 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground"><svg
                   class="size-5" aria-hidden="true">
                   <use href="#i-route" />
                 </svg></span>
-              <span class="relative p-3 sm:p-5"><span
-                  class="block font-heading text-lg leading-tight font-bold sm:text-xl">Custom trip</span><span
-                  class="mt-1 block text-xs text-inverse-foreground/85 sm:text-sm">Your dates, your budget, your
-                  route</span></span>
+              <span class="relative grid max-w-md gap-3 p-4 sm:p-6"><span><span
+                    class="block font-heading text-xl leading-tight font-bold sm:text-h3">Custom trip</span><span
+                    class="mt-1 block text-sm text-inverse-foreground/85">Your dates, your budget, your route. Tell us
+                    where you want to go and we plan the rest.</span></span><span
+                  class="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Plan
+                  my trip<svg class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                    <use href="#i-arrow-right" />
+                  </svg></span></span>
             </a>
           </li>
         </ul>
@@ -1206,8 +1196,8 @@
     <div class="ui-container">
       <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div class="col-span-2 lg:col-span-1">
-          <span class="inline-block rounded-xl bg-logo-tile p-2"><img src="assets/logo/Logo.png"
-              alt="Turaco Ventures: Mountains are calling you" class="h-20 w-auto" /></span>
+          <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
+            class="h-24 w-auto" />
           <p class="mt-4 max-w-xs text-sm text-inverse-muted">Domestic tours across Pakistan: weekly group departures,
             custom trips, hotels and transport.</p>
         </div>

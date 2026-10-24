@@ -36,7 +36,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 *Trips panel*
 - List with filters (category, scheduled/flexible, active)
-- Trip form: title, slug, category (family, honeymoon, school, college, university, corporate), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
+- Trip form: title, slug, category (students, families, honeymoon, friends and solo, corporate teams, visitors from abroad, custom trip; see M1 notes), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
 - Day-by-day itinerary builder (add, reorder, delete days; title + details per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status

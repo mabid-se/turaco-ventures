@@ -8,7 +8,6 @@ Web-size copies used by the mockups. They are placeholders: replace each file wi
 | --- | --- | --- | --- | --- |
 | slide-naran.jpg | Saif ul malook lake-01 | Daud Ahmad99 | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=58472793 |
 | slide-fairy-meadows.jpg | Fairy Meadows GB Pakistan | Usmanbukhari3362 | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=48811973 |
-| aud-international.jpg | Passu Cones, Gilgit Baltistan | Mobeen Saeed | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=68890658 |
 | aud-honeymoon.jpg | Couple Mountain | Burst | CC0 | https://stocksnap.io/photo/couple-mountain-MRQ2VEWZMH |
 | aud-corporate.jpg | 14er Yoga Gurus | Zach Dischner | CC BY 2.0 | https://www.flickr.com/photos/35557234@N07/8544069414 |
 | aud-overseas.jpg | Jetstar 787 Family Day: Melbourne | Jetstar Airways | CC BY-SA 2.0 | https://www.flickr.com/photos/60687350@N07/10467392566 |

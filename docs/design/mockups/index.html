@@ -6,187 +6,380 @@
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Turaco Ventures mockups</title>
-    <link rel="icon" href="assets/logo/Logo.png" />
-    <link rel="stylesheet" href="mockup.css" />
-    <script src="mockup.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
-  </head>
-  <body class="min-h-screen">
-    <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
-      <defs>
-        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
-        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
-        <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
-        <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" /></symbol>
-        <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></symbol>
-      </defs>
-    </svg>
 
-    <header class="border-b bg-card">
-      <div class="ui-container flex min-h-18 items-center gap-4 py-3">
-        <span class="rounded-lg bg-logo-tile p-1"><img src="assets/logo/Logo.png" alt="" class="h-10 w-auto" /></span>
-        <div class="leading-tight">
-          <p class="font-heading text-lg font-semibold">Turaco Ventures mockups</p>
-          <p class="text-sm text-muted-foreground">Design system and screens for review. Not deployed.</p>
-        </div>
-        <button type="button" class="ui-button ml-auto" data-variant="outline" data-size="icon" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
-          <svg class="dark:hidden" aria-hidden="true"><use href="#i-moon" /></svg>
-          <svg class="hidden dark:block" aria-hidden="true"><use href="#i-sun" /></svg>
-        </button>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Turaco Ventures mockups</title>
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-screen">
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="border-b bg-card">
+    <div class="ui-container flex min-h-18 items-center gap-4 py-3">
+      <img src="assets/logo/Logo.png" alt="" class="h-11 w-auto dark:hidden" />
+      <img src="assets/logo/logo-on-dark.png" alt="" class="hidden h-11 w-auto dark:block" />
+      <div class="leading-tight">
+        <p class="font-heading text-lg font-semibold">Turaco Ventures mockups</p>
+        <p class="text-sm text-muted-foreground">Design system and screens for review. Not deployed.</p>
       </div>
-    </header>
+      <button type="button" class="ui-button ml-auto" data-variant="outline" data-size="icon" data-theme-toggle
+        aria-pressed="false" aria-label="Dark mode">
+        <svg class="dark:hidden" aria-hidden="true">
+          <use href="#i-moon" />
+        </svg>
+        <svg class="hidden dark:block" aria-hidden="true">
+          <use href="#i-sun" />
+        </svg>
+      </button>
+    </div>
+  </header>
 
-    <main class="ui-container grid grid-cols-1 gap-16 py-12">
-      <!-- Screens -->
-      <section aria-labelledby="screens-title">
-        <h1 id="screens-title" class="text-h1">Screens</h1>
-        <p class="mt-2 max-w-2xl text-muted-foreground">Open each screen and review it at 375 px and 1280 px, in light and dark. Send all feedback for a screen in one message.</p>
-        <div class="ui-card mt-6 overflow-x-auto">
-          <table class="ui-table min-w-[36rem]">
-            <thead>
-              <tr><th scope="col">Screen</th><th scope="col">Route</th><th scope="col">Milestone</th><th scope="col">Status</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><a class="font-semibold underline underline-offset-4" href="m1-01-landing.html">m1-01 Landing page</a></td>
-                <td><code>/</code></td>
-                <td>M1</td>
-                <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
-              </tr>
-            </tbody>
-          </table>
+  <main class="ui-container grid grid-cols-1 gap-16 py-12">
+    <!-- Screens -->
+    <section aria-labelledby="screens-title">
+      <h1 id="screens-title" class="text-h1">Screens</h1>
+      <p class="mt-2 max-w-2xl text-muted-foreground">Open each screen and review it at 375 px and 1280 px, in light and
+        dark. Send all feedback for a screen in one message.</p>
+      <div class="ui-card mt-6 overflow-x-auto">
+        <table class="ui-table min-w-[36rem]">
+          <thead>
+            <tr>
+              <th scope="col">Screen</th>
+              <th scope="col">Route</th>
+              <th scope="col">Milestone</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m1-01-landing.html">m1-01 Landing page</a>
+              </td>
+              <td><code>/</code></td>
+              <td>M1</td>
+              <td><span class="ui-badge" data-variant="success">Approved</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="planned" class="mt-10 text-h3">Planned (batch 1, later rounds)</h2>
+      <p class="mt-1 text-sm text-muted-foreground">Links in the landing mockup that point to these screens land here
+        until they are mocked up.</p>
+      <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Trips list and trip
+            detail</span><code class="text-muted-foreground">/trips</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Destinations list and
+            detail</span><code class="text-muted-foreground">/destinations</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Hotels and transport
+            listings</span><code class="text-muted-foreground">/hotels, /transport</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Request a quote (two steps) and
+            thank you</span><code class="text-muted-foreground">/request-quote</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Contact and about</span><code
+            class="text-muted-foreground">/contact, /about</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Privacy and terms</span><code
+            class="text-muted-foreground">/privacy, /terms</code></li>
+      </ul>
+    </section>
+
+    <!-- Logo -->
+    <section aria-labelledby="logo-title">
+      <h2 id="logo-title" class="text-h2">Logo</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">The original on light surfaces. On navy, dark mode and photos, the
+        dark variant: navy shapes turn cream, the sun, wave and amber brush stay, and the script keeps its navy because
+        it sits on the brush.</p>
+      <ul class="mt-6 grid gap-4 md:grid-cols-3">
+        <li class="ui-card overflow-hidden">
+          <div class="grid h-56 place-items-center bg-inverse-foreground p-6"><img src="assets/logo/Logo.png"
+              alt="Original logo on cream" class="h-44 w-auto" /></div>
+          <p class="px-4 py-3 text-sm"><span class="font-semibold">Logo.png</span> · light surfaces</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="grid h-56 place-items-center bg-inverse p-6"><img src="assets/logo/logo-on-dark.png"
+              alt="Dark variant on navy" class="h-44 w-auto" /></div>
+          <p class="px-4 py-3 text-sm"><span class="font-semibold">logo-on-dark.png</span> · navy and dark mode</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="relative isolate grid h-56 place-items-center overflow-hidden p-6">
+            <img src="assets/images/web/dest-hunza.jpg" alt="" class="absolute inset-0 -z-10 size-full object-cover" />
+            <div class="absolute inset-0 -z-10 bg-inverse/45"></div>
+            <img src="assets/logo/logo-on-dark.png" alt="Dark variant on a photo" class="h-44 w-auto" />
+          </div>
+          <p class="px-4 py-3 text-sm"><span class="font-semibold">logo-on-dark.png</span> · photos</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Palette -->
+    <section aria-labelledby="palette-title">
+      <h2 id="palette-title" class="text-h2">Palette</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">From the logo: sun amber is the primary action, deep navy is text
+        and the dark bands, ocean blue is focus and info. Toggle the theme to see the dark values.</p>
+      <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 border-b bg-background"></div>
+          <p class="px-3 py-2 text-sm font-semibold">background</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-foreground"></div>
+          <p class="px-3 py-2 text-sm font-semibold">foreground</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 border-b bg-card"></div>
+          <p class="px-3 py-2 text-sm font-semibold">card</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-primary"></div>
+          <p class="px-3 py-2 text-sm font-semibold">primary</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-secondary"></div>
+          <p class="px-3 py-2 text-sm font-semibold">secondary</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-muted"></div>
+          <p class="px-3 py-2 text-sm font-semibold">muted</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-accent"></div>
+          <p class="px-3 py-2 text-sm font-semibold">accent</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-inverse"></div>
+          <p class="px-3 py-2 text-sm font-semibold">inverse</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-ring"></div>
+          <p class="px-3 py-2 text-sm font-semibold">ring</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-success"></div>
+          <p class="px-3 py-2 text-sm font-semibold">success</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-warning"></div>
+          <p class="px-3 py-2 text-sm font-semibold">warning</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-info"></div>
+          <p class="px-3 py-2 text-sm font-semibold">info</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-destructive"></div>
+          <p class="px-3 py-2 text-sm font-semibold">destructive</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-whatsapp"></div>
+          <p class="px-3 py-2 text-sm font-semibold">whatsapp</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-logo-tile"></div>
+          <p class="px-3 py-2 text-sm font-semibold">logo-tile</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 border-b bg-border"></div>
+          <p class="px-3 py-2 text-sm font-semibold">border</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-input"></div>
+          <p class="px-3 py-2 text-sm font-semibold">input</p>
+        </li>
+        <li class="ui-card overflow-hidden">
+          <div class="h-16 bg-muted-foreground"></div>
+          <p class="px-3 py-2 text-sm font-semibold">muted-foreground</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Typography -->
+    <section aria-labelledby="type-title">
+      <h2 id="type-title" class="text-h2">Typography</h2>
+      <div class="ui-card mt-6 grid gap-6 p-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Display · Fraunces 700</p>
+          <p class="font-heading text-display font-bold">Hunza in spring</p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Accent · Fraunces italic
+            500</p>
+          <p class="font-heading text-4xl font-medium italic text-primary">Explore</p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">H1 · H2 · H3 · Fraunces 650
+          </p>
+          <p class="text-h1 font-heading font-semibold">Featured trips</p>
+          <p class="text-h2 font-heading font-semibold">Neelum Valley</p>
+          <p class="text-h3 font-heading font-semibold">Naran, Kaghan &amp; Babusar Top</p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Body · Barlow 400 / 600 ·
+            eyebrow 600 uppercase</p>
+          <p class="max-w-2xl">Weekly group departures from Islamabad. Transport, hotel stays and meals are included.
+            <strong>Next departure: October 29th, 2026.</strong></p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Money · Fraunces for
+            display, Barlow tabular in tables</p>
+          <p class="font-heading text-3xl font-bold tabular-nums">PKR 16,500</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Components -->
+    <section aria-labelledby="components-title">
+      <h2 id="components-title" class="text-h2">Components</h2>
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <div class="ui-card grid gap-4 p-6">
+          <h3 class="text-h3">Button</h3>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" class="ui-button">Request a quote</button>
+            <button type="button" class="ui-button" data-variant="secondary">Secondary</button>
+            <button type="button" class="ui-button" data-variant="outline">Outline</button>
+            <button type="button" class="ui-button" data-variant="ghost">Ghost</button>
+            <button type="button" class="ui-button" data-variant="inverse">Inverse</button>
+            <button type="button" class="ui-button" data-variant="whatsapp"><svg aria-hidden="true">
+                <use href="#i-whatsapp" />
+              </svg>WhatsApp</button>
+            <button type="button" class="ui-button" data-variant="link">Link <svg aria-hidden="true">
+                <use href="#i-arrow-right" />
+              </svg></button>
+            <button type="button" class="ui-button" disabled>Disabled</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 rounded-xl bg-inverse p-4">
+            <button type="button" class="ui-button" data-variant="outline-inverse">Outline on navy or photo</button>
+            <button type="button" class="ui-button" data-size="sm">Small</button>
+            <button type="button" class="ui-button" data-size="lg">Large</button>
+          </div>
         </div>
 
-        <h2 id="planned" class="mt-10 text-h3">Planned (batch 1, later rounds)</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Links in the landing mockup that point to these screens land here until they are mocked up.</p>
-        <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-          <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Trips list and trip detail</span><code class="text-muted-foreground">/trips</code></li>
-          <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Destinations list and detail</span><code class="text-muted-foreground">/destinations</code></li>
-          <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Hotels and transport listings</span><code class="text-muted-foreground">/hotels, /transport</code></li>
-          <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Request a quote (two steps) and thank you</span><code class="text-muted-foreground">/request-quote</code></li>
-          <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Contact and about</span><code class="text-muted-foreground">/contact, /about</code></li>
-          <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Privacy and terms</span><code class="text-muted-foreground">/privacy, /terms</code></li>
-        </ul>
-      </section>
-
-      <!-- Palette -->
-      <section aria-labelledby="palette-title">
-        <h2 id="palette-title" class="text-h2">Palette</h2>
-        <p class="mt-2 max-w-2xl text-muted-foreground">From the logo: sun amber is the primary action, deep navy is text and the dark bands, ocean blue is focus and info. Toggle the theme to see the dark values.</p>
-        <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <li class="ui-card overflow-hidden"><div class="h-16 border-b bg-background"></div><p class="px-3 py-2 text-sm font-semibold">background</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-foreground"></div><p class="px-3 py-2 text-sm font-semibold">foreground</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 border-b bg-card"></div><p class="px-3 py-2 text-sm font-semibold">card</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-primary"></div><p class="px-3 py-2 text-sm font-semibold">primary</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-secondary"></div><p class="px-3 py-2 text-sm font-semibold">secondary</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-muted"></div><p class="px-3 py-2 text-sm font-semibold">muted</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-accent"></div><p class="px-3 py-2 text-sm font-semibold">accent</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-inverse"></div><p class="px-3 py-2 text-sm font-semibold">inverse</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-ring"></div><p class="px-3 py-2 text-sm font-semibold">ring</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-success"></div><p class="px-3 py-2 text-sm font-semibold">success</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-warning"></div><p class="px-3 py-2 text-sm font-semibold">warning</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-info"></div><p class="px-3 py-2 text-sm font-semibold">info</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-destructive"></div><p class="px-3 py-2 text-sm font-semibold">destructive</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-whatsapp"></div><p class="px-3 py-2 text-sm font-semibold">whatsapp</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-logo-tile"></div><p class="px-3 py-2 text-sm font-semibold">logo-tile</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 border-b bg-border"></div><p class="px-3 py-2 text-sm font-semibold">border</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-input"></div><p class="px-3 py-2 text-sm font-semibold">input</p></li>
-          <li class="ui-card overflow-hidden"><div class="h-16 bg-muted-foreground"></div><p class="px-3 py-2 text-sm font-semibold">muted-foreground</p></li>
-        </ul>
-      </section>
-
-      <!-- Typography -->
-      <section aria-labelledby="type-title">
-        <h2 id="type-title" class="text-h2">Typography</h2>
-        <div class="ui-card mt-6 grid gap-6 p-6">
-          <div><p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Display · Fraunces 700</p><p class="font-heading text-display font-bold">Hunza in spring</p></div>
-          <div><p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Accent · Fraunces italic 500</p><p class="font-heading text-4xl font-medium italic text-primary">Explore</p></div>
-          <div><p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">H1 · H2 · H3 · Fraunces 650</p><p class="text-h1 font-heading font-semibold">Featured trips</p><p class="text-h2 font-heading font-semibold">Neelum Valley</p><p class="text-h3 font-heading font-semibold">Naran, Kaghan &amp; Babusar Top</p></div>
-          <div><p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Body · Barlow 400 / 600 · eyebrow 600 uppercase</p><p class="max-w-2xl">Weekly group departures from Islamabad. Transport, hotel stays and meals are included. <strong>Next departure: October 29th, 2026.</strong></p></div>
-          <div><p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Money · Fraunces for display, Barlow tabular in tables</p><p class="font-heading text-3xl font-bold tabular-nums">PKR 16,500</p></div>
-        </div>
-      </section>
-
-      <!-- Components -->
-      <section aria-labelledby="components-title">
-        <h2 id="components-title" class="text-h2">Components</h2>
-        <div class="mt-6 grid gap-6 lg:grid-cols-2">
-          <div class="ui-card grid gap-4 p-6">
-            <h3 class="text-h3">Button</h3>
-            <div class="flex flex-wrap gap-3">
-              <button type="button" class="ui-button">Request a quote</button>
-              <button type="button" class="ui-button" data-variant="secondary">Secondary</button>
-              <button type="button" class="ui-button" data-variant="outline">Outline</button>
-              <button type="button" class="ui-button" data-variant="ghost">Ghost</button>
-              <button type="button" class="ui-button" data-variant="inverse">Inverse</button>
-              <button type="button" class="ui-button" data-variant="whatsapp"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
-              <button type="button" class="ui-button" data-variant="link">Link <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
-              <button type="button" class="ui-button" disabled>Disabled</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 rounded-xl bg-inverse p-4">
-              <button type="button" class="ui-button" data-variant="outline-inverse">Outline on navy or photo</button>
-              <button type="button" class="ui-button" data-size="sm">Small</button>
-              <button type="button" class="ui-button" data-size="lg">Large</button>
-            </div>
+        <div class="ui-card grid gap-4 p-6">
+          <h3 class="text-h3">Input and label</h3>
+          <div class="grid gap-2">
+            <label class="ui-label" for="demo-name">Full name</label>
+            <input id="demo-name" class="ui-input" placeholder="Ayesha Khan" autocomplete="name" />
           </div>
-
-          <div class="ui-card grid gap-4 p-6">
-            <h3 class="text-h3">Input and label</h3>
-            <div class="grid gap-2">
-              <label class="ui-label" for="demo-name">Full name</label>
-              <input id="demo-name" class="ui-input" placeholder="Ayesha Khan" autocomplete="name" />
-            </div>
-            <div class="grid gap-2">
-              <label class="ui-label" for="demo-phone">WhatsApp number</label>
-              <input id="demo-phone" class="ui-input" value="0305 35" aria-invalid="true" aria-describedby="demo-phone-error" inputmode="tel" />
-              <p id="demo-phone-error" class="flex items-center gap-1.5 text-sm font-medium text-destructive"><svg class="size-4" aria-hidden="true"><use href="#i-alert" /></svg>Enter an 11-digit number, for example 0305 3554532</p>
-            </div>
-          </div>
-
-          <div class="ui-card grid content-start gap-4 p-6">
-            <h3 class="text-h3">Badge</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="ui-badge">Every Thursday</span>
-              <span class="ui-badge" data-variant="secondary">Flexible dates</span>
-              <span class="ui-badge" data-variant="outline">Sample</span>
-              <span class="ui-badge" data-variant="success">Won</span>
-              <span class="ui-badge" data-variant="warning">Needs review</span>
-              <span class="ui-badge" data-variant="info">Quoted</span>
-              <span class="ui-badge" data-variant="destructive">Lost</span>
-              <span class="ui-badge" data-variant="inverse">On photo</span>
-            </div>
-            <h3 class="mt-2 text-h3">Tabs</h3>
-            <div>
-              <div class="ui-tabs-list" role="tablist" aria-label="Itinerary language">
-                <button type="button" class="ui-tabs-trigger" role="tab" id="tab-en" aria-controls="panel-en" aria-selected="true" tabindex="0">English</button>
-                <button type="button" class="ui-tabs-trigger" role="tab" id="tab-ur" aria-controls="panel-ur" aria-selected="false" tabindex="-1">Urdu</button>
-              </div>
-              <div id="panel-en" role="tabpanel" aria-labelledby="tab-en" data-state="active" class="mt-3 hidden text-sm data-[state=active]:block">Day 1: Islamabad to Naran via Balakot. Night stay in Naran.</div>
-              <div id="panel-ur" role="tabpanel" aria-labelledby="tab-ur" data-state="inactive" class="mt-3 hidden text-sm data-[state=active]:block" lang="ur" dir="rtl">پہلا دن: اسلام آباد سے بالاکوٹ کے راستے ناران۔ رات ناران میں قیام۔</div>
-            </div>
-          </div>
-
-          <div class="ui-card overflow-hidden">
-            <div class="p-6 pb-2"><h3 class="text-h3">Table</h3><p class="text-sm text-muted-foreground">Money is right-aligned with tabular figures.</p></div>
-            <div class="overflow-x-auto">
-              <table class="ui-table min-w-[28rem]">
-                <thead><tr><th scope="col">Trip</th><th scope="col">Departure</th><th scope="col" data-align="end">Price</th></tr></thead>
-                <tbody>
-                  <tr><td>Naran &amp; Babusar Top</td><td>October 29th, 2026</td><td data-align="end">PKR 16,500</td></tr>
-                  <tr><td>Neelum Valley</td><td>October 29th, 2026</td><td data-align="end">PKR 16,500</td></tr>
-                  <tr><td>Galyat day tour</td><td>October 29th, 2026</td><td data-align="end">PKR 4,000</td></tr>
-                  <tr><td>Kumrat Valley, 3 days</td><td>November 5th, 2026</td><td data-align="end">PKR 18,500</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="grid gap-2">
+            <label class="ui-label" for="demo-phone">WhatsApp number</label>
+            <input id="demo-phone" class="ui-input" value="0305 35" aria-invalid="true"
+              aria-describedby="demo-phone-error" inputmode="tel" />
+            <p id="demo-phone-error" class="flex items-center gap-1.5 text-sm font-medium text-destructive"><svg
+                class="size-4" aria-hidden="true">
+                <use href="#i-alert" />
+              </svg>Enter a valid number, for example 0305 3554532 or +44 7700 900123</p>
           </div>
         </div>
-      </section>
-    </main>
-  </body>
+
+        <div class="ui-card grid content-start gap-4 p-6">
+          <h3 class="text-h3">Badge</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="ui-badge">Every Thursday</span>
+            <span class="ui-badge" data-variant="secondary">Flexible dates</span>
+            <span class="ui-badge" data-variant="outline">Sample</span>
+            <span class="ui-badge" data-variant="success">Won</span>
+            <span class="ui-badge" data-variant="warning">Needs review</span>
+            <span class="ui-badge" data-variant="info">Quoted</span>
+            <span class="ui-badge" data-variant="destructive">Lost</span>
+            <span class="ui-badge" data-variant="inverse">On photo</span>
+          </div>
+          <h3 class="mt-2 text-h3">Tabs</h3>
+          <div>
+            <div class="ui-tabs-list" role="tablist" aria-label="Itinerary language">
+              <button type="button" class="ui-tabs-trigger" role="tab" id="tab-en" aria-controls="panel-en"
+                aria-selected="true" tabindex="0">English</button>
+              <button type="button" class="ui-tabs-trigger" role="tab" id="tab-ur" aria-controls="panel-ur"
+                aria-selected="false" tabindex="-1">Urdu</button>
+            </div>
+            <div id="panel-en" role="tabpanel" aria-labelledby="tab-en" data-state="active"
+              class="mt-3 hidden text-sm data-[state=active]:block">Day 1: Islamabad to Naran via Balakot. Night stay in
+              Naran.</div>
+            <div id="panel-ur" role="tabpanel" aria-labelledby="tab-ur" data-state="inactive"
+              class="mt-3 hidden text-sm data-[state=active]:block" lang="ur" dir="rtl">پہلا دن: اسلام آباد سے بالاکوٹ
+              کے راستے ناران۔ رات ناران میں قیام۔</div>
+          </div>
+        </div>
+
+        <div class="ui-card overflow-hidden">
+          <div class="p-6 pb-2">
+            <h3 class="text-h3">Table</h3>
+            <p class="text-sm text-muted-foreground">Money is right-aligned with tabular figures.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="ui-table min-w-[28rem]">
+              <thead>
+                <tr>
+                  <th scope="col">Trip</th>
+                  <th scope="col">Departure</th>
+                  <th scope="col" data-align="end">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Naran &amp; Babusar Top</td>
+                  <td>October 29th, 2026</td>
+                  <td data-align="end">PKR 16,500</td>
+                </tr>
+                <tr>
+                  <td>Neelum Valley</td>
+                  <td>October 29th, 2026</td>
+                  <td data-align="end">PKR 16,500</td>
+                </tr>
+                <tr>
+                  <td>Galyat day tour</td>
+                  <td>October 29th, 2026</td>
+                  <td data-align="end">PKR 4,000</td>
+                </tr>
+                <tr>
+                  <td>Kumrat Valley, 3 days</td>
+                  <td>November 5th, 2026</td>
+                  <td data-align="end">PKR 18,500</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+
 </html>
