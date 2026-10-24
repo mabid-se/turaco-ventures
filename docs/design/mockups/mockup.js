@@ -104,7 +104,38 @@
     if (header) header.setAttribute('data-scrolled', String(window.scrollY > 24));
   }
 
+  // Slideshow: [data-slideshow] holds [data-slide] and [data-slide-caption] items, [data-slide-to] buttons
+  // and a [data-slideshow-toggle] pause button. Flips data-active, aria-current and aria-pressed only.
+  // Autoplay is off with prefers-reduced-motion (WCAG 2.2.2: moving content can be paused).
+  function initSlideshow(show) {
+    var slides = show.querySelectorAll('[data-slide]');
+    var captions = show.querySelectorAll('[data-slide-caption]');
+    var dots = show.querySelectorAll('[data-slide-to]');
+    var toggle = show.querySelector('[data-slideshow-toggle]');
+    var index = 0;
+    var timer = null;
+    function go(next) {
+      index = (next + slides.length) % slides.length;
+      [slides, captions].forEach(function (list) {
+        list.forEach(function (item, n) { item.setAttribute('data-active', String(n === index)); });
+      });
+      dots.forEach(function (dot, n) { dot.setAttribute('aria-current', String(n === index)); });
+    }
+    function play(on) {
+      clearInterval(timer);
+      timer = on ? setInterval(function () { go(index + 1); }, 7000) : null;
+      if (toggle) toggle.setAttribute('aria-pressed', String(!on));
+    }
+    dots.forEach(function (dot, n) {
+      dot.addEventListener('click', function () { go(n); if (timer) play(true); });
+    });
+    if (toggle) toggle.addEventListener('click', function () { play(!timer); });
+    go(0);
+    play(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-slideshow]').forEach(initSlideshow);
     syncThemeButtons();
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });

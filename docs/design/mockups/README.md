@@ -26,6 +26,6 @@ Planned for later batch 1 rounds: trips list and detail, destinations list and d
 | `assets/logo/` | Owner logo files (unchanged) |
 | `assets/fonts/` | Fraunces and Barlow `.woff2` with their OFL licence files |
 | `assets/images/` | Owner photo library (originals, unchanged) |
-| `assets/images/web/` | Web-size placeholder copies used by the screens; replace file for file with final photos |
+| `assets/images/web/` | Web-size placeholder copies used by the screens; replace file for file with final photos. Internet photos and their licences: `CREDITS.md` |
 | `assets/patterns/topo.svg` | Contour lines for navy bands |
 | `assets/trip ad creatives/` | Reference only, not used on pages |

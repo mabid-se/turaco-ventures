@@ -73,6 +73,21 @@ Given a viewport wider than FHD (2K at 2560 px, ultrawide QHD at 3440 px),
 When the landing mockup is viewed,
 Then the page scales up proportionally (root size 125% from 2200 px, 137.5% with an 80rem container from 3000 px), layout at 1920 px and below is unchanged, and the hero photo stays sharp (a larger source through `srcset`).
 
+AC-12 (Hero slideshow, added October 24th, 2026 at the owner's request)
+Given the landing hero,
+When it is shown,
+Then it cross-fades between four destination photos about every 7 seconds with a visible location caption, slide buttons and a pause button; with `prefers-reduced-motion` it shows the first photo without autoplay; the headline and actions stay fixed.
+
+AC-13 (Who we travel with, redesigned)
+Given the audience section,
+When it is shown,
+Then it is a grid of eight photo tiles: students (school, college and university together), families, honeymoon couples, friends and solo travellers, corporate teams, overseas Pakistanis, international visitors and custom trips; each links to its trips or the quote form.
+
+AC-14 (Transport and hotels)
+Given the landing page,
+When the visitor scrolls past destinations,
+Then a services section shows transport and hotels, each with a short description, sample facts and links to the listing and the quote form.
+
 ## Affected modules
 
 `docs/design/DESIGN.md`, `docs/design/mockups/mockup.css`, `docs/design/mockups/m1-01-landing.html`, `docs/design/mockups/index.html`, `docs/design/mockups/README.md`, `docs/design/mockups/assets/` (new: `images/web/` resized photo copies, `fonts/` OFL font files and licence; existing originals untouched), `docs/PROGRESS.md`.
@@ -107,6 +122,8 @@ Not applicable: no runtime code. The mockup must open with no console errors.
 - Photos are placeholders: some are not the owner's. The owner sends high-quality trip photos after the mockup review, and they replace the placeholders file for file. Photos that are clearly stock or not from Pakistan are not used.
 - Photo source: `docs/design/mockups/assets/images`. The mockup uses web-size copies (about 1600 px wide, renamed without spaces) in `assets/images/web/`; the originals are not changed. Reference creatives are in `assets/trip ad creatives` and are not used on the page.
 - Sample trips and prices follow the ad creatives, for example "Naran 3-day trip, PKR 16,500 per person, departs every Thursday" and "Galyat one-day tour from Islamabad, PKR 4,000".
+- AC-13 changes the trip-category list in docs/milestones/M1 (school, college, university, family, honeymoon, corporate). The API enum and the quote form field follow the owner's final list. This is recorded here and in PROGRESS.md; the milestone file is not edited in this mockup task.
+- Internet placeholder photos are free-licence (Openverse: Creative Commons or public domain) and credited in `assets/images/web/CREDITS.md`. They are never shipped; the owner replaces them.
 - Fonts (both SIL Open Font Licence, self-hosted as `.woff2` in `assets/fonts/` with their licence files, plus system fallbacks):
   - Fraunces for headings, subheadings and large display prices on public pages, with the WONK axis off and SOFT at medium. In admin it appears only on page titles.
   - Barlow for body text, labels, buttons, forms, badges, uppercase eyebrows and every table or stat number (tabular figures).
@@ -129,6 +146,9 @@ The Playwright MCP was not approved for this project during the session, so chec
 | AC-8 | Header comment; 0 `style` attributes, 0 `<style>` blocks, 0 hex colours in screen files; script flips only `aria-*` and `data-*` | Pass |
 | AC-9 | Trip states: loaded, loading, empty, error, and "Try again" back to loaded | Pass |
 | AC-10 | `index.html` and `README.md` list the design system and landing as "needs review" | Pass |
+| AC-12 | Slides start on photo 1; a slide button moves to photo 2 (caption and `aria-current` follow); paused for 7.6 s stays put; resumed advances after 7 s; with reduced motion no autoplay and the button shows play | Pass |
+| AC-13 | Eight photo tiles in 2 columns (phone) and 4 (desktop), legible over scrims in light and dark | Pass |
+| AC-14 | Transport and hotels cards with facts, "View" and "Get a quote" links (with screen-reader context) | Pass |
 | AC-11 | Root size 16 / 20 / 22 px and container 1216 / 1520 / 1848 px (with gutters) at 1920 / 2560 / 3440 px; no sideways scroll; hero loads `hero-hunza-2830.jpg` above FHD; 375 px unchanged | Pass |
 
 Console: no errors (apart from Edge's tracking-prevention notice for the Tailwind CDN, which is browser-specific). Repo checks: `npm run lint` pass, `npm run typecheck` pass, `npm test` 26 of 26 pass, `npm run format:check` pass.
