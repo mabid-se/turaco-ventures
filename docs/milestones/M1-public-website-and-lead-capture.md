@@ -15,7 +15,7 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M1-01-landing-page`
+- `M1-01-landing-page`: build from the approved mockup `docs/design/mockups/m1-01-landing.html`
 - `M1-02-about-and-contact-pages`: includes the contact form
 - `M1-03-destinations-list-and-detail`
 - `M1-04-trips-list-and-detail`: itinerary, inclusions, departures display
@@ -28,13 +28,13 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Goal:** A professional public website that turns visitors into leads.
 
 **Features covered**
-- Landing page: hero, trip categories (school, college, university, family, honeymoon, corporate), featured destinations, featured trips, how it works, testimonials placeholder, contact strip
+- Landing page (mockup approved in M0-07): hero with a destination photo slideshow (pause button, no autoplay with reduced motion), "Who we travel with" tiles for the seven trip categories (see Notes), featured trips, featured destinations, transport and hotels, how it works, testimonials placeholder, contact strip
 - About page
 - Contact page with a contact form and the company's phone, WhatsApp, Facebook and Instagram links
 - Destinations list (search, filter by region) and destination detail page (photos, description, attractions, linked hotels, map location, travel tips, best season)
 - Trips list (filter by category, scheduled vs flexible) and trip detail page (day-by-day itinerary, inclusions, exclusions, price, upcoming departures if scheduled)
 - Transport page (listed vehicles) and Hotels page (listed hotels), each with a "Request a quote" button that pre-fills the quote form
-- **Quote request form** (guest allowed): name, phone, email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
+- **Quote request form** (guest allowed): name, phone (Pakistani or international, because Meta ads will also target overseas Pakistanis and foreign visitors), email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
 - Success page after submission ("We will contact you on WhatsApp or by phone")
 - SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
 - Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)
@@ -47,6 +47,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Until M3, destinations, trips, hotels and vehicles are loaded into the database with a seed script or database studio, by the developer. This is a known trade-off of going public first.
 - Until M2, new leads are read in the database studio. Consider forwarding to a shared inbox as a temporary bridge.
 - Prices on public pages are optional per item (the API sends a flag; the UI shows "From PKR X" or "Contact us").
+- Trip categories (owner, October 24th, 2026): students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip. They replace the earlier six (school, college, university, family, honeymoon, corporate) in the landing tiles, the trips filter, the quote form and the M3 trip form. A listed trip can fit more than one category (the weekly Naran departure suits friends, families and visitors from abroad), so the API spec should decide between one category and a list per trip.
 
 **Acceptance criteria**
 - A visitor on a phone can find a destination, open a trip and submit a quote request in under two minutes

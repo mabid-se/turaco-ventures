@@ -23,8 +23,9 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M0-04-layout-shells`: public, admin and account layouts
 - `M0-05-shared-components`: PageHeader, DataTable, MoneyText, StatusBadge, EmptyState, ConfirmDialog, form field wrappers
 - `M0-06-maestro-spike`: one flow running locally and in CI; decide the fallback if it fails
-- `M0-07-design-system-and-m1-mockups`: DESIGN.md, mockup.css, batch 1 HTML mockups (Tests: n/a, mockup)
+- `M0-07-design-system-and-landing-mockup`: DESIGN.md, mockup.css, the landing page mockup (Tests: n/a, mockup). Done, approved by the owner on October 24th, 2026
 - `M0-08-ci-and-deploy`: CI checks and automatic deploy of main
+- `M0-11-m1-mockups`: the remaining batch 1 HTML mockups (trips, destinations, hotels and transport, request quote and thank you, contact and about), two or three per round (Tests: n/a, mockup)
 
 ---
 

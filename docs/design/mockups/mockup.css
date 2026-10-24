@@ -1,0 +1,566 @@
+/*
+  Turaco Ventures mockup design tokens and base styles.
+  Direction: "Basecamp", in the style of the social ad creatives (docs/design/DESIGN.md).
+  Token names match shadcn/ui and src/app/globals.css one to one.
+  Light theme on :root, dark theme on [data-theme="dark"] (maps to the app's .dark class).
+  Only this file holds raw colour values. Screens use Tailwind classes and the ui-* classes below.
+*/
+
+/* Same layer order as Tailwind, plus turaco-base so these base rules win over preflight. */
+@layer theme, base, turaco-base, components, utilities;
+
+/* ---------- Fonts (SIL Open Font Licence, files in assets/fonts) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('assets/fonts/fraunces-latin-full-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('assets/fonts/fraunces-latin-full-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 400;
+  font-display: swap;
+  src: url('assets/fonts/barlow-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 500;
+  font-display: swap;
+  src: url('assets/fonts/barlow-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 600;
+  font-display: swap;
+  src: url('assets/fonts/barlow-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 700;
+  font-display: swap;
+  src: url('assets/fonts/barlow-latin-700-normal.woff2') format('woff2');
+}
+
+/* ---------- Tokens: light ("sand paper") ---------- */
+:root {
+  /* shadcn colour tokens */
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.24 0.045 232);
+  --card: oklch(0.992 0.006 85);
+  --card-foreground: oklch(0.24 0.045 232);
+  --popover: oklch(0.992 0.006 85);
+  --popover-foreground: oklch(0.24 0.045 232);
+  --primary: oklch(0.795 0.152 70);
+  --primary-foreground: oklch(0.24 0.045 232);
+  --secondary: oklch(0.935 0.02 85);
+  --secondary-foreground: oklch(0.3 0.06 232);
+  --muted: oklch(0.945 0.016 85);
+  --muted-foreground: oklch(0.48 0.03 232);
+  --accent: oklch(0.93 0.03 225);
+  --accent-foreground: oklch(0.3 0.06 232);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.985 0.01 85);
+  --border: oklch(0.885 0.022 85);
+  --input: oklch(0.62 0.03 232);
+  --ring: oklch(0.575 0.113 233);
+  --chart-1: oklch(0.795 0.152 70);
+  --chart-2: oklch(0.575 0.113 233);
+  --chart-3: oklch(0.328 0.064 233);
+  --chart-4: oklch(0.6 0.12 155);
+  --chart-5: oklch(0.6 0.15 40);
+  --sidebar: oklch(0.96 0.014 85);
+  --sidebar-foreground: oklch(0.24 0.045 232);
+  --sidebar-primary: oklch(0.328 0.064 233);
+  --sidebar-primary-foreground: oklch(0.96 0.02 90);
+  --sidebar-accent: oklch(0.92 0.02 85);
+  --sidebar-accent-foreground: oklch(0.24 0.045 232);
+  --sidebar-border: oklch(0.885 0.022 85);
+  --sidebar-ring: oklch(0.575 0.113 233);
+
+  /* Turaco additions (each with a foreground pair) */
+  --success: oklch(0.52 0.12 155);
+  --success-foreground: oklch(0.985 0.01 85);
+  --warning: oklch(0.74 0.16 55);
+  --warning-foreground: oklch(0.24 0.045 232);
+  --info: oklch(0.52 0.11 233);
+  --info-foreground: oklch(0.985 0.01 85);
+  --inverse: oklch(0.26 0.05 232); /* navy bands, photo scrims, footer */
+  --inverse-foreground: oklch(0.96 0.02 90);
+  --inverse-muted: oklch(0.78 0.03 232);
+  --whatsapp: oklch(0.52 0.13 160);
+  --whatsapp-foreground: oklch(0.99 0.005 90);
+  --logo-tile: oklch(0.965 0.045 95); /* cream behind the full-colour logo on dark or photo surfaces */
+
+  /* Radius */
+  --radius: 0.625rem;
+  --radius-pill: 999px;
+
+  /* Shadows (navy tinted) */
+  --shadow-sm: 0 1px 2px oklch(0.24 0.045 232 / 0.06), 0 1px 3px oklch(0.24 0.045 232 / 0.08);
+  --shadow-md: 0 4px 12px oklch(0.24 0.045 232 / 0.08), 0 2px 4px oklch(0.24 0.045 232 / 0.06);
+  --shadow-lg: 0 16px 40px oklch(0.24 0.045 232 / 0.16), 0 4px 10px oklch(0.24 0.045 232 / 0.08);
+
+  /* Typography */
+  --font-body: 'Barlow', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-size-display: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+  --font-size-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --font-size-h2: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem);
+  --font-size-h3: 1.25rem;
+
+  /* Spacing and layout */
+  --space-gutter: 1rem;
+  --space-section: clamp(4rem, 2.8rem + 4.5vw, 7rem);
+  --container-max: 72rem;
+  --header-height: 4.5rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --space-gutter: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --space-gutter: 2rem;
+  }
+}
+
+/*
+  Large displays: scale the whole rem-based layout instead of stretching it.
+  FHD (1920 px) and below stay at 16 px. Media queries use the browser default,
+  so Tailwind breakpoints do not move.
+  2K (2560 px):          20 px root, content about 1440 px wide.
+  Ultrawide (3440 px):   22 px root, 80rem container, content about 1760 px wide.
+*/
+:root {
+  --root-size: 100%;
+}
+@media (min-width: 2200px) {
+  :root {
+    --root-size: 125%;
+  }
+}
+@media (min-width: 3000px) {
+  :root {
+    --root-size: 137.5%;
+    --container-max: 80rem;
+  }
+}
+
+/* ---------- Tokens: dark ("night in the valley", like the ad creatives) ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: oklch(0.18 0.025 232);
+  --foreground: oklch(0.955 0.018 90);
+  --card: oklch(0.22 0.03 232);
+  --card-foreground: oklch(0.955 0.018 90);
+  --popover: oklch(0.22 0.03 232);
+  --popover-foreground: oklch(0.955 0.018 90);
+  --primary: oklch(0.81 0.15 72);
+  --primary-foreground: oklch(0.2 0.035 232);
+  --secondary: oklch(0.28 0.035 232);
+  --secondary-foreground: oklch(0.955 0.018 90);
+  --muted: oklch(0.26 0.03 232);
+  --muted-foreground: oklch(0.75 0.025 232);
+  --accent: oklch(0.3 0.045 232);
+  --accent-foreground: oklch(0.955 0.018 90);
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.18 0.025 232);
+  --border: oklch(0.32 0.03 232);
+  --input: oklch(0.52 0.03 232);
+  --ring: oklch(0.7 0.11 230);
+  --chart-1: oklch(0.81 0.15 72);
+  --chart-2: oklch(0.7 0.11 230);
+  --chart-3: oklch(0.85 0.04 90);
+  --chart-4: oklch(0.72 0.14 155);
+  --chart-5: oklch(0.7 0.15 40);
+  --sidebar: oklch(0.2 0.028 232);
+  --sidebar-foreground: oklch(0.955 0.018 90);
+  --sidebar-primary: oklch(0.81 0.15 72);
+  --sidebar-primary-foreground: oklch(0.2 0.035 232);
+  --sidebar-accent: oklch(0.28 0.035 232);
+  --sidebar-accent-foreground: oklch(0.955 0.018 90);
+  --sidebar-border: oklch(0.32 0.03 232);
+  --sidebar-ring: oklch(0.7 0.11 230);
+
+  --success: oklch(0.72 0.14 155);
+  --success-foreground: oklch(0.18 0.025 232);
+  --warning: oklch(0.78 0.15 60);
+  --warning-foreground: oklch(0.18 0.025 232);
+  --info: oklch(0.72 0.11 230);
+  --info-foreground: oklch(0.18 0.025 232);
+  --inverse: oklch(0.13 0.02 232);
+  --inverse-foreground: oklch(0.955 0.018 90);
+  --inverse-muted: oklch(0.75 0.025 232);
+  --whatsapp: oklch(0.6 0.13 160);
+  --whatsapp-foreground: oklch(0.13 0.02 232);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.35);
+  --shadow-lg: 0 16px 40px oklch(0 0 0 / 0.5);
+}
+
+/* ---------- Base ---------- */
+@layer turaco-base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  html {
+    font-size: var(--root-size);
+    font-family: var(--font-body);
+    /* Fraunces axes: soft curves, no "wonky" letters. Barlow ignores these axes. */
+    font-variation-settings:
+      'SOFT' 50,
+      'WONK' 0;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: var(--header-height);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------- Components (each maps to a shadcn/ui component, see DESIGN.md) ---------- */
+@layer components {
+  /* Layout: <Container> and <Section> */
+  .ui-container {
+    width: 100%;
+    max-width: calc(var(--container-max) + 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+  .ui-section {
+    padding-block: var(--space-section);
+  }
+
+  /* Button: data-variant = default | secondary | outline | ghost | inverse | outline-inverse | whatsapp | link
+             data-size = sm | default | lg | icon */
+  .ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .ui-button:hover {
+    background-color: color-mix(in oklch, var(--primary) 88%, var(--foreground));
+  }
+  .ui-button svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+  }
+  .ui-button[data-size='sm'] {
+    height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+  .ui-button[data-size='lg'] {
+    height: 3.25rem;
+    padding-inline: 1.75rem;
+    font-size: 1rem;
+  }
+  .ui-button[data-size='icon'] {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+  .ui-button[data-variant='secondary'] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .ui-button[data-variant='secondary']:hover {
+    background-color: color-mix(in oklch, var(--secondary) 92%, var(--foreground));
+  }
+  .ui-button[data-variant='outline'] {
+    background-color: transparent;
+    border-color: var(--input);
+    color: var(--foreground);
+  }
+  .ui-button[data-variant='outline']:hover,
+  .ui-button[data-variant='ghost']:hover {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .ui-button[data-variant='ghost'] {
+    background-color: transparent;
+    color: inherit;
+  }
+  .ui-button[data-variant='inverse'] {
+    background-color: var(--inverse);
+    color: var(--inverse-foreground);
+  }
+  .ui-button[data-variant='inverse']:hover {
+    background-color: color-mix(in oklch, var(--inverse) 85%, var(--inverse-foreground));
+  }
+  .ui-button[data-variant='outline-inverse'] {
+    background-color: color-mix(in oklch, var(--inverse) 30%, transparent);
+    border-color: color-mix(in oklch, var(--inverse-foreground) 55%, transparent);
+    color: var(--inverse-foreground);
+  }
+  .ui-button[data-variant='outline-inverse']:hover {
+    background-color: color-mix(in oklch, var(--inverse-foreground) 14%, transparent);
+  }
+  .ui-button[data-variant='whatsapp'] {
+    background-color: var(--whatsapp);
+    color: var(--whatsapp-foreground);
+  }
+  .ui-button[data-variant='whatsapp']:hover {
+    background-color: color-mix(in oklch, var(--whatsapp) 88%, var(--foreground));
+  }
+  .ui-button[data-variant='link'] {
+    height: auto;
+    padding-inline: 0;
+    background-color: transparent;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .ui-button[aria-disabled='true'],
+  .ui-button:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Input, Textarea, Select trigger, Label */
+  .ui-input {
+    display: flex;
+    width: 100%;
+    height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) * 0.8);
+    background-color: var(--card);
+    color: var(--foreground);
+    font-size: 1rem;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .ui-input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .ui-input:focus-visible {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 35%, transparent);
+  }
+  .ui-input[aria-invalid='true'] {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
+  }
+  .ui-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* Card */
+  .ui-card {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.4);
+    background-color: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Badge: data-variant = default | secondary | outline | success | warning | info | destructive | inverse */
+  .ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .ui-badge svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .ui-badge[data-variant='secondary'] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .ui-badge[data-variant='outline'] {
+    background-color: transparent;
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+  .ui-badge[data-variant='success'] {
+    background-color: var(--success);
+    color: var(--success-foreground);
+  }
+  .ui-badge[data-variant='warning'] {
+    background-color: var(--warning);
+    color: var(--warning-foreground);
+  }
+  .ui-badge[data-variant='info'] {
+    background-color: var(--info);
+    color: var(--info-foreground);
+  }
+  .ui-badge[data-variant='destructive'] {
+    background-color: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+  .ui-badge[data-variant='inverse'] {
+    background-color: color-mix(in oklch, var(--inverse) 85%, transparent);
+    color: var(--inverse-foreground);
+  }
+
+  /* Table: money and counts use data-align="end" */
+  .ui-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .ui-table th {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .ui-table td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ui-table tbody tr:hover {
+    background-color: var(--muted);
+  }
+  .ui-table [data-align='end'] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tabs (also used as a segmented control with aria-pressed) */
+  .ui-tabs-list {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--muted);
+  }
+  .ui-tabs-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-pill);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .ui-tabs-trigger:hover {
+    color: var(--foreground);
+  }
+  .ui-tabs-trigger[aria-selected='true'],
+  .ui-tabs-trigger[aria-pressed='true'] {
+    background-color: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Skeleton and Alert */
+  .ui-skeleton {
+    border-radius: calc(var(--radius) * 0.8);
+    background-color: color-mix(in oklch, var(--muted-foreground) 16%, var(--card));
+    animation: ui-pulse 1.6s ease-in-out infinite;
+  }
+  .ui-alert {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.4);
+    background-color: var(--card);
+  }
+  .ui-alert[data-variant='destructive'] {
+    border-color: color-mix(in oklch, var(--destructive) 45%, transparent);
+    color: var(--destructive);
+  }
+
+  /* Decorative contour lines for navy bands (white strokes at low opacity, see assets/patterns) */
+  .ui-topo {
+    background-image: url('assets/patterns/topo.svg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}
+
+@keyframes ui-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
