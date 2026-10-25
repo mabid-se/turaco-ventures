@@ -1,0 +1,1212 @@
+<!--
+  Screen:    Hotels
+  Route:     /hotels
+  Milestone: M1 (public website and lead capture), spec M0-11 round 3
+  Audience:  visitor (public, indexed)
+  API:       GET /public/hotels (price only when is_price_public)
+  Options:   filter design is still open (switch on the page): A card with chips, B dropdown, C underline tabs.
+             It is the same choice as on the destinations and trips lists.
+  States:    the results have a "Preview state" control (loaded, loading, empty, error); the filter shows a
+             "no match" state; a hotel without photos shows the "Photos coming soon" placeholder.
+  Notes:     there is no hotel detail page in M1. Every "Get a quote" opens the quick-quote dialog with that hotel
+             (owner decision, October 25th, 2026): room type, rooms, check-in and check-out, people, contact details;
+             it sends a hotel quote request (request_type = hotel) and the API makes a quick quote. Dates use native
+             date inputs here; the app uses the shadcn Date Picker and shows dates like "May 12th, 2026". ?destination=naran preselects the filter
+             (used by the destination page). Hotel names, rates and facts are sample data; photos are
+             placeholders (assets/images/web/CREDITS.md). Links to screens not mocked up yet go to index.html#planned.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotels in Naran, Hunza, Skardu, Swat and Neelum | Turaco Ventures</title>
+  <meta name="description"
+    content="Partner hotels across northern Pakistan: family rooms, cottages and lake-view huts. See rates per night in PKR and get a quote on WhatsApp." />
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-screen has-[[data-viewer][data-state=open]]:overflow-hidden">
+  <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12h16" />
+        <path d="M4 6h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <path d="M17.5 6.5h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol id="i-search-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m13.5 8.5-5 5" />
+        <path d="m8.5 8.5 5 5" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3" />
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+        <circle cx="18" cy="5" r="3" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M8 6v6" />
+        <path d="M15 6v6" />
+        <path d="M2 12h19.6" />
+        <path
+          d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+        <circle cx="7" cy="18" r="2" />
+        <path d="M9 18h5" />
+        <circle cx="16" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 4v16" />
+        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+        <path d="M2 17h20" />
+        <path d="M6 8v9" />
+      </symbol>
+      <symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+      </symbol>
+      <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+        <circle cx="7" cy="17" r="2" />
+        <path d="M9 17h6" />
+        <circle cx="17" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <a href="#main"
+    class="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip
+    to content</a>
+
+  <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
+  <header data-scroll-header data-scrolled="false"
+    class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
+    <div class="ui-container flex h-(--header-height) items-center gap-3">
+      <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
+        aria-label="Turaco Ventures, home">
+        <img src="assets/logo/Logo.png" alt=""
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+        <img src="assets/logo/logo-on-dark.png" alt=""
+          class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
+        <span class="flex flex-col leading-none">
+          <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
+          <span
+            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+            are calling you</span>
+        </span>
+      </a>
+
+      <nav aria-label="Main" class="ml-auto hidden lg:block">
+        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-02-destinations-list.html">Destinations</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-04-trips-list.html">Trips</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+              href="m1-06-hotels.html" aria-current="page">Hotels</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-11-about.html">About</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-10-contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-1 lg:ml-2">
+        <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle
+          aria-pressed="false" aria-label="Dark mode">
+          <svg class="dark:hidden" aria-hidden="true">
+            <use href="#i-moon" />
+          </svg>
+          <svg class="hidden dark:block" aria-hidden="true">
+            <use href="#i-sun" />
+          </svg>
+        </button>
+        <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
+        <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
+          aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
+          <svg class="group-aria-expanded:hidden" aria-hidden="true">
+            <use href="#i-menu" />
+          </svg>
+          <svg class="hidden group-aria-expanded:block" aria-hidden="true">
+            <use href="#i-x" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu (Sheet) -->
+    <div id="mobile-menu" data-state="closed"
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      <nav aria-label="Mobile" class="ui-container py-4">
+        <ul class="grid gap-1 text-lg font-semibold">
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-02-destinations-list.html">Destinations</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-04-trips-list.html">Trips</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=page]:bg-accent"
+              href="m1-06-hotels.html" aria-current="page">Hotels</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-11-about.html">About</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-10-contact.html">Contact</a></li>
+        </ul>
+        <div class="mt-4 grid gap-2 border-t pt-4">
+          <a class="ui-button w-full" data-size="lg" href="m1-08-request-quote.html">Request a quote</a>
+          <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
+            <svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>WhatsApp +92 305 3554532
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" data-state="card" class="group/fopt">
+    <!-- Page header on a photo band -->
+    <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
+      <img src="assets/images/web/trip-shogran.jpg" sizes="100vw"
+        alt="A hotel on a green lawn at Shogran with clouds over the Kaghan mountains"
+        class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" />
+      <div
+        class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
+      </div>
+      <div
+        class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
+            <li aria-hidden="true"><svg class="size-4">
+                <use href="#i-chevron-right" />
+              </svg></li>
+            <li><a class="inline-flex min-h-11 items-center" aria-current="page" href="m1-06-hotels.html">Hotels</a>
+            </li>
+          </ol>
+        </nav>
+        <p class="mt-2 font-heading text-3xl font-medium italic text-primary sm:text-4xl">Where you stay</p>
+        <h1 id="page-title" class="mt-1 max-w-3xl text-h1 font-bold">Hotels we book</h1>
+        <p class="mt-4 max-w-2xl text-lg text-inverse-foreground/90">Partner hotels in the north that our team has
+          stayed in. Book rooms on their own, or as part of a trip.</p>
+      </div>
+    </section>
+
+    <!-- Destination filter, option A: raised card with chips (shadcn ToggleGroup) -->
+    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block"
+      aria-label="Filter hotels">
+      <form id="hotel-filter" data-filter="#hotel-results" data-active="false" class="ui-card p-4 shadow-lg sm:p-5">
+        <div role="group" aria-labelledby="hotel-legend" data-filter-group="destination">
+          <p id="hotel-legend" class="ui-label">Destination</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" data-filter-value="" aria-pressed="true"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">All
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">8</span></button>
+            <button type="button" data-filter-value="naran" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Naran
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">3</span></button>
+            <button type="button" data-filter-value="hunza" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Hunza
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">2</span></button>
+            <button type="button" data-filter-value="swat" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Swat
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+            <button type="button" data-filter-value="skardu" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Skardu
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+            <button type="button" data-filter-value="neelum" aria-pressed="false"
+              class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Neelum
+              <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Mockup only: compare filter designs (the owner picks one; the others are removed) -->
+    <div class="ui-container pt-6" data-state-group="#main" data-reset-filters>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="ui-badge" data-variant="outline">Mockup only</span>
+        <div class="ui-tabs-list" role="group" aria-label="Filter design option">
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A:
+            Card</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select"
+            aria-pressed="false">B:
+            Dropdowns</button>
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C:
+            Tabs</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option B: one slim row with a dropdown (shadcn Select) -->
+    <section class="ui-container hidden pt-6 group-data-[state=select]/fopt:block" aria-label="Filter hotels">
+      <form id="hotel-filter-b" data-filter="#hotel-results" data-active="false"
+        class="group/filters flex flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center">
+        <div class="relative sm:w-64">
+          <label for="hotel-destination-b" class="sr-only">Destination</label>
+          <select id="hotel-destination-b" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
+            <option value="">All destinations</option>
+            <option value="naran">Naran (3)</option>
+            <option value="hunza">Hunza (2)</option>
+            <option value="swat">Swat (1)</option>
+            <option value="skardu">Skardu (1)</option>
+            <option value="neelum">Neelum (1)</option>
+          </select>
+          <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true">
+            <use href="#i-chevron-down" />
+          </svg>
+        </div>
+        <button type="reset"
+          class="ui-button hidden self-start group-data-[active=true]/filters:inline-flex sm:self-auto"
+          data-variant="ghost"><svg aria-hidden="true">
+            <use href="#i-x" />
+          </svg>Clear</button>
+      </form>
+    </section>
+
+    <!-- Option C: underline tabs -->
+    <section class="ui-container hidden pt-6 group-data-[state=tabs]/fopt:block" aria-label="Filter hotels">
+      <form id="hotel-filter-c" data-filter="#hotel-results" data-active="false" class="border-b">
+        <div role="group" aria-label="Destination" class="-mb-px flex overflow-x-auto [scrollbar-width:none]">
+          <button type="button" data-filter-value="" aria-pressed="true"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">All</button>
+          <button type="button" data-filter-value="naran" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Naran</button>
+          <button type="button" data-filter-value="hunza" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Hunza</button>
+          <button type="button" data-filter-value="swat" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Swat</button>
+          <button type="button" data-filter-value="skardu" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Skardu</button>
+          <button type="button" data-filter-value="neelum" aria-pressed="false"
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Neelum</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Results, with mockup-only state preview -->
+    <section class="ui-section pt-10 sm:pt-12" aria-labelledby="results-title" data-state-group="#hotel-states">
+      <div class="ui-container">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="results-title" class="sr-only">Hotels</h2>
+          <p class="text-sm text-muted-foreground">Prices are a guide. Your quote has the final price for your dates.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="ui-badge" data-variant="outline">Mockup only</span>
+            <div class="ui-tabs-list" role="group" aria-label="Preview state">
+              <button type="button" class="ui-tabs-trigger" data-set-state="ready" aria-pressed="true">Loaded</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="loading"
+                aria-pressed="false">Loading</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="empty" aria-pressed="false">Empty</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="error" aria-pressed="false">Error</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hotel-states" data-state="ready" class="group/states mt-8">
+          <!-- Loaded: data-results flips to "none" when the filter matches nothing -->
+          <div id="hotel-results" data-results="some"
+            class="group/results hidden group-data-[state=ready]/states:block">
+            <ul data-viewer-gallery="#quote-dialog"
+              class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
+              <li data-tags="naran" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-timber-snow.jpg"
+                      alt="A timber hotel with green balconies in falling snow"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Naran</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Riverside Hotel</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Family rooms</li>
+                      <li class="ui-badge" data-variant="secondary">Heaters</li>
+                      <li class="ui-badge" data-variant="secondary">Parking</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 9,500</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="0">Get a
+                          quote<span class="sr-only"> for Riverside Hotel</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="naran" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-wooden-snow.jpg"
+                      alt="A wooden mountain hotel with arched balconies in the snow"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Naran</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Lake View Lodge</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Family suites</li>
+                      <li class="ui-badge" data-variant="secondary">Restaurant</li>
+                      <li class="ui-badge" data-variant="secondary">Hot water</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 14,000</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="1">Get a
+                          quote<span class="sr-only"> for Lake View Lodge</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="naran" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
+                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
+                        <use href="#i-bed" />
+                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Naran</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Batakundi Camp Resort</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Huts and tents</li>
+                      <li class="ui-badge" data-variant="secondary">Bonfire</li>
+                      <li class="ui-badge" data-variant="secondary">June to September</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">Rates</span><span
+                            class="font-heading text-2xl font-bold">Price on request</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="2">Get a
+                          quote<span class="sr-only"> for Batakundi Camp Resort</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="hunza" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-lawn.jpg"
+                      alt="Garden tables on the lawn outside a row of hotel rooms"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Hunza</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Apricot Garden Hotel</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Karimabad, 5 minutes from Baltit Fort</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Garden</li>
+                      <li class="ui-badge" data-variant="secondary">Mountain view</li>
+                      <li class="ui-badge" data-variant="secondary">Family rooms</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 12,000</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="3">Get a
+                          quote<span class="sr-only"> for Apricot Garden Hotel</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="hunza" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Hunza</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Attabad Lakeside Huts</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Above Attabad Lake on the Karakoram Highway</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Huts</li>
+                      <li class="ui-badge" data-variant="secondary">Lake view</li>
+                      <li class="ui-badge" data-variant="secondary">Heaters</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 15,500</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="4">Get a
+                          quote<span class="sr-only"> for Attabad Lakeside Huts</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="swat" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-cottage.jpg"
+                      alt="A wood and stone cottage with a green roof in an autumn valley"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Swat</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Kalam Valley Cottages</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Kalam, on the road to Ushu Forest</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Cottages</li>
+                      <li class="ui-badge" data-variant="secondary">Fireplace</li>
+                      <li class="ui-badge" data-variant="secondary">Parking</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 11,000</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="5">Get a
+                          quote<span class="sr-only"> for Kalam Valley Cottages</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="skardu" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-room-double.jpg"
+                      alt="A double room with a red bedspread and a patterned carpet"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Skardu</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Indus River Hotel</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Skardu town, near the bazaar</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Double rooms</li>
+                      <li class="ui-badge" data-variant="secondary">Heaters</li>
+                      <li class="ui-badge" data-variant="secondary">Airport pickup</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                            class="font-heading text-2xl font-bold tabular-nums">PKR 10,500</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="6">Get a
+                          quote<span class="sr-only"> for Indus River Hotel</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+              <li data-tags="neelum" class="data-[match=false]:hidden">
+                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                  <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                    <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg>Neelum</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <h3 class="text-h3">Keran Riverside Guest House</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Keran, facing the Neelum River</p>
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                      <li class="ui-badge" data-variant="secondary">Family rooms</li>
+                      <li class="ui-badge" data-variant="secondary">River view</li>
+                      <li class="ui-badge" data-variant="secondary">Hot water</li>
+                    </ul>
+                    <div class="mt-auto pt-5">
+                      <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                        <p><span class="block text-xs text-muted-foreground">Rates</span><span
+                            class="font-heading text-2xl font-bold">Price on request</span></p>
+                        <button type="button" class="ui-button" data-variant="outline" data-viewer-open="7">Get a
+                          quote<span class="sr-only"> for Keran Riverside Guest House</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            </ul>
+            <div role="status"
+              class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[results=none]/results:flex">
+              <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-7" aria-hidden="true">
+                  <use href="#i-search-x" />
+                </svg></span>
+              <h3 class="mt-5 text-h3">No hotels match this filter</h3>
+              <p class="mt-2 max-w-md text-muted-foreground">Clear the filter, or tell us what you need and we will find
+                it.</p>
+              <button type="button" data-filter-reset class="ui-button mt-6" data-variant="outline">Clear
+                filter</button>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]/states:grid"
+            aria-busy="true">
+            <span class="sr-only" role="status">Loading hotels</span>
+            <div class="ui-card overflow-hidden">
+              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
+            </div>
+            <div class="ui-card hidden sm:block overflow-hidden">
+              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
+            </div>
+            <div class="ui-card hidden lg:block overflow-hidden">
+              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty: nothing published yet -->
+          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex">
+            <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                class="size-7" aria-hidden="true">
+                <use href="#i-bed" />
+              </svg></span>
+            <h3 class="mt-5 text-h3">No hotels listed yet</h3>
+            <p class="mt-2 max-w-md text-muted-foreground">We still book rooms across the north. Tell us where and when,
+              and we send options with prices.</p>
+            <a class="ui-button mt-6" data-variant="outline" href="m1-08-request-quote.html?need=hotel">Request a
+              quote</a>
+          </div>
+
+          <!-- Error -->
+          <div class="ui-alert hidden items-start group-data-[state=error]/states:flex" data-variant="destructive"
+            role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
+            <div class="flex-1">
+              <p class="font-semibold">We could not load hotels</p>
+              <p class="mt-1 text-sm text-muted-foreground">Check your connection and try again, or ask us on WhatsApp.
+              </p>
+              <button type="button" class="ui-button mt-4" data-variant="outline" data-set-state="ready"><svg
+                  aria-hidden="true">
+                  <use href="#i-refresh" />
+                </svg>Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="ui-topo bg-inverse py-14 text-inverse-foreground sm:py-16" aria-labelledby="cta-title">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 id="cta-title" class="text-h2">Rooms for a family or a group?</h2>
+          <p class="mt-2 max-w-xl text-inverse-muted">Tell us the destination, dates and number of people. We check
+            availability and send rooms and prices on WhatsApp.</p>
+        </div>
+        <div class="grid gap-3 sm:flex sm:flex-wrap">
+          <a class="ui-button" data-size="lg" href="m1-08-request-quote.html?need=hotel">Request a quote <svg
+              aria-hidden="true">
+              <use href="#i-arrow-right" />
+            </svg></a>
+          <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg
+              aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Ask on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-inverse pb-24 text-inverse-foreground">
+    <div class="ui-container">
+      <div
+        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div class="col-span-2 lg:col-span-1">
+          <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
+            class="h-24 w-auto" />
+          <p class="mt-4 max-w-xs text-sm text-inverse-muted">Domestic tours across Pakistan: weekly group departures,
+            custom trips, hotels and transport.</p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Explore</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-02-destinations-list.html">Destinations</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-company">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Company</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-10-contact.html">Contact</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-08-request-quote.html">Request a
+                quote</a></li>
+          </ul>
+        </nav>
+        <div class="col-span-2 sm:col-span-1">
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 305 3554532</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 330 5978097</a></li>
+            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+                <use href="#i-map-pin" />
+              </svg>Islamabad, Pakistan</li>
+          </ul>
+          <div class="mt-3 flex gap-2">
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.facebook.com/turacoventures.pk" aria-label="Turaco Ventures on Facebook"><svg
+                aria-hidden="true">
+                <use href="#i-facebook" />
+              </svg></a>
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.instagram.com/turacoventures.pk" aria-label="Turaco Ventures on Instagram"><svg
+                aria-hidden="true">
+                <use href="#i-instagram" />
+              </svg></a>
+          </div>
+        </div>
+      </div>
+      <div
+        class="mt-12 flex flex-col gap-3 border-t border-inverse-foreground/15 pt-6 text-sm text-inverse-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 Turaco Ventures. All prices in PKR.</p>
+        <ul class="flex gap-4">
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Privacy</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick-quote dialog (shadcn Dialog on desktop, bottom Sheet on phones). Every "Get a quote" opens it with that
+       item; it sends a hotel quote request (POST /public/quote-requests). Mockup-only switch previews its states. -->
+  <div id="quote-dialog" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog"
+    aria-modal="true" aria-labelledby="quote-dialog-title"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6">
+    <div
+      class="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl"
+      data-state-group="#qq-states">
+      <div class="border-b p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="quote-dialog-title" class="text-h3">Get a quote</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Tell us your dates and rooms. We reply with availability and
+              the price.</p>
+          </div>
+          <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-viewer-close
+            aria-label="Close"><svg aria-hidden="true">
+              <use href="#i-x" />
+            </svg></button>
+        </div>
+        <div class="mt-4 rounded-xl bg-muted p-3">
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-timber-snow.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Riverside Hotel</p>
+              <p class="truncate text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 9,500 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-wooden-snow.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Lake View Lodge</p>
+              <p class="truncate text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 14,000 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg
+                class="size-7" aria-hidden="true">
+                <use href="#i-bed" />
+              </svg></span>
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Batakundi Camp Resort</p>
+              <p class="truncate text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
+              <p class="text-sm font-semibold tabular-nums">Price on request</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-lawn.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Apricot Garden Hotel</p>
+              <p class="truncate text-sm text-muted-foreground">Karimabad, Hunza</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 12,000 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Attabad Lakeside Huts</p>
+              <p class="truncate text-sm text-muted-foreground">Above Attabad Lake, Hunza</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 15,500 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-cottage.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Kalam Valley Cottages</p>
+              <p class="truncate text-sm text-muted-foreground">Kalam, Swat</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 11,000 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-room-double.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Indus River Hotel</p>
+              <p class="truncate text-sm text-muted-foreground">Skardu town</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 10,500 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-room-family.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Keran Riverside Guest House</p>
+              <p class="truncate text-sm text-muted-foreground">Keran, Neelum Valley</p>
+              <p class="text-sm font-semibold tabular-nums">Price on request</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="ui-badge" data-variant="outline">Mockup only</span>
+          <div class="ui-tabs-list overflow-x-auto" role="group" aria-label="Preview dialog state">
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="form"
+              aria-pressed="true">Form</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="errors"
+              aria-pressed="false">Errors</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending"
+              aria-pressed="false">Sending</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent"
+              aria-pressed="false">Sent</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
+              aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicate"
+              aria-pressed="false">Duplicate</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qq-states" data-state="form" data-state-initial="form" class="group/qq flex min-h-0 flex-1 flex-col">
+        <form id="qq-form" data-mock-form novalidate
+          class="min-h-0 flex-1 overflow-y-auto p-4 group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden sm:p-5">
+          <div class="ui-alert mb-5 hidden items-start group-data-[state=failed]/qq:flex" data-variant="destructive"
+            role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
+            <div>
+              <p class="font-semibold">We could not send your request</p>
+              <p class="mt-1 text-sm text-muted-foreground">Your details are still here. Try again, or send them to us
+                on WhatsApp.</p>
+            </div>
+          </div>
+          <p class="mb-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/qq:flex"
+            role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>Please check the marked fields.</p>
+          <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+            <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your hotel
+              booking</legend>
+            <div class="col-span-2 sm:col-span-1">
+              <label for="qq-room" class="ui-label">Room type</label>
+              <div class="mt-2">
+                <div class="relative"><select id="qq-room" class="ui-input cursor-pointer appearance-none pr-10">
+                    <option>Standard double</option>
+                    <option>Family room (4 people)</option>
+                    <option>Deluxe double</option>
+                  </select><svg
+                    class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true">
+                    <use href="#i-chevron-down" />
+                  </svg></div>
+              </div>
+            </div>
+            <div>
+              <label for="qq-rooms" class="ui-label">Rooms</label>
+              <div class="mt-2"><input id="qq-rooms" type="number" inputmode="numeric" min="1" value="1"
+                  class="ui-input" /></div>
+            </div>
+            <div>
+              <label for="qq-checkin" class="ui-label">Check-in</label>
+              <div class="mt-2"><input id="qq-checkin" type="date" min="2026-10-25" class="ui-input" /></div>
+            </div>
+            <div>
+              <label for="qq-checkout" class="ui-label">Check-out</label>
+              <div class="mt-2"><input id="qq-checkout" type="date" min="2026-10-25"
+                  class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                <svg class="size-4 shrink-0" aria-hidden="true">
+                  <use href="#i-alert" />
+                </svg>Check-out must be after check-in
+              </p>
+            </div>
+            <div>
+              <label for="qq-adults" class="ui-label">Adults</label>
+              <div class="mt-2"><input id="qq-adults" type="number" inputmode="numeric" min="1" value="2"
+                  class="ui-input" /></div>
+            </div>
+            <div>
+              <label for="qq-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under
+                  12)</span></label>
+              <div class="mt-2"><input id="qq-children" type="number" inputmode="numeric" min="0" value="0"
+                  class="ui-input" /></div>
+            </div>
+          </fieldset>
+          <div class="mt-6 border-t pt-6">
+            <fieldset class="grid gap-5 sm:grid-cols-2">
+              <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your details
+              </legend>
+              <div>
+                <label for="qq-name" class="ui-label">Your name</label>
+                <div class="mt-2"><input id="qq-name" type="text" autocomplete="name"
+                    class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+                <p
+                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                  <svg class="size-4 shrink-0" aria-hidden="true">
+                    <use href="#i-alert" />
+                  </svg>Enter your name
+                </p>
+              </div>
+              <div>
+                <label for="qq-phone" class="ui-label">Phone</label>
+                <div class="mt-2 flex gap-2">
+                  <label for="qq-country" class="sr-only">Country code</label>
+                  <div class="relative w-36 shrink-0"><select id="qq-country"
+                      class="ui-input cursor-pointer appearance-none pr-9">
+                      <option>Pakistan +92</option>
+                      <option>UAE +971</option>
+                      <option>Saudi Arabia +966</option>
+                      <option>Qatar +974</option>
+                      <option>UK +44</option>
+                      <option>USA +1</option>
+                      <option>Canada +1</option>
+                    </select><svg
+                      class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden="true">
+                      <use href="#i-chevron-down" />
+                    </svg></div>
+                  <input id="qq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567"
+                    aria-describedby="qq-phone-hint" class="ui-input group-data-[state=errors]/qq:border-destructive" />
+                </div>
+                <p id="qq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">We reply on this number.</p>
+                <p
+                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                  <svg class="size-4 shrink-0" aria-hidden="true">
+                    <use href="#i-alert" />
+                  </svg>Enter a phone number, for example 300 1234567
+                </p>
+              </div>
+              <fieldset class="sm:col-span-2">
+                <legend class="ui-label">How should we contact you?</legend>
+                <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
+                  <label
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                      type="radio" name="qq-contact" value="whatsapp" checked class="size-4 accent-primary" /><svg
+                      class="size-4 text-whatsapp" aria-hidden="true">
+                      <use href="#i-whatsapp" />
+                    </svg>WhatsApp</label>
+                  <label
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                      type="radio" name="qq-contact" value="call" class="size-4 accent-primary" /><svg class="size-4"
+                      aria-hidden="true">
+                      <use href="#i-phone" />
+                    </svg>Call</label>
+                </div>
+              </fieldset>
+              <div>
+                <label for="qq-email" class="ui-label">Email <span
+                    class="font-normal text-muted-foreground">(optional)</span></label>
+                <div class="mt-2"><input id="qq-email" type="email" autocomplete="email" class="ui-input" /></div>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="qq-notes" class="ui-label">Notes <span
+                    class="font-normal text-muted-foreground">(optional)</span></label>
+                <div class="mt-2"><textarea id="qq-notes" rows="3" placeholder="Anything we should know"
+                    class="ui-input h-24 py-2"></textarea></div>
+              </div>
+            </fieldset>
+          </div>
+          <!-- Spam protection: honeypot (hidden from people and screen readers) and the Turnstile widget -->
+          <div class="hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1"
+                autocomplete="off" /></label></div>
+          <div
+            class="mt-6 flex min-h-16 items-center gap-3 rounded-md border border-dashed px-4 text-sm text-muted-foreground">
+            <svg class="size-5 shrink-0" aria-hidden="true">
+              <use href="#i-shield-check" />
+            </svg>Cloudflare Turnstile check (placeholder)
+          </div>
+        </form>
+
+        <!-- Sent -->
+        <div
+          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=sent]/qq:flex"
+          role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success text-success-foreground"><svg
+              class="size-7" aria-hidden="true">
+              <use href="#i-circle-check" />
+            </svg></span>
+          <h3 class="mt-5 text-h3">Request sent</h3>
+          <p class="mt-2 max-w-sm text-muted-foreground">Thank you. We check availability and send your quote on
+            WhatsApp or by phone.</p>
+          <a class="ui-button mt-6" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Chat with us now</a>
+        </div>
+
+        <!-- Already requested: the API answers 409 (same phone, same item, same date, and the
+             earlier request is still open). Nothing new is saved; the text only repeats what the visitor typed. -->
+        <div
+          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=duplicate]/qq:flex"
+          role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+              class="size-7" aria-hidden="true">
+              <use href="#i-clock" />
+            </svg></span>
+          <h3 class="mt-5 text-h3">We already have this request</h3>
+          <p class="mt-2 max-w-sm text-muted-foreground">You have already asked about this hotel for the same check-in
+            date from this phone number. We are
+            working on it and will contact you, so there is no need to send it again.</p>
+          <a class="ui-button mt-6" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Message us on WhatsApp</a>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <p
+            class="text-sm text-muted-foreground group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden">
+            No payment now. We reply on WhatsApp or by phone.</p>
+          <button type="submit" form="qq-form"
+            class="ui-button group-data-[state=sending]/qq:hidden group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden"
+            data-size="lg" data-set-state="sent">Send request <svg aria-hidden="true">
+              <use href="#i-arrow-right" />
+            </svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/qq:inline-flex" data-size="lg"
+            aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
+              <use href="#i-loader" />
+            </svg>Sending…</button>
+          <button type="button" class="ui-button hidden w-full group-data-[state=duplicate]/qq:inline-flex sm:w-auto"
+            data-variant="ghost" data-size="lg" data-set-state="form" data-focus="#qq-room">Change details</button>
+          <button type="button"
+            class="ui-button hidden w-full group-data-[state=sent]/qq:inline-flex group-data-[state=duplicate]/qq:inline-flex sm:ml-auto sm:w-auto"
+            data-variant="outline" data-size="lg" data-viewer-close>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp button -->
+  <a href="https://wa.me/923053554532"
+    class="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6 sm:right-6"
+    aria-label="Chat with us on WhatsApp, +92 305 3554532">
+    <svg class="size-7" aria-hidden="true">
+      <use href="#i-whatsapp" />
+    </svg>
+  </a>
+</body>
+
+</html>

@@ -45,9 +45,26 @@
   }
 
   document.addEventListener('click', function (event) {
-    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [role="tab"]');
+    if (viewer && event.target.hasAttribute('data-viewer-backdrop')) { closeViewer(); return; }
+    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [role="tab"]');
     if (!el) return;
-    if (el.getAttribute('role') === 'tab') {
+    if (el.hasAttribute('data-viewer-open')) {
+      openViewer(el);
+    } else if (el.hasAttribute('data-viewer-close')) {
+      closeViewer();
+    } else if (el.hasAttribute('data-viewer-step')) {
+      showPhoto(Number(viewer.getAttribute('data-index')) + Number(el.getAttribute('data-viewer-step')));
+    } else if (el.hasAttribute('data-viewer-go')) {
+      showPhoto(Number(el.getAttribute('data-viewer-go')));
+    } else if (el.hasAttribute('data-filter-reset')) {
+      document.querySelectorAll('form[data-filter]').forEach(function (form) { form.reset(); });
+    } else if (el.hasAttribute('data-filter-value')) {
+      var scope = el.closest('[data-filter-group]') || el.closest('[data-filter]');
+      scope.querySelectorAll('[data-filter-value]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === el));
+      });
+      applyFilter(el.closest('[data-filter]'));
+    } else if (el.getAttribute('role') === 'tab') {
       // Tabs: aria-selected on the tab, data-state="active|inactive" on its panel.
       el.closest('[role="tablist"]').querySelectorAll('[role="tab"]').forEach(function (tab) {
         var selected = tab === el;
@@ -70,6 +87,12 @@
         b.setAttribute('aria-pressed', String(b.getAttribute('data-set-state') === value));
       });
       document.querySelector(group.getAttribute('data-state-group')).setAttribute('data-state', value);
+      // data-focus="#id" moves focus there after the change (for example to the next step's heading).
+      if (el.hasAttribute('data-focus')) document.querySelector(el.getAttribute('data-focus')).focus();
+      // Switching between filter designs starts every filter form from scratch.
+      if (group.hasAttribute('data-reset-filters')) {
+        document.querySelectorAll('form[data-filter]').forEach(function (form) { form.reset(); });
+      }
     } else {
       // [data-close="menu-id"] closes a disclosure, for example links inside the mobile menu.
       var opener = document.querySelector('[aria-controls="' + el.getAttribute('data-close') + '"]');
@@ -77,7 +100,51 @@
     }
   });
 
+  // Indexed dialog: the photo viewer and the quick-quote dialog (mockup only; shadcn Dialog, with Carousel
+  // for photos, in the app). A list [data-viewer-gallery="#dialog"] holds [data-viewer-open="n"] buttons.
+  // Opening flips data-state="open" on the dialog and shows item n: data-active on [data-slide],
+  // aria-current on [data-viewer-go]; arrow keys and [data-viewer-step] move between photos. Elements with
+  // data-state-initial go back to that state on every open. Escape, the close button or a click on
+  // [data-viewer-backdrop] closes and returns focus to the button that opened it.
+  var viewer = null;
+  var lastFocus = null;
+  function showPhoto(n) {
+    var slides = viewer.querySelectorAll('[data-slide]');
+    var index = (n + slides.length) % slides.length;
+    slides.forEach(function (slide, k) { slide.setAttribute('data-active', String(k === index)); });
+    viewer.querySelectorAll('[data-viewer-go]').forEach(function (b, k) { b.setAttribute('aria-current', String(k === index)); });
+    viewer.setAttribute('data-index', String(index));
+  }
+  function openViewer(trigger) {
+    var n = Number(trigger.getAttribute('data-viewer-open'));
+    viewer = document.querySelector(trigger.closest('[data-viewer-gallery]').getAttribute('data-viewer-gallery'));
+    lastFocus = trigger;
+    viewer.querySelectorAll('[data-state-initial]').forEach(function (el) {
+      var initial = el.getAttribute('data-state-initial');
+      el.setAttribute('data-state', initial);
+      viewer.querySelectorAll('[data-state-group="#' + el.id + '"] [data-set-state][aria-pressed]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-set-state') === initial));
+      });
+    });
+    viewer.setAttribute('data-state', 'open');
+    showPhoto(n);
+    viewer.querySelector('[data-viewer-close]').focus();
+  }
+  function closeViewer() {
+    viewer.setAttribute('data-state', 'closed');
+    viewer = null;
+    if (lastFocus) lastFocus.focus();
+  }
+
   document.addEventListener('keydown', function (event) {
+    if (viewer) {
+      if (event.key === 'Escape') closeViewer();
+      // Arrow keys move between photos only, so they keep working inside form fields.
+      var photos = viewer.querySelector('[data-viewer-go]');
+      if (photos && event.key === 'ArrowRight') showPhoto(Number(viewer.getAttribute('data-index')) + 1);
+      if (photos && event.key === 'ArrowLeft') showPhoto(Number(viewer.getAttribute('data-index')) - 1);
+      return;
+    }
     var tab = event.target.closest && event.target.closest('[role="tab"]');
     if (tab && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
       var tabs = Array.prototype.slice.call(tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'));
@@ -91,6 +158,56 @@
       setOpen(b, false);
       b.focus();
     });
+  });
+
+  // Filter (mockup only; the app filters through the API and the URL). A <form data-filter="#results">
+  // holds input[data-filter-search], toggle buttons [data-filter-value] ("" means all), optionally in
+  // several [data-filter-group="name"] blocks (one pressed button per group), and select[data-filter-select]
+  // dropdowns (value "" means all). [data-filter-reset] clears every filter form on the page. Items inside #results carry
+  // data-tags (and data-text for search). Flips data-match on items, data-results="some|none" on #results
+  // and data-active="true|false" on the form. A type="reset" button (form="<form id>") clears everything.
+  // ?name=value in the page URL presses that button on load (for example ?category=families).
+  function applyFilter(form) {
+    var results = document.querySelector(form.getAttribute('data-filter'));
+    var search = form.querySelector('[data-filter-search]');
+    var query = search ? search.value.trim().toLowerCase() : '';
+    var tags = [];
+    form.querySelectorAll('[data-filter-value][aria-pressed="true"]').forEach(function (b) {
+      if (b.getAttribute('data-filter-value')) tags.push(b.getAttribute('data-filter-value'));
+    });
+    form.querySelectorAll('select[data-filter-select]').forEach(function (select) {
+      if (select.value) tags.push(select.value);
+    });
+    var shown = 0;
+    results.querySelectorAll('[data-tags]').forEach(function (item) {
+      var itemTags = item.getAttribute('data-tags').split(' ');
+      var match = tags.every(function (t) { return itemTags.indexOf(t) > -1; }) &&
+        (item.getAttribute('data-text') || '').indexOf(query) > -1;
+      item.setAttribute('data-match', String(match));
+      if (match) shown++;
+    });
+    results.setAttribute('data-results', shown ? 'some' : 'none');
+    form.setAttribute('data-active', String(tags.length > 0 || query !== ''));
+  }
+
+  document.addEventListener('input', function (event) {
+    var form = event.target.closest && event.target.closest('[data-filter]');
+    if (form) applyFilter(form);
+  });
+  document.addEventListener('submit', function (event) {
+    // Mockup forms never submit; the submit button's data-set-state shows the result instead.
+    if (event.target.hasAttribute('data-filter') || event.target.hasAttribute('data-mock-form')) event.preventDefault();
+  });
+  document.addEventListener('reset', function (event) {
+    var form = event.target;
+    if (!form.hasAttribute('data-filter')) return;
+    var groups = form.querySelectorAll('[data-filter-group]');
+    (groups.length ? Array.prototype.slice.call(groups) : [form]).forEach(function (group) {
+      group.querySelectorAll('[data-filter-value]').forEach(function (b, n) {
+        b.setAttribute('aria-pressed', String(n === 0));
+      });
+    });
+    setTimeout(function () { applyFilter(form); }, 0);
   });
 
   function syncThemeButtons() {
@@ -136,6 +253,15 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-slideshow]').forEach(initSlideshow);
+    // ?name=value presets a filter button, or fills the form fields marked data-prefill with that name.
+    new URLSearchParams(location.search).forEach(function (value, name) {
+      var button = document.querySelector('[data-filter-group="' + name + '"] [data-filter-value="' + value + '"]');
+      if (button) { button.click(); return; }
+      document.querySelectorAll('[data-prefill][name="' + name + '"]').forEach(function (field) {
+        if (field.type === 'radio' || field.type === 'checkbox') field.checked = field.value === value;
+        else field.value = value;
+      });
+    });
     syncThemeButtons();
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });

@@ -8,7 +8,10 @@
              Hero photos cross-fade every 7 seconds with a pause button; no autoplay with reduced motion.
              Photo credits for internet placeholders: assets/images/web/CREDITS.md.
   Notes:     photos are placeholders until the owner sends final trip photos.
-             Links to screens that are not mocked up yet go to index.html#planned.
+             Links to screens that are not mocked up yet go to index.html#planned. Destination links go to
+             m1-02 and m1-03 (spec M0-11 round 1); every destination tile opens the one sample detail.
+             Trip links go to m1-04 and m1-05 (round 2); audience tiles open the trips list with ?category=.
+             Hotels and transport links go to m1-06 and m1-07 (round 3); quote links go to m1-08 with presets (round 4).
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -278,22 +281,22 @@
         <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="#destinations">Destinations</a></li>
+              href="m1-02-destinations-list.html">Destinations</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="#trips">Trips</a></li>
+              href="m1-04-trips-list.html">Trips</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">Hotels</a></li>
+              href="m1-06-hotels.html">Hotels</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">Transport</a></li>
+              href="m1-07-transport.html">Transport</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="index.html#planned">About</a></li>
+              href="m1-11-about.html">About</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
-              href="#contact">Contact</a></li>
+              href="m1-10-contact.html">Contact</a></li>
         </ul>
       </nav>
 
@@ -307,7 +310,7 @@
             <use href="#i-sun" />
           </svg>
         </button>
-        <a class="ui-button hidden sm:inline-flex" href="index.html#planned">Request a quote</a>
+        <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
           aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
           <svg class="group-aria-expanded:hidden" aria-hidden="true">
@@ -326,20 +329,20 @@
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="#destinations">Destinations</a></li>
+              href="m1-02-destinations-list.html">Destinations</a></li>
           <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="#trips">Trips</a></li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">Hotels</a>
+              href="m1-04-trips-list.html">Trips</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="index.html#planned">Transport</a></li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="index.html#planned">About</a>
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-11-about.html">About</a>
           </li>
           <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="#contact">Contact</a></li>
+              href="m1-10-contact.html">Contact</a></li>
         </ul>
         <div class="mt-4 grid gap-2 border-t pt-4">
-          <a class="ui-button w-full" data-size="lg" href="index.html#planned">Request a quote</a>
+          <a class="ui-button w-full" data-size="lg" href="m1-08-request-quote.html">Request a quote</a>
           <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
             <svg aria-hidden="true">
               <use href="#i-whatsapp" />
@@ -388,7 +391,7 @@
             visitors from abroad. Tell us your plan and we reply on WhatsApp.
           </p>
           <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-            <a class="ui-button" data-size="lg" href="index.html#planned">Request a quote <svg aria-hidden="true">
+            <a class="ui-button" data-size="lg" href="m1-08-request-quote.html">Request a quote <svg aria-hidden="true">
                 <use href="#i-arrow-right" />
               </svg></a>
             <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg
@@ -430,7 +433,7 @@
           <div class="mt-4 flex items-end justify-between gap-3">
             <p><span class="block text-xs text-muted-foreground">Per person</span><span
                 class="font-heading text-3xl font-bold tabular-nums">PKR 16,500</span></p>
-            <a class="ui-button" data-variant="outline" data-size="sm" href="index.html#planned">View trip</a>
+            <a class="ui-button" data-variant="outline" data-size="sm" href="m1-05-trip-detail.html">View trip</a>
           </div>
         </article>
 
@@ -490,7 +493,7 @@
         </div>
         <ul class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=students"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/group-campus.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -508,7 +511,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=families"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-families.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -526,7 +529,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=honeymoon"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-honeymoon.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -544,7 +547,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=friends"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/group-valley.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -562,7 +565,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=corporate"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-corporate.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -580,7 +583,7 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
+            <a href="m1-04-trips-list.html?category=abroad"
               class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/aud-overseas.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -599,7 +602,7 @@
           </li>
           <!-- Wide tile: spans two columns and closes the grid on phone and desktop -->
           <li class="col-span-2">
-            <a href="index.html#planned"
+            <a href="m1-08-request-quote.html?need=trip&amp;category=custom"
               class="group relative flex aspect-[8/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground lg:aspect-auto lg:h-full">
               <img src="assets/images/web/aud-custom.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -663,7 +666,7 @@
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Kaghan Valley, KPK
                   </p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Naran,
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran,
                       Kaghan &amp; Babusar Top</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -699,7 +702,7 @@
                 </div>
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Azad Kashmir</p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Neelum
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Neelum
                       Valley: Keran, Sharda &amp; Arang Kel</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -736,7 +739,7 @@
                 </div>
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Galyat, KPK</p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Ayubia
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Ayubia
                       Pipeline &amp; Mushkpuri Top</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -772,7 +775,7 @@
                 <div class="flex flex-1 flex-col p-5">
                   <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gilgit-Baltistan
                   </p>
-                  <h3 class="mt-2 text-h3"><a href="index.html#planned" class="after:absolute after:inset-0">Skardu,
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Skardu,
                       Shigar &amp; Deosai Plains</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
                     <div>
@@ -840,7 +843,8 @@
             <h3 class="mt-5 text-h3">No group departures right now</h3>
             <p class="mt-2 max-w-md text-muted-foreground">New departures are added every week. Tell us where you want
               to go and we will plan a custom trip for your group.</p>
-            <a class="ui-button mt-6" data-variant="outline" href="index.html#planned">Request a custom trip</a>
+            <a class="ui-button mt-6" data-variant="outline"
+              href="m1-08-request-quote.html?need=trip&amp;category=custom">Request a custom trip</a>
           </div>
 
           <!-- Error -->
@@ -861,7 +865,7 @@
           </div>
         </div>
 
-        <a class="ui-button mt-10" data-variant="outline" href="index.html#planned">See all trips <svg
+        <a class="ui-button mt-10" data-variant="outline" href="m1-04-trips-list.html">See all trips <svg
             aria-hidden="true">
             <use href="#i-arrow-right" />
           </svg></a>
@@ -876,15 +880,16 @@
             <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Where we go</p>
             <h2 id="destinations-title" class="mt-2 text-h2">Featured destinations</h2>
           </div>
-          <a class="ui-button" data-variant="link" href="index.html#planned">All destinations <svg aria-hidden="true">
+          <a class="ui-button" data-variant="link" href="m1-02-destinations-list.html">All destinations <svg
+              aria-hidden="true">
               <use href="#i-arrow-right" />
             </svg></a>
         </div>
 
         <ul class="mt-10 grid auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[14rem] sm:gap-4 lg:grid-cols-4">
           <li class="col-span-2 row-span-2">
-            <a href="index.html#planned"
-              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+            <a href="m1-03-destination-detail.html"
+              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
@@ -898,8 +903,8 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
-              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+            <a href="m1-03-destination-detail.html"
+              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/dest-skardu.jpg" alt="Skardu town lights under snowy mountains at dusk"
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
@@ -911,8 +916,8 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
-              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+            <a href="m1-03-destination-detail.html"
+              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/dest-neelum.jpg" alt="Saral Lake surrounded by green slopes in Neelum Valley"
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
@@ -923,8 +928,8 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
-              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+            <a href="m1-03-destination-detail.html"
+              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
@@ -935,8 +940,8 @@
             </a>
           </li>
           <li>
-            <a href="index.html#planned"
-              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
+            <a href="m1-03-destination-detail.html"
+              class="group relative flex size-full items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground">
               <img src="assets/images/web/dest-kumrat.jpg" alt="Clear river and pine forest in Kumrat Valley"
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
@@ -985,8 +990,9 @@
                     </svg>Airport pickup in Islamabad and Lahore</li>
                 </ul>
                 <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6">
-                  <a class="ui-button" data-variant="outline" href="index.html#planned">View vehicles</a>
-                  <a class="ui-button" data-variant="link" href="index.html#planned">Get a quote<span class="sr-only">
+                  <a class="ui-button" data-variant="outline" href="m1-07-transport.html">View vehicles</a>
+                  <a class="ui-button" data-variant="link" href="m1-08-request-quote.html?need=transport">Get a
+                    quote<span class="sr-only">
                       for transport</span> <svg aria-hidden="true">
                       <use href="#i-arrow-right" />
                     </svg></a>
@@ -1017,8 +1023,9 @@
                     </svg>Rooms confirmed for your dates before you travel</li>
                 </ul>
                 <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6">
-                  <a class="ui-button" data-variant="outline" href="index.html#planned">View hotels</a>
-                  <a class="ui-button" data-variant="link" href="index.html#planned">Get a quote<span class="sr-only">
+                  <a class="ui-button" data-variant="outline" href="m1-06-hotels.html">View hotels</a>
+                  <a class="ui-button" data-variant="link" href="m1-08-request-quote.html?need=hotel">Get a quote<span
+                      class="sr-only">
                       for hotels</span> <svg aria-hidden="true">
                       <use href="#i-arrow-right" />
                     </svg></a>
@@ -1083,8 +1090,8 @@
                 </svg>First aid</li>
             </ul>
           </div>
-          <a class="ui-button self-start lg:self-auto" data-size="lg" href="index.html#planned">Start your quote <svg
-              aria-hidden="true">
+          <a class="ui-button self-start lg:self-auto" data-size="lg" href="m1-08-request-quote.html">Start your quote
+            <svg aria-hidden="true">
               <use href="#i-arrow-right" />
             </svg></a>
         </div>
@@ -1154,8 +1161,8 @@
           <h2 id="contact-title" class="text-h2">Plan your trip with a real person</h2>
           <p class="mt-3 max-w-lg text-lg">Message us on WhatsApp or call. We answer questions about dates, hotels and
             group prices before you book anything.</p>
-          <a class="ui-button mt-6" data-variant="inverse" data-size="lg" href="index.html#planned">Request a quote <svg
-              aria-hidden="true">
+          <a class="ui-button mt-6" data-variant="inverse" data-size="lg" href="m1-08-request-quote.html">Request a
+            quote <svg aria-hidden="true">
               <use href="#i-arrow-right" />
             </svg></a>
         </div>
@@ -1205,10 +1212,11 @@
           <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
             Explore</h2>
           <ul class="mt-4 grid gap-1 text-sm">
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="#destinations">Destinations</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="#trips">Trips</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Hotels</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Transport</a>
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-02-destinations-list.html">Destinations</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
             </li>
           </ul>
         </nav>
@@ -1216,9 +1224,9 @@
           <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
             Company</h2>
           <ul class="mt-4 grid gap-1 text-sm">
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">About us</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="#contact">Contact</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Request a
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-10-contact.html">Contact</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-08-request-quote.html">Request a
                 quote</a></li>
           </ul>
         </nav>

@@ -234,18 +234,19 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 
 - Landing page: hero, trip categories (students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip; owner decision October 24th, 2026), featured destinations, featured trips, transport and hotels, how it works, testimonials placeholder, contact strip
 - About page
-- Contact page with a contact form and the company's phone, WhatsApp, Facebook and Instagram links
+- Contact page with a contact form (name, phone, preferred contact WhatsApp or call, email, city, message) and the company's phone, WhatsApp, Facebook and Instagram links
 - Destinations list (search, filter by region) and destination detail page (photos, description, attractions, linked hotels, map location, travel tips, best season)
 - Trips list (filter by category, scheduled vs flexible) and trip detail page (day-by-day itinerary, inclusions, exclusions, price, upcoming departures if scheduled)
-- Transport page (listed vehicles) and Hotels page (listed hotels), each with a "Request a quote" button that pre-fills the quote form
-- **Quote request form** (guest allowed): name, phone (Pakistani or international), email, city, destination, number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
-- Success page after submission ("We will contact you on WhatsApp or by phone")
+- Transport page (listed vehicles) and Hotels page (listed hotels). Every hotel and vehicle has a "Get a quote" button that opens a quick-quote dialog (a bottom sheet on phones): the item summary, then for hotels the room type, rooms and check-in and check-out dates, for vehicles the number of vehicles, start date and days, then adults, children, name, phone, preferred contact and notes. It sends a hotel or transport quote request to the same endpoint as the quote form
+- **Quote request form** (guest allowed): what the visitor needs (trip, hotel or transport, preset from the page they came from), name, phone (Pakistani or international), preferred contact (WhatsApp or call), email, city, destination or chosen trip, travel dates (optional for trips: "not decided yet"; check-in and check-out for hotels), number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
+- Thank-you message on the same page after submission (no separate thank-you page; owner, October 25th, 2026): the form is replaced by "Thank you, we have your request" with focus on the heading, "We will contact you on WhatsApp or by phone", a summary of what was sent, no price, a WhatsApp action, "Send another request" (clears the form) and "Browse trips". The analytics event `quote_request_sent` fires at that moment
+- Duplicate requests (owner, October 25th, 2026): when the API answers 409 (the same phone already has an open request for the same trip or destination, hotel or vehicle on the same start date), the form and the quick-quote dialogs show "We already have this request" with WhatsApp and "Change details"; nothing new is saved. Each form fill sends one `submission_key`, so a retry after a dropped connection never creates a second request
 - SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
 - Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)
 - Responsive design, accessible forms, fast image loading (next/image)
 
 **Routes**
-`/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/request-quote/thank-you`, `/privacy`, `/terms`
+`/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/privacy`, `/terms`
 
 **Notes**
 
@@ -306,7 +307,7 @@ _Destinations panel_
 _Trips panel_
 
 - List with filters (category, scheduled/flexible, active)
-- Trip form: title, slug, category (students, families, honeymoon, friends and solo, corporate teams, visitors from abroad, custom trip), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
+- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
 - Day-by-day itinerary builder (add, reorder, delete days; title + details per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status
@@ -318,7 +319,7 @@ _Hotels panel_
 
 _Transport panel_
 
-- Vehicles list and form: type (car, van, coaster, bus...), capacity, vendor, images
+- Vehicles list and form: type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, vendor, images
 - Rate per day per vehicle (flat now, same optional validity dates)
 
 _Vendors directory (internal only)_
@@ -353,7 +354,7 @@ _Shared_
 _Leads tracker_
 
 - Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram)
-- Lead fields: name, phone, email, city, destination, days, adults, children, category, source, notes, assigned staff member
+- Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member
 - Status pipeline: new, contacted, quoted, negotiating, won, lost
 - Table view with filters (status, source, assignee, date) and search; optional kanban view
 - Lead detail with notes timeline and activity log
@@ -361,11 +362,11 @@ _Leads tracker_
 _Quotation builder_
 
 - "Create quotation" button on every lead; opens a form pre-filled from the lead
-- Line items: hotels (hotel, room type, rooms, nights, rate), transport (vehicle, days, rate), extras (custom description, quantity, unit price), discount
+- Quotation type: trip, hotel or transport. Line items: trip (trip, departure, travellers, price), hotels (hotel, room type, rooms, nights, rate), transport (vehicle, days, rate), extras (custom description, quantity, unit price), discount
 - Rates auto-fill from M3 and can be overridden per quote
 - Live total calculation as the user edits (the API recalculates and is the source of truth)
 - Quote statuses: draft, sent, accepted, rejected, expired; validity date
-- Auto-draft quotations created by the website form when the visitor chose services (shown with an "auto" tag for review)
+- Quick quotes made automatically from website trip, hotel and transport requests (shown with a "quick" tag for review); staff send one as it is or build a detailed quote from it
 
 _Sharing_
 
@@ -395,7 +396,7 @@ _Sharing_
 - "My quotes": list and detail (same layout as the public quote page)
 - "My itineraries": day-by-day plan for confirmed trips
 - "My payments": payment history with downloadable PDF receipts
-- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (dates, people, notes); status shown as pending, confirmed or cancelled
+- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quick quote, sent as a booking request); status shown as pending, confirmed or cancelled
 - Cancel a pending request
 - Notifications area (in-app list; email and WhatsApp automation comes later)
 

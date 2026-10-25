@@ -36,7 +36,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 *Trips panel*
 - List with filters (category, scheduled/flexible, active)
-- Trip form: title, slug, category (students, families, honeymoon, friends and solo, corporate teams, visitors from abroad, custom trip; see M1 notes), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
+- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
 - Day-by-day itinerary builder (add, reorder, delete days; title + details per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status
@@ -46,7 +46,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Room types per hotel with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates)
 
 *Transport panel*
-- Vehicles list and form: type (car, van, coaster, bus...), capacity, vendor, images
+- Vehicles list and form: type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, vendor, images
 - Rate per day per vehicle (flat now, same optional validity dates)
 
 *Vendors directory (internal only)*

@@ -14,15 +14,24 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | --- | --- | --- | --- | --- |
 | Design system (tokens, components) | `mockup.css`, `index.html`, `../DESIGN.md` | none | M0-07 | approved (October 24th, 2026) |
 | Landing page | `m1-01-landing.html` | `/` | M1 | approved (October 24th, 2026) |
+| Destinations list | `m1-02-destinations-list.html` | `/destinations` | M1 | approved (October 25th, 2026; layout only, content comes from the API); filter design open: A card, B dropdowns, C tabs |
+| Destination detail (sample: Naran & Kaghan) | `m1-03-destination-detail.html` | `/destinations/[slug]` | M1 | approved (October 25th, 2026; layout only, content comes from the API); gallery "+N" and slides viewer added the same day at the owner's request |
+| Trips list | `m1-04-trips-list.html` | `/trips` | M1 | approved (October 25th, 2026, with open decisions); filter design open: A card, B dropdowns, C tabs |
+| Trip detail (sample: Naran, Kaghan & Babusar Top) | `m1-05-trip-detail.html` | `/trips/[slug]` | M1 | approved (October 25th, 2026, with open decisions); photo viewer: slides (chosen); itinerary open: A accordion, B timeline, C day tabs |
+| Hotels | `m1-06-hotels.html` | `/hotels` | M1 | approved (October 25th, 2026, filter design open); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs |
+| Transport | `m1-07-transport.html` | `/transport` | M1 | approved (October 25th, 2026, filter design open); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs |
+| Request a quote (two steps, thank-you message on the same page) | `m1-08-request-quote.html` | `/request-quote` | M1 | approved (October 25th, 2026) |
+| Contact | `m1-10-contact.html` | `/contact` | M1 | approved (October 25th, 2026) |
+| About (story and figures are placeholders) | `m1-11-about.html` | `/about` | M1 | approved (October 25th, 2026; story, "why travel with us" and figures are placeholders) |
 
-Planned for later batch 1 rounds: trips list and detail, destinations list and detail, hotels and transport, request quote (two steps) and thank you, contact and about.
+Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); their links go to `index.html#planned`.
 
 ## Files
 
 | Path | What |
 | --- | --- |
 | `mockup.css` | Design tokens (light and dark), fonts and the `ui-*` base components |
-| `mockup.js` | Theme bridge for Tailwind plus toggles; only flips `aria-*` and `data-*` attributes |
+| `mockup.js` | Theme bridge for Tailwind plus toggles and a list filter (search and toggle buttons); only flips `aria-*` and `data-*` attributes |
 | `assets/logo/` | Owner logo files (unchanged) and `logo-on-dark.png`, the dark variant generated from `Logo.png` (rules in `../DESIGN.md`) |
 | `assets/fonts/` | Fraunces and Barlow `.woff2` with their OFL licence files |
 | `assets/images/` | Owner photo library (originals, unchanged) |

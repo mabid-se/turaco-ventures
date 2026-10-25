@@ -1,0 +1,1143 @@
+<!--
+  Screen:    Destination detail (sample: Naran & Kaghan Valley)
+  Route:     /destinations/[slug]
+  Milestone: M1 (public website and lead capture), spec M0-11 round 1
+  Audience:  visitor (public, indexed)
+  API:       GET /public/destinations/:slug (images, attractions, linked hotels); trips from GET /public/trips
+  States:    "Trips to Naran" and "Hotels in Naran" each have a "Preview state" control (loaded, loading, empty, error).
+  Notes:     the gallery shows 4 of 7 photos (3 on phones); "+N" and every photo open the slides viewer (owner's
+             choice for both detail pages, October 25th, 2026).
+             The map is a placeholder panel with an "Open in Google Maps" link (no tiles or embeds in M1).
+             "Request a quote" will link to m1-08-request-quote.html?destination=naran-kaghan once round 4 exists.
+             Hotel names, rates and tips are sample data. Photos are placeholders (assets/images/web/CREDITS.md).
+             Links to screens that are not mocked up yet go to index.html#planned.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Naran &amp; Kaghan Valley: trips, hotels and best season | Turaco Ventures</title>
+  <meta name="description"
+    content="Saif-ul-Malook Lake, Babusar Top and Lulusar Lake. Best season, travel tips, weekly group trips from Islamabad and hotels in Naran. Get a quote on WhatsApp." />
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-screen has-[[data-viewer][data-state=open]]:overflow-hidden">
+  <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12h16" />
+        <path d="M4 6h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <path d="M17.5 6.5h.01" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+      </symbol>
+      <symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+      </symbol>
+      <symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+        <path d="M9 18h6" />
+        <path d="M10 22h4" />
+      </symbol>
+      <symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 4v16" />
+        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+        <path d="M2 17h20" />
+        <path d="M6 8v9" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <a href="#main"
+    class="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip
+    to content</a>
+
+  <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
+  <header data-scroll-header data-scrolled="false"
+    class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
+    <div class="ui-container flex h-(--header-height) items-center gap-3">
+      <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
+        aria-label="Turaco Ventures, home">
+        <img src="assets/logo/Logo.png" alt=""
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+        <img src="assets/logo/logo-on-dark.png" alt=""
+          class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
+        <span class="flex flex-col leading-none">
+          <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
+          <span
+            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+            are calling you</span>
+        </span>
+      </a>
+
+      <nav aria-label="Main" class="ml-auto hidden lg:block">
+        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-[current=true]:underline"
+              href="m1-02-destinations-list.html" aria-current="true">Destinations</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-04-trips-list.html">Trips</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-06-hotels.html">Hotels</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-11-about.html">About</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-10-contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-1 lg:ml-2">
+        <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle
+          aria-pressed="false" aria-label="Dark mode">
+          <svg class="dark:hidden" aria-hidden="true">
+            <use href="#i-moon" />
+          </svg>
+          <svg class="hidden dark:block" aria-hidden="true">
+            <use href="#i-sun" />
+          </svg>
+        </button>
+        <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
+        <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
+          aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
+          <svg class="group-aria-expanded:hidden" aria-hidden="true">
+            <use href="#i-menu" />
+          </svg>
+          <svg class="hidden group-aria-expanded:block" aria-hidden="true">
+            <use href="#i-x" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu (Sheet) -->
+    <div id="mobile-menu" data-state="closed"
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      <nav aria-label="Mobile" class="ui-container py-4">
+        <ul class="grid gap-1 text-lg font-semibold">
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=true]:bg-accent"
+              href="m1-02-destinations-list.html" aria-current="true">Destinations</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-04-trips-list.html">Trips</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-11-about.html">About</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-10-contact.html">Contact</a></li>
+        </ul>
+        <div class="mt-4 grid gap-2 border-t pt-4">
+          <a class="ui-button w-full" data-size="lg" href="m1-08-request-quote.html">Request a quote</a>
+          <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
+            <svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>WhatsApp +92 305 3554532
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Page header on the destination's first photo -->
+    <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
+      <img src="assets/images/web/slide-naran.jpg" sizes="100vw" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
+        class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" />
+      <div
+        class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/60 to-inverse/35 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/55 lg:to-inverse/10">
+      </div>
+      <div class="ui-container flex min-h-[34rem] flex-col justify-end pb-12 pt-32 lg:min-h-[40rem] lg:pb-16">
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
+            <li aria-hidden="true"><svg class="size-4">
+                <use href="#i-chevron-right" />
+              </svg></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-02-destinations-list.html">Destinations</a></li>
+            <li aria-hidden="true"><svg class="size-4">
+                <use href="#i-chevron-right" />
+              </svg></li>
+            <li><span class="inline-flex min-h-11 items-center" aria-current="page">Naran &amp; Kaghan Valley</span>
+            </li>
+          </ol>
+        </nav>
+        <span class="ui-badge mt-3 w-fit" data-variant="inverse"><svg aria-hidden="true">
+            <use href="#i-map-pin" />
+          </svg>Khyber Pakhtunkhwa</span>
+        <h1 id="page-title" class="mt-3 max-w-3xl text-display font-bold">Naran &amp; Kaghan Valley</h1>
+        <p class="mt-4 max-w-2xl text-lg text-inverse-foreground/90">Glacier lakes, green meadows and the high road
+          over Babusar Top, about seven hours from Islamabad. Our most popular weekly group trip.</p>
+        <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+          <a class="ui-button" data-size="lg"
+            href="m1-08-request-quote.html?need=trip&amp;destination=naran-kaghan">Request a quote <svg
+              aria-hidden="true">
+              <use href="#i-arrow-right" />
+            </svg></a>
+          <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg
+              aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Ask on WhatsApp</a>
+        </div>
+        <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-inverse-foreground/90">
+          <li class="flex items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true">
+              <use href="#i-sun" />
+            </svg>Best May to September</li>
+          <li class="flex items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true">
+              <use href="#i-calendar" />
+            </svg>Group departures every Thursday</li>
+          <li class="flex items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true">
+              <use href="#i-bed" />
+            </svg>3 partner hotels</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Photos (gallery). Every photo and "+N" open the photo viewer -->
+    <section class="ui-container pt-10 sm:pt-12" aria-labelledby="photos-title">
+      <h2 id="photos-title" class="sr-only">Photos</h2>
+      <ul id="destination-gallery" data-viewer-gallery="#viewer-slides"
+        class="grid auto-rows-[8.5rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] sm:grid-cols-4 sm:gap-4">
+        <li class="col-span-2 row-span-2">
+          <button type="button" data-viewer-open="0"
+            aria-label="Open photo 1 of 7: The road through upper Kaghan Valley below green peaks"
+            class="group/photo relative block size-full overflow-hidden rounded-2xl">
+            <img src="assets/images/web/dest-naran.jpg" alt=""
+              class="size-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
+              loading="lazy" />
+          </button>
+        </li>
+        <li>
+          <button type="button" data-viewer-open="1"
+            aria-label="Open photo 2 of 7: Snowfields and a winding road at Babusar Top"
+            class="group/photo relative block size-full overflow-hidden rounded-2xl">
+            <img src="assets/images/web/trip-naran.jpg" alt=""
+              class="size-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
+              loading="lazy" />
+          </button>
+        </li>
+        <li>
+          <button type="button" data-viewer-open="2"
+            aria-label="Open photo 3 of 7: A jeep on the winding road below a snowy peak at Jalkhad"
+            class="group/photo relative block size-full overflow-hidden rounded-2xl">
+            <img src="assets/images/web/dest-naran-jalkhad.jpg" alt=""
+              class="size-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
+              loading="lazy" />
+            <span class="absolute inset-0 grid place-items-center bg-inverse/65 text-inverse-foreground sm:hidden">
+              <span class="grid justify-items-center gap-1"><span class="font-heading text-4xl font-bold">+4</span><span
+                  class="text-sm font-semibold">Show all photos</span></span>
+            </span>
+          </button>
+        </li>
+        <li class="hidden sm:col-span-2 sm:block">
+          <button type="button" data-viewer-open="3"
+            aria-label="Open photo 4 of 7: Saif-ul-Malook Lake below snowy peaks near Naran"
+            class="group/photo relative block size-full overflow-hidden rounded-2xl">
+            <img src="assets/images/web/slide-naran.jpg" alt=""
+              class="size-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
+              loading="lazy" />
+            <span class="absolute inset-0 grid place-items-center bg-inverse/65 text-inverse-foreground">
+              <span class="grid justify-items-center gap-1"><span class="font-heading text-4xl font-bold">+3</span><span
+                  class="text-sm font-semibold">Show all photos</span></span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- About, attractions and tips, with the planning card beside them -->
+    <div class="ui-container ui-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+      <div class="grid gap-14">
+        <section aria-labelledby="about-title">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">About</p>
+          <h2 id="about-title" class="mt-2 text-h2">Lakes, meadows and the Babusar road</h2>
+          <div class="mt-5 grid max-w-2xl gap-4 text-lg">
+            <p>Kaghan Valley follows the Kunhar River for about 160 km, from Balakot up to Babusar Top. Naran town sits
+              in the middle and is the base for most trips: hotels, the jeep stand for the lakes and the bazaar.</p>
+            <p>Families come for the easy lake visits and cool summer weather. Groups and friends add the drive over
+              Babusar Top, one of the highest roads in Pakistan, and a stop at Lulusar Lake on the way.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="attractions-title">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">What to see</p>
+          <h2 id="attractions-title" class="mt-2 text-h2">Attractions</h2>
+          <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+            <li class="ui-card flex gap-4 p-5">
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-5" aria-hidden="true">
+                  <use href="#i-mountain" />
+                </svg></span>
+              <div>
+                <h3 class="text-h3">Saif-ul-Malook Lake</h3>
+                <p class="mt-1 text-sm text-muted-foreground">An alpine lake at 3,224 m below Malika Parbat. Jeeps
+                  leave from Naran bazaar; the ride takes about 45 minutes.</p>
+              </div>
+            </li>
+            <li class="ui-card flex gap-4 p-5">
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-5" aria-hidden="true">
+                  <use href="#i-mountain" />
+                </svg></span>
+              <div>
+                <h3 class="text-h3">Babusar Top</h3>
+                <p class="mt-1 text-sm text-muted-foreground">The pass at 4,173 m where Kaghan meets Gilgit-Baltistan.
+                  Snow on the roadside well into July.</p>
+              </div>
+            </li>
+            <li class="ui-card flex gap-4 p-5">
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-5" aria-hidden="true">
+                  <use href="#i-mountain" />
+                </svg></span>
+              <div>
+                <h3 class="text-h3">Lulusar Lake</h3>
+                <p class="mt-1 text-sm text-muted-foreground">The source of the Kunhar River, right beside the road to
+                  Babusar. An easy photo stop.</p>
+              </div>
+            </li>
+            <li class="ui-card flex gap-4 p-5">
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-5" aria-hidden="true">
+                  <use href="#i-mountain" />
+                </svg></span>
+              <div>
+                <h3 class="text-h3">Batakundi and Jalkhad</h3>
+                <p class="mt-1 text-sm text-muted-foreground">Green meadows above Naran with river camps, horse rides
+                  and wide valley views.</p>
+              </div>
+            </li>
+            <li class="ui-card flex gap-4 p-5 sm:col-span-2">
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-5" aria-hidden="true">
+                  <use href="#i-mountain" />
+                </svg></span>
+              <div>
+                <h3 class="text-h3">Shogran and Siri Paye</h3>
+                <p class="mt-1 text-sm text-muted-foreground">A forest plateau before Naran and the meadow above it,
+                  reached by jeep. A good first night for families.</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="tips-title">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Good to know</p>
+          <h2 id="tips-title" class="mt-2 text-h2">Travel tips</h2>
+          <ul class="mt-6 grid gap-3">
+            <li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-info" aria-hidden="true">
+                <use href="#i-lightbulb" />
+              </svg><span>Babusar Pass usually opens in June and closes with the first heavy snow in October or
+                November.</span></li>
+            <li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-info" aria-hidden="true">
+                <use href="#i-lightbulb" />
+              </svg><span>Nights are cold even in July. Pack a warm layer and a rain jacket.</span></li>
+            <li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-info" aria-hidden="true">
+                <use href="#i-lightbulb" />
+              </svg><span>Private cars cannot drive up to Saif-ul-Malook; local jeeps leave from Naran bazaar.</span>
+            </li>
+            <li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-info" aria-hidden="true">
+                <use href="#i-lightbulb" />
+              </svg><span>Mobile signal is good in Naran town and weak at the lakes and on the pass.</span></li>
+            <li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-info" aria-hidden="true">
+                <use href="#i-lightbulb" />
+              </svg><span>Carry cash. Card machines and cash machines are few above Balakot.</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Planning card and map (sticky beside the content on desktop) -->
+      <aside class="grid content-start gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start"
+        aria-label="Plan your trip">
+        <div class="ui-card p-5">
+          <h2 class="text-h3">Plan your Naran trip</h2>
+          <div class="mt-5">
+            <p class="ui-label">Best time to go</p>
+            <p class="sr-only">Best from May to September. Possible in April and October. Most hotels are closed from
+              November to March.</p>
+            <ol class="mt-3 grid grid-cols-12 gap-1" aria-hidden="true">
+              <li data-season="closed" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
+              </li>
+              <li data-season="closed" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">F</span>
+              </li>
+              <li data-season="closed" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">M</span>
+              </li>
+              <li data-season="ok" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">A</span>
+              </li>
+              <li data-season="best" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">M</span>
+              </li>
+              <li data-season="best" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
+              </li>
+              <li data-season="best" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
+              </li>
+              <li data-season="best" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">A</span>
+              </li>
+              <li data-season="best" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">S</span>
+              </li>
+              <li data-season="ok" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">O</span>
+              </li>
+              <li data-season="closed" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">N</span>
+              </li>
+              <li data-season="closed" class="group/month grid gap-1 text-center"><span
+                  class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
+                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">D</span>
+              </li>
+            </ol>
+            <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
+              <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-primary"></span>Best</li>
+              <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-primary/45"></span>Possible
+              </li>
+              <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-border"></span>Most hotels
+                closed</li>
+            </ul>
+          </div>
+          <dl class="mt-5 grid grid-cols-2 gap-3 border-y py-4 text-sm">
+            <div>
+              <dt class="text-muted-foreground">Region</dt>
+              <dd class="font-semibold">Khyber Pakhtunkhwa</dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground">Trips</dt>
+              <dd class="font-semibold">3 trips</dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground">Group trip from</dt>
+              <dd class="font-semibold tabular-nums">PKR 16,500</dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground">Hotels</dt>
+              <dd class="font-semibold">3 partners</dd>
+            </div>
+          </dl>
+          <div class="mt-5 grid gap-2">
+            <a class="ui-button w-full" data-size="lg"
+              href="m1-08-request-quote.html?need=trip&amp;destination=naran-kaghan">Request a quote <svg
+                aria-hidden="true">
+                <use href="#i-arrow-right" />
+              </svg></a>
+            <a class="ui-button w-full" data-variant="whatsapp" data-size="lg" href="https://wa.me/923053554532"><svg
+                aria-hidden="true">
+                <use href="#i-whatsapp" />
+              </svg>WhatsApp +92 305 3554532</a>
+          </div>
+          <p class="mt-3 text-center text-sm text-muted-foreground">We reply on WhatsApp or by phone.</p>
+        </div>
+
+        <!-- Map placeholder: no tiles or embeds in M1 -->
+        <div class="ui-card overflow-hidden">
+          <div
+            class="ui-topo grid aspect-[16/10] place-items-center bg-inverse px-4 text-center text-inverse-foreground">
+            <span class="grid justify-items-center gap-2">
+              <span
+                class="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"><svg
+                  class="size-6" aria-hidden="true">
+                  <use href="#i-map-pin" />
+                </svg></span>
+              <span class="font-semibold">Naran, Kaghan Valley</span>
+              <span class="text-xs text-inverse-muted tabular-nums">34.91° N, 73.65° E</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p class="text-sm text-muted-foreground">Mansehra District</p>
+            <a class="ui-button" data-variant="outline"
+              href="https://www.google.com/maps/search/?api=1&amp;query=34.9097%2C73.6508" target="_blank"
+              rel="noopener">Open in Google Maps <svg aria-hidden="true">
+                <use href="#i-external-link" />
+              </svg><span class="sr-only">(opens in a new tab)</span></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Trips to this destination, with mockup-only state preview -->
+    <section class="ui-section bg-muted" aria-labelledby="trips-title" data-state-group="#trip-states">
+      <div class="ui-container">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Go with us</p>
+            <h2 id="trips-title" class="mt-2 text-h2">Trips to Naran</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="ui-badge" data-variant="outline">Mockup only</span>
+            <div class="ui-tabs-list" role="group" aria-label="Preview state of trips">
+              <button type="button" class="ui-tabs-trigger" data-set-state="ready" aria-pressed="true">Loaded</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="loading"
+                aria-pressed="false">Loading</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="empty" aria-pressed="false">Empty</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="error" aria-pressed="false">Error</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="trip-states" data-state="ready" class="group mt-10">
+          <!-- Loaded -->
+          <ul class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=ready]:grid">
+            <li>
+              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <div class="relative aspect-[16/10] overflow-hidden">
+                  <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                    loading="lazy" />
+                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                      <use href="#i-calendar" />
+                    </svg>Every Thursday</span>
+                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                      class="font-heading text-xl font-bold tabular-nums">PKR 16,500</span> <span
+                      class="text-xs font-semibold uppercase">/ person</span></p>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Group trip</p>
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran,
+                      Kaghan &amp; Babusar Top</a></h3>
+                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                    <div>
+                      <dt class="text-xs text-muted-foreground">Days</dt>
+                      <dd class="font-semibold">3</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">From</dt>
+                      <dd class="font-semibold">Islamabad</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">Best</dt>
+                      <dd class="font-semibold">May–Sep</dd>
+                    </div>
+                  </dl>
+                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Next: <time datetime="2026-10-29">October 29th,
+                      2026</time></p>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <div class="relative aspect-[16/10] overflow-hidden">
+                  <img src="assets/images/web/dest-naran-jalkhad.jpg"
+                    alt="A jeep on the winding road below a snowy peak at Jalkhad"
+                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                    loading="lazy" />
+                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                      <use href="#i-calendar" />
+                    </svg>Flexible dates</span>
+                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-inverse px-3 py-2 text-inverse-foreground"><span
+                      class="font-heading text-xl font-bold">Price on request</span></p>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Private trip</p>
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran
+                      &amp; Shogran family trip</a></h3>
+                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                    <div>
+                      <dt class="text-xs text-muted-foreground">Days</dt>
+                      <dd class="font-semibold">4</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">From</dt>
+                      <dd class="font-semibold">Islamabad</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">Best</dt>
+                      <dd class="font-semibold">May–Sep</dd>
+                    </div>
+                  </dl>
+                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Your dates, private vehicle</p>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <div class="relative aspect-[16/10] overflow-hidden">
+                  <img src="assets/images/web/slide-fairy-meadows.jpg"
+                    alt="Nanga Parbat reflected in a pond at Fairy Meadows"
+                    class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                    loading="lazy" />
+                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                      <use href="#i-calendar" />
+                    </svg>Flexible dates</span>
+                  <p class="absolute bottom-0 left-0 rounded-tr-xl bg-primary px-3 py-2 text-primary-foreground"><span
+                      class="font-heading text-xl font-bold tabular-nums">PKR 38,000</span> <span
+                      class="text-xs font-semibold uppercase">/ person</span></p>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Group trip</p>
+                  <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran,
+                      Babusar &amp; Fairy Meadows</a></h3>
+                  <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
+                    <div>
+                      <dt class="text-xs text-muted-foreground">Days</dt>
+                      <dd class="font-semibold">5</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">From</dt>
+                      <dd class="font-semibold">Islamabad</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">Best</dt>
+                      <dd class="font-semibold">Jun–Sep</dd>
+                    </div>
+                  </dl>
+                  <p class="mt-auto pt-4 text-sm text-muted-foreground">Groups of 6 or more</p>
+                </div>
+              </article>
+            </li>
+          </ul>
+
+          <!-- Loading -->
+          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]:grid" aria-busy="true">
+            <span class="sr-only" role="status">Loading trips</span>
+            <div class="ui-card overflow-hidden">
+              <div class="ui-skeleton aspect-[16/10] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-3 w-24"></div>
+                <div class="ui-skeleton h-6 w-4/5"></div>
+                <div class="ui-skeleton h-10"></div>
+              </div>
+            </div>
+            <div class="ui-card hidden overflow-hidden sm:block">
+              <div class="ui-skeleton aspect-[16/10] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-3 w-24"></div>
+                <div class="ui-skeleton h-6 w-4/5"></div>
+                <div class="ui-skeleton h-10"></div>
+              </div>
+            </div>
+            <div class="ui-card hidden overflow-hidden lg:block">
+              <div class="ui-skeleton aspect-[16/10] rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-3 w-24"></div>
+                <div class="ui-skeleton h-6 w-4/5"></div>
+                <div class="ui-skeleton h-10"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty -->
+          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]:flex">
+            <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                class="size-7" aria-hidden="true">
+                <use href="#i-compass" />
+              </svg></span>
+            <h3 class="mt-5 text-h3">No Naran trips listed right now</h3>
+            <p class="mt-2 max-w-md text-muted-foreground">We still go to Naran every season. Tell us your dates and
+              group size and we will plan it with you.</p>
+            <a class="ui-button mt-6" data-variant="outline"
+              href="m1-08-request-quote.html?need=trip&amp;category=custom">Request a custom trip</a>
+          </div>
+
+          <!-- Error -->
+          <div class="ui-alert hidden items-start group-data-[state=error]:flex" data-variant="destructive"
+            role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
+            <div class="flex-1">
+              <p class="font-semibold">We could not load trips to Naran</p>
+              <p class="mt-1 text-sm text-muted-foreground">Check your connection and try again, or message us on
+                WhatsApp for this week's departures.</p>
+              <button type="button" class="ui-button mt-4" data-variant="outline" data-set-state="ready"><svg
+                  aria-hidden="true">
+                  <use href="#i-refresh" />
+                </svg>Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linked hotels, with mockup-only state preview -->
+    <section class="ui-section" aria-labelledby="hotels-title" data-state-group="#hotel-states">
+      <div class="ui-container">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Where you stay</p>
+            <h2 id="hotels-title" class="mt-2 text-h2">Hotels in Naran</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="ui-badge" data-variant="outline">Mockup only</span>
+            <div class="ui-tabs-list" role="group" aria-label="Preview state of hotels">
+              <button type="button" class="ui-tabs-trigger" data-set-state="ready" aria-pressed="true">Loaded</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="loading"
+                aria-pressed="false">Loading</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="empty" aria-pressed="false">Empty</button>
+              <button type="button" class="ui-tabs-trigger" data-set-state="error" aria-pressed="false">Error</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hotel-states" data-state="ready" class="group mt-10">
+          <!-- Loaded -->
+          <ul class="hidden gap-5 md:grid-cols-3 group-data-[state=ready]:grid">
+            <li>
+              <article class="ui-card flex h-full flex-col p-5">
+                <div class="flex items-start gap-4">
+                  <span
+                    class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
+                      class="size-5" aria-hidden="true">
+                      <use href="#i-bed" />
+                    </svg></span>
+                  <div>
+                    <h3 class="text-h3"><a href="m1-06-hotels.html?destination=naran"
+                        class="after:absolute after:inset-0">Riverside
+                        Hotel</a></h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
+                  </div>
+                </div>
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  <li class="ui-badge" data-variant="secondary">Family rooms</li>
+                  <li class="ui-badge" data-variant="secondary">Heaters</li>
+                  <li class="ui-badge" data-variant="secondary">Parking</li>
+                </ul>
+                <p class="mt-auto border-t pt-4"><span class="block text-xs text-muted-foreground">From, per
+                    night</span><span class="font-heading text-2xl font-bold tabular-nums">PKR 9,500</span></p>
+              </article>
+            </li>
+            <li>
+              <article class="ui-card flex h-full flex-col p-5">
+                <div class="flex items-start gap-4">
+                  <span
+                    class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
+                      class="size-5" aria-hidden="true">
+                      <use href="#i-bed" />
+                    </svg></span>
+                  <div>
+                    <h3 class="text-h3"><a href="m1-06-hotels.html?destination=naran"
+                        class="after:absolute after:inset-0">Lake View
+                        Lodge</a></h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
+                  </div>
+                </div>
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  <li class="ui-badge" data-variant="secondary">Family suites</li>
+                  <li class="ui-badge" data-variant="secondary">Restaurant</li>
+                  <li class="ui-badge" data-variant="secondary">Hot water</li>
+                </ul>
+                <p class="mt-auto border-t pt-4"><span class="block text-xs text-muted-foreground">From, per
+                    night</span><span class="font-heading text-2xl font-bold tabular-nums">PKR 14,000</span></p>
+              </article>
+            </li>
+            <li>
+              <article class="ui-card flex h-full flex-col p-5">
+                <div class="flex items-start gap-4">
+                  <span
+                    class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
+                      class="size-5" aria-hidden="true">
+                      <use href="#i-bed" />
+                    </svg></span>
+                  <div>
+                    <h3 class="text-h3"><a href="m1-06-hotels.html?destination=naran"
+                        class="after:absolute after:inset-0">Batakundi
+                        Camp Resort</a></h3>
+                    <p class="mt-1 text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
+                  </div>
+                </div>
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  <li class="ui-badge" data-variant="secondary">Huts and tents</li>
+                  <li class="ui-badge" data-variant="secondary">Bonfire</li>
+                  <li class="ui-badge" data-variant="secondary">June to September</li>
+                </ul>
+                <p class="mt-auto border-t pt-4"><span class="block text-xs text-muted-foreground">Rooms and
+                    rates</span><span class="font-heading text-2xl font-bold">Price on request</span></p>
+              </article>
+            </li>
+          </ul>
+
+          <!-- Loading -->
+          <div class="hidden gap-5 md:grid-cols-3 group-data-[state=loading]:grid" aria-busy="true">
+            <span class="sr-only" role="status">Loading hotels</span>
+            <div class="ui-card grid gap-3 p-5">
+              <div class="ui-skeleton h-6 w-3/5"></div>
+              <div class="ui-skeleton h-4 w-4/5"></div>
+              <div class="ui-skeleton h-12"></div>
+            </div>
+            <div class="ui-card hidden gap-3 p-5 md:grid">
+              <div class="ui-skeleton h-6 w-3/5"></div>
+              <div class="ui-skeleton h-4 w-4/5"></div>
+              <div class="ui-skeleton h-12"></div>
+            </div>
+            <div class="ui-card hidden gap-3 p-5 md:grid">
+              <div class="ui-skeleton h-6 w-3/5"></div>
+              <div class="ui-skeleton h-4 w-4/5"></div>
+              <div class="ui-skeleton h-12"></div>
+            </div>
+          </div>
+
+          <!-- Empty -->
+          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]:flex">
+            <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                class="size-7" aria-hidden="true">
+                <use href="#i-bed" />
+              </svg></span>
+            <h3 class="mt-5 text-h3">No partner hotels listed yet</h3>
+            <p class="mt-2 max-w-md text-muted-foreground">We can still book rooms in Naran for you. Mention it in
+              your quote request.</p>
+            <a class="ui-button mt-6" data-variant="outline" href="m1-08-request-quote.html?need=hotel">Request a
+              quote</a>
+          </div>
+
+          <!-- Error -->
+          <div class="ui-alert hidden items-start group-data-[state=error]:flex" data-variant="destructive"
+            role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
+            <div class="flex-1">
+              <p class="font-semibold">We could not load hotels in Naran</p>
+              <p class="mt-1 text-sm text-muted-foreground">Check your connection and try again.</p>
+              <button type="button" class="ui-button mt-4" data-variant="outline" data-set-state="ready"><svg
+                  aria-hidden="true">
+                  <use href="#i-refresh" />
+                </svg>Try again</button>
+            </div>
+          </div>
+        </div>
+
+        <a class="ui-button mt-10" data-variant="outline" href="m1-06-hotels.html?destination=naran">All hotels in Naran
+          <svg aria-hidden="true">
+            <use href="#i-arrow-right" />
+          </svg></a>
+      </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="ui-topo bg-inverse py-14 text-inverse-foreground sm:py-16" aria-labelledby="cta-title">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 id="cta-title" class="text-h2">Planning Naran for your group?</h2>
+          <p class="mt-2 max-w-xl text-inverse-muted">Schools, families, offices and friends. Tell us the dates and the
+            number of people, and we send hotels, transport and a price in PKR.</p>
+        </div>
+        <div class="grid gap-3 sm:flex sm:flex-wrap">
+          <a class="ui-button" data-size="lg"
+            href="m1-08-request-quote.html?need=trip&amp;destination=naran-kaghan">Request a quote <svg
+              aria-hidden="true">
+              <use href="#i-arrow-right" />
+            </svg></a>
+          <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg
+              aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Ask on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-inverse pb-24 text-inverse-foreground">
+    <div class="ui-container">
+      <div
+        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div class="col-span-2 lg:col-span-1">
+          <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
+            class="h-24 w-auto" />
+          <p class="mt-4 max-w-xs text-sm text-inverse-muted">Domestic tours across Pakistan: weekly group departures,
+            custom trips, hotels and transport.</p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Explore</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-02-destinations-list.html">Destinations</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-company">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Company</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-10-contact.html">Contact</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-08-request-quote.html">Request a
+                quote</a></li>
+          </ul>
+        </nav>
+        <div class="col-span-2 sm:col-span-1">
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 305 3554532</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 330 5978097</a></li>
+            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+                <use href="#i-map-pin" />
+              </svg>Islamabad, Pakistan</li>
+          </ul>
+          <div class="mt-3 flex gap-2">
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.facebook.com/turacoventures.pk" aria-label="Turaco Ventures on Facebook"><svg
+                aria-hidden="true">
+                <use href="#i-facebook" />
+              </svg></a>
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.instagram.com/turacoventures.pk" aria-label="Turaco Ventures on Instagram"><svg
+                aria-hidden="true">
+                <use href="#i-instagram" />
+              </svg></a>
+          </div>
+        </div>
+      </div>
+      <div
+        class="mt-12 flex flex-col gap-3 border-t border-inverse-foreground/15 pt-6 text-sm text-inverse-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 Turaco Ventures. All prices in PKR.</p>
+        <ul class="flex gap-4">
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Privacy</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Photo viewer: slides (shadcn Dialog + Carousel; swipe comes from Embla in the app) -->
+  <div id="viewer-slides" data-viewer data-state="closed" data-index="0" role="dialog" aria-modal="true"
+    aria-label="Photos of Naran &amp; Kaghan Valley"
+    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex">
+    <div class="ui-container flex h-16 shrink-0 items-center justify-between gap-4">
+      <p class="truncate text-sm font-semibold">Naran &amp; Kaghan Valley</p>
+      <button type="button" class="ui-button" data-variant="outline-inverse" data-size="icon" data-viewer-close
+        aria-label="Close photos"><svg aria-hidden="true">
+          <use href="#i-x" />
+        </svg></button>
+    </div>
+    <div data-viewer-backdrop class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20">
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 7</span> · Upper Kaghan Valley</figcaption>
+      </figure>
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 7</span> · Babusar Top</figcaption>
+      </figure>
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran-jalkhad.jpg"
+          alt="A jeep on the winding road below a snowy peak at Jalkhad"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 7</span> · The road past Jalkhad</figcaption>
+      </figure>
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/slide-naran.jpg" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 7</span> · Saif-ul-Malook Lake</figcaption>
+      </figure>
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/trip-shogran.jpg"
+          alt="A hotel on a green lawn at Shogran with clouds over the Kaghan mountains"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">5 / 7</span> · Shogran</figcaption>
+      </figure>
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/trip-siri-paye.jpg" alt="Evening light on the meadows and pine slopes of Siri Paye"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">6 / 7</span> · Siri Paye meadows</figcaption>
+      </figure>
+      <figure data-slide data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/trip-paye-lake.jpg" alt="Makra Peak reflected in a pond at Paye meadow"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">7 / 7</span> · Paye meadow and Makra Peak
+        </figcaption>
+      </figure>
+      <button type="button" class="ui-button absolute left-2 top-1/2 -translate-y-1/2 sm:left-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="-1" aria-label="Previous photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-left" />
+        </svg></button>
+      <button type="button" class="ui-button absolute right-2 top-1/2 -translate-y-1/2 sm:right-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="1" aria-label="Next photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-right" />
+        </svg></button>
+    </div>
+    <div class="ui-container flex shrink-0 justify-start gap-2 overflow-x-auto py-4 sm:justify-center">
+      <button type="button" data-viewer-go="0" aria-current="false" aria-label="Photo 1: Upper Kaghan Valley"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" aria-current="false" aria-label="Photo 2: Babusar Top"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/trip-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" aria-current="false" aria-label="Photo 3: The road past Jalkhad"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" aria-current="false" aria-label="Photo 4: Saif-ul-Malook Lake"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/slide-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="4" aria-current="false" aria-label="Photo 5: Shogran"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/trip-shogran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="5" aria-current="false" aria-label="Photo 6: Siri Paye meadows"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/trip-siri-paye.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="6" aria-current="false" aria-label="Photo 7: Paye meadow and Makra Peak"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+          src="assets/images/web/trip-paye-lake.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp button -->
+  <a href="https://wa.me/923053554532"
+    class="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6 sm:right-6"
+    aria-label="Chat with us on WhatsApp, +92 305 3554532">
+    <svg class="size-7" aria-hidden="true">
+      <use href="#i-whatsapp" />
+    </svg>
+  </a>
+</body>
+
+</html>
