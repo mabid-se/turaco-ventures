@@ -20,5 +20,5 @@ The UI hides what a role cannot use, but the API is the real gatekeeper. Never r
 |---|---|
 | Public | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/q/[token]` |
 | Auth | `/login`, `/register`, `/forgot-password`, `/reset-password` |
-| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/profile` |
-| Admin | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |
+| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/reviews`, `/account/profile` |
+| Admin | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/reviews`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |

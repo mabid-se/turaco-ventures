@@ -21,10 +21,13 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M5-04-my-payments-and-receipts`
 - `M5-05-booking-request-flow`: create and cancel
 - `M5-06-admin-booking-requests`
+- `M5-07-write-a-review-and-my-reviews`
+- `M5-08-admin-review-moderation`
+- `M5-09-public-reviews-on-trip-and-landing`: replaces the landing page's sample reviews
 
 ---
 
-**Goal:** Logged-in customers see their own trip information and can request bookings.
+**Goal:** Logged-in customers see their own trip information, can request bookings and can review their trips.
 
 **Features covered**
 - Customer dashboard: upcoming trip, latest quote, quick links
@@ -33,15 +36,23 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - "My payments": payment history with downloadable PDF receipts
 - Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quick quote, sent as a booking request); status shown as pending, confirmed or cancelled
 - Cancel a pending request
+- Reviews: a logged-in customer writes a review (star rating 1 to 5, text, optional trip from the published list) from their account or a trip page; "My reviews" shows pending, published or rejected (with the reason); published reviews appear on the trip page (with the average rating) and in the landing page testimonials, replacing the sample reviews; reviews from a completed trip get a "Travelled with us" badge
 - Notifications area (in-app list; email and WhatsApp automation comes later)
 
 **Routes**
-`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`
+`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
 
 **Staff side**
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
+- `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page)
 
 **Acceptance criteria**
 - A customer sees only their own data (verified with two test accounts)
 - A booking request created by a customer appears for staff immediately
 - Payment receipts open and download correctly on mobile
+- A review appears on the site only after staff publish it
+**Open questions (reviews)**
+
+- Can guests post reviews, or only logged-in customers? Assumed: customers only.
+- Can any customer review, or only those with a completed trip? Assumed: any customer, with a badge for travellers.
+- Photos with reviews, and public staff replies? Assumed: later.
