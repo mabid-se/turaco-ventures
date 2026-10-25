@@ -31,7 +31,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 *Leads tracker*
 - Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram)
-- Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member
+- Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member
 - Status pipeline: new, contacted, quoted, negotiating, won, lost
 - Table view with filters (status, source, assignee, date) and search; optional kanban view
 - Lead detail with notes timeline and activity log
