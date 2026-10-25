@@ -46,10 +46,11 @@ Given the phone field on the quote and contact forms,
 When it is used,
 Then it is a country-code picker shaped like a shadcn Select or Combobox (Pakistan +92 preselected, then the Gulf, UK, Europe and North America countries where overseas Pakistanis live, then the rest) next to a number input with an example placeholder, followed by a "How should we contact you?" choice of WhatsApp or call (a shadcn RadioGroup or ToggleGroup, WhatsApp preselected), and an invalid phone shows an inline message.
 
-AC-6 (Round 4: thank you)
-Given `m1-09-quote-thank-you.html` (route `/request-quote/thank-you`),
-When it is opened,
-Then it confirms the request, says "We will contact you on WhatsApp or by phone", shows no price, offers the primary WhatsApp number as a WhatsApp action, and links back to trips and home.
+AC-6 (Round 4: sent and already requested; revised October 25th, 2026)
+Given `m1-08-request-quote.html` after "Send request" (there is no separate thank-you page),
+When the request is accepted,
+Then the form is replaced in place by "Thank you, we have your request" with focus on the heading, says it will contact the visitor on WhatsApp or by phone, shows a summary of what was sent and no price, and offers a WhatsApp action, "Send another request" and "Browse trips";
+and when the API refuses a repeat of an open request (409: same phone, same trip or destination, hotel or vehicle, same start date), an "Already requested" version says "We already have this request", repeats only what the visitor typed, and offers WhatsApp, "Change details" and "Browse trips". The hotel and transport quick-quote dialogs have the same "Already requested" version.
 
 AC-7 (Round 5: contact and about)
 Given `m1-10-contact.html` (route `/contact`) and `m1-11-about.html` (route `/about`),
@@ -73,7 +74,7 @@ Then each has the header comment (screen, route, milestone M1, audience visitor,
 
 ## Affected modules
 
-`docs/design/mockups/` only: new `m1-02-destinations-list.html`, `m1-03-destination-detail.html`, `m1-04-trips-list.html`, `m1-05-trip-detail.html`, `m1-06-hotels.html`, `m1-07-transport.html`, `m1-08-request-quote.html`, `m1-09-quote-thank-you.html`, `m1-10-contact.html`, `m1-11-about.html`; edits to `index.html`, `README.md` and `mockup.js` (only if a new toggle is needed: accordion, step switch, filter sheet, country picker), and the `href` values in `m1-01-landing.html` and earlier-round screens (links only, approved by the owner on October 24th, 2026). Also `docs/PROGRESS.md` and this spec. Already done with this spec: preferred contact added to `docs/milestones/M1-public-website-and-lead-capture.md` and `docs/requirements-full.md` here, and to the API repo's `docs/requirements-full.md`, `docs/reference/database.md` and `docs/milestones/M1-public-api-and-lead-capture.md`.
+`docs/design/mockups/` only: new `m1-02-destinations-list.html`, `m1-03-destination-detail.html`, `m1-04-trips-list.html`, `m1-05-trip-detail.html`, `m1-06-hotels.html`, `m1-07-transport.html`, `m1-08-request-quote.html`, `m1-10-contact.html`, `m1-11-about.html`; edits to `index.html`, `README.md` and `mockup.js` (only if a new toggle is needed: accordion, step switch, filter sheet, country picker), and the `href` values in `m1-01-landing.html` and earlier-round screens (links only, approved by the owner on October 24th, 2026). Also `docs/PROGRESS.md` and this spec. Already done with this spec: preferred contact added to `docs/milestones/M1-public-website-and-lead-capture.md` and `docs/requirements-full.md` here, and to the API repo's `docs/requirements-full.md`, `docs/reference/database.md` and `docs/milestones/M1-public-api-and-lead-capture.md`.
 
 ## API contract
 
@@ -84,7 +85,7 @@ Not applicable: static mockups, no data. Fields follow the API docs (`turaco-ven
 | Destinations list and detail | `GET /public/destinations`, `GET /public/destinations/:slug` |
 | Trips list and detail | `GET /public/trips`, `GET /public/trips/:slug` |
 | Hotels, transport | `GET /public/hotels`, `GET /public/vehicles` (price only when `is_price_public`); the quick-quote dialog sends `POST /public/quote-requests` with `request_type` `hotel` or `transport`, travel dates and the chosen item |
-| Request quote | `POST /public/quote-requests` (requires name, phone, destination, days, adults) |
+| Request quote | `POST /public/quote-requests` (requires name, phone, destination, days, adults; sends a `submission_key` per form fill; 409 when the same phone already has an open request for the same item and start date) |
 | Contact | `POST /public/contact` (creates a lead; requires name, phone) |
 
 Both forms send `preferred_contact` (`whatsapp` or `call`, default `whatsapp`), a lead field added to the API docs with this spec.
@@ -99,7 +100,7 @@ Not applicable: public screens, visitor audience. Later all these routes are pub
 
 ## Error behavior
 
-Not applicable at runtime. The mockups show loading, empty and error versions of every list (AC-9), and inline field errors, submitting and failure versions of the quote and contact forms (AC-4, AC-7). Field error messages follow the API's error shape (one message per field).
+Not applicable at runtime. The mockups show loading, empty and error versions of every list (AC-9), and inline field errors, submitting and failure versions of the quote and contact forms (AC-4, AC-7), and the "Already requested" (409) version of the quote form and the quick-quote dialogs (AC-6). Field error messages follow the API's error shape (one message per field).
 
 ## Observability behavior
 
@@ -114,7 +115,7 @@ Order follows the API M1 slices (destinations, trips, hotels and vehicles, then 
 | 1 | Destinations list, destination detail | `m1-02`, `m1-03` | M1-01 public destinations |
 | 2 | Trips list, trip detail | `m1-04`, `m1-05` | M1-02 public trips |
 | 3 | Hotels, transport | `m1-06`, `m1-07` | M1-03 public hotels and vehicles |
-| 4 | Request quote (two steps), thank you | `m1-08`, `m1-09` | M1-04 quote request and contact |
+| 4 | Request quote (two steps, thank-you message on the same page) | `m1-08` | M1-04 quote request and contact |
 | 5 | Contact, about | `m1-10`, `m1-11` | M1-04 (contact); about is static |
 
 ## Assumptions
@@ -149,7 +150,7 @@ Tests: n/a (mockup). Evidence per round: screenshots at 375 px and 1280 px in li
 | AC-3 | Hotel and vehicle cards; destination filter; quote links carry the item | Screenshots (round 3) |
 | AC-4 | Step 1 to step 2 and back; required marks; error, submitting and toast versions; honeypot hidden from users and screen readers | Scripted browser check and screenshots (round 4) |
 | AC-5 | Country picker opens, Pakistan +92 preselected, keyboard operable; WhatsApp or call choice flips `aria-checked`, WhatsApp preselected; invalid version shows a message | Scripted browser check (rounds 4 and 5) |
-| AC-6 | Thank-you copy, no price, WhatsApp action and links | Screenshots (round 4) |
+| AC-6 | Sent version replaces the form and takes focus; summary, no price, WhatsApp action and links; "Already requested" version on the form and both dialogs | Scripted browser check and screenshots (round 4) |
 | AC-7 | Contact details and form states; about sections with placeholder figures | Screenshots (round 5) |
 | AC-8 | Header, footer and WhatsApp button match the landing; theme toggle persists; `scrollWidth == innerWidth` at 375, 768, 1280 and 2560; tap targets 44 px or more; labels present | Scripted browser check and screenshots (every round) |
 | AC-9 | Preview state control shows loaded, loading, empty and error per list | Scripted browser check (every round) |
@@ -245,8 +246,25 @@ Owner review of round 3 (October 25th, 2026): approved, including the quick-quot
 | --- | --- | --- |
 | AC-4 | Step 1 "What do you need?" (trip, hotel, transport cards; the fields swap with CSS only). Trip: destination, optional trip, departure dates when the chosen trip has them, start date with "Not decided yet", days, adults, children, who is travelling, starting city, optional hotel and transport. Hotel: hotel, room type, rooms, check-in, check-out, people. Transport: vehicle, number of vehicles, pickup city, start date, days, people. Step 2: name, phone with country code, WhatsApp or call, email, city, notes, honeypot, Turnstile placeholder. Step indicator, Continue and Back (focus moves to the step heading), required marks, error versions for both steps, sending, failed toast; "Send request" opens the thank-you page. URL presets work: trip and departure (from "Choose this date"), destination, hotel, transport, custom category | Pass |
 | AC-5 | Phone: country-code picker (Pakistan +92 first) and number input with a hint; "How should we contact you?" WhatsApp or call, WhatsApp preselected; error version | Pass |
-| AC-6 | Thank you: confirmation, "We will contact you on WhatsApp or by phone", no price, WhatsApp +92 305 3554532 and call actions, "What happens next", links to trips and home; `noindex` | Pass |
+| AC-6 | Thank you (separate page `m1-09`): confirmation, "We will contact you on WhatsApp or by phone", no price, WhatsApp +92 305 3554532 and call actions, "What happens next", links to trips and home; `noindex` | Pass (superseded by the revision below) |
 | AC-8 | No sideways scroll at 375, 768, 1280 and 2560 in light and dark, on both steps; every field labelled; no console errors | Pass |
 | AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; both screens in `index.html` and `README.md`; every "Request a quote", "Get a quote" (landing services), "Choose this date", custom-trip tile and CTA on m1-01 to m1-07 opens m1-08 with the matching preset; only About, Privacy and Terms still go to `index.html#planned` | Pass |
 
 `mockup.js`: `?name=value` now also fills form fields marked `data-prefill`, and `data-focus` moves focus after a state change. The "Request sent" text in the hotel and transport dialogs no longer promises a same-day reply (not confirmed by the owner).
+
+### Owner decisions on round 4 (October 25th, 2026)
+
+1. No separate thank-you page: the quote page shows the thank-you message in place of the form. `m1-09-quote-thank-you.html` and the `/request-quote/thank-you` route are removed; conversions are counted with the analytics event `quote_request_sent`.
+2. Duplicate quote requests are blocked by the API: 409 when an open website lead (`new` to `negotiating`) has the same phone (stored as E.164), the same request type, the same trip or destination, hotel or vehicle and the same start date. Nothing new is saved; the open lead gets a system note. A `submission_key` per form fill makes a retry after a dropped connection return the first response. The message only repeats what the visitor typed.
+
+Docs aligned the same day. Web: `docs/requirements-full.md`, the M1 milestone (thank-you message, duplicate message, routes, acceptance criterion, slice `M1-06`), `docs/PROGRESS.md`. API: `docs/requirements-full.md` (decision 21, section 6.4, M1 rules and acceptance criteria), the M1 milestone (slice `M1-04`), `docs/reference/database.md` (phone in E.164, `submission_key`, system notes, open statuses), `docs/reference/overview-and-decisions.md` and `docs/PROGRESS.md`.
+
+### Round 4 revision results (October 25th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-6 | `m1-08`: "Send request" shows "Thank you, we have your request" in place of the form (step indicator and form hidden, focus on the heading), with the request summary (request, trip, start date, people, contact), no price, WhatsApp, "Send another request" (back to step 1) and "Browse trips"; "Already requested" version with WhatsApp, "Change details" (back to step 1) and "Browse trips". `m1-06` and `m1-07` dialogs: "Already requested" version with WhatsApp, "Change details" (back to the form, focus on the first field) and Close | Pass |
+| AC-8 | No sideways scroll at 375, 768, 1280 and 2560 in light and dark in the new states; no console errors | Pass |
+| AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; `m1-09` removed from `index.html` and `README.md`; no link to `m1-09` left | Pass |
+
+Also removed: a copy of the hotel quick-quote dialog that round 4 had left at the end of `m1-08` (nothing opened it, and it still had the unconfirmed "usually the same day" text).

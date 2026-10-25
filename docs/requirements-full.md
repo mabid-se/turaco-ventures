@@ -239,13 +239,14 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 - Trips list (filter by category, scheduled vs flexible) and trip detail page (day-by-day itinerary, inclusions, exclusions, price, upcoming departures if scheduled)
 - Transport page (listed vehicles) and Hotels page (listed hotels). Every hotel and vehicle has a "Get a quote" button that opens a quick-quote dialog (a bottom sheet on phones): the item summary, then for hotels the room type, rooms and check-in and check-out dates, for vehicles the number of vehicles, start date and days, then adults, children, name, phone, preferred contact and notes. It sends a hotel or transport quote request to the same endpoint as the quote form
 - **Quote request form** (guest allowed): what the visitor needs (trip, hotel or transport, preset from the page they came from), name, phone (Pakistani or international), preferred contact (WhatsApp or call), email, city, destination or chosen trip, travel dates (optional for trips: "not decided yet"; check-in and check-out for hotels), number of days, adults, children, trip category, optional chosen hotels/vehicles, notes
-- Success page after submission ("We will contact you on WhatsApp or by phone")
+- Thank-you message on the same page after submission (no separate thank-you page; owner, October 25th, 2026): the form is replaced by "Thank you, we have your request" with focus on the heading, "We will contact you on WhatsApp or by phone", a summary of what was sent, no price, a WhatsApp action, "Send another request" (clears the form) and "Browse trips". The analytics event `quote_request_sent` fires at that moment
+- Duplicate requests (owner, October 25th, 2026): when the API answers 409 (the same phone already has an open request for the same trip or destination, hotel or vehicle on the same start date), the form and the quick-quote dialogs show "We already have this request" with WhatsApp and "Change details"; nothing new is saved. Each form fill sends one `submission_key`, so a retry after a dropped connection never creates a second request
 - SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
 - Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)
 - Responsive design, accessible forms, fast image loading (next/image)
 
 **Routes**
-`/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/request-quote/thank-you`, `/privacy`, `/terms`
+`/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/privacy`, `/terms`
 
 **Notes**
 

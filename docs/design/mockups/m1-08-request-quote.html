@@ -5,9 +5,13 @@
   Audience:  visitor (public, indexed, guests allowed)
   API:       POST /public/quote-requests (request_type trip, hotel or transport; travel dates; chosen trip,
              departure, hotels and vehicles; preferred_contact; Turnstile token and honeypot)
-  States:    "Mockup only" switch: step 1, step 1 errors, step 2, step 2 errors, sending, failed (toast).
-             Continue and Back move between the steps and move focus to the step heading. Send request opens
-             the thank-you page (m1-09).
+  States:    "Mockup only" switch: step 1, step 1 errors, step 2, step 2 errors, sending, failed (toast), sent,
+             duplicate (already requested). Continue and Back move between the steps and move focus to the step heading.
+             Send request shows the thank-you message in place of the form (there is no separate thank-you page);
+             the app fires the quote_request_sent analytics event at that moment.
+  Duplicates: the API answers 409 when the same phone already asked for the same trip or
+             destination, hotel or vehicle on the same start date and that request is still open. Each form fill
+             sends one submission key, so a retry after a dropped connection never creates a second request.
   Prefill:   links from other screens fill the form through the URL, for example
              ?need=trip&trip=naran-kaghan-babusar&departure=2026-10-29, ?need=trip&destination=naran-kaghan,
              ?need=hotel, ?need=transport, ?need=trip&category=custom. The app reads the same values.
@@ -207,8 +211,8 @@
           d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
         <path d="m9 12 2 2 4-4" />
       </symbol>
-      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round">
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12a9 9 0 1 1-6.219-8.56" />
       </symbol>
       <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -301,8 +305,7 @@
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
               href="m1-04-trips-list.html">Trips</a>
           </li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
-              href="m1-06-hotels.html">Hotels</a>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
               href="m1-07-transport.html">Transport</a></li>
@@ -330,269 +333,603 @@
         <nav aria-label="Breadcrumb">
           <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
-            <li aria-hidden="true"><svg class="size-4"><use href="#i-chevron-right" /></svg></li>
+            <li aria-hidden="true"><svg class="size-4">
+                <use href="#i-chevron-right" />
+              </svg></li>
             <li><span class="inline-flex min-h-11 items-center" aria-current="page">Request a quote</span></li>
           </ol>
         </nav>
         <h1 id="page-title" class="mt-2 max-w-3xl text-h1 font-bold">Request a quote</h1>
-        <p class="mt-4 max-w-2xl text-lg text-inverse-foreground/90">Tell us what you need. It takes about two minutes, needs no account
+        <p class="mt-4 max-w-2xl text-lg text-inverse-foreground/90">Tell us what you need. It takes about two minutes,
+          needs no account
           and costs nothing. We reply on WhatsApp or by phone.</p>
       </div>
     </section>
 
     <div class="ui-container ui-section grid gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
       <!-- Two-step form (react-hook-form + zod in the app); mockup-only switch previews every state -->
-      <section class="ui-card overflow-hidden" aria-labelledby="form-title" data-state-group="#quote-steps">
+      <section class="ui-card overflow-hidden lg:self-start" aria-labelledby="form-title"
+        data-state-group="#quote-steps">
         <h2 id="form-title" class="sr-only">Quote request form</h2>
         <div class="flex flex-wrap items-center gap-2 border-b bg-muted px-4 py-3 sm:px-6">
           <span class="ui-badge" data-variant="outline">Mockup only</span>
           <div class="ui-tabs-list max-w-full overflow-x-auto bg-card" role="group" aria-label="Preview form state">
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="1" aria-pressed="true">Step 1</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="1-errors" aria-pressed="false">Step 1 errors</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="2" aria-pressed="false">Step 2</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="2-errors" aria-pressed="false">Step 2 errors</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending" aria-pressed="false">Sending</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed" aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="1" aria-pressed="true">Step
+              1</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="1-errors"
+              aria-pressed="false">Step 1 errors</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="2" aria-pressed="false">Step
+              2</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="2-errors"
+              aria-pressed="false">Step 2 errors</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending"
+              aria-pressed="false">Sending</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
+              aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent"
+              aria-pressed="false">Sent</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicate"
+              aria-pressed="false">Duplicate</button>
           </div>
         </div>
 
         <div id="quote-steps" data-state="1" class="group/q">
           <!-- Step indicator -->
-          <ol class="grid grid-cols-2 gap-3 border-b px-4 py-4 sm:px-6" aria-label="Steps">
+          <ol
+            class="grid grid-cols-2 gap-3 border-b px-4 py-4 group-data-[state=sent]/q:hidden group-data-[state=duplicate]/q:hidden sm:px-6"
+            aria-label="Steps">
             <li class="flex items-center gap-3">
-              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground group-data-[state=2]/q:bg-success group-data-[state=2-errors]/q:bg-success group-data-[state=sending]/q:bg-success group-data-[state=failed]/q:bg-success group-data-[state=2]/q:text-success-foreground group-data-[state=2-errors]/q:text-success-foreground group-data-[state=sending]/q:text-success-foreground group-data-[state=failed]/q:text-success-foreground"><span
-                  class="group-data-[state=2]/q:hidden group-data-[state=2-errors]/q:hidden group-data-[state=sending]/q:hidden group-data-[state=failed]/q:hidden">1</span><svg class="hidden size-5 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block" aria-hidden="true"><use href="#i-check" /></svg></span>
+              <span
+                class="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground group-data-[state=2]/q:bg-success group-data-[state=2-errors]/q:bg-success group-data-[state=sending]/q:bg-success group-data-[state=failed]/q:bg-success group-data-[state=2]/q:text-success-foreground group-data-[state=2-errors]/q:text-success-foreground group-data-[state=sending]/q:text-success-foreground group-data-[state=failed]/q:text-success-foreground"><span
+                  class="group-data-[state=2]/q:hidden group-data-[state=2-errors]/q:hidden group-data-[state=sending]/q:hidden group-data-[state=failed]/q:hidden">1</span><svg
+                  class="hidden size-5 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block"
+                  aria-hidden="true">
+                  <use href="#i-check" />
+                </svg></span>
               <span class="text-sm font-semibold">What you need</span>
             </li>
             <li class="flex items-center gap-3">
               <span
                 class="grid size-9 shrink-0 place-items-center rounded-full border-2 border-input font-semibold text-muted-foreground group-data-[state=2]/q:border-primary group-data-[state=2-errors]/q:border-primary group-data-[state=sending]/q:border-primary group-data-[state=failed]/q:border-primary group-data-[state=2]/q:bg-primary group-data-[state=2-errors]/q:bg-primary group-data-[state=sending]/q:bg-primary group-data-[state=failed]/q:bg-primary group-data-[state=2]/q:text-primary-foreground group-data-[state=2-errors]/q:text-primary-foreground group-data-[state=sending]/q:text-primary-foreground group-data-[state=failed]/q:text-primary-foreground">2</span>
-              <span class="text-sm font-semibold text-muted-foreground group-data-[state=2]/q:text-foreground group-data-[state=2-errors]/q:text-foreground group-data-[state=sending]/q:text-foreground group-data-[state=failed]/q:text-foreground">Your details</span>
+              <span
+                class="text-sm font-semibold text-muted-foreground group-data-[state=2]/q:text-foreground group-data-[state=2-errors]/q:text-foreground group-data-[state=sending]/q:text-foreground group-data-[state=failed]/q:text-foreground">Your
+                details</span>
             </li>
           </ol>
-          <p class="sr-only" aria-live="polite"><span class="hidden group-data-[state=1]/q:inline group-data-[state=1-errors]/q:inline">Step 1 of 2: what you need.</span><span
-              class="hidden group-data-[state=2]/q:inline group-data-[state=2-errors]/q:inline group-data-[state=sending]/q:inline group-data-[state=failed]/q:inline">Step 2 of 2: your details.</span></p>
+          <p class="sr-only" aria-live="polite"><span
+              class="hidden group-data-[state=1]/q:inline group-data-[state=1-errors]/q:inline">Step 1 of 2: what you
+              need.</span><span
+              class="hidden group-data-[state=2]/q:inline group-data-[state=2-errors]/q:inline group-data-[state=sending]/q:inline group-data-[state=failed]/q:inline">Step
+              2 of 2: your details.</span></p>
 
-          <form id="quote-form" action="m1-09-quote-thank-you.html" method="get" novalidate class="group/form">
+          <form id="quote-form" data-mock-form novalidate class="group/form">
             <!-- Step 1 -->
             <div class="hidden p-4 sm:p-6 group-data-[state=1]/q:block group-data-[state=1-errors]/q:block">
               <h3 id="step1-title" tabindex="-1" class="text-h3 outline-none">What do you need?</h3>
               <p class="mt-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=1-errors]/q:flex"
-                role="alert"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Please check the marked fields.</p>
+                role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
+                  <use href="#i-alert" />
+                </svg>Please check the marked fields.</p>
               <fieldset class="mt-5">
                 <legend class="sr-only">What do you need?</legend>
                 <div class="grid gap-3 sm:grid-cols-3">
-              <label
-                class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-4 transition-colors hover:bg-accent has-[:checked]:border-foreground has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-                <input id="need-trip" type="radio" name="need" value="trip" data-prefill checked class="sr-only" />
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
-                    class="size-5" aria-hidden="true"><use href="#i-route" /></svg></span>
-                <span><span class="block font-semibold">A trip</span><span class="block text-sm text-muted-foreground">Group or custom trip</span></span>
-              </label>
-              <label
-                class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-4 transition-colors hover:bg-accent has-[:checked]:border-foreground has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-                <input id="need-hotel" type="radio" name="need" value="hotel" data-prefill class="sr-only" />
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
-                    class="size-5" aria-hidden="true"><use href="#i-bed" /></svg></span>
-                <span><span class="block font-semibold">A hotel</span><span class="block text-sm text-muted-foreground">Rooms only</span></span>
-              </label>
-              <label
-                class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-4 transition-colors hover:bg-accent has-[:checked]:border-foreground has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-                <input id="need-transport" type="radio" name="need" value="transport" data-prefill class="sr-only" />
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
-                    class="size-5" aria-hidden="true"><use href="#i-bus" /></svg></span>
-                <span><span class="block font-semibold">Transport</span><span class="block text-sm text-muted-foreground">A vehicle with a driver</span></span>
-              </label>
+                  <label
+                    class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-4 transition-colors hover:bg-accent has-[:checked]:border-foreground has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
+                    <input id="need-trip" type="radio" name="need" value="trip" data-prefill checked class="sr-only" />
+                    <span
+                      class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                        class="size-5" aria-hidden="true">
+                        <use href="#i-route" />
+                      </svg></span>
+                    <span><span class="block font-semibold">A trip</span><span
+                        class="block text-sm text-muted-foreground">Group or custom trip</span></span>
+                  </label>
+                  <label
+                    class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-4 transition-colors hover:bg-accent has-[:checked]:border-foreground has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
+                    <input id="need-hotel" type="radio" name="need" value="hotel" data-prefill class="sr-only" />
+                    <span
+                      class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                        class="size-5" aria-hidden="true">
+                        <use href="#i-bed" />
+                      </svg></span>
+                    <span><span class="block font-semibold">A hotel</span><span
+                        class="block text-sm text-muted-foreground">Rooms only</span></span>
+                  </label>
+                  <label
+                    class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-4 transition-colors hover:bg-accent has-[:checked]:border-foreground has-[:checked]:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
+                    <input id="need-transport" type="radio" name="need" value="transport" data-prefill
+                      class="sr-only" />
+                    <span
+                      class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                        class="size-5" aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg></span>
+                    <span><span class="block font-semibold">Transport</span><span
+                        class="block text-sm text-muted-foreground">A vehicle with a driver</span></span>
+                  </label>
                 </div>
               </fieldset>
 
               <!-- Trip details -->
               <div class="mt-6 hidden grid-cols-2 gap-x-3 gap-y-5 group-has-[#need-trip:checked]/form:grid sm:gap-x-5">
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-destination" class="ui-label">Destination <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><div class="relative"><select id="rq-destination" name="destination" data-prefill class="ui-input cursor-pointer appearance-none pr-10 group-data-[state=1-errors]/q:border-destructive"><option value="">Choose a destination</option><option value="naran-kaghan">Naran &amp; Kaghan Valley</option><option value="hunza">Hunza Valley</option><option value="skardu">Skardu</option><option value="fairy-meadows">Fairy Meadows</option><option value="swat">Swat Valley</option><option value="kumrat">Kumrat Valley</option><option value="galyat">Galyat</option><option value="neelum">Neelum Valley</option><option value="cholistan">Cholistan Desert</option><option value="other">Somewhere else, or not sure yet</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Choose a destination, or "Somewhere else, or not sure yet"</p>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-trip" class="ui-label">Trip <span class="font-normal text-muted-foreground">(optional)</span></label>
-              <div class="mt-2"><div class="relative"><select id="rq-trip" name="trip" data-prefill class="ui-input cursor-pointer appearance-none pr-10"><option value="">No specific trip</option><option value="naran-kaghan-babusar">Naran, Kaghan &amp; Babusar Top (3 days)</option><option value="neelum-keran-sharda">Neelum Valley: Keran, Sharda &amp; Arang Kel (3 days)</option><option value="swat-kalam-malam-jabba">Swat, Kalam &amp; Malam Jabba (3 days)</option><option value="ayubia-mushkpuri">Ayubia Pipeline &amp; Mushkpuri Top (1 day)</option><option value="hunza-attabad">Hunza &amp; Attabad Lake (5 days)</option><option value="naran-babusar-fairy-meadows">Naran, Babusar &amp; Fairy Meadows (5 days)</option><option value="kumrat-camping">Kumrat Valley camping (4 days)</option><option value="skardu-shigar-deosai">Skardu, Shigar &amp; Deosai Plains (6 days)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div class="col-span-2 hidden group-has-[option[value=naran-kaghan-babusar]:checked]/form:block">
-              <label for="rq-departure" class="ui-label">Departure date</label>
-              <div class="mt-2"><div class="relative"><select id="rq-departure" name="departure" data-prefill aria-describedby="rq-departure-hint" class="ui-input cursor-pointer appearance-none pr-10"><option value="">Choose a date</option><option value="2026-10-29">October 29th, 2026 (Thursday)</option><option value="2027-05-06">May 6th, 2027 (Thursday)</option><option value="2027-05-13">May 13th, 2027 (Thursday)</option><option value="2027-05-20">May 20th, 2027 (Thursday)</option><option value="private">Other dates (private trip)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-              <p id="rq-departure-hint" class="mt-1.5 text-sm text-muted-foreground">This trip leaves on fixed dates. Choose one, or ask for your own dates.</p>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-start" class="ui-label">Start date</label>
-              <div class="mt-2"><input id="rq-start" type="date" min="2026-10-25"
-                  class="ui-input group-has-[#rq-undecided:checked]/form:pointer-events-none group-has-[#rq-undecided:checked]/form:opacity-50" /></div>
-              <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input id="rq-undecided" type="checkbox"
-                  class="size-4 accent-primary" />Not decided yet</label>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-days" class="ui-label">Number of days <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-days" type="number" inputmode="numeric" min="1" value="" required aria-required="true" class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter the number of days</p>
-            </div>
-            <div>
-              <label for="rq-adults" class="ui-label">Adults <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-adults" type="number" inputmode="numeric" min="1" value="2" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under 12)</span></label>
-              <div class="mt-2"><input id="rq-children" type="number" inputmode="numeric" min="0" value="0" class="ui-input" /></div>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-category" class="ui-label">Who is travelling <span class="font-normal text-muted-foreground">(optional)</span></label>
-              <div class="mt-2"><div class="relative"><select id="rq-category" name="category" data-prefill class="ui-input cursor-pointer appearance-none pr-10"><option value="">Choose one</option><option value="students">Students</option><option value="families">Families</option><option value="honeymoon">Honeymoon</option><option value="friends">Friends and solo</option><option value="corporate">Corporate team</option><option value="abroad">Visitors from abroad</option><option value="custom">Custom trip</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-city" class="ui-label">Starting from</label>
-              <div class="mt-2"><div class="relative"><select id="rq-city" class="ui-input cursor-pointer appearance-none pr-10"><option value="islamabad">Islamabad</option><option value="rawalpindi">Rawalpindi</option><option value="lahore">Lahore</option><option value="peshawar">Peshawar</option><option value="karachi">Karachi (we meet you at the airport)</option><option value="other">Other (say in notes)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <p class="col-span-2 border-t pt-5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Add a hotel or transport (optional)</p>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-add-hotel" class="ui-label">Hotel</label>
-              <div class="mt-2"><div class="relative"><select id="rq-add-hotel" class="ui-input cursor-pointer appearance-none pr-10"><option value="">Let us choose</option><optgroup label="Naran"><option value="riverside-hotel">Riverside Hotel</option><option value="lake-view-lodge">Lake View Lodge</option><option value="batakundi-camp-resort">Batakundi Camp Resort</option></optgroup><optgroup label="Hunza"><option value="apricot-garden-hotel">Apricot Garden Hotel</option><option value="attabad-lakeside-huts">Attabad Lakeside Huts</option></optgroup><optgroup label="Swat"><option value="kalam-valley-cottages">Kalam Valley Cottages</option></optgroup><optgroup label="Skardu"><option value="indus-river-hotel">Indus River Hotel</option></optgroup><optgroup label="Neelum"><option value="keran-riverside-guest-house">Keran Riverside Guest House</option></optgroup></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-add-vehicle" class="ui-label">Transport</label>
-              <div class="mt-2"><div class="relative"><select id="rq-add-vehicle" class="ui-input cursor-pointer appearance-none pr-10"><option value="">Let us choose</option><option value="toyota-corolla">Toyota Corolla (car, up to 3)</option><option value="toyota-prado">Toyota Prado 4x4 (up to 6)</option><option value="toyota-hiace">Toyota Hiace Grand Cabin (up to 12)</option><option value="coaster-22">Toyota Coaster (22 seats)</option><option value="coaster-29">Toyota Coaster 4C (29 seats)</option><option value="bus-45">Luxury bus (45 seats)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-destination" class="ui-label">Destination <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-destination" name="destination" data-prefill
+                        class="ui-input cursor-pointer appearance-none pr-10 group-data-[state=1-errors]/q:border-destructive">
+                        <option value="">Choose a destination</option>
+                        <option value="naran-kaghan">Naran &amp; Kaghan Valley</option>
+                        <option value="hunza">Hunza Valley</option>
+                        <option value="skardu">Skardu</option>
+                        <option value="fairy-meadows">Fairy Meadows</option>
+                        <option value="swat">Swat Valley</option>
+                        <option value="kumrat">Kumrat Valley</option>
+                        <option value="galyat">Galyat</option>
+                        <option value="neelum">Neelum Valley</option>
+                        <option value="cholistan">Cholistan Desert</option>
+                        <option value="other">Somewhere else, or not sure yet</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Choose a destination, or "Somewhere else, or not sure yet"</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-trip" class="ui-label">Trip <span
+                      class="font-normal text-muted-foreground">(optional)</span></label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-trip" name="trip" data-prefill
+                        class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">No specific trip</option>
+                        <option value="naran-kaghan-babusar">Naran, Kaghan &amp; Babusar Top (3 days)</option>
+                        <option value="neelum-keran-sharda">Neelum Valley: Keran, Sharda &amp; Arang Kel (3 days)
+                        </option>
+                        <option value="swat-kalam-malam-jabba">Swat, Kalam &amp; Malam Jabba (3 days)</option>
+                        <option value="ayubia-mushkpuri">Ayubia Pipeline &amp; Mushkpuri Top (1 day)</option>
+                        <option value="hunza-attabad">Hunza &amp; Attabad Lake (5 days)</option>
+                        <option value="naran-babusar-fairy-meadows">Naran, Babusar &amp; Fairy Meadows (5 days)</option>
+                        <option value="kumrat-camping">Kumrat Valley camping (4 days)</option>
+                        <option value="skardu-shigar-deosai">Skardu, Shigar &amp; Deosai Plains (6 days)</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div class="col-span-2 hidden group-has-[option[value=naran-kaghan-babusar]:checked]/form:block">
+                  <label for="rq-departure" class="ui-label">Departure date</label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-departure" name="departure" data-prefill
+                        aria-describedby="rq-departure-hint" class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">Choose a date</option>
+                        <option value="2026-10-29">October 29th, 2026 (Thursday)</option>
+                        <option value="2027-05-06">May 6th, 2027 (Thursday)</option>
+                        <option value="2027-05-13">May 13th, 2027 (Thursday)</option>
+                        <option value="2027-05-20">May 20th, 2027 (Thursday)</option>
+                        <option value="private">Other dates (private trip)</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                  <p id="rq-departure-hint" class="mt-1.5 text-sm text-muted-foreground">This trip leaves on fixed
+                    dates. Choose one, or ask for your own dates.</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-start" class="ui-label">Start date</label>
+                  <div class="mt-2"><input id="rq-start" type="date" min="2026-10-25"
+                      class="ui-input group-has-[#rq-undecided:checked]/form:pointer-events-none group-has-[#rq-undecided:checked]/form:opacity-50" />
+                  </div>
+                  <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input id="rq-undecided"
+                      type="checkbox" class="size-4 accent-primary" />Not decided yet</label>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-days" class="ui-label">Number of days <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-days" type="number" inputmode="numeric" min="1" value="" required
+                      aria-required="true" class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Enter the number of days</p>
+                </div>
+                <div>
+                  <label for="rq-adults" class="ui-label">Adults <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-adults" type="number" inputmode="numeric" min="1" value="2" required
+                      aria-required="true" class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-children" class="ui-label">Children <span
+                      class="font-normal text-muted-foreground">(under 12)</span></label>
+                  <div class="mt-2"><input id="rq-children" type="number" inputmode="numeric" min="0" value="0"
+                      class="ui-input" /></div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-category" class="ui-label">Who is travelling <span
+                      class="font-normal text-muted-foreground">(optional)</span></label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-category" name="category" data-prefill
+                        class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">Choose one</option>
+                        <option value="students">Students</option>
+                        <option value="families">Families</option>
+                        <option value="honeymoon">Honeymoon</option>
+                        <option value="friends">Friends and solo</option>
+                        <option value="corporate">Corporate team</option>
+                        <option value="abroad">Visitors from abroad</option>
+                        <option value="custom">Custom trip</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-city" class="ui-label">Starting from</label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-city" class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="islamabad">Islamabad</option>
+                        <option value="rawalpindi">Rawalpindi</option>
+                        <option value="lahore">Lahore</option>
+                        <option value="peshawar">Peshawar</option>
+                        <option value="karachi">Karachi (we meet you at the airport)</option>
+                        <option value="other">Other (say in notes)</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <p
+                  class="col-span-2 border-t pt-5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Add a hotel or transport (optional)</p>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-add-hotel" class="ui-label">Hotel</label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-add-hotel"
+                        class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">Let us choose</option>
+                        <optgroup label="Naran">
+                          <option value="riverside-hotel">Riverside Hotel</option>
+                          <option value="lake-view-lodge">Lake View Lodge</option>
+                          <option value="batakundi-camp-resort">Batakundi Camp Resort</option>
+                        </optgroup>
+                        <optgroup label="Hunza">
+                          <option value="apricot-garden-hotel">Apricot Garden Hotel</option>
+                          <option value="attabad-lakeside-huts">Attabad Lakeside Huts</option>
+                        </optgroup>
+                        <optgroup label="Swat">
+                          <option value="kalam-valley-cottages">Kalam Valley Cottages</option>
+                        </optgroup>
+                        <optgroup label="Skardu">
+                          <option value="indus-river-hotel">Indus River Hotel</option>
+                        </optgroup>
+                        <optgroup label="Neelum">
+                          <option value="keran-riverside-guest-house">Keran Riverside Guest House</option>
+                        </optgroup>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-add-vehicle" class="ui-label">Transport</label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-add-vehicle"
+                        class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">Let us choose</option>
+                        <option value="toyota-corolla">Toyota Corolla (car, up to 3)</option>
+                        <option value="toyota-prado">Toyota Prado 4x4 (up to 6)</option>
+                        <option value="toyota-hiace">Toyota Hiace Grand Cabin (up to 12)</option>
+                        <option value="coaster-22">Toyota Coaster (22 seats)</option>
+                        <option value="coaster-29">Toyota Coaster 4C (29 seats)</option>
+                        <option value="bus-45">Luxury bus (45 seats)</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
               </div>
               <!-- Hotel details -->
               <div class="mt-6 hidden grid-cols-2 gap-x-3 gap-y-5 group-has-[#need-hotel:checked]/form:grid sm:gap-x-5">
-            <div class="col-span-2">
-              <label for="rq-hotel" class="ui-label">Hotel <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><div class="relative"><select id="rq-hotel" name="hotel" data-prefill class="ui-input cursor-pointer appearance-none pr-10"><option value="">Choose a hotel</option><optgroup label="Naran"><option value="riverside-hotel">Riverside Hotel</option><option value="lake-view-lodge">Lake View Lodge</option><option value="batakundi-camp-resort">Batakundi Camp Resort</option></optgroup><optgroup label="Hunza"><option value="apricot-garden-hotel">Apricot Garden Hotel</option><option value="attabad-lakeside-huts">Attabad Lakeside Huts</option></optgroup><optgroup label="Swat"><option value="kalam-valley-cottages">Kalam Valley Cottages</option></optgroup><optgroup label="Skardu"><option value="indus-river-hotel">Indus River Hotel</option></optgroup><optgroup label="Neelum"><option value="keran-riverside-guest-house">Keran Riverside Guest House</option></optgroup></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-room" class="ui-label">Room type</label>
-              <div class="mt-2"><div class="relative"><select id="rq-room" class="ui-input cursor-pointer appearance-none pr-10"><option value="standard">Standard double</option><option value="family">Family room (4 people)</option><option value="deluxe">Deluxe double</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-rooms" class="ui-label">Rooms <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-rooms" type="number" inputmode="numeric" min="1" value="1" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-checkin" class="ui-label">Check-in <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-checkin" type="date" min="2026-10-25" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-checkout" class="ui-label">Check-out <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-checkout" type="date" min="2026-10-25" required aria-required="true" class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Check-out must be after check-in</p>
-            </div>
-            <div>
-              <label for="rq-h-adults" class="ui-label">Adults <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-h-adults" type="number" inputmode="numeric" min="1" value="2" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-h-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under 12)</span></label>
-              <div class="mt-2"><input id="rq-h-children" type="number" inputmode="numeric" min="0" value="0" class="ui-input" /></div>
-            </div>
+                <div class="col-span-2">
+                  <label for="rq-hotel" class="ui-label">Hotel <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-hotel" name="hotel" data-prefill
+                        class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">Choose a hotel</option>
+                        <optgroup label="Naran">
+                          <option value="riverside-hotel">Riverside Hotel</option>
+                          <option value="lake-view-lodge">Lake View Lodge</option>
+                          <option value="batakundi-camp-resort">Batakundi Camp Resort</option>
+                        </optgroup>
+                        <optgroup label="Hunza">
+                          <option value="apricot-garden-hotel">Apricot Garden Hotel</option>
+                          <option value="attabad-lakeside-huts">Attabad Lakeside Huts</option>
+                        </optgroup>
+                        <optgroup label="Swat">
+                          <option value="kalam-valley-cottages">Kalam Valley Cottages</option>
+                        </optgroup>
+                        <optgroup label="Skardu">
+                          <option value="indus-river-hotel">Indus River Hotel</option>
+                        </optgroup>
+                        <optgroup label="Neelum">
+                          <option value="keran-riverside-guest-house">Keran Riverside Guest House</option>
+                        </optgroup>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-room" class="ui-label">Room type</label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-room" class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="standard">Standard double</option>
+                        <option value="family">Family room (4 people)</option>
+                        <option value="deluxe">Deluxe double</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-rooms" class="ui-label">Rooms <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-rooms" type="number" inputmode="numeric" min="1" value="1" required
+                      aria-required="true" class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-checkin" class="ui-label">Check-in <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-checkin" type="date" min="2026-10-25" required aria-required="true"
+                      class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-checkout" class="ui-label">Check-out <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-checkout" type="date" min="2026-10-25" required aria-required="true"
+                      class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Check-out must be after check-in</p>
+                </div>
+                <div>
+                  <label for="rq-h-adults" class="ui-label">Adults <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-h-adults" type="number" inputmode="numeric" min="1" value="2" required
+                      aria-required="true" class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-h-children" class="ui-label">Children <span
+                      class="font-normal text-muted-foreground">(under 12)</span></label>
+                  <div class="mt-2"><input id="rq-h-children" type="number" inputmode="numeric" min="0" value="0"
+                      class="ui-input" /></div>
+                </div>
               </div>
               <!-- Transport details -->
-              <div class="mt-6 hidden grid-cols-2 gap-x-3 gap-y-5 group-has-[#need-transport:checked]/form:grid sm:gap-x-5">
-            <div class="col-span-2">
-              <label for="rq-vehicle" class="ui-label">Vehicle <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><div class="relative"><select id="rq-vehicle" name="vehicle" data-prefill class="ui-input cursor-pointer appearance-none pr-10"><option value="">Choose a vehicle</option><option value="toyota-corolla">Toyota Corolla (car, up to 3)</option><option value="toyota-prado">Toyota Prado 4x4 (up to 6)</option><option value="toyota-hiace">Toyota Hiace Grand Cabin (up to 12)</option><option value="coaster-22">Toyota Coaster (22 seats)</option><option value="coaster-29">Toyota Coaster 4C (29 seats)</option><option value="bus-45">Luxury bus (45 seats)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div>
-              <label for="rq-vehicles" class="ui-label">Vehicles <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-vehicles" type="number" inputmode="numeric" min="1" value="1" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-pickup" class="ui-label">Pickup city</label>
-              <div class="mt-2"><div class="relative"><select id="rq-pickup" class="ui-input cursor-pointer appearance-none pr-10"><option value="islamabad">Islamabad</option><option value="rawalpindi">Rawalpindi</option><option value="lahore">Lahore</option><option value="peshawar">Peshawar</option><option value="karachi">Karachi (we meet you at the airport)</option><option value="other">Other (say in notes)</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-            </div>
-            <div>
-              <label for="rq-tstart" class="ui-label">Start date <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-tstart" type="date" min="2026-10-25" required aria-required="true" class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Choose a date from today on</p>
-            </div>
-            <div>
-              <label for="rq-tdays" class="ui-label">Days <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-tdays" type="number" inputmode="numeric" min="1" value="3" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-t-adults" class="ui-label">Adults <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-t-adults" type="number" inputmode="numeric" min="1" value="2" required aria-required="true" class="ui-input" /></div>
-            </div>
-            <div>
-              <label for="rq-t-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under 12)</span></label>
-              <div class="mt-2"><input id="rq-t-children" type="number" inputmode="numeric" min="0" value="0" class="ui-input" /></div>
-            </div>
+              <div
+                class="mt-6 hidden grid-cols-2 gap-x-3 gap-y-5 group-has-[#need-transport:checked]/form:grid sm:gap-x-5">
+                <div class="col-span-2">
+                  <label for="rq-vehicle" class="ui-label">Vehicle <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-vehicle" name="vehicle" data-prefill
+                        class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="">Choose a vehicle</option>
+                        <option value="toyota-corolla">Toyota Corolla (car, up to 3)</option>
+                        <option value="toyota-prado">Toyota Prado 4x4 (up to 6)</option>
+                        <option value="toyota-hiace">Toyota Hiace Grand Cabin (up to 12)</option>
+                        <option value="coaster-22">Toyota Coaster (22 seats)</option>
+                        <option value="coaster-29">Toyota Coaster 4C (29 seats)</option>
+                        <option value="bus-45">Luxury bus (45 seats)</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div>
+                  <label for="rq-vehicles" class="ui-label">Vehicles <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-vehicles" type="number" inputmode="numeric" min="1" value="1" required
+                      aria-required="true" class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-pickup" class="ui-label">Pickup city</label>
+                  <div class="mt-2">
+                    <div class="relative"><select id="rq-pickup" class="ui-input cursor-pointer appearance-none pr-10">
+                        <option value="islamabad">Islamabad</option>
+                        <option value="rawalpindi">Rawalpindi</option>
+                        <option value="lahore">Lahore</option>
+                        <option value="peshawar">Peshawar</option>
+                        <option value="karachi">Karachi (we meet you at the airport)</option>
+                        <option value="other">Other (say in notes)</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                  </div>
+                </div>
+                <div>
+                  <label for="rq-tstart" class="ui-label">Start date <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-tstart" type="date" min="2026-10-25" required aria-required="true"
+                      class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Choose a date from today on</p>
+                </div>
+                <div>
+                  <label for="rq-tdays" class="ui-label">Days <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-tdays" type="number" inputmode="numeric" min="1" value="3" required
+                      aria-required="true" class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-t-adults" class="ui-label">Adults <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-t-adults" type="number" inputmode="numeric" min="1" value="2" required
+                      aria-required="true" class="ui-input" /></div>
+                </div>
+                <div>
+                  <label for="rq-t-children" class="ui-label">Children <span
+                      class="font-normal text-muted-foreground">(under 12)</span></label>
+                  <div class="mt-2"><input id="rq-t-children" type="number" inputmode="numeric" min="0" value="0"
+                      class="ui-input" /></div>
+                </div>
               </div>
 
               <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
                 <p class="text-sm text-muted-foreground">Step 1 of 2</p>
-                <button type="button" class="ui-button" data-size="lg" data-set-state="2" data-focus="#step2-title">Continue <svg
-                    aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+                <button type="button" class="ui-button" data-size="lg" data-set-state="2"
+                  data-focus="#step2-title">Continue <svg aria-hidden="true">
+                    <use href="#i-arrow-right" />
+                  </svg></button>
               </div>
             </div>
 
             <!-- Step 2 -->
-            <div class="hidden p-4 sm:p-6 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block">
+            <div
+              class="hidden p-4 sm:p-6 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block">
               <h3 id="step2-title" tabindex="-1" class="text-h3 outline-none">Your details</h3>
               <p class="mt-1 text-sm text-muted-foreground">So we can send your quote. We never share your number.</p>
               <p class="mt-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=2-errors]/q:flex"
-                role="alert"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Please check the marked fields.</p>
+                role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
+                  <use href="#i-alert" />
+                </svg>Please check the marked fields.</p>
               <div class="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-name" class="ui-label">Your name <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2"><input id="rq-name" type="text" autocomplete="name" required aria-required="true" class="ui-input group-data-[state=2-errors]/q:border-destructive" /></div>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=2-errors]/q:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter your name</p>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-phone" class="ui-label">Phone <span class="text-destructive" aria-hidden="true">*</span></label>
-              <div class="mt-2 flex gap-2">
-                <label for="rq-country" class="sr-only">Country code</label>
-                <div class="relative w-36 shrink-0"><select id="rq-country" class="ui-input cursor-pointer appearance-none pr-9"><option>Pakistan +92</option><option>UAE +971</option><option>Saudi Arabia +966</option><option>Qatar +974</option><option>Oman +968</option><option>UK +44</option><option>USA +1</option><option>Canada +1</option><option>Other countries</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div>
-                <input id="rq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567" required aria-required="true"
-                  aria-describedby="rq-phone-hint" class="ui-input group-data-[state=2-errors]/q:border-destructive" />
-              </div>
-              <p id="rq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">Pakistani or international number. We reply on it.</p>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=2-errors]/q:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter a phone number, for example 300 1234567</p>
-            </div>
-            <fieldset class="col-span-2">
-              <legend class="ui-label">How should we contact you?</legend>
-              <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
-                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
-                    type="radio" name="contact" value="whatsapp" checked class="size-4 accent-primary" /><svg class="size-4 text-whatsapp"
-                    aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</label>
-                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
-                    type="radio" name="contact" value="call" class="size-4 accent-primary" /><svg class="size-4" aria-hidden="true"><use
-                      href="#i-phone" /></svg>Call</label>
-              </div>
-            </fieldset>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-email" class="ui-label">Email <span class="font-normal text-muted-foreground">(optional)</span></label>
-              <div class="mt-2"><input id="rq-email" type="email" autocomplete="email" class="ui-input" /></div>
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label for="rq-yourcity" class="ui-label">Your city <span class="font-normal text-muted-foreground">(optional)</span></label>
-              <div class="mt-2"><input id="rq-yourcity" type="text" autocomplete="address-level2" class="ui-input" /></div>
-            </div>
-            <div class="col-span-2">
-              <label for="rq-notes" class="ui-label">Notes <span class="font-normal text-muted-foreground">(optional)</span></label>
-              <div class="mt-2"><textarea id="rq-notes" rows="4" placeholder="Budget, special requests, anything we should know" class="ui-input h-28 py-2"></textarea></div>
-            </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-name" class="ui-label">Your name <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2"><input id="rq-name" type="text" autocomplete="name" required aria-required="true"
+                      class="ui-input group-data-[state=2-errors]/q:border-destructive" /></div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=2-errors]/q:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Enter your name</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-phone" class="ui-label">Phone <span class="text-destructive"
+                      aria-hidden="true">*</span></label>
+                  <div class="mt-2 flex gap-2">
+                    <label for="rq-country" class="sr-only">Country code</label>
+                    <div class="relative w-36 shrink-0"><select id="rq-country"
+                        class="ui-input cursor-pointer appearance-none pr-9">
+                        <option>Pakistan +92</option>
+                        <option>UAE +971</option>
+                        <option>Saudi Arabia +966</option>
+                        <option>Qatar +974</option>
+                        <option>Oman +968</option>
+                        <option>UK +44</option>
+                        <option>USA +1</option>
+                        <option>Canada +1</option>
+                        <option>Other countries</option>
+                      </select><svg
+                        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></div>
+                    <input id="rq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567" required
+                      aria-required="true" aria-describedby="rq-phone-hint"
+                      class="ui-input group-data-[state=2-errors]/q:border-destructive" />
+                  </div>
+                  <p id="rq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">Pakistani or international number.
+                    We reply on it.</p>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=2-errors]/q:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Enter a phone number, for example 300 1234567</p>
+                </div>
+                <fieldset class="col-span-2">
+                  <legend class="ui-label">How should we contact you?</legend>
+                  <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
+                    <label
+                      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                        type="radio" name="contact" value="whatsapp" checked class="size-4 accent-primary" /><svg
+                        class="size-4 text-whatsapp" aria-hidden="true">
+                        <use href="#i-whatsapp" />
+                      </svg>WhatsApp</label>
+                    <label
+                      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                        type="radio" name="contact" value="call" class="size-4 accent-primary" /><svg class="size-4"
+                        aria-hidden="true">
+                        <use href="#i-phone" />
+                      </svg>Call</label>
+                  </div>
+                </fieldset>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-email" class="ui-label">Email <span
+                      class="font-normal text-muted-foreground">(optional)</span></label>
+                  <div class="mt-2"><input id="rq-email" type="email" autocomplete="email" class="ui-input" /></div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rq-yourcity" class="ui-label">Your city <span
+                      class="font-normal text-muted-foreground">(optional)</span></label>
+                  <div class="mt-2"><input id="rq-yourcity" type="text" autocomplete="address-level2"
+                      class="ui-input" /></div>
+                </div>
+                <div class="col-span-2">
+                  <label for="rq-notes" class="ui-label">Notes <span
+                      class="font-normal text-muted-foreground">(optional)</span></label>
+                  <div class="mt-2"><textarea id="rq-notes" rows="4"
+                      placeholder="Budget, special requests, anything we should know"
+                      class="ui-input h-28 py-2"></textarea></div>
+                </div>
               </div>
               <!-- Spam protection: honeypot (hidden from people and screen readers) and the Turnstile widget -->
-              <div class="hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1"
-                    autocomplete="off" /></label></div>
-              <div class="mt-6 flex min-h-16 items-center gap-3 rounded-md border border-dashed px-4 text-sm text-muted-foreground">
-                <svg class="size-5 shrink-0" aria-hidden="true"><use href="#i-shield-check" /></svg>Cloudflare Turnstile check (placeholder)
+              <div class="hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="website"
+                    tabindex="-1" autocomplete="off" /></label></div>
+              <div
+                class="mt-6 flex min-h-16 items-center gap-3 rounded-md border border-dashed px-4 text-sm text-muted-foreground">
+                <svg class="size-5 shrink-0" aria-hidden="true">
+                  <use href="#i-shield-check" />
+                </svg>Cloudflare Turnstile check (placeholder)
               </div>
               <div class="mt-8 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-start sm:justify-between">
                 <button type="button" class="ui-button" data-variant="outline" data-size="lg" data-set-state="1"
-                  data-focus="#step1-title"><svg aria-hidden="true"><use href="#i-chevron-left" /></svg>Back</button>
+                  data-focus="#step1-title"><svg aria-hidden="true">
+                    <use href="#i-chevron-left" />
+                  </svg>Back</button>
                 <div class="flex flex-col gap-2 sm:items-end">
-                  <button type="submit" class="ui-button group-data-[state=sending]/q:hidden" data-size="lg">Send request <svg
-                      aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
-                  <button type="button" class="ui-button hidden group-data-[state=sending]/q:inline-flex" data-size="lg" aria-disabled="true"><svg
-                      class="animate-spin" aria-hidden="true"><use href="#i-loader" /></svg>Sending…</button>
+                  <button type="submit" class="ui-button group-data-[state=sending]/q:hidden" data-size="lg"
+                    data-set-state="sent" data-focus="#sent-title">Send request <svg aria-hidden="true">
+                      <use href="#i-arrow-right" />
+                    </svg></button>
+                  <button type="button" class="ui-button hidden group-data-[state=sending]/q:inline-flex" data-size="lg"
+                    aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
+                      <use href="#i-loader" />
+                    </svg>Sending…</button>
                   <p class="text-sm text-muted-foreground">No payment now.</p>
                 </div>
               </div>
@@ -602,41 +939,137 @@
           <!-- Error toast (shadcn Sonner in the app) -->
           <div role="alert"
             class="fixed inset-x-4 bottom-24 z-40 hidden items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg group-data-[state=failed]/q:flex sm:inset-x-auto sm:right-6 sm:w-96">
-            <svg class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true"><use href="#i-alert" /></svg>
+            <svg class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
             <div class="flex-1">
               <p class="font-semibold">We could not send your request</p>
-              <p class="mt-1 text-sm text-muted-foreground">Your details are still on the page. Try again, or send them on WhatsApp.</p>
+              <p class="mt-1 text-sm text-muted-foreground">Your details are still on the page. Try again, or send them
+                on WhatsApp.</p>
               <div class="mt-3 flex flex-wrap gap-2">
                 <button type="button" class="ui-button" data-variant="outline" data-set-state="2">Try again</button>
-                <a class="ui-button" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true"><use
-                      href="#i-whatsapp" /></svg>WhatsApp</a>
+                <a class="ui-button" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
+                    <use href="#i-whatsapp" />
+                  </svg>WhatsApp</a>
               </div>
+            </div>
+          </div>
+
+          <!-- Sent: the form is replaced in place (shadcn Card in the app). Focus moves to the heading. The summary repeats
+               what the visitor sent so they can spot a mistake. "Send another request" clears the form. -->
+          <div class="hidden p-4 sm:p-6 group-data-[state=sent]/q:block" role="status">
+            <div class="flex flex-col items-start gap-4 sm:flex-row">
+              <span
+                class="grid size-12 shrink-0 place-items-center rounded-full bg-success text-success-foreground"><svg
+                  class="size-6" aria-hidden="true">
+                  <use href="#i-circle-check" />
+                </svg></span>
+              <div>
+                <h3 id="sent-title" tabindex="-1" class="text-h3 outline-none">Thank you, we have your request</h3>
+                <p class="mt-1 text-muted-foreground">We will contact you on WhatsApp at +92 300 1234567 with your quote
+                  in PKR.
+                  No payment now.</p>
+              </div>
+            </div>
+            <div class="mt-6 rounded-xl bg-muted p-4 sm:p-5">
+              <h4 class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your request</h4>
+              <dl class="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt class="text-muted-foreground">Request</dt>
+                  <dd class="font-semibold">Trip</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">Trip</dt>
+                  <dd class="font-semibold">Naran, Kaghan &amp; Babusar Top (3 days)</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">Start date</dt>
+                  <dd class="font-semibold">October 29th, 2026</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">People</dt>
+                  <dd class="font-semibold">2 adults</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">Contact</dt>
+                  <dd class="font-semibold">WhatsApp, +92 300 1234567</dd>
+                </div>
+              </dl>
+              <p class="mt-4 text-sm text-muted-foreground">Spotted a mistake? Tell us on WhatsApp and we will correct
+                it.</p>
+            </div>
+            <div class="mt-8 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:flex-wrap">
+              <a class="ui-button" data-variant="whatsapp" data-size="lg" href="https://wa.me/923053554532"><svg
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
+                </svg>Message us on WhatsApp</a>
+              <button type="button" class="ui-button" data-variant="outline" data-size="lg" data-set-state="1"
+                data-focus="#step1-title">Send another request</button>
+              <a class="ui-button" data-variant="ghost" data-size="lg" href="m1-04-trips-list.html">Browse trips</a>
+            </div>
+          </div>
+
+          <!-- Already requested: the API answered 409. Nothing new is saved. The text only repeats what the
+               visitor typed, never details of the earlier request. -->
+          <div class="hidden p-4 sm:p-6 group-data-[state=duplicate]/q:block" role="status">
+            <div class="flex flex-col items-start gap-4 sm:flex-row">
+              <span
+                class="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                  class="size-6" aria-hidden="true">
+                  <use href="#i-clock" />
+                </svg></span>
+              <div>
+                <h3 id="duplicate-title" tabindex="-1" class="text-h3 outline-none">We already have this request</h3>
+                <p class="mt-1 max-w-xl text-muted-foreground">You have already asked for this trip on October 29th,
+                  2026 from
+                  this phone number. We are working on it and will contact you, so there is no need to send it again.
+                </p>
+              </div>
+            </div>
+            <div class="mt-8 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:flex-wrap">
+              <a class="ui-button" data-variant="whatsapp" data-size="lg" href="https://wa.me/923053554532"><svg
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
+                </svg>Message us on WhatsApp</a>
+              <button type="button" class="ui-button" data-variant="outline" data-size="lg" data-set-state="1"
+                data-focus="#step1-title">Change details</button>
+              <a class="ui-button" data-variant="ghost" data-size="lg" href="m1-04-trips-list.html">Browse trips</a>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Help column -->
-      <aside class="grid content-start gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start" aria-label="Help">
+      <aside class="grid content-start gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start"
+        aria-label="Help">
         <div class="ui-card p-5">
           <h2 class="text-h3">What happens next</h2>
           <ol class="mt-4 grid gap-4">
-            <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">1</span><span
-                class="text-sm"><span class="block font-semibold">We read your request</span>A real person, not a bot.</span></li>
-            <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">2</span><span
-                class="text-sm"><span class="block font-semibold">We check hotels and transport</span>For your dates and group size.</span></li>
-            <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">3</span><span
-                class="text-sm"><span class="block font-semibold">You get a quote in PKR</span>On WhatsApp or by phone. No payment until you
+            <li class="flex gap-3"><span
+                class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">1</span><span
+                class="text-sm"><span class="block font-semibold">We read your request</span>A real person, not a
+                bot.</span></li>
+            <li class="flex gap-3"><span
+                class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">2</span><span
+                class="text-sm"><span class="block font-semibold">We check hotels and transport</span>For your dates and
+                group size.</span></li>
+            <li class="flex gap-3"><span
+                class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">3</span><span
+                class="text-sm"><span class="block font-semibold">You get a quote in PKR</span>On WhatsApp or by phone.
+                No payment until you
                 confirm.</span></li>
           </ol>
         </div>
         <div class="ui-card p-5">
           <h2 class="text-h3">Prefer to talk?</h2>
           <div class="mt-4 grid gap-2">
-            <a class="ui-button w-full" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true"><use
-                  href="#i-whatsapp" /></svg>WhatsApp +92 305 3554532</a>
-            <a class="ui-button w-full" data-variant="outline" href="tel:+923305978097"><svg aria-hidden="true"><use
-                  href="#i-phone" /></svg>Call +92 330 5978097</a>
+            <a class="ui-button w-full" data-variant="whatsapp" href="https://wa.me/923053554532"><svg
+                aria-hidden="true">
+                <use href="#i-whatsapp" />
+              </svg>WhatsApp +92 305 3554532</a>
+            <a class="ui-button w-full" data-variant="outline" href="tel:+923305978097"><svg aria-hidden="true">
+                <use href="#i-phone" />
+              </svg>Call +92 330 5978097</a>
           </div>
         </div>
       </aside>
@@ -716,214 +1149,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Quick-quote dialog (shadcn Dialog on desktop, bottom Sheet on phones). Every "Get a quote" opens it with that
-       item; it sends a hotel quote request (POST /public/quote-requests). Mockup-only switch previews its states. -->
-  <div id="quote-dialog" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog" aria-modal="true"
-    aria-labelledby="quote-dialog-title"
-    class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6">
-    <div class="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl"
-      data-state-group="#qq-states">
-      <div class="border-b p-4 sm:p-5">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h2 id="quote-dialog-title" class="text-h3">Get a quote</h2>
-            <p class="mt-1 text-sm text-muted-foreground">Tell us your dates and rooms. We reply with availability and the price.</p>
-          </div>
-          <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-viewer-close
-            aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
-        </div>
-        <div class="mt-4 rounded-xl bg-muted p-3">
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-timber-snow.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Riverside Hotel</p>
-            <p class="truncate text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
-            <p class="text-sm font-semibold tabular-nums">From PKR 9,500 per night</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-wooden-snow.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Lake View Lodge</p>
-            <p class="truncate text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
-            <p class="text-sm font-semibold tabular-nums">From PKR 14,000 per night</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-bed" /></svg></span>
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Batakundi Camp Resort</p>
-            <p class="truncate text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
-            <p class="text-sm font-semibold tabular-nums">Price on request</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-lawn.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Apricot Garden Hotel</p>
-            <p class="truncate text-sm text-muted-foreground">Karimabad, Hunza</p>
-            <p class="text-sm font-semibold tabular-nums">From PKR 12,000 per night</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Attabad Lakeside Huts</p>
-            <p class="truncate text-sm text-muted-foreground">Above Attabad Lake, Hunza</p>
-            <p class="text-sm font-semibold tabular-nums">From PKR 15,500 per night</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-cottage.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Kalam Valley Cottages</p>
-            <p class="truncate text-sm text-muted-foreground">Kalam, Swat</p>
-            <p class="text-sm font-semibold tabular-nums">From PKR 11,000 per night</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-room-double.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Indus River Hotel</p>
-            <p class="truncate text-sm text-muted-foreground">Skardu town</p>
-            <p class="text-sm font-semibold tabular-nums">From PKR 10,500 per night</p>
-          </div>
-        </div>
-        <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-          <img src="assets/images/web/hotel-room-family.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
-          <div class="min-w-0">
-            <p class="truncate font-heading text-lg font-semibold">Keran Riverside Guest House</p>
-            <p class="truncate text-sm text-muted-foreground">Keran, Neelum Valley</p>
-            <p class="text-sm font-semibold tabular-nums">Price on request</p>
-          </div>
-        </div>
-        </div>
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <span class="ui-badge" data-variant="outline">Mockup only</span>
-          <div class="ui-tabs-list overflow-x-auto" role="group" aria-label="Preview dialog state">
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="form" aria-pressed="true">Form</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="errors" aria-pressed="false">Errors</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending" aria-pressed="false">Sending</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent" aria-pressed="false">Sent</button>
-            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed" aria-pressed="false">Failed</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="qq-states" data-state="form" data-state-initial="form" class="group/qq flex min-h-0 flex-1 flex-col">
-        <form id="qq-form" data-mock-form novalidate class="min-h-0 flex-1 overflow-y-auto p-4 group-data-[state=sent]/qq:hidden sm:p-5">
-          <div class="ui-alert mb-5 hidden items-start group-data-[state=failed]/qq:flex" data-variant="destructive" role="alert">
-            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
-            <div>
-              <p class="font-semibold">We could not send your request</p>
-              <p class="mt-1 text-sm text-muted-foreground">Your details are still here. Try again, or send them to us on WhatsApp.</p>
-            </div>
-          </div>
-          <p class="mb-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/qq:flex"
-            role="alert"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Please check the marked fields.</p>
-          <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
-            <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your hotel booking</legend>
-          <div class="col-span-2 sm:col-span-1">
-            <label for="qq-room" class="ui-label">Room type</label>
-            <div class="mt-2"><div class="relative"><select id="qq-room" class="ui-input cursor-pointer appearance-none pr-10"><option>Standard double</option><option>Family room (4 people)</option><option>Deluxe double</option></select><svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></div></div>
-          </div>
-          <div>
-            <label for="qq-rooms" class="ui-label">Rooms</label>
-            <div class="mt-2"><input id="qq-rooms" type="number" inputmode="numeric" min="1" value="1" class="ui-input" /></div>
-          </div>
-          <div>
-            <label for="qq-checkin" class="ui-label">Check-in</label>
-            <div class="mt-2"><input id="qq-checkin" type="date" min="2026-10-25" class="ui-input" /></div>
-          </div>
-          <div>
-            <label for="qq-checkout" class="ui-label">Check-out</label>
-            <div class="mt-2"><input id="qq-checkout" type="date" min="2026-10-25" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
-            <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Check-out must be after check-in</p>
-          </div>
-          <div>
-            <label for="qq-adults" class="ui-label">Adults</label>
-            <div class="mt-2"><input id="qq-adults" type="number" inputmode="numeric" min="1" value="2" class="ui-input" /></div>
-          </div>
-          <div>
-            <label for="qq-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under 12)</span></label>
-            <div class="mt-2"><input id="qq-children" type="number" inputmode="numeric" min="0" value="0" class="ui-input" /></div>
-          </div>
-          </fieldset>
-          <div class="mt-6 border-t pt-6">
-            <fieldset class="grid gap-5 sm:grid-cols-2">
-              <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your details</legend>
-          <div>
-            <label for="qq-name" class="ui-label">Your name</label>
-            <div class="mt-2"><input id="qq-name" type="text" autocomplete="name" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
-            <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter your name</p>
-          </div>
-          <div>
-            <label for="qq-phone" class="ui-label">Phone</label>
-            <div class="mt-2 flex gap-2">
-              <label for="qq-country" class="sr-only">Country code</label>
-              <div class="relative w-36 shrink-0"><select id="qq-country" class="ui-input cursor-pointer appearance-none pr-9"><option>Pakistan +92</option><option>UAE +971</option><option>Saudi Arabia +966</option><option>Qatar +974</option><option>UK +44</option><option>USA +1</option><option>Canada +1</option></select><svg
-                  class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"><use href="#i-chevron-down" /></svg></div>
-              <input id="qq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567"
-                aria-describedby="qq-phone-hint" class="ui-input group-data-[state=errors]/qq:border-destructive" />
-            </div>
-            <p id="qq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">We reply on this number.</p>
-            <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Enter a phone number, for example 300 1234567</p>
-          </div>
-          <fieldset class="sm:col-span-2">
-            <legend class="ui-label">How should we contact you?</legend>
-            <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
-              <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
-                  type="radio" name="qq-contact" value="whatsapp" checked class="size-4 accent-primary" /><svg class="size-4 text-whatsapp"
-                  aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</label>
-              <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
-                  type="radio" name="qq-contact" value="call" class="size-4 accent-primary" /><svg class="size-4" aria-hidden="true"><use
-                    href="#i-phone" /></svg>Call</label>
-            </div>
-          </fieldset>
-          <div>
-            <label for="qq-email" class="ui-label">Email <span class="font-normal text-muted-foreground">(optional)</span></label>
-            <div class="mt-2"><input id="qq-email" type="email" autocomplete="email" class="ui-input" /></div>
-          </div>
-          <div class="sm:col-span-2">
-            <label for="qq-notes" class="ui-label">Notes <span class="font-normal text-muted-foreground">(optional)</span></label>
-            <div class="mt-2"><textarea id="qq-notes" rows="3" placeholder="Anything we should know" class="ui-input h-24 py-2"></textarea></div>
-          </div>
-            </fieldset>
-          </div>
-          <!-- Spam protection: honeypot (hidden from people and screen readers) and the Turnstile widget -->
-          <div class="hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1"
-                autocomplete="off" /></label></div>
-          <div class="mt-6 flex min-h-16 items-center gap-3 rounded-md border border-dashed px-4 text-sm text-muted-foreground">
-            <svg class="size-5 shrink-0" aria-hidden="true"><use href="#i-shield-check" /></svg>Cloudflare Turnstile check (placeholder)
-          </div>
-        </form>
-
-        <!-- Sent -->
-        <div class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=sent]/qq:flex" role="status">
-          <span class="grid size-14 place-items-center rounded-full bg-success text-success-foreground"><svg class="size-7"
-              aria-hidden="true"><use href="#i-circle-check" /></svg></span>
-          <h3 class="mt-5 text-h3">Request sent</h3>
-          <p class="mt-2 max-w-sm text-muted-foreground">Thank you. We check availability and send your quote on WhatsApp or by
-            phone, usually the same day.</p>
-          <a class="ui-button mt-6" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
-              <use href="#i-whatsapp" />
-            </svg>Chat with us now</a>
-        </div>
-
-        <div class="flex flex-col-reverse gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <p class="text-sm text-muted-foreground group-data-[state=sent]/qq:hidden">No payment now. We reply on WhatsApp or by phone.</p>
-          <button type="submit" form="qq-form" class="ui-button group-data-[state=sending]/qq:hidden group-data-[state=sent]/qq:hidden"
-            data-size="lg" data-set-state="sent">Send request <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
-          <button type="button" class="ui-button hidden group-data-[state=sending]/qq:inline-flex" data-size="lg" aria-disabled="true"><svg
-              class="animate-spin" aria-hidden="true"><use href="#i-loader" /></svg>Sending…</button>
-          <button type="button" class="ui-button hidden w-full group-data-[state=sent]/qq:inline-flex sm:ml-auto sm:w-auto"
-            data-variant="outline" data-size="lg" data-viewer-close>Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Floating WhatsApp button -->
   <a href="https://wa.me/923053554532"

@@ -20,8 +20,7 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Trip detail (sample: Naran, Kaghan & Babusar Top) | `m1-05-trip-detail.html` | `/trips/[slug]` | M1 | approved (October 25th, 2026, with open decisions); photo viewer: slides (chosen); itinerary open: A accordion, B timeline, C day tabs |
 | Hotels | `m1-06-hotels.html` | `/hotels` | M1 | approved (October 25th, 2026, filter design open); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs |
 | Transport | `m1-07-transport.html` | `/transport` | M1 | approved (October 25th, 2026, filter design open); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs |
-| Request a quote (two steps) | `m1-08-request-quote.html` | `/request-quote` | M1 | needs review (M0-11 round 4) |
-| Quote request sent | `m1-09-quote-thank-you.html` | `/request-quote/thank-you` | M1 | needs review (M0-11 round 4) |
+| Request a quote (two steps, thank-you message on the same page) | `m1-08-request-quote.html` | `/request-quote` | M1 | needs review (M0-11 round 4) |
 
 Planned for later batch 1 rounds (spec `docs/specs/M0-11-m1-mockups.spec.md`): contact and about (round 5).
 
