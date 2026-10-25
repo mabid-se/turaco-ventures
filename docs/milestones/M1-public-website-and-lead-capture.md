@@ -49,6 +49,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Until M2, new leads are read in the database studio. Consider forwarding to a shared inbox as a temporary bridge.
 - Prices on public pages are optional per item (the API sends a flag for trips, hotels and vehicles; the UI shows "From PKR X" or "Price on request").
 - Filters and links use the API's enum values (for example `?category=friends_and_solo`, `visitors_from_abroad`, vehicle type `van`, region `gilgit_baltistan`). The mockups use shorter sample values (`friends`, `abroad`, `hiace`, `gb`); the app follows the API.
+- The landing page testimonials stay sample reviews (marked as such) until customer reviews arrive in M5.
 - Trip categories (owner, October 24th, 2026): students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip. They replace the earlier six (school, college, university, family, honeymoon, corporate) in the landing tiles, the trips filter, the quote form and the M3 trip form. A listed trip can fit more than one category (the weekly Naran departure suits friends, families and visitors from abroad). Decided October 25th, 2026: a trip has a list of categories and a lead has one; "custom trip" is for leads only. The API docs were aligned the same day, together with travel dates, the three quote types (trip, hotel, transport; quick and detailed) and 4x4 vehicles.
 
 **Acceptance criteria**

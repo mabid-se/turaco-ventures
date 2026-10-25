@@ -37,3 +37,4 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 18 | No inline styles; no ternaries in `className` (use `aria-*` or `data-*`); no nested or multiple inline ternaries. | Decided |
 | 19 | E2E tests use Maestro. Web support is verified in an M0 spike; fallback decided only if the spike fails. | Decided / verify |
 | 20 | Components are 200 lines at most; UI and logic live in separate layers (views, containers, hooks, logic). | Decided |
+| 21 | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating and text, optionally about a trip; staff publish them before they show. Built in M5. | Decided |

@@ -45,6 +45,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 18  | No inline styles; no ternaries in `className` (use `aria-*` or `data-*`); no nested or multiple inline ternaries.                                                                                                                                                                                                                                   | Decided                                  |
 | 19  | E2E tests use Maestro. Web support is verified in an M0 spike; fallback decided only if the spike fails.                                                                                                                                                                                                                                            | Decided / verify                         |
 | 20  | Components are 200 lines at most; UI and logic live in separate layers (views, containers, hooks, logic).                                                                                                                                                                                                                                           | Decided                                  |
+| 21 | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating and text, optionally about a trip; staff publish them before they show. Built in M5. | Decided |
 
 ---
 
@@ -254,6 +255,7 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 - Until M2, new leads are read in the database studio. Consider forwarding to a shared inbox as a temporary bridge.
 - Prices on public pages are optional per item (the API sends a flag for trips, hotels and vehicles; the UI shows "From PKR X" or "Price on request").
 - Filters and links use the API's enum values (for example `?category=friends_and_solo`, `visitors_from_abroad`, vehicle type `van`, region `gilgit_baltistan`). The mockups use shorter sample values (`friends`, `abroad`, `hiace`, `gb`); the app follows the API.
+- The landing page testimonials stay sample reviews (marked as such) until customer reviews arrive in M5.
 
 **Acceptance criteria**
 
@@ -389,7 +391,7 @@ _Sharing_
 
 ### M5 - Customer account and booking requests
 
-**Goal:** Logged-in customers see their own trip information and can request bookings.
+**Goal:** Logged-in customers see their own trip information, can request bookings and can review their trips.
 
 **Features covered**
 
@@ -399,20 +401,28 @@ _Sharing_
 - "My payments": payment history with downloadable PDF receipts
 - Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quick quote, sent as a booking request); status shown as pending, confirmed or cancelled
 - Cancel a pending request
+- Reviews: a logged-in customer writes a review (star rating 1 to 5, text, optional trip from the published list) from their account or a trip page; "My reviews" shows pending, published or rejected (with the reason); published reviews appear on the trip page (with the average rating) and in the landing page testimonials, replacing the sample reviews; reviews from a completed trip get a "Travelled with us" badge
 - Notifications area (in-app list; email and WhatsApp automation comes later)
 
 **Routes**
-`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`
+`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
 
 **Staff side**
 
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
+- `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page)
 
 **Acceptance criteria**
 
 - A customer sees only their own data (verified with two test accounts)
 - A booking request created by a customer appears for staff immediately
 - Payment receipts open and download correctly on mobile
+- A review appears on the site only after staff publish it
+**Open questions (reviews)**
+
+- Can guests post reviews, or only logged-in customers? Assumed: customers only.
+- Can any customer review, or only those with a completed trip? Assumed: any customer, with a badge for travellers.
+- Photos with reviews, and public staff replies? Assumed: later.
 
 ---
 
@@ -506,8 +516,8 @@ _Reports_
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Public   | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/q/[token]`                                                               |
 | Auth     | `/login`, `/register`, `/forgot-password`, `/reset-password`                                                                                                                                                         |
-| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/profile`                                                                                                                          |
-| Admin    | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |
+| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/reviews`, `/account/profile`                                                                                                                          |
+| Admin    | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/reviews`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |
 
 ---
 
@@ -568,7 +578,7 @@ Mock up each batch just before its milestone.
 | 2     | M2 (auth and admin shell)   | Login and register; admin shell (sidebar, topbar) with dashboard; website leads inbox and lead detail; staff management                                                                                                                                                                        |
 | 3     | M3 (content panels)         | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form                                                                                                      |
 | 4     | M4 (leads and quotations)   | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs)                                                               |
-| 5     | M5 (customer)               | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list                                                                                                                                          |
+| 5     | M5 (customer)               | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list                                                                                                                                          |
 | 6     | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports                                                                                                                             |
 | 7     | M7                          | 403, 404 and error pages                                                                                                                                                                                                                                                                       |
 
