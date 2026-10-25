@@ -7,7 +7,11 @@
   Options:   filter design is still open (switch on the page): A card with chips, B dropdown, C underline tabs.
              It is the same choice as on the destinations and trips lists.
   States:    the results have a "Preview state" control (loaded, loading, empty, error); the filter shows a
-             "no match" state; a vehicle without photos shows the "Photos coming soon" placeholder.
+             "no match" state. Every vehicle card has a photo carousel (previous, next, dots, "2 / 4",
+             swipe) and "View photos", which opens the page's photo viewer with that vehicle's photos (M0-11
+             revision 2); any other page that lists a vehicle uses this same card. In the app a vehicle without
+             photos shows "Photos coming soon"; every sample vehicle has photos (dummy ones for the car, Hiace
+             and bus until the owner adds real photos and videos through the API).
   Notes:     there is no vehicle detail page in M1. Every "Get a quote" opens the quick-quote dialog with that
              vehicle (owner decision, October 25th, 2026): vehicles, pickup city, start date, days, people, contact
              details; it sends a transport quote request (request_type = transport) and the API makes a quick quote.
@@ -216,6 +220,17 @@
         stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10" />
         <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6" />
+        <path d="m21 3-7 7" />
+        <path d="m3 21 7-7" />
+        <path d="M9 21H3v-6" />
       </symbol>
     </defs>
   </svg>
@@ -467,13 +482,66 @@
               class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
               <li data-tags="car" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
-                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
-                        <use href="#i-car" />
-                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-[4/3] touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Toyota Corolla">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran.jpg"
+                        alt="The road through upper Kaghan Valley below green peaks"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/slide-valley.jpg"
+                        alt="A glacier river running through pine forest in Khyber Pakhtunkhwa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran-jalkhad.jpg"
+                        alt="A jeep on the winding road below a snowy peak at Jalkhad"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 3</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 3</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        3</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-car" />
                       </svg>Car</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="toyota-corolla"
+                      data-viewer-label="Photos of Toyota Corolla" aria-label="View all 3 photos of Toyota Corolla"><svg
+                        aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Toyota Corolla"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Toyota Corolla"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Toyota Corolla</h3>
@@ -500,14 +568,75 @@
               </li>
               <li data-tags="jeep" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/vehicle-prado.jpg"
-                      alt="A Toyota Prado 4x4 with a roof rack on a snowy road, travellers beside it"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-[4/3] touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Toyota Prado 4x4">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/vehicle-prado.jpg"
+                        alt="A Toyota Prado 4x4 with a roof rack on a snowy road, travellers beside it"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran-jalkhad.jpg"
+                        alt="A jeep on the winding road below a snowy peak at Jalkhad"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/slide-fairy-meadows.jpg"
+                        alt="Nanga Parbat reflected in a pond at Fairy Meadows"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-car" />
                       </svg>4x4</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="toyota-prado-4x4"
+                      data-viewer-label="Photos of Toyota Prado 4x4"
+                      aria-label="View all 4 photos of Toyota Prado 4x4"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Toyota Prado 4x4"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Toyota Prado 4x4"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Toyota Prado 4x4</h3>
@@ -534,13 +663,66 @@
               </li>
               <li data-tags="hiace" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
-                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
-                        <use href="#i-bus" />
-                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-[4/3] touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Toyota Hiace Grand Cabin">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran.jpg"
+                        alt="The road through upper Kaghan Valley below green peaks"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/slide-naran.jpg"
+                        alt="Saif-ul-Malook Lake below snowy peaks near Naran"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 3</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 3</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        3</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-bus" />
                       </svg>Hiace</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0"
+                      data-viewer-group="toyota-hiace-grand-cabin"
+                      data-viewer-label="Photos of Toyota Hiace Grand Cabin"
+                      aria-label="View all 3 photos of Toyota Hiace Grand Cabin"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Toyota Hiace Grand Cabin"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Toyota Hiace Grand Cabin"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Toyota Hiace Grand Cabin</h3>
@@ -567,13 +749,75 @@
               </li>
               <li data-tags="coaster" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-[4/3] touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Toyota Coaster, 22 seats">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/vehicle-coaster-group.jpg"
+                        alt="A travel group beside a white Coaster outside a hotel"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/group-skardu.jpg"
+                        alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran.jpg"
+                        alt="The road through upper Kaghan Valley below green peaks"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-bus" />
                       </svg>Coaster</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="toyota-coaster-22"
+                      data-viewer-label="Photos of Toyota Coaster, 22 seats"
+                      aria-label="View all 4 photos of Toyota Coaster, 22 seats"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Toyota Coaster, 22 seats"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Toyota Coaster, 22 seats"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Toyota Coaster, 22 seats</h3>
@@ -600,14 +844,65 @@
               </li>
               <li data-tags="coaster" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/vehicle-coaster-group.jpg"
-                      alt="A travel group beside a white Coaster outside a hotel"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-[4/3] touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Toyota Coaster 4C, 29 seats">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/vehicle-coaster-group.jpg"
+                        alt="A travel group beside a white Coaster outside a hotel"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/group-skardu.jpg"
+                        alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 3</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 3</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        3</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-bus" />
                       </svg>Coaster</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="toyota-coaster-4c-29"
+                      data-viewer-label="Photos of Toyota Coaster 4C, 29 seats"
+                      aria-label="View all 3 photos of Toyota Coaster 4C, 29 seats"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Toyota Coaster 4C, 29 seats"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Toyota Coaster 4C, 29 seats"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Toyota Coaster 4C, 29 seats</h3>
@@ -634,13 +929,76 @@
               </li>
               <li data-tags="bus" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
-                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
-                        <use href="#i-bus" />
-                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-[4/3] touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Luxury bus, 45 seats">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/group-skardu.jpg"
+                        alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/vehicle-coaster-group.jpg"
+                        alt="A travel group beside a white Coaster outside a hotel"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran.jpg"
+                        alt="The road through upper Kaghan Valley below green peaks"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/slide-valley.jpg"
+                        alt="A glacier river running through pine forest in Khyber Pakhtunkhwa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-bus" />
                       </svg>Bus</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="luxury-bus-45"
+                      data-viewer-label="Photos of Luxury bus, 45 seats"
+                      aria-label="View all 4 photos of Luxury bus, 45 seats"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Luxury bus, 45 seats"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Luxury bus, 45 seats"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Luxury bus, 45 seats</h3>
@@ -860,10 +1218,8 @@
         </div>
         <div class="mt-4 rounded-xl bg-muted p-3">
           <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-            <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg
-                class="size-7" aria-hidden="true">
-                <use href="#i-car" />
-              </svg></span>
+            <img src="assets/images/web/dest-naran.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Toyota Corolla</p>
               <p class="truncate text-sm text-muted-foreground">Car, up to 3 passengers</p>
@@ -880,10 +1236,8 @@
             </div>
           </div>
           <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-            <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg
-                class="size-7" aria-hidden="true">
-                <use href="#i-bus" />
-              </svg></span>
+            <img src="assets/images/web/trip-naran.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Toyota Hiace Grand Cabin</p>
               <p class="truncate text-sm text-muted-foreground">Hiace, up to 12 passengers</p>
@@ -909,10 +1263,8 @@
             </div>
           </div>
           <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-            <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg
-                class="size-7" aria-hidden="true">
-                <use href="#i-bus" />
-              </svg></span>
+            <img src="assets/images/web/group-skardu.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Luxury bus, 45 seats</p>
               <p class="truncate text-sm text-muted-foreground">Bus, 45 seats</p>
@@ -1147,6 +1499,296 @@
             data-variant="outline" data-size="lg" data-viewer-close>Close</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Photo viewer for hotel and vehicle cards: the same slides viewer as the detail pages (shadcn Dialog +
+       Carousel in the app). A card's "View photos" button (or a click on its photo) opens it with that item's
+       photos only, on the photo the card shows. -->
+  <div id="photo-viewer" data-viewer data-state="closed" data-index="0" data-group="" role="dialog" aria-modal="true"
+    aria-label="Photos"
+    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex">
+    <div class="ui-container flex h-16 shrink-0 items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p data-group="toyota-corolla" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Toyota Corolla</p>
+        <p data-group="toyota-prado-4x4" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Toyota Prado 4x4</p>
+        <p data-group="toyota-hiace-grand-cabin" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Toyota Hiace Grand Cabin</p>
+        <p data-group="toyota-coaster-22" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Toyota Coaster, 22 seats</p>
+        <p data-group="toyota-coaster-4c-29" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Toyota Coaster 4C, 29 seats</p>
+        <p data-group="luxury-bus-45" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Luxury bus, 45 seats</p>
+      </div>
+      <button type="button" class="ui-button" data-variant="outline-inverse" data-size="icon" data-viewer-close
+        aria-label="Close photos"><svg aria-hidden="true">
+          <use href="#i-x" />
+        </svg></button>
+    </div>
+    <div data-viewer-backdrop class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20">
+      <figure data-slide data-group="toyota-corolla" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 3</span> · Kaghan Valley road</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-corolla" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/slide-valley.jpg"
+          alt="A glacier river running through pine forest in Khyber Pakhtunkhwa"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 3</span> · Valley road</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-corolla" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran-jalkhad.jpg"
+          alt="A jeep on the winding road below a snowy peak at Jalkhad"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 3</span> · On the way</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-prado-4x4" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/vehicle-prado.jpg"
+          alt="A Toyota Prado 4x4 with a roof rack on a snowy road, travellers beside it"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · On a snowy road</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-prado-4x4" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran-jalkhad.jpg"
+          alt="A jeep on the winding road below a snowy peak at Jalkhad"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · On the way</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-prado-4x4" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Babusar Top</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-prado-4x4" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/slide-fairy-meadows.jpg" alt="Nanga Parbat reflected in a pond at Fairy Meadows"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Fairy Meadows</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-hiace-grand-cabin" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 3</span> · Babusar Top</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-hiace-grand-cabin" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 3</span> · Kaghan Valley road</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-hiace-grand-cabin" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/slide-naran.jpg" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 3</span> · Saif-ul-Malook Lake</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-22" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Coaster</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-22" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/vehicle-coaster-group.jpg"
+          alt="A travel group beside a white Coaster outside a hotel"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · With a group</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-22" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/group-skardu.jpg"
+          alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Group trip</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-22" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Kaghan Valley road</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-4c-29" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/vehicle-coaster-group.jpg"
+          alt="A travel group beside a white Coaster outside a hotel"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 3</span> · With a group</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-4c-29" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 3</span> · Coaster</figcaption>
+      </figure>
+      <figure data-slide data-group="toyota-coaster-4c-29" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/group-skardu.jpg"
+          alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 3</span> · Group trip</figcaption>
+      </figure>
+      <figure data-slide data-group="luxury-bus-45" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/group-skardu.jpg"
+          alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Group trip</figcaption>
+      </figure>
+      <figure data-slide data-group="luxury-bus-45" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/vehicle-coaster-group.jpg"
+          alt="A travel group beside a white Coaster outside a hotel"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · With a group</figcaption>
+      </figure>
+      <figure data-slide data-group="luxury-bus-45" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Kaghan Valley road</figcaption>
+      </figure>
+      <figure data-slide data-group="luxury-bus-45" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/slide-valley.jpg"
+          alt="A glacier river running through pine forest in Khyber Pakhtunkhwa"
+          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Valley road</figcaption>
+      </figure>
+      <button type="button" class="ui-button absolute left-2 top-1/2 -translate-y-1/2 sm:left-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="-1" aria-label="Previous photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-left" />
+        </svg></button>
+      <button type="button" class="ui-button absolute right-2 top-1/2 -translate-y-1/2 sm:right-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="1" aria-label="Next photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-right" />
+        </svg></button>
+    </div>
+    <div class="ui-container flex shrink-0 justify-start gap-2 overflow-x-auto py-4 sm:justify-center">
+      <button type="button" data-viewer-go="0" data-group="toyota-corolla" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Kaghan Valley road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="toyota-corolla" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: Valley road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/slide-valley.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="toyota-corolla" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: On the way"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="toyota-prado-4x4" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: On a snowy road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/vehicle-prado.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="toyota-prado-4x4" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: On the way"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="toyota-prado-4x4" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Babusar Top"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/trip-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="toyota-prado-4x4" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: Fairy Meadows"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/slide-fairy-meadows.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="toyota-hiace-grand-cabin" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Babusar Top"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/trip-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="toyota-hiace-grand-cabin" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Kaghan Valley road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="toyota-hiace-grand-cabin" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Saif-ul-Malook Lake"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/slide-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="toyota-coaster-22" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Coaster"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-transport.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="toyota-coaster-22" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: With a group"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/vehicle-coaster-group.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="toyota-coaster-22" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Group trip"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/group-skardu.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="toyota-coaster-22" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: Kaghan Valley road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="toyota-coaster-4c-29" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: With a group"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/vehicle-coaster-group.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="toyota-coaster-4c-29" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Coaster"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-transport.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="toyota-coaster-4c-29" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Group trip"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/group-skardu.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="luxury-bus-45" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Group trip"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/group-skardu.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="luxury-bus-45" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: With a group"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/vehicle-coaster-group.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="luxury-bus-45" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Kaghan Valley road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="luxury-bus-45" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: Valley road"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/slide-valley.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
     </div>
   </div>
 

@@ -46,9 +46,15 @@
 
   document.addEventListener('click', function (event) {
     if (viewer && event.target.hasAttribute('data-viewer-backdrop')) { closeViewer(); return; }
-    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [role="tab"]');
+    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [role="tab"]');
     if (!el) return;
-    if (el.hasAttribute('data-viewer-open')) {
+    if (el.hasAttribute('data-carousel-step')) {
+      stepCarousel(el.closest('[data-carousel]'), Number(el.getAttribute('data-carousel-step')));
+    } else if (el.hasAttribute('data-carousel-slide')) {
+      // A click (not a swipe) on a card photo opens the viewer, like the "View photos" button.
+      var carousel = el.closest('[data-carousel]');
+      if (carousel.getAttribute('data-swiped') !== 'true') carousel.querySelector('[data-carousel-open]').click();
+    } else if (el.hasAttribute('data-viewer-open')) {
       openViewer(el);
     } else if (el.hasAttribute('data-viewer-close')) {
       closeViewer();
@@ -106,19 +112,29 @@
   // aria-current on [data-viewer-go]; arrow keys and [data-viewer-step] move between photos. Elements with
   // data-state-initial go back to that state on every open. Escape, the close button or a click on
   // [data-viewer-backdrop] closes and returns focus to the button that opened it.
+  // One viewer can hold the photos of several items: slides, thumbnails and titles carry data-group, and a
+  // trigger with data-viewer-group="name" (and data-viewer-label) shows only that item's photos.
   var viewer = null;
   var lastFocus = null;
+  function inGroup(el) {
+    var group = viewer.getAttribute('data-group');
+    return !group || el.getAttribute('data-group') === group;
+  }
   function showPhoto(n) {
-    var slides = viewer.querySelectorAll('[data-slide]');
+    var slides = Array.prototype.filter.call(viewer.querySelectorAll('[data-slide]'), inGroup);
     var index = (n + slides.length) % slides.length;
-    slides.forEach(function (slide, k) { slide.setAttribute('data-active', String(k === index)); });
-    viewer.querySelectorAll('[data-viewer-go]').forEach(function (b, k) { b.setAttribute('aria-current', String(k === index)); });
+    viewer.querySelectorAll('[data-slide]').forEach(function (slide) { slide.setAttribute('data-active', String(slides.indexOf(slide) === index)); });
+    var thumbs = Array.prototype.filter.call(viewer.querySelectorAll('[data-viewer-go]'), inGroup);
+    viewer.querySelectorAll('[data-viewer-go]').forEach(function (b) { b.setAttribute('aria-current', String(thumbs.indexOf(b) === index)); });
     viewer.setAttribute('data-index', String(index));
   }
   function openViewer(trigger) {
     var n = Number(trigger.getAttribute('data-viewer-open'));
     viewer = document.querySelector(trigger.closest('[data-viewer-gallery]').getAttribute('data-viewer-gallery'));
     lastFocus = trigger;
+    viewer.setAttribute('data-group', trigger.getAttribute('data-viewer-group') || '');
+    if (trigger.hasAttribute('data-viewer-label')) viewer.setAttribute('aria-label', trigger.getAttribute('data-viewer-label'));
+    viewer.querySelectorAll('[data-group]').forEach(function (el) { el.setAttribute('data-in-group', String(inGroup(el))); });
     viewer.querySelectorAll('[data-state-initial]').forEach(function (el) {
       var initial = el.getAttribute('data-state-initial');
       el.setAttribute('data-state', initial);
@@ -143,6 +159,11 @@
       var photos = viewer.querySelector('[data-viewer-go]');
       if (photos && event.key === 'ArrowRight') showPhoto(Number(viewer.getAttribute('data-index')) + 1);
       if (photos && event.key === 'ArrowLeft') showPhoto(Number(viewer.getAttribute('data-index')) - 1);
+      return;
+    }
+    var cardCarousel = event.target.closest && event.target.closest('[data-carousel]');
+    if (cardCarousel && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      stepCarousel(cardCarousel, event.key === 'ArrowRight' ? 1 : -1);
       return;
     }
     var tab = event.target.closest && event.target.closest('[role="tab"]');
@@ -220,6 +241,38 @@
     var header = document.querySelector('[data-scroll-header]');
     if (header) header.setAttribute('data-scrolled', String(window.scrollY > 24));
   }
+
+  // Card photo carousel (mockup only; shadcn Carousel on Embla in the app). [data-carousel] holds
+  // [data-carousel-slide] photos and one [data-carousel-dot] and [data-carousel-count] per photo,
+  // [data-carousel-step="-1|1"] buttons and a [data-carousel-open] "View photos" button. Flips data-active,
+  // data-index and the button's data-viewer-open, so the viewer opens on the photo the card shows.
+  // A horizontal swipe of 40 px or more moves one photo; nothing plays by itself.
+  function stepCarousel(carousel, delta) {
+    var count = carousel.querySelectorAll('[data-carousel-slide]').length;
+    var index = (Number(carousel.getAttribute('data-index') || 0) + delta + count) % count;
+    carousel.setAttribute('data-index', String(index));
+    ['[data-carousel-slide]', '[data-carousel-dot]', '[data-carousel-count]'].forEach(function (selector) {
+      carousel.querySelectorAll(selector).forEach(function (el, k) { el.setAttribute('data-active', String(k === index)); });
+    });
+    carousel.querySelectorAll('[data-carousel-open]').forEach(function (b) { b.setAttribute('data-viewer-open', String(index)); });
+  }
+  var swipeStart = null;
+  document.addEventListener('pointerdown', function (event) {
+    var carousel = event.target.closest && event.target.closest('[data-carousel]');
+    swipeStart = carousel ? { carousel: carousel, x: event.clientX } : null;
+  });
+  document.addEventListener('pointerup', function (event) {
+    if (!swipeStart) return;
+    var dx = event.clientX - swipeStart.x;
+    if (Math.abs(dx) >= 40) {
+      var swiped = swipeStart.carousel;
+      swiped.setAttribute('data-swiped', 'true');
+      stepCarousel(swiped, dx < 0 ? 1 : -1);
+      // The click that follows a swipe is ignored; the flag is cleared right after it.
+      setTimeout(function () { swiped.removeAttribute('data-swiped'); }, 0);
+    }
+    swipeStart = null;
+  });
 
   // Slideshow: [data-slideshow] holds [data-slide] and [data-slide-caption] items, [data-slide-to] buttons
   // and a [data-slideshow-toggle] pause button. Flips data-active, aria-current and aria-pressed only.
