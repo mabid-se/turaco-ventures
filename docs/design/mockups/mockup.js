@@ -87,6 +87,8 @@
         b.setAttribute('aria-pressed', String(b.getAttribute('data-set-state') === value));
       });
       document.querySelector(group.getAttribute('data-state-group')).setAttribute('data-state', value);
+      // data-focus="#id" moves focus there after the change (for example to the next step's heading).
+      if (el.hasAttribute('data-focus')) document.querySelector(el.getAttribute('data-focus')).focus();
       // Switching between filter designs starts every filter form from scratch.
       if (group.hasAttribute('data-reset-filters')) {
         document.querySelectorAll('form[data-filter]').forEach(function (form) { form.reset(); });
@@ -251,9 +253,14 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-slideshow]').forEach(initSlideshow);
+    // ?name=value presets a filter button, or fills the form fields marked data-prefill with that name.
     new URLSearchParams(location.search).forEach(function (value, name) {
       var button = document.querySelector('[data-filter-group="' + name + '"] [data-filter-value="' + value + '"]');
-      if (button) button.click();
+      if (button) { button.click(); return; }
+      document.querySelectorAll('[data-prefill][name="' + name + '"]').forEach(function (field) {
+        if (field.type === 'radio' || field.type === 'checkbox') field.checked = field.value === value;
+        else field.value = value;
+      });
     });
     syncThemeButtons();
     syncHeader();

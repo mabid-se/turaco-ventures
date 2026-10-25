@@ -39,7 +39,7 @@ Then hotels are listed with photo, name, destination, short facts and price or "
 AC-4 (Round 4: request quote, two steps)
 Given `m1-08-request-quote.html` (route `/request-quote`),
 When the visitor fills it,
-Then step 1 asks what the visitor needs (trip, hotel or transport, preset from the page they came from) and the details (destination or chosen trip, travel dates with a "not decided yet" option for trips, and number of days and adults required; children, trip category from the final seven, departure city and chosen hotels and vehicles optional, the last shown as removable chips when prefilled) and step 2 asks for contact details (name and phone required; preferred contact, email and notes optional), with required fields marked, a step indicator, Back and Continue, labelled inputs, inline error versions (`aria-invalid`), a submitting state on the button, an error toast version, the honeypot field and the Turnstile placeholder.
+Then step 1 asks what the visitor needs (trip, hotel or transport, preset from the page they came from) and the details (destination or chosen trip, travel dates with a "not decided yet" option for trips, and number of days and adults required; children, trip category from the final seven, departure city and an added hotel or vehicle optional; hotel and transport requests ask for the hotel or vehicle, dates and people instead; links from other screens preset the fields through the URL) and step 2 asks for contact details (name and phone required; preferred contact, email and notes optional), with required fields marked, a step indicator, Back and Continue, labelled inputs, inline error versions (`aria-invalid`), a submitting state on the button, an error toast version, the honeypot field and the Turnstile placeholder.
 
 AC-5 (Phone with country-code picker and preferred contact)
 Given the phone field on the quote and contact forms,
@@ -236,3 +236,17 @@ The owner asked for a per-item action on hotels and transport that opens the ite
 Files changed. API repo: `docs/requirements-full.md` (decision 12, sections 6.2 to 6.6, M1, M4, section 10), `docs/reference/database.md`, `docs/reference/quotation-pricing.md`, `docs/reference/overview-and-decisions.md`, the M1 and M4 milestones (M1-05 is now `M1-05-quick-quotes`) and a note in `docs/PROGRESS.md`. Web repo: `docs/requirements-full.md`, the M1, M3, M4 and M5 milestones and `docs/PROGRESS.md`.
 
 Round 3 dialog results: `m1-06` and `m1-07` open the dialog from every "Get a quote" (8 hotels, 6 vehicles) with that item's summary; 43 of 43 checks pass (right item, labelled fields, errors, sending, failed, "Request sent" without a page reload, Escape and backdrop close with focus back on the button, reopening on the form, bottom sheet on phones with no sideways scroll, light and dark). `mockup.js`: the photo viewer script now serves both dialogs (`data-state-initial` resets the dialog state on open; arrow keys only move photos) and mockup forms (`data-mock-form`) never submit.
+
+Owner review of round 3 (October 25th, 2026): approved, including the quick-quote dialog; the filter design (A, B or C) is still open.
+
+### Round 4 results (October 25th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-4 | Step 1 "What do you need?" (trip, hotel, transport cards; the fields swap with CSS only). Trip: destination, optional trip, departure dates when the chosen trip has them, start date with "Not decided yet", days, adults, children, who is travelling, starting city, optional hotel and transport. Hotel: hotel, room type, rooms, check-in, check-out, people. Transport: vehicle, number of vehicles, pickup city, start date, days, people. Step 2: name, phone with country code, WhatsApp or call, email, city, notes, honeypot, Turnstile placeholder. Step indicator, Continue and Back (focus moves to the step heading), required marks, error versions for both steps, sending, failed toast; "Send request" opens the thank-you page. URL presets work: trip and departure (from "Choose this date"), destination, hotel, transport, custom category | Pass |
+| AC-5 | Phone: country-code picker (Pakistan +92 first) and number input with a hint; "How should we contact you?" WhatsApp or call, WhatsApp preselected; error version | Pass |
+| AC-6 | Thank you: confirmation, "We will contact you on WhatsApp or by phone", no price, WhatsApp +92 305 3554532 and call actions, "What happens next", links to trips and home; `noindex` | Pass |
+| AC-8 | No sideways scroll at 375, 768, 1280 and 2560 in light and dark, on both steps; every field labelled; no console errors | Pass |
+| AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; both screens in `index.html` and `README.md`; every "Request a quote", "Get a quote" (landing services), "Choose this date", custom-trip tile and CTA on m1-01 to m1-07 opens m1-08 with the matching preset; only About, Privacy and Terms still go to `index.html#planned` | Pass |
+
+`mockup.js`: `?name=value` now also fills form fields marked `data-prefill`, and `data-focus` moves focus after a state change. The "Request sent" text in the hotel and transport dialogs no longer promises a same-day reply (not confirmed by the owner).

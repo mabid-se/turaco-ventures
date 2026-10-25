@@ -11,7 +11,7 @@
              Links to screens that are not mocked up yet go to index.html#planned. Destination links go to
              m1-02 and m1-03 (spec M0-11 round 1); every destination tile opens the one sample detail.
              Trip links go to m1-04 and m1-05 (round 2); audience tiles open the trips list with ?category=.
-             Hotels and transport links go to m1-06 and m1-07 (round 3).
+             Hotels and transport links go to m1-06 and m1-07 (round 3); quote links go to m1-08 with presets (round 4).
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -310,7 +310,7 @@
             <use href="#i-sun" />
           </svg>
         </button>
-        <a class="ui-button hidden sm:inline-flex" href="index.html#planned">Request a quote</a>
+        <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
           aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
           <svg class="group-aria-expanded:hidden" aria-hidden="true">
@@ -342,7 +342,7 @@
               href="#contact">Contact</a></li>
         </ul>
         <div class="mt-4 grid gap-2 border-t pt-4">
-          <a class="ui-button w-full" data-size="lg" href="index.html#planned">Request a quote</a>
+          <a class="ui-button w-full" data-size="lg" href="m1-08-request-quote.html">Request a quote</a>
           <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
             <svg aria-hidden="true">
               <use href="#i-whatsapp" />
@@ -391,7 +391,7 @@
             visitors from abroad. Tell us your plan and we reply on WhatsApp.
           </p>
           <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-            <a class="ui-button" data-size="lg" href="index.html#planned">Request a quote <svg aria-hidden="true">
+            <a class="ui-button" data-size="lg" href="m1-08-request-quote.html">Request a quote <svg aria-hidden="true">
                 <use href="#i-arrow-right" />
               </svg></a>
             <a class="ui-button" data-variant="outline-inverse" data-size="lg" href="https://wa.me/923053554532"><svg
@@ -602,7 +602,7 @@
           </li>
           <!-- Wide tile: spans two columns and closes the grid on phone and desktop -->
           <li class="col-span-2">
-            <a href="index.html#planned"
+            <a href="m1-08-request-quote.html?need=trip&amp;category=custom"
               class="group relative flex aspect-[8/5] items-end overflow-hidden rounded-2xl bg-inverse text-inverse-foreground lg:aspect-auto lg:h-full">
               <img src="assets/images/web/aud-custom.jpg" alt=""
                 class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -843,7 +843,8 @@
             <h3 class="mt-5 text-h3">No group departures right now</h3>
             <p class="mt-2 max-w-md text-muted-foreground">New departures are added every week. Tell us where you want
               to go and we will plan a custom trip for your group.</p>
-            <a class="ui-button mt-6" data-variant="outline" href="index.html#planned">Request a custom trip</a>
+            <a class="ui-button mt-6" data-variant="outline"
+              href="m1-08-request-quote.html?need=trip&amp;category=custom">Request a custom trip</a>
           </div>
 
           <!-- Error -->
@@ -990,7 +991,8 @@
                 </ul>
                 <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6">
                   <a class="ui-button" data-variant="outline" href="m1-07-transport.html">View vehicles</a>
-                  <a class="ui-button" data-variant="link" href="index.html#planned">Get a quote<span class="sr-only">
+                  <a class="ui-button" data-variant="link" href="m1-08-request-quote.html?need=transport">Get a
+                    quote<span class="sr-only">
                       for transport</span> <svg aria-hidden="true">
                       <use href="#i-arrow-right" />
                     </svg></a>
@@ -1022,7 +1024,8 @@
                 </ul>
                 <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6">
                   <a class="ui-button" data-variant="outline" href="m1-06-hotels.html">View hotels</a>
-                  <a class="ui-button" data-variant="link" href="index.html#planned">Get a quote<span class="sr-only">
+                  <a class="ui-button" data-variant="link" href="m1-08-request-quote.html?need=hotel">Get a quote<span
+                      class="sr-only">
                       for hotels</span> <svg aria-hidden="true">
                       <use href="#i-arrow-right" />
                     </svg></a>
@@ -1087,8 +1090,8 @@
                 </svg>First aid</li>
             </ul>
           </div>
-          <a class="ui-button self-start lg:self-auto" data-size="lg" href="index.html#planned">Start your quote <svg
-              aria-hidden="true">
+          <a class="ui-button self-start lg:self-auto" data-size="lg" href="m1-08-request-quote.html">Start your quote
+            <svg aria-hidden="true">
               <use href="#i-arrow-right" />
             </svg></a>
         </div>
@@ -1158,8 +1161,8 @@
           <h2 id="contact-title" class="text-h2">Plan your trip with a real person</h2>
           <p class="mt-3 max-w-lg text-lg">Message us on WhatsApp or call. We answer questions about dates, hotels and
             group prices before you book anything.</p>
-          <a class="ui-button mt-6" data-variant="inverse" data-size="lg" href="index.html#planned">Request a quote <svg
-              aria-hidden="true">
+          <a class="ui-button mt-6" data-variant="inverse" data-size="lg" href="m1-08-request-quote.html">Request a
+            quote <svg aria-hidden="true">
               <use href="#i-arrow-right" />
             </svg></a>
         </div>
@@ -1223,7 +1226,7 @@
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">About us</a></li>
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="#contact">Contact</a></li>
-            <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Request a
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-08-request-quote.html">Request a
                 quote</a></li>
           </ul>
         </nav>
