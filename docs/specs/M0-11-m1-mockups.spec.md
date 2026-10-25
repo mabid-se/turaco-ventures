@@ -1,6 +1,6 @@
 # M0-11 Remaining batch 1 mockups (M1 public screens)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M0-07-design-system-and-landing-mockup
 Approved: October 24th, 2026 (owner in chat: "approve the specs and start round 1")
@@ -137,7 +137,10 @@ Order follows the API M1 slices (destinations, trips, hotels and vehicles, then 
 
 ## Open questions
 
-None.
+Deferred by the owner (October 25th, 2026), to be decided later and not blocking the M1 slices that do not use them:
+
+- Filter design for the four list pages (`m1-02`, `m1-04`, `m1-06`, `m1-07`): A card, B dropdowns or C tabs. All three stay in the mockups until then; the chosen one is kept and the others removed.
+- Itinerary layout on the trip detail page (`m1-05`): A accordion, B timeline or C day tabs. Same rule.
 
 ## Test evidence
 
@@ -268,3 +271,18 @@ Docs aligned the same day. Web: `docs/requirements-full.md`, the M1 milestone (t
 | AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; `m1-09` removed from `index.html` and `README.md`; no link to `m1-09` left | Pass |
 
 Also removed: a copy of the hotel quick-quote dialog that round 4 had left at the end of `m1-08` (nothing opened it, and it still had the unconfirmed "usually the same day" text).
+
+Owner review of round 4 (October 25th, 2026): approved, with the thank-you message on the same page and the duplicate state.
+
+### Round 5 results (October 25th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-5 | Contact phone: country-code picker (Pakistan +92 first) and number input with a hint; "How should we contact you?" WhatsApp or call, WhatsApp preselected; error version | Pass |
+| AC-7 | Contact (`m1-10`, `/contact`): both numbers, each with WhatsApp and Call; Facebook and Instagram; office "Islamabad, Pakistan"; form with name and phone required, preferred contact, email, city and message optional, honeypot and Turnstile placeholder; errors, sending, failed (toast) and sent versions (the thank-you message replaces the form, focus on its heading, "Send another message"); a "Looking for a price?" card that opens the quote form. About (`m1-11`, `/about`): photo hero, story (marked "Draft text"), four figures (founded 2019, 250+ trips, 6,000+ travellers, 20+ destinations; marked "Placeholder numbers"), what we offer (group trips, custom trips, hotels, transport), the landing's seven "Who we travel with" tiles, six "Why travel with us" points, and a "Request a quote" and WhatsApp call to action | Pass |
+| AC-8 | Header, footer and WhatsApp button match; the current page is marked in the header; no sideways scroll at 375, 768, 1280 and 2560 in light and dark; every field labelled; no console errors | Pass |
+| AC-10 | 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; both screens in `index.html` and `README.md`; every About and Contact link on m1-01 to m1-08 opens `m1-11` and `m1-10`; only Privacy and Terms still go to `index.html#planned` | Pass |
+
+182 scripted checks pass across the ten screens. The story, the "Why travel with us" points and the figures are placeholders for the owner to replace.
+
+Owner review of round 5 (October 25th, 2026): approved. Every screen in this spec is approved, so the spec is implemented. The filter design and the itinerary layout are deferred (see Open questions); all their options stay in the mockups until the owner chooses.
