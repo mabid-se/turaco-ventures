@@ -7,7 +7,7 @@ Approved: October 24th, 2026 (owner in chat: "approve the specs and start round 
 
 ## Goal
 
-Give the owner a reviewable HTML mockup for every M1 public screen that is not mocked up yet, in the approved "Basecamp" design system, so the M1 web slices can be built from approved screens. The screens come in five rounds of two, in the order the API builds the public endpoints, and the owner approves each round before the next starts.
+Give the owner a reviewable HTML mockup for every M1 public screen that is not mocked up yet, in the approved "Basecamp" design system, so the M1 web slices can be built from approved screens. The screens come in five rounds of one or two, in the order the API builds the public endpoints, and the owner approves each round before the next starts.
 
 ## Non-goals
 
@@ -34,7 +34,7 @@ Then the list has a category filter (the seven final categories plus "All", as t
 AC-3 (Round 3: hotels and transport)
 Given `m1-06-hotels.html` (route `/hotels`) and `m1-07-transport.html` (route `/transport`),
 When they are opened,
-Then hotels are listed with photo, name, destination, short facts and price or "Price on request", filterable by destination; vehicles are listed with photo, type (car, Hiace, Coaster, bus), seats, facts and price or "Price on request"; and every item has a "Get a quote" button that opens a quick-quote dialog (a bottom sheet on phones) with the item summary and a short form (hotels: room type, rooms, check-in and check-out; vehicles: number of vehicles, pickup city, start date, days; then adults, children, name, phone with the country picker, preferred contact, email and notes), with error, sending, sent and failed versions. (Changed October 25th, 2026 at the owner's request; it was a link to the quote form.)
+Then hotels are listed with photo, name, destination, short facts and price or "Price on request", filterable by destination; vehicles are listed with photo, type (car, Hiace van, 4x4 jeep, Coaster, bus), seats, facts and price or "Price on request"; and every item has a "Get a quote" button that opens a quick-quote dialog (a bottom sheet on phones) with the item summary and a short form (hotels: room type, rooms, check-in and check-out; vehicles: number of vehicles, pickup city, start date, days; then adults, children, name, phone with the country picker, preferred contact, email and notes), with error, sending, sent and failed versions. (Changed October 25th, 2026 at the owner's request; it was a link to the quote form.)
 
 AC-4 (Round 4: request quote, two steps)
 Given `m1-08-request-quote.html` (route `/request-quote`),
@@ -85,14 +85,14 @@ Not applicable: static mockups, no data. Fields follow the API docs (`turaco-ven
 | Destinations list and detail | `GET /public/destinations`, `GET /public/destinations/:slug` |
 | Trips list and detail | `GET /public/trips`, `GET /public/trips/:slug` |
 | Hotels, transport | `GET /public/hotels`, `GET /public/vehicles` (price only when `is_price_public`); the quick-quote dialog sends `POST /public/quote-requests` with `request_type` `hotel` or `transport`, travel dates and the chosen item |
-| Request quote | `POST /public/quote-requests` (requires name, phone, destination, days, adults; sends a `submission_key` per form fill; 409 when the same phone already has an open request for the same item and start date) |
+| Request quote | `POST /public/quote-requests` (requires name, phone and adults, plus the fields of the request type: a destination or trip and days or dates for a trip, a hotel and both dates for a hotel, a vehicle and a start date for transport; sends a `submission_key` per form fill; 409 when the same phone already has an open request for the same item and start date) |
 | Contact | `POST /public/contact` (creates a lead; requires name, phone) |
 
 Both forms send `preferred_contact` (`whatsapp` or `call`, default `whatsapp`), a lead field added to the API docs with this spec.
 
 ## Data and transaction behavior
 
-Not applicable: sample data is hard-coded. Prefill from destination, trip, hotel and transport pages is shown as a query string on the link (for example `m1-08-request-quote.html?trip=naran-3-day`) and as a prefilled sample state on the form; the mockup does not read the query string.
+Not applicable: sample data is hard-coded. Links from destination, trip, hotel and transport pages carry a query string (for example `m1-08-request-quote.html?need=trip&trip=naran-kaghan-babusar&departure=2026-10-29`); `mockup.js` reads it and fills the matching fields, the same values the app will read. Mockup forms never submit; the submit button shows the result state instead.
 
 ## Authorization behavior
 
@@ -120,19 +120,18 @@ Order follows the API M1 slices (destinations, trips, hotels and vehicles, then 
 
 ## Assumptions
 
-- One spec covers all five rounds; it is approved once and each screen gets its own owner sign-off in `README.md`. The spec becomes `implemented` when all ten screens are approved.
+- One spec covers all five rounds; it is approved once and each screen gets its own owner sign-off in `README.md`. The spec becomes `implemented` when all nine screens are approved (`m1-02` to `m1-08`, `m1-10`, `m1-11`; `m1-09` was dropped when the thank-you message moved onto the quote page).
 - Header, footer and floating WhatsApp button are copied from the landing page into each file (no build step, so no shared include).
-- Trip categories are the owner's final seven (October 24th, 2026). A trip can show more than one category badge, because the API decision (one category or a list per trip) is still open; the filter works either way. The API repo still lists the old six and needs its own task.
+- Trip categories are the owner's final seven (October 24th, 2026). A trip can show more than one category badge: decided October 25th, 2026, a trip has a list of categories and a lead has one, and the API docs were aligned the same day.
 - Regions for the destinations filter: Gilgit-Baltistan, Khyber Pakhtunkhwa, Azad Kashmir and Punjab (Murree and Galyat).
 - Prices are optional per item: "From PKR X" when the price is public, otherwise "Price on request".
-- Quote form order: trip details first, contact details second, so the visitor commits before giving a phone number. Required and optional fields follow the API rule (name, phone, destination, days, adults required).
+- Quote form order: trip details first, contact details second, so the visitor commits before giving a phone number. Required and optional fields follow the API rules for each request type (see API contract).
 - Phone (owner, October 24th, 2026): a country-code picker. In the app this likely needs a country list and phone validation (for example `libphonenumber-js`); that dependency needs owner approval at M1 handoff and is not used in the mockup.
 - Contact form (owner, October 24th, 2026: follow the API docs): the API saves it as a `lead`, so it uses lead fields: name, phone, preferred contact, email, city, and the message stored as `notes`. No subject field.
 - Preferred contact (owner, October 24th, 2026): WhatsApp or call, on both the contact and the quote form, because it is a lead field. WhatsApp is the default, since most leads arrive from Meta ads on WhatsApp. The API docs were aligned in the same change; building it is the API's M1-04 slice.
 - About page figures (owner, October 24th, 2026): dummy values, marked as placeholders in the header comment and `README.md`; the owner replaces them later.
 - Office address stays "Islamabad, Pakistan" until the owner supplies it.
 - About page text is written by the agent from what is known (domestic group and custom trips across Pakistan, the seven audiences, Islamabad base) and is placeholder copy for the owner to edit.
-
 - Links (owner, October 24th, 2026): as soon as a screen file exists, every link to it is updated, including in the approved landing page. Only `href` values change, nothing visual.
 
 ## Open questions

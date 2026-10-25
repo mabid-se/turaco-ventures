@@ -30,23 +30,23 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Features covered**
 
 *Destinations panel*
-- List, create, edit, archive; fields: name, slug, region, short and long description, best season, travel tips, map location, cover and gallery images
+- List, create, edit, archive; fields: name, slug, region, short and long description, best season, travel tips, map location, featured, cover and gallery images
 - Attractions list inside a destination (name, description, image)
 - Link hotels to a destination
 
 *Trips panel*
 - List with filters (category, scheduled/flexible, active)
-- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, base price (PKR), description, images
-- Day-by-day itinerary builder (add, reorder, delete days; title + details per day)
+- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, start city, schedule label (for example "Every Thursday"), highlights, base price (PKR), show price publicly, featured, description, images
+- Day-by-day itinerary builder (add, reorder, delete days; title, details, meals, night stop and travel time per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status
 
 *Hotels panel*
-- Hotel list and form: name, destination, address, star rating, amenities, images, vendor link
+- Hotel list and form: name, destination, address, star rating, amenities, images, show price publicly, vendor link
 - Room types per hotel with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates)
 
 *Transport panel*
-- Vehicles list and form: type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, vendor, images
+- Vehicles list and form: name, type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, description, features, show price publicly, vendor, images
 - Rate per day per vehicle (flat now, same optional validity dates)
 
 *Vendors directory (internal only)*

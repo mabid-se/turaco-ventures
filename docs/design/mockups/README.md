@@ -31,7 +31,7 @@ Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); their links go t
 | Path | What |
 | --- | --- |
 | `mockup.css` | Design tokens (light and dark), fonts and the `ui-*` base components |
-| `mockup.js` | Theme bridge for Tailwind plus toggles and a list filter (search and toggle buttons); only flips `aria-*` and `data-*` attributes |
+| `mockup.js` | Theme bridge for Tailwind, disclosures, tabs, preview state switches (with focus moves), list filters (search, toggle buttons, selects), the photo viewer and quick-quote dialog, URL prefill for links and form fields, and mockup forms that never submit; only flips `aria-*` and `data-*` attributes and form values |
 | `assets/logo/` | Owner logo files (unchanged) and `logo-on-dark.png`, the dark variant generated from `Logo.png` (rules in `../DESIGN.md`) |
 | `assets/fonts/` | Fraunces and Barlow `.woff2` with their OFL licence files |
 | `assets/images/` | Owner photo library (originals, unchanged) |
