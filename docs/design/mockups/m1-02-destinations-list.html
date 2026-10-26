@@ -150,7 +150,7 @@
   <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
   <header data-scroll-header data-scrolled="false"
     class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
-    <div class="ui-container flex h-(--header-height) items-center gap-3">
+    <div class="ui-container flex h-header items-center gap-3">
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
@@ -159,14 +159,13 @@
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
           <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
-          <span
-            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+          <span class="mt-1 hidden text-xs font-semibold uppercase tracking-tagline opacity-80 xs:block">Mountains
             are calling you</span>
         </span>
       </a>
 
       <nav aria-label="Main" class="ml-auto hidden lg:block">
-        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+        <ul class="flex items-center gap-1 text-sm font-semibold">
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
               href="m1-02-destinations-list.html" aria-current="page">Destinations</a></li>
@@ -274,7 +273,7 @@
     <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block"
       aria-label="Find a destination">
       <form id="destination-filter" role="search" data-filter="#destination-results"
-        class="ui-card grid gap-4 p-4 shadow-lg sm:p-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
+        class="ui-card grid gap-4 p-4 shadow-lg sm:p-5 lg:grid-cols-start-80 lg:items-end">
         <div class="grid gap-2">
           <label for="destination-search" class="ui-label">Search destinations</label>
           <div class="relative">
@@ -365,7 +364,7 @@
     <section class="ui-container hidden pt-6 group-data-[state=tabs]/fopt:block" aria-label="Find a destination">
       <form id="destination-filter-c" role="search" data-filter="#destination-results" data-active="false"
         class="flex flex-col-reverse gap-3 border-b sm:flex-row sm:items-end sm:justify-between">
-        <div role="group" aria-label="Region" class="-mb-px flex overflow-x-auto [scrollbar-width:none]">
+        <div role="group" aria-label="Region" class="-mb-px flex overflow-x-auto scrollbar-none">
           <button type="button" data-filter-value="" aria-pressed="true"
             class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">All</button>
           <button type="button" data-filter-value="gb" aria-pressed="false"
@@ -417,7 +416,7 @@
               <li data-tags="gb" data-text="hunza valley gilgit-baltistan karimabad baltit fort attabad lake rakaposhi"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                       loading="lazy" />
@@ -449,7 +448,7 @@
                 data-text="naran and kaghan valley khyber pakhtunkhwa saif-ul-malook lake lulusar babusar top shogran"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-naran.jpg"
                       alt="The road through upper Kaghan Valley below green peaks"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -484,7 +483,7 @@
               <li data-tags="ajk" data-text="neelum valley azad kashmir keran sharda arang kel saral lake"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-neelum.jpg"
                       alt="Saral Lake surrounded by green slopes in Neelum Valley"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -519,7 +518,7 @@
               <li data-tags="gb" data-text="skardu gilgit-baltistan shangrila shigar fort deosai plains"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-skardu.jpg" alt="Skardu town lights under snowy mountains at dusk"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                       loading="lazy" />
@@ -549,7 +548,7 @@
               <li data-tags="kpk" data-text="swat valley khyber pakhtunkhwa kalam malam jabba bahrain swat river"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                       loading="lazy" />
@@ -580,7 +579,7 @@
               <li data-tags="gb" data-text="fairy meadows gilgit-baltistan nanga parbat raikot beyal camp"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/slide-fairy-meadows.jpg"
                       alt="Nanga Parbat reflected in a pond at Fairy Meadows"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -612,7 +611,7 @@
               <li data-tags="kpk" data-text="kumrat valley khyber pakhtunkhwa jahaz banda panjkora river camping"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-kumrat.jpg" alt="Clear river and pine forest in Kumrat Valley"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                       loading="lazy" />
@@ -644,7 +643,7 @@
                 data-text="galyat khyber pakhtunkhwa nathia gali ayubia pipeline mushkpuri top dunga gali"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/trip-galyat.jpg" alt="Pine forest trail in Dunga Gali, Galyat"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                       loading="lazy" />
@@ -675,7 +674,7 @@
               <li data-tags="punjab" data-text="cholistan punjab desert derawar fort bahawalpur jeep safari"
                 class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
+                  <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-cholistan.jpg"
                       alt="Mud-brick bastions of a desert fort under an evening sky in Cholistan"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -733,7 +732,7 @@
             aria-busy="true">
             <span class="sr-only" role="status">Loading destinations</span>
             <div class="ui-card overflow-hidden">
-              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-6 w-3/5"></div>
                 <div class="ui-skeleton h-4 w-full"></div>
@@ -741,7 +740,7 @@
               </div>
             </div>
             <div class="ui-card overflow-hidden">
-              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-6 w-3/5"></div>
                 <div class="ui-skeleton h-4 w-full"></div>
@@ -749,7 +748,7 @@
               </div>
             </div>
             <div class="ui-card hidden overflow-hidden lg:block">
-              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-6 w-3/5"></div>
                 <div class="ui-skeleton h-4 w-full"></div>
@@ -821,8 +820,7 @@
   <!-- Footer -->
   <footer class="bg-inverse pb-24 text-inverse-foreground">
     <div class="ui-container">
-      <div
-        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-footer">
         <div class="col-span-2 lg:col-span-1">
           <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
             class="h-24 w-auto" />
@@ -830,7 +828,7 @@
             custom trips, hotels and transport.</p>
         </div>
         <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Explore</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline"
@@ -842,7 +840,7 @@
           </ul>
         </nav>
         <nav aria-labelledby="footer-company">
-          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Company</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
@@ -852,7 +850,7 @@
           </ul>
         </nav>
         <div class="col-span-2 sm:col-span-1">
-          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
                 href="tel:+923053554532"><svg class="size-4" aria-hidden="true">

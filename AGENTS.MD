@@ -69,6 +69,30 @@ Layers
   Use cva for variants. Use only ARIA attributes valid for the element role;
   otherwise use data-*.
 - Colors, radius, fonts come from design tokens. No hard-coded hex values.
+- Prefer default Tailwind utilities (`aspect-4/3`, `min-h-152`, `left-5.25`,
+  `grid-cols-2`). No arbitrary values (`w-[...]`, `text-[...]`, `bg-[#...]`,
+  `h-(--var)`, `[prop:value]`) and no arbitrary breakpoints or selector
+  variants (`min-[...]:`, `max-[...]:`, `[&...]:`). State variants stay
+  (`data-[state=open]:`, `aria-[current=page]:`, `group-data-[...]/name:`,
+  `has-[...]:`).
+- If no default fits, use an existing token or named utility from
+  src/app/globals.css (`tracking-eyebrow`, `tracking-tagline`, `h-header`,
+  `top-header-offset`, `max-h-viewport-sm` to `-xl`, `xs:`,
+  `grid-cols-start-18`, `grid-cols-end-88`, `auto-rows-44`, `scrollbar-none`,
+  `details-marker:`). If none exists, add a token to `@theme inline` or an
+  `@utility` there, mirror it in docs/design/mockups/mockup.js and list it in
+  docs/design/DESIGN.md. Name tokens and utilities by size or layout pattern
+  (a scale like `-sm`/`-md`, or a spacing number), not by the component that
+  first uses them. src/app/tailwind-conventions.test.ts enforces this for src/
+  and the mockups; a real exception goes in its allowlist with the reason.
+- Write classes in Tailwind's canonical form (`aria-current:`, not
+  `aria-[current=true]:`; `has-checked:`, not `has-[:checked]:`), as the
+  editor's suggestCanonicalClasses check asks.
+  src/app/tailwind-canonical.test.ts enforces it.
+- Font sizes stay on the even scale: never 11, 13, 15, 17 or 19 px (at the
+  16 px base). Use text-xs (12), text-sm (14), text-base (16), text-lg (18),
+  text-xl (20) and up, or the heading tokens text-h1 to text-h3 and
+  text-display.
   Logic
 - At most one ternary per component's JSX, and never nested. Otherwise use
   early returns, a small subcomponent or a lookup object.

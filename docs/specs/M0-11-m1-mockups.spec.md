@@ -4,6 +4,7 @@ Status: implemented
 Repo: web
 Related spec: M0-07-design-system-and-landing-mockup
 Approved: October 24th, 2026 (owner in chat: "approve the specs and start round 1")
+Revision 2: October 25th, 2026, owner test findings (tasks T1 to T4 below), approved the same day (owner in chat: "approved, start T1"). Rounds 1 to 5 were approved and implemented.
 
 ## Goal
 
@@ -16,7 +17,7 @@ Give the owner a reviewable HTML mockup for every M1 public screen that is not m
 - No privacy and terms pages (M1-07), no 404 or error pages (batch 7), no login or account screens (batches 2 and 5).
 - No real map: the destination map is a placeholder panel with an "Open in Google Maps" link, no tiles or embeds.
 - No real spam protection: the quote and contact forms show a placeholder Turnstile box and a hidden honeypot field only.
-- No new photos, fonts or npm packages. Screens reuse `assets/images/web/` placeholders.
+- No new photos, fonts or npm packages. Screens reuse `assets/images/web/` placeholders; in revision 2 the same photo may appear on several cards, because real hotel and vehicle photos (and later videos) will come from the API (owner, October 25th, 2026).
 - No fields or features beyond docs/milestones/M1 and the API's M1 milestone and `lead` entity (for example no online payment, no seat counts, no reviews per trip).
 
 ## Acceptance criteria
@@ -140,6 +141,66 @@ Deferred by the owner (October 25th, 2026), to be decided later and not blocking
 
 - Filter design for the four list pages (`m1-02`, `m1-04`, `m1-06`, `m1-07`): A card, B dropdowns or C tabs. All three stay in the mockups until then; the chosen one is kept and the others removed.
 - Itinerary layout on the trip detail page (`m1-05`): A accordion, B timeline or C day tabs. Same rule.
+
+## Revision 2: owner test findings (October 25th, 2026)
+
+The owner tested the mockups and reported five findings. They are split into four page-wise tasks, done in this order, each checked before the next starts. Nothing is built until the owner approves this revision.
+
+### T1 Landing page (`m1-01-landing.html`): hero and featured destinations
+
+Findings: the hero photo carousel seems missing and the hero fills the whole screen; the featured destinations section is broken and shows no images.
+
+Cause (found October 25th, 2026): in round 1 a link-update script wrote a control character (`\x01`) instead of the line break before `class=` in the five featured-destination tile links. Browsers read it as part of the attribute name, so the five links lost their classes; their photos lost their positioned container and were stretched to the full screen at the top of the page, on top of the hero. The carousel itself still works; it is hidden underneath. No other mockup file has control characters.
+
+AC-11 (T1)
+Given `m1-01-landing.html`,
+When it is opened at 375, 768, 1280 and 2560 px in light and dark,
+Then the file contains no control characters; the five featured-destination tiles show their photo inside the tile with the gradient, name, region and trip count; the hero is the approved size (not the full screen), shows its text and the "next group departure" card, and its photos cross-fade every 7 seconds with working dots and pause button (static with reduced motion); and the page matches the approved M0-07 screenshots in `.playwright-mcp/m0-07/` apart from the re-pointed links.
+
+### T2 Destination detail (`m1-03-destination-detail.html`): hotel cards with photos
+
+Finding: the "Hotels in Naran" cards show a bed icon instead of photos.
+
+AC-12 (T2)
+Given the "Hotels in Naran" section,
+When it is opened,
+Then each of the three hotel cards uses the same card as the hotels page (T3): a photo carousel with several photos, previous and next buttons, a position indicator and a "View photos" button that opens the full-screen photo viewer for that hotel; the loading state shows a photo-shaped placeholder; name, place, facts, price and "Get a quote" stay as they are.
+
+### T3 Hotels page (`m1-06-hotels.html`): photo carousel and gallery per hotel
+
+Finding: every hotel card should show its photos in a carousel, with an enlarged view to see all photos.
+
+AC-13 (T3, card photo carousel, shared by T2, T3 and T4)
+Given any hotel card (and, in T4, any vehicle card),
+When the visitor looks at the photo area,
+Then it shows one photo at a time (4:3) out of 3 to 5; previous and next buttons (at least 44 px; always shown on touch screens, shown on hover and keyboard focus on larger screens) move between photos and wrap around; a position indicator shows the current photo (dots and "2 / 4"); swiping on a phone moves between photos; nothing plays by itself; only the first photo loads eagerly; the carousel is labelled for screen readers ("Photos of Riverside Hotel", each photo "2 of 4", buttons "Previous photo" and "Next photo"); and every sample hotel has photos ("Photos coming soon" stays only as the app's fallback for an item without photos).
+
+AC-14 (T3, enlarged view)
+Given a hotel card,
+When the visitor presses "View photos" (expand icon, labelled "View all 4 photos of Riverside Hotel") or a photo,
+Then the full-screen photo viewer opens (the slides viewer chosen for the detail pages) with the hotel's name, all its photos, a counter ("2 of 4"), previous and next buttons, arrow keys, close on Escape, backdrop or close button, focus kept inside while open and returned to the button on close; it opens on the photo the card was showing; and the quick-quote dialog, filters and states keep working as before.
+
+### T4 Transport page (`m1-07-transport.html`): photo carousel and gallery per vehicle
+
+Finding: every transport card should show its photos in a carousel, with an enlarged view to see all photos.
+
+AC-15 (T4)
+Given any of the six vehicle cards,
+When it is opened,
+Then it has the card photo carousel (AC-13) and the enlarged view (AC-14) with that vehicle's photos, including the Corolla, Hiace and bus that show "Photos coming soon" today; and any other page that lists a vehicle uses this same card.
+
+### Owner decisions on revision 2 (October 25th, 2026)
+
+- One hotel card and one vehicle card, the same on every page that lists them (today: hotels page and the destination page's hotel section; transport page). In the app they become shared components, so later pages reuse them unchanged.
+- Each card has a photo carousel and a "View photos" button that opens the same full-screen slides viewer as the destination and trip detail pages.
+- Placeholder photos are reused; the owner adds real photos and videos later, and the app shows whatever the API returns.
+
+### Shared work for revision 2
+
+- `mockup.js`: a card carousel (flips `data-active`, `aria-current` and labels only; touch swipe changes the active photo) and the photo viewer opening a given item's photos at a given index. No new dependencies.
+- Photos: three to five photos per hotel and per vehicle, reused from the placeholders already in `assets/images/web/` (no downloads, no new credits).
+- Checks: the scripted suite gets a control-character scan of every mockup, a check that no image is larger than its card or tile, and carousel and viewer checks per page.
+- Docs after approval: the M1 milestone and `requirements-full.md` (hotel and vehicle cards and the destination page's hotel cards show a photo carousel with a full-screen gallery), `index.html` and `README.md` status, and the pointer note in the M0-07 spec for T1.
 
 ## Test evidence
 
@@ -285,3 +346,58 @@ Owner review of round 4 (October 25th, 2026): approved, with the thank-you messa
 182 scripted checks pass across the ten screens. The story, the "Why travel with us" points and the figures are placeholders for the owner to replace.
 
 Owner review of round 5 (October 25th, 2026): approved. Every screen in this spec is approved, so the spec is implemented. The filter design and the itinerary layout are deferred (see Open questions); all their options stay in the mockups until the owner chooses.
+
+### Revision 2 plan (October 25th, 2026)
+
+| AC | Check | Evidence |
+| --- | --- | --- |
+| AC-11 | Control-character scan of every mockup; tile photos stay inside their tiles; hero height as approved; slide changes over 16 seconds; pause button and dots; compare with `.playwright-mcp/m0-07/landing-*.jpg` | Scripted browser check and screenshots at 375, 768, 1280 and 2560 px in light and dark |
+| AC-12 | Three hotel cards with carousel and "View photos"; loading placeholder | Scripted browser check and screenshots |
+| AC-13 | Per card: 3 to 5 photos; next and previous wrap; indicator updates; swipe changes photo; labels present; buttons at least 44 px; only the first photo eager | Scripted browser check on `m1-03`, `m1-06` and `m1-07` |
+| AC-14 | Viewer opens on the card's current photo with the right name and count; arrows, Escape, backdrop and close; focus returns; quick quote still opens | Scripted browser check |
+| AC-15 | Six vehicle cards with photos, carousel and viewer | Scripted browser check and screenshots |
+| All | No sideways scroll, no console errors, 0 `style` attributes, 0 `<style>` blocks, 0 hex colours; lint, typecheck, tests and format check | Scripted check and repo checks |
+
+### Revision 2, T1 results (October 25th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-11 | The five `` control characters removed from the featured-destination tile links in `m1-01-landing.html` (nothing else changed); no control characters in any mockup file (new scripted scan) | Pass |
+| AC-11 | Hero and featured destinations match the approved M0-07 version from git exactly: hero 1156, 963, 736 and 920 px and page height 10881, 10067, 6351 and 8079 px at 375, 768, 1280 and 2560 px; side-by-side with `.playwright-mcp/m0-07/landing-*.jpg` | Pass |
+| AC-11 | Hero text and "next group departure" card on top (not covered) at 375 and 1280 px; every destination photo stays inside its tile; photos change on their own (slides 0, 1, 2 over 16 seconds); one dot per photo and a dot shows its photo; pause stops the photos; reduced motion keeps the first photo | Pass |
+| AC-11 | No sideways scroll, no console errors, no image stretched over the page (new audit check) at 375, 768, 1280 and 2560 px in light and dark | Pass |
+
+15 scripted checks pass for T1.
+
+### Revision 2, T2 results (October 26th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-12 | "Hotels in Naran" uses the hotels page's card: the card body (name, place, facts, price, "Get a quote") is copied from `m1-06`, with the shared photo carousel on top; "Get a quote" opens the quick-quote dialog (the hotels page's dialog, with the three Naran hotels); loading shows photo-shaped placeholders | Pass |
+| AC-13 | Three cards with 4, 4 and 3 reused placeholder photos; one shown, only the first eager; next and previous wrap; counter ("1 / 4"), dots and the viewer index follow; arrow keys on a focused carousel button; a swipe moves one photo and does not open the viewer; buttons at least 44 px and labelled; buttons appear on hover and keyboard focus on mouse screens and always on touch screens; photos stay inside their cards | Pass |
+| AC-14 | "View photos" (and a click on a card photo) opens the page's photo viewer, in the destination gallery's slides style, on the card's current photo with that hotel's name, photos and thumbnails only; next cycles within the hotel's photos; arrow keys; Escape closes and returns focus to "View photos" | Pass |
+| All | 216 scripted checks pass on all ten screens (the shared `mockup.js` changed); no sideways scroll, no console errors, no stretched images at 375, 768, 1280 and 2560 px in light and dark | Pass |
+
+`mockup.js`: the photo viewer can hold several items' photos (`data-group`, opened with `data-viewer-group` and `data-viewer-label`), and a new card carousel (`data-carousel`) flips attributes only, with swipe. The card parts come from one generator, so T3 and T4 produce the same card.
+
+### Revision 2, T3 results (October 26th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-13 | All eight hotel cards have the shared photo carousel with 3 or 4 reused placeholder photos (each card's earlier photo first; Batakundi no longer shows "Photos coming soon"); next and previous wrap; counter, dots and viewer index follow; arrow keys; swipe; labels; buttons at least 44 px; photos stay inside their cards | Pass |
+| AC-14 | "View photos" and a click on a card photo open the page's photo viewer with that hotel's name, photos and thumbnails only, on the card's current photo; next cycles within the hotel; Escape returns focus; "Get a quote" still opens the quick-quote dialog for that hotel (its Batakundi thumbnail is now a photo); filters and states unchanged | Pass |
+| AC-12, AC-13 | The three Naran cards are identical on `m1-03` and `m1-06` (checked by the build, ignoring indentation) | Pass |
+| All | 102 scripted checks pass on `m1-03`, `m1-06` and `m1-07`; no sideways scroll, no console errors, no stretched images at 375, 768, 1280 and 2560 px in light and dark | Pass |
+
+### Revision 2, T4 results (October 26th, 2026)
+
+| AC | Check | Result |
+| --- | --- | --- |
+| AC-15 | All six vehicle cards have the shared photo carousel and "View photos" with 3 or 4 photos; the Corolla, Hiace and bus use dummy travel photos until real ones come from the API (owner, October 25th, 2026); each card keeps its type badge and icon; the quick-quote dialog's three placeholder thumbnails are now photos | Pass |
+| AC-13, AC-14 | The 19 shared card checks pass on the transport page (carousel, swipe, keyboard, labels, 44 px buttons, viewer on the current photo with the vehicle's photos only, focus return, "Get a quote") | Pass |
+| All | 254 scripted checks pass on all ten screens; no sideways scroll, no console errors, no stretched images at 375, 768, 1280 and 2560 px in light and dark; 0 `style` attributes, 0 `<style>` blocks, 0 hex colours | Pass |
+
+Docs: the M1 milestone and `requirements-full.md` now say every hotel and vehicle card has a photo carousel and a "View photos" gallery, and the same cards are used on every page that lists them. `index.html` and `README.md` mark `m1-03`, `m1-06` and `m1-07` "needs review" for revision 2; `m1-01` stays approved (T1 restored the approved design).
+
+Revision 2 is built (T1 to T4). Owner review of revision 2 (October 26th, 2026): approved (owner in chat: "approved"), so the spec is implemented again.
+

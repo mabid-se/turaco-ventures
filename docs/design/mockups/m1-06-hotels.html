@@ -7,7 +7,10 @@
   Options:   filter design is still open (switch on the page): A card with chips, B dropdown, C underline tabs.
              It is the same choice as on the destinations and trips lists.
   States:    the results have a "Preview state" control (loaded, loading, empty, error); the filter shows a
-             "no match" state; a hotel without photos shows the "Photos coming soon" placeholder.
+             "no match" state. Every hotel card has a photo carousel (previous, next, dots, "2 / 4",
+             swipe) and "View photos", which opens the page's photo viewer with that hotel's photos (M0-11
+             revision 2); the same card is used on the destination page. In the app a hotel without photos
+             shows "Photos coming soon"; every sample hotel has photos.
   Notes:     there is no hotel detail page in M1. Every "Get a quote" opens the quick-quote dialog with that hotel
              (owner decision, October 25th, 2026): room type, rooms, check-in and check-out, people, contact details;
              it sends a hotel quote request (request_type = hotel) and the API makes a quick quote. Dates use native
@@ -217,6 +220,17 @@
         <circle cx="12" cy="12" r="10" />
         <path d="m9 12 2 2 4-4" />
       </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6" />
+        <path d="m21 3-7 7" />
+        <path d="m3 21 7-7" />
+        <path d="M9 21H3v-6" />
+      </symbol>
     </defs>
   </svg>
 
@@ -227,7 +241,7 @@
   <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
   <header data-scroll-header data-scrolled="false"
     class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
-    <div class="ui-container flex h-(--header-height) items-center gap-3">
+    <div class="ui-container flex h-header items-center gap-3">
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
@@ -236,14 +250,13 @@
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
           <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
-          <span
-            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+          <span class="mt-1 hidden text-xs font-semibold uppercase tracking-tagline opacity-80 xs:block">Mountains
             are calling you</span>
         </span>
       </a>
 
       <nav aria-label="Main" class="ml-auto hidden lg:block">
-        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+        <ul class="flex items-center gap-1 text-sm font-semibold">
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
               href="m1-02-destinations-list.html">Destinations</a></li>
@@ -424,7 +437,7 @@
     <!-- Option C: underline tabs -->
     <section class="ui-container hidden pt-6 group-data-[state=tabs]/fopt:block" aria-label="Filter hotels">
       <form id="hotel-filter-c" data-filter="#hotel-results" data-active="false" class="border-b">
-        <div role="group" aria-label="Destination" class="-mb-px flex overflow-x-auto [scrollbar-width:none]">
+        <div role="group" aria-label="Destination" class="-mb-px flex overflow-x-auto scrollbar-none">
           <button type="button" data-filter-value="" aria-pressed="true"
             class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">All</button>
           <button type="button" data-filter-value="naran" aria-pressed="false"
@@ -468,14 +481,75 @@
               class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
               <li data-tags="naran" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-timber-snow.jpg"
-                      alt="A timber hotel with green balconies in falling snow"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Riverside Hotel">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-timber-snow.jpg"
+                        alt="A timber hotel with green balconies in falling snow"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-double.jpg"
+                        alt="A double room with a red bedspread and a patterned carpet"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-family.jpg"
+                        alt="A family room with a double bed and a sofa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Naran</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="riverside-hotel"
+                      data-viewer-label="Photos of Riverside Hotel"
+                      aria-label="View all 4 photos of Riverside Hotel"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Riverside Hotel"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Riverside Hotel"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Riverside Hotel</h3>
@@ -498,14 +572,76 @@
               </li>
               <li data-tags="naran" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-wooden-snow.jpg"
-                      alt="A wooden mountain hotel with arched balconies in the snow"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Lake View Lodge">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-wooden-snow.jpg"
+                        alt="A wooden mountain hotel with arched balconies in the snow"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-family.jpg"
+                        alt="A family room with a double bed and a sofa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-lawn.jpg"
+                        alt="Garden tables on the lawn outside a row of hotel rooms"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-naran-jalkhad.jpg"
+                        alt="A jeep on the winding road below a snowy peak at Jalkhad"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Naran</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="lake-view-lodge"
+                      data-viewer-label="Photos of Lake View Lodge"
+                      aria-label="View all 4 photos of Lake View Lodge"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Lake View Lodge"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Lake View Lodge"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Lake View Lodge</h3>
@@ -528,13 +664,64 @@
               </li>
               <li data-tags="naran" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">
-                    <span class="grid justify-items-center gap-2"><svg class="size-12" aria-hidden="true">
-                        <use href="#i-bed" />
-                      </svg><span class="text-sm font-semibold">Photos coming soon</span></span>
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Batakundi Camp Resort">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-cottage.jpg"
+                        alt="A wood and stone cottage with a green roof in an autumn valley"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 3</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 3</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        3</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Naran</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="batakundi-camp-resort"
+                      data-viewer-label="Photos of Batakundi Camp Resort"
+                      aria-label="View all 3 photos of Batakundi Camp Resort"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Batakundi Camp Resort"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Batakundi Camp Resort"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Batakundi Camp Resort</h3>
@@ -557,14 +744,74 @@
               </li>
               <li data-tags="hunza" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-lawn.jpg"
-                      alt="Garden tables on the lawn outside a row of hotel rooms"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Apricot Garden Hotel">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-lawn.jpg"
+                        alt="Garden tables on the lawn outside a row of hotel rooms"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-double.jpg"
+                        alt="A double room with a red bedspread and a patterned carpet"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Hunza</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="apricot-garden-hotel"
+                      data-viewer-label="Photos of Apricot Garden Hotel"
+                      aria-label="View all 4 photos of Apricot Garden Hotel"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Apricot Garden Hotel"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Apricot Garden Hotel"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Apricot Garden Hotel</h3>
@@ -587,13 +834,64 @@
               </li>
               <li data-tags="hunza" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Attabad Lakeside Huts">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-cottage.jpg"
+                        alt="A wood and stone cottage with a green roof in an autumn valley"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 3</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 3</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        3</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Hunza</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="attabad-lakeside-huts"
+                      data-viewer-label="Photos of Attabad Lakeside Huts"
+                      aria-label="View all 3 photos of Attabad Lakeside Huts"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Attabad Lakeside Huts"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Attabad Lakeside Huts"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Attabad Lakeside Huts</h3>
@@ -616,14 +914,75 @@
               </li>
               <li data-tags="swat" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-cottage.jpg"
-                      alt="A wood and stone cottage with a green roof in an autumn valley"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Kalam Valley Cottages">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-cottage.jpg"
+                        alt="A wood and stone cottage with a green roof in an autumn valley"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-family.jpg"
+                        alt="A family room with a double bed and a sofa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-lawn.jpg"
+                        alt="Garden tables on the lawn outside a row of hotel rooms"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Swat</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="kalam-valley-cottages"
+                      data-viewer-label="Photos of Kalam Valley Cottages"
+                      aria-label="View all 4 photos of Kalam Valley Cottages"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Kalam Valley Cottages"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Kalam Valley Cottages"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Kalam Valley Cottages</h3>
@@ -646,14 +1005,75 @@
               </li>
               <li data-tags="skardu" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-room-double.jpg"
-                      alt="A double room with a red bedspread and a patterned carpet"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Indus River Hotel">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-double.jpg"
+                        alt="A double room with a red bedspread and a patterned carpet"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-family.jpg"
+                        alt="A family room with a double bed and a sofa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-skardu.jpg"
+                        alt="Skardu town lights under snowy mountains at dusk"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Skardu</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0" data-viewer-group="indus-river-hotel"
+                      data-viewer-label="Photos of Indus River Hotel"
+                      aria-label="View all 4 photos of Indus River Hotel"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Indus River Hotel"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Indus River Hotel"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Indus River Hotel</h3>
@@ -676,13 +1096,77 @@
               </li>
               <li data-tags="neelum" class="data-[match=false]:hidden">
                 <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
-                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy" />
+                  <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                  <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                    data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                    aria-label="Photos of Keran Riverside Guest House">
+                    <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                      aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-family.jpg"
+                        alt="A family room with a double bed and a sofa"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-room-double.jpg"
+                        alt="A double room with a red bedspread and a patterned carpet"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/hotel-lawn.jpg"
+                        alt="Garden tables on the lawn outside a row of hotel rooms"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                      aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                      <img src="assets/images/web/dest-neelum.jpg"
+                        alt="Saral Lake surrounded by green slopes in Neelum Valley"
+                        class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        loading="lazy" />
+                    </div>
+                    <span
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                    <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                      aria-hidden="true"><span data-carousel-dot data-active="true"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                        data-carousel-dot data-active="false"
+                        class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                    <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                      aria-live="polite"><span data-carousel-count data-active="true"
+                        class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count
+                        data-active="false" class="hidden data-[active=true]:inline">2 / 4</span><span
+                        data-carousel-count data-active="false" class="hidden data-[active=true]:inline">3 /
+                        4</span><span data-carousel-count data-active="false" class="hidden data-[active=true]:inline">4
+                        / 4</span></span>
                     <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
                         <use href="#i-map-pin" />
                       </svg>Neelum</span>
+                    <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse"
+                      data-size="icon" data-carousel-open data-viewer-open="0"
+                      data-viewer-group="keran-riverside-guest-house"
+                      data-viewer-label="Photos of Keran Riverside Guest House"
+                      aria-label="View all 4 photos of Keran Riverside Guest House"><svg aria-hidden="true">
+                        <use href="#i-expand" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                      aria-label="Previous photo of Keran Riverside Guest House"><svg aria-hidden="true">
+                        <use href="#i-chevron-left" />
+                      </svg></button>
+                    <button type="button"
+                      class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                      data-variant="inverse" data-size="icon" data-carousel-step="1"
+                      aria-label="Next photo of Keran Riverside Guest House"><svg aria-hidden="true">
+                        <use href="#i-chevron-right" />
+                      </svg></button>
                   </div>
                   <div class="flex flex-1 flex-col p-5">
                     <h3 class="text-h3">Keran Riverside Guest House</h3>
@@ -723,7 +1207,7 @@
             aria-busy="true">
             <span class="sr-only" role="status">Loading hotels</span>
             <div class="ui-card overflow-hidden">
-              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-6 w-3/5"></div>
                 <div class="ui-skeleton h-4 w-4/5"></div>
@@ -731,7 +1215,7 @@
               </div>
             </div>
             <div class="ui-card hidden sm:block overflow-hidden">
-              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-6 w-3/5"></div>
                 <div class="ui-skeleton h-4 w-4/5"></div>
@@ -739,7 +1223,7 @@
               </div>
             </div>
             <div class="ui-card hidden lg:block overflow-hidden">
-              <div class="ui-skeleton aspect-[4/3] rounded-none"></div>
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-6 w-3/5"></div>
                 <div class="ui-skeleton h-4 w-4/5"></div>
@@ -806,8 +1290,7 @@
   <!-- Footer -->
   <footer class="bg-inverse pb-24 text-inverse-foreground">
     <div class="ui-container">
-      <div
-        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-footer">
         <div class="col-span-2 lg:col-span-1">
           <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
             class="h-24 w-auto" />
@@ -815,7 +1298,7 @@
             custom trips, hotels and transport.</p>
         </div>
         <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Explore</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline"
@@ -827,7 +1310,7 @@
           </ul>
         </nav>
         <nav aria-labelledby="footer-company">
-          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Company</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
@@ -837,7 +1320,7 @@
           </ul>
         </nav>
         <div class="col-span-2 sm:col-span-1">
-          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
                 href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
@@ -882,7 +1365,7 @@
     aria-modal="true" aria-labelledby="quote-dialog-title"
     class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6">
     <div
-      class="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl"
+      class="flex max-h-viewport-xl w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-viewport-lg sm:max-w-2xl sm:rounded-2xl"
       data-state-group="#qq-states">
       <div class="border-b p-4 sm:p-5">
         <div class="flex items-start justify-between gap-3">
@@ -916,10 +1399,8 @@
             </div>
           </div>
           <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
-            <span class="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg
-                class="size-7" aria-hidden="true">
-                <use href="#i-bed" />
-              </svg></span>
+            <img src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Batakundi Camp Resort</p>
               <p class="truncate text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
@@ -1010,7 +1491,7 @@
               <use href="#i-alert" />
             </svg>Please check the marked fields.</p>
           <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
-            <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your hotel
+            <legend class="mb-3 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Your hotel
               booking</legend>
             <div class="col-span-2 sm:col-span-1">
               <label for="qq-room" class="ui-label">Room type</label>
@@ -1059,7 +1540,7 @@
           </fieldset>
           <div class="mt-6 border-t pt-6">
             <fieldset class="grid gap-5 sm:grid-cols-2">
-              <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your details
+              <legend class="mb-3 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Your details
               </legend>
               <div>
                 <label for="qq-name" class="ui-label">Your name</label>
@@ -1105,13 +1586,13 @@
                 <legend class="ui-label">How should we contact you?</legend>
                 <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
                   <label
-                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-checked:border-foreground has-checked:bg-accent"><input
                       type="radio" name="qq-contact" value="whatsapp" checked class="size-4 accent-primary" /><svg
                       class="size-4 text-whatsapp" aria-hidden="true">
                       <use href="#i-whatsapp" />
                     </svg>WhatsApp</label>
                   <label
-                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-checked:border-foreground has-checked:bg-accent"><input
                       type="radio" name="qq-contact" value="call" class="size-4 accent-primary" /><svg class="size-4"
                       aria-hidden="true">
                       <use href="#i-phone" />
@@ -1196,6 +1677,392 @@
             data-variant="outline" data-size="lg" data-viewer-close>Close</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Photo viewer for hotel and vehicle cards: the same slides viewer as the detail pages (shadcn Dialog +
+       Carousel in the app). A card's "View photos" button (or a click on its photo) opens it with that item's
+       photos only, on the photo the card shows. -->
+  <div id="photo-viewer" data-viewer data-state="closed" data-index="0" data-group="" role="dialog" aria-modal="true"
+    aria-label="Photos"
+    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex">
+    <div class="ui-container flex h-16 shrink-0 items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p data-group="riverside-hotel" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Riverside Hotel</p>
+        <p data-group="lake-view-lodge" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Lake View Lodge</p>
+        <p data-group="batakundi-camp-resort" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Batakundi Camp Resort</p>
+        <p data-group="apricot-garden-hotel" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Apricot Garden Hotel</p>
+        <p data-group="attabad-lakeside-huts" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Attabad Lakeside Huts</p>
+        <p data-group="kalam-valley-cottages" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Kalam Valley Cottages</p>
+        <p data-group="indus-river-hotel" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Indus River Hotel</p>
+        <p data-group="keran-riverside-guest-house" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Keran Riverside Guest House</p>
+      </div>
+      <button type="button" class="ui-button" data-variant="outline-inverse" data-size="icon" data-viewer-close
+        aria-label="Close photos"><svg aria-hidden="true">
+          <use href="#i-x" />
+        </svg></button>
+    </div>
+    <div data-viewer-backdrop class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20">
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-timber-snow.jpg" alt="A timber hotel with green balconies in falling snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Outside in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-double.jpg"
+          alt="A double room with a red bedspread and a patterned carpet"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Double room</figcaption>
+      </figure>
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Lawn with a view</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-wooden-snow.jpg"
+          alt="A wooden mountain hotel with arched balconies in the snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Outside in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-lawn.jpg" alt="Garden tables on the lawn outside a row of hotel rooms"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Garden</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran-jalkhad.jpg"
+          alt="A jeep on the winding road below a snowy peak at Jalkhad"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · On the way</figcaption>
+      </figure>
+      <figure data-slide data-group="batakundi-camp-resort" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 3</span> · Huts in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="batakundi-camp-resort" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-cottage.jpg"
+          alt="A wood and stone cottage with a green roof in an autumn valley"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 3</span> · Cottage</figcaption>
+      </figure>
+      <figure data-slide data-group="batakundi-camp-resort" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 3</span> · Lawn with a view</figcaption>
+      </figure>
+      <figure data-slide data-group="apricot-garden-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-lawn.jpg" alt="Garden tables on the lawn outside a row of hotel rooms"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Garden</figcaption>
+      </figure>
+      <figure data-slide data-group="apricot-garden-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-double.jpg"
+          alt="A double room with a red bedspread and a patterned carpet"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Double room</figcaption>
+      </figure>
+      <figure data-slide data-group="apricot-garden-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Lawn with a view</figcaption>
+      </figure>
+      <figure data-slide data-group="apricot-garden-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Hunza valley</figcaption>
+      </figure>
+      <figure data-slide data-group="attabad-lakeside-huts" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 3</span> · Huts in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="attabad-lakeside-huts" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-cottage.jpg"
+          alt="A wood and stone cottage with a green roof in an autumn valley"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 3</span> · Cottage</figcaption>
+      </figure>
+      <figure data-slide data-group="attabad-lakeside-huts" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 3</span> · Lawn with a view</figcaption>
+      </figure>
+      <figure data-slide data-group="kalam-valley-cottages" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-cottage.jpg"
+          alt="A wood and stone cottage with a green roof in an autumn valley"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Cottage</figcaption>
+      </figure>
+      <figure data-slide data-group="kalam-valley-cottages" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="kalam-valley-cottages" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-lawn.jpg" alt="Garden tables on the lawn outside a row of hotel rooms"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Garden</figcaption>
+      </figure>
+      <figure data-slide data-group="kalam-valley-cottages" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Nearby bazaar</figcaption>
+      </figure>
+      <figure data-slide data-group="indus-river-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-double.jpg"
+          alt="A double room with a red bedspread and a patterned carpet"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Double room</figcaption>
+      </figure>
+      <figure data-slide data-group="indus-river-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="indus-river-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Lawn with a view</figcaption>
+      </figure>
+      <figure data-slide data-group="indus-river-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-skardu.jpg" alt="Skardu town lights under snowy mountains at dusk"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Skardu at dusk</figcaption>
+      </figure>
+      <figure data-slide data-group="keran-riverside-guest-house" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="keran-riverside-guest-house" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-double.jpg"
+          alt="A double room with a red bedspread and a patterned carpet"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Double room</figcaption>
+      </figure>
+      <figure data-slide data-group="keran-riverside-guest-house" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-lawn.jpg" alt="Garden tables on the lawn outside a row of hotel rooms"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Garden</figcaption>
+      </figure>
+      <figure data-slide data-group="keran-riverside-guest-house" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-neelum.jpg" alt="Saral Lake surrounded by green slopes in Neelum Valley"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Neelum Valley</figcaption>
+      </figure>
+      <button type="button" class="ui-button absolute left-2 top-1/2 -translate-y-1/2 sm:left-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="-1" aria-label="Previous photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-left" />
+        </svg></button>
+      <button type="button" class="ui-button absolute right-2 top-1/2 -translate-y-1/2 sm:right-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="1" aria-label="Next photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-right" />
+        </svg></button>
+    </div>
+    <div class="ui-container flex shrink-0 justify-start gap-2 overflow-x-auto py-4 sm:justify-center">
+      <button type="button" data-viewer-go="0" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Outside in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-timber-snow.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: Double room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-double.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Outside in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-wooden-snow.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Garden"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-lawn.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: On the way"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="batakundi-camp-resort" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Huts in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="batakundi-camp-resort" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Cottage"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-cottage.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="batakundi-camp-resort" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="apricot-garden-hotel" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Garden"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-lawn.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="apricot-garden-hotel" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Double room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-double.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="apricot-garden-hotel" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="apricot-garden-hotel" data-in-group="false"
+        aria-current="false" aria-label="Photo 4: Hunza valley"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-hunza.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="attabad-lakeside-huts" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Huts in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="attabad-lakeside-huts" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Cottage"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-cottage.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="attabad-lakeside-huts" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="kalam-valley-cottages" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Cottage"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-cottage.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="kalam-valley-cottages" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="kalam-valley-cottages" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Garden"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-lawn.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="kalam-valley-cottages" data-in-group="false"
+        aria-current="false" aria-label="Photo 4: Nearby bazaar"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-swat.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="indus-river-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Double room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-double.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="indus-river-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="indus-river-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="indus-river-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: Skardu at dusk"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-skardu.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="keran-riverside-guest-house" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="keran-riverside-guest-house" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Double room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-double.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="keran-riverside-guest-house" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Garden"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-lawn.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="keran-riverside-guest-house" data-in-group="false"
+        aria-current="false" aria-label="Photo 4: Neelum Valley"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-neelum.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
     </div>
   </div>
 

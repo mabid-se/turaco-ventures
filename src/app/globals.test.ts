@@ -322,3 +322,158 @@ describe('design tokens', () => {
     expect(reducedMotion?.important.has('transition-duration')).toBe(true)
   })
 })
+
+// Spec M0-13: tokens and named utilities that replace arbitrary values, mirrored in the mockup bridge.
+const MOCKUP_JS = readFileSync(path.join(process.cwd(), 'docs/design/mockups/mockup.js'), 'utf8')
+
+const LAYOUT_TOKENS: Record<string, string> = {
+  '--tracking-eyebrow': '0.14em',
+  '--tracking-tagline': '0.16em',
+  '--spacing-header': 'var(--header-height)',
+  '--spacing-header-offset': 'calc(var(--header-height) + 1.5rem)',
+  '--spacing-viewport-sm': '62dvh',
+  '--spacing-viewport-md': '68dvh',
+  '--spacing-viewport-lg': '90dvh',
+  '--spacing-viewport-xl': '92dvh',
+  '--breakpoint-xs': '23.75rem',
+}
+
+const LAYOUT_UTILITIES: Record<string, [string, string]> = {
+  'grid-cols-footer': ['grid-template-columns', '1.4fr 1fr 1fr 1.2fr'],
+  'grid-cols-feature': ['grid-template-columns', 'minmax(0, 1.1fr) minmax(0, 1fr)'],
+  'scrollbar-none': ['scrollbar-width', 'none'],
+}
+
+// Revision 2: functional utilities that take a number on the spacing scale (grid-cols-start-18, auto-rows-44).
+const FUNCTIONAL_UTILITIES: Record<string, [string, string]> = {
+  'grid-cols-start-*': ['grid-template-columns', '--spacing(--value(integer)) minmax(0, 1fr)'],
+  'grid-cols-end-*': ['grid-template-columns', 'minmax(0, 1fr) --spacing(--value(integer))'],
+  'auto-rows-*': ['grid-auto-rows', '--spacing(--value(integer))'],
+}
+
+// Revision 2: names tied to one component, replaced by the neutral names above.
+const RENAMED = [
+  '--spacing-photo',
+  '--spacing-photo-lg',
+  '--spacing-sheet',
+  '--spacing-dialog',
+  'auto-rows-tile',
+  'grid-cols-main-aside',
+  'grid-cols-filter-bar',
+  'grid-cols-time-row',
+  'grid-cols-marker-row',
+  'grid-cols-tabs-panel',
+]
+
+const DETAILS_MARKER_VARIANT = 'details-marker (&::-webkit-details-marker)'
+
+function utilities(css: string): Map<string, Map<string, string>> {
+  const result = new Map<string, Map<string, string>>()
+  postcss.parse(css).walkAtRules('utility', (atRule) => {
+    const declarations = new Map<string, string>()
+    atRule.walkDecls((decl) => {
+      declarations.set(decl.prop, normalize(decl.value))
+    })
+    result.set(normalize(atRule.params), declarations)
+  })
+  return result
+}
+
+describe('layout tokens and utilities (spec M0-13)', () => {
+  it('@theme inline defines the spacing, text, tracking and breakpoint tokens', () => {
+    const theme = themeDeclarations(APP_CSS)
+    for (const [property, value] of Object.entries(LAYOUT_TOKENS)) {
+      expect(theme.get(property), property).toBe(value)
+    }
+  })
+
+  it('globals.css defines the layout utilities and the details-marker variant', () => {
+    const defined = utilities(APP_CSS)
+    for (const [name, [property, value]] of Object.entries(LAYOUT_UTILITIES)) {
+      expect(defined.get(name)?.get(property), `@utility ${name}`).toBe(value)
+    }
+    const variants: string[] = []
+    postcss.parse(APP_CSS).walkAtRules('custom-variant', (atRule) => {
+      variants.push(normalize(atRule.params))
+    })
+    expect(variants).toContain(DETAILS_MARKER_VARIANT)
+  })
+
+  it('mockup.js bridges the same tokens, utilities and variants', () => {
+    const bridge = normalize(MOCKUP_JS)
+    for (const [property, value] of Object.entries(LAYOUT_TOKENS)) {
+      expect(bridge, property).toContain(`${property}: ${value};`)
+    }
+    for (const [name, [property, value]] of Object.entries(LAYOUT_UTILITIES)) {
+      expect(bridge, `@utility ${name}`).toContain(`@utility ${name} { ${property}: ${value}; }`)
+    }
+    expect(bridge).toContain(`@custom-variant ${DETAILS_MARKER_VARIANT};`)
+  })
+})
+
+// Revision 1 of spec M0-13: the app never uses 11, 13, 15, 17 or 19 px (at the 16 px base).
+const OFF_SCALE_PX = [11, 13, 15, 17, 19]
+
+function fixedSizesPx(value: string): number[] {
+  const clamp = /^clamp\(([^,]+),[^,]+,([^)]+)\)$/.exec(value)
+  const ends = clamp ? [clamp[1] ?? '', clamp[2] ?? ''] : [value]
+  return ends.flatMap((part) => {
+    const size = /^\s*([\d.]+)(rem|px)\s*$/.exec(part)
+    if (!size) return []
+    return [Number(size[1]) * (size[2] === 'rem' ? 16 : 1)]
+  })
+}
+
+describe('font sizes on the even scale (spec M0-13, revision 1)', () => {
+  it('no font size or text token in globals.css or mockup.css is 11, 13, 15, 17 or 19 px', () => {
+    const offScale: string[] = []
+    for (const [name, css] of [
+      ['globals.css', APP_CSS],
+      ['mockup.css', MOCKUP_CSS],
+    ] as const) {
+      postcss.parse(css).walkDecls((decl) => {
+        const isSize =
+          decl.prop === 'font-size' ||
+          decl.prop.startsWith('--font-size-') ||
+          (/^--text-[\w-]+$/.test(decl.prop) && !decl.prop.endsWith('--line-height'))
+        if (!isSize) return
+        for (const px of fixedSizesPx(normalize(decl.value))) {
+          if (OFF_SCALE_PX.includes(px))
+            offScale.push(`${name}: ${decl.prop}: ${decl.value} (${px} px)`)
+        }
+      })
+    }
+    expect(offScale).toEqual([])
+  })
+
+  it('the removed text-ui and text-2xs tokens are defined nowhere', () => {
+    const theme = themeDeclarations(APP_CSS)
+    expect(theme.has('--text-ui')).toBe(false)
+    expect(theme.has('--text-2xs')).toBe(false)
+    expect(MOCKUP_JS).not.toContain('--text-ui')
+    expect(MOCKUP_JS).not.toContain('--text-2xs')
+  })
+})
+
+describe('neutral layout names (spec M0-13, revision 2)', () => {
+  it('globals.css defines the functional layout utilities', () => {
+    const defined = utilities(APP_CSS)
+    for (const [name, [property, value]] of Object.entries(FUNCTIONAL_UTILITIES)) {
+      expect(defined.get(name)?.get(property), `@utility ${name}`).toBe(value)
+    }
+  })
+
+  it('mockup.js bridges the same functional utilities', () => {
+    const bridge = normalize(MOCKUP_JS)
+    for (const [name, [property, value]] of Object.entries(FUNCTIONAL_UTILITIES)) {
+      expect(bridge, `@utility ${name}`).toContain(`@utility ${name} { ${property}: ${value}; }`)
+    }
+  })
+
+  it('the component-specific names are gone from globals.css and mockup.js', () => {
+    for (const name of RENAMED) {
+      expect(APP_CSS, name).not.toMatch(new RegExp(`${name}(?![\\w-])`))
+      expect(MOCKUP_JS, name).not.toMatch(new RegExp(`${name}(?![\\w-])`))
+    }
+  })
+})

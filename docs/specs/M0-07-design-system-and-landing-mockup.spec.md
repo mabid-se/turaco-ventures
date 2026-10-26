@@ -165,3 +165,5 @@ The Playwright MCP was not approved for this project during the session, so chec
 Console: no errors (apart from Edge's tracking-prevention notice for the Tailwind CDN, which is browser-specific). Repo checks: `npm run lint` pass, `npm run typecheck` pass, `npm test` 26 of 26 pass, `npm run format:check` pass.
 
 The owner approved the design system and the landing mockup on October 24th, 2026, so the status is `implemented` and `index.html`, `README.md` and `DESIGN.md` show "approved". AC-10 checked "needs review" before sign-off.
+
+Regression found October 25th, 2026 (owner testing): the featured destinations tiles lost their styling and their photos covered the hero, because a round 1 link update for spec M0-11 wrote a control character into the five tile links. The approved design does not change; the fix and its checks are task T1 in `docs/specs/M0-11-m1-mockups.spec.md` (revision 2).

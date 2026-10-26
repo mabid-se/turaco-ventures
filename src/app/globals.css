@@ -77,6 +77,45 @@
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
+
+  /* Layout tokens (spec M0-13): use these instead of arbitrary values such as tracking-[0.14em]. */
+  --tracking-eyebrow: 0.14em;
+  --tracking-tagline: 0.16em;
+  --spacing-header: var(--header-height);
+  --spacing-header-offset: calc(var(--header-height) + 1.5rem);
+  /* Viewport heights as a small scale (max-h-viewport-sm ... -xl), named by size, not by component. */
+  --spacing-viewport-sm: 62dvh;
+  --spacing-viewport-md: 68dvh;
+  --spacing-viewport-lg: 90dvh;
+  --spacing-viewport-xl: 92dvh;
+  --breakpoint-xs: 23.75rem;
+}
+
+/*
+  Named utilities for multi-value layouts that have no Tailwind theme namespace (spec M0-13).
+  Mirrored in docs/design/mockups/mockup.js; add new ones in both places.
+*/
+@custom-variant details-marker (&::-webkit-details-marker);
+
+/* Functional: a number on the spacing scale, like w-18 (spec M0-13 revision 2). */
+@utility grid-cols-start-* {
+  grid-template-columns: --spacing(--value(integer)) minmax(0, 1fr);
+}
+@utility grid-cols-end-* {
+  grid-template-columns: minmax(0, 1fr) --spacing(--value(integer));
+}
+@utility auto-rows-* {
+  grid-auto-rows: --spacing(--value(integer));
+}
+/* Column ratios that have no neutral name. */
+@utility grid-cols-footer {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+}
+@utility grid-cols-feature {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
 }
 
 /* ---------- Tokens: light ("sand paper"), mirrored from docs/design/mockups/mockup.css ---------- */

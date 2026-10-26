@@ -106,7 +106,9 @@ Fonts are self-hosted `.woff2` (SIL Open Font Licence, licence files in `assets/
 | Body | `text-base` | 16 px | Barlow 400 | 1.6 |
 | Lead | `text-lg` | 18 px | Barlow 400 | 1.6 |
 | Small / meta | `text-sm` | 14 px | Barlow 400–600 | 1.5 |
-| Eyebrow | `text-xs font-semibold uppercase tracking-[0.14em]` | 12 px | Barlow 600 | 1.2 |
+| Eyebrow | `text-xs font-semibold uppercase tracking-eyebrow` | 12 px | Barlow 600 | 1.2 |
+| Navigation | `text-sm font-semibold` | 14 px (the button text size) | Barlow 600 | inherited |
+| Logo tagline | `text-xs font-semibold uppercase tracking-tagline` | 12 px, from 380 px wide (`xs:`) | Barlow 600 | inherited |
 
 ## Spacing and layout
 
@@ -119,6 +121,28 @@ Fonts are self-hosted `.woff2` (SIL Open Font Licence, licence files in `assets/
 - **Large displays scale up, they do not stretch.** `--root-size` raises the root font size: 100% up to 2199 px (FHD unchanged), 125% from 2200 px (2K, content about 1440 px), 137.5% plus an 80rem container from 3000 px (ultrawide QHD, content about 1760 px). The layout is rem based, so type, spacing and cards grow together while line length stays readable; colour bands and photos stay full bleed. Media queries use the browser default size, so breakpoints do not move. Big photos need a large source through `srcset` (hero: 1920 and 2830 px). App: the same `html { font-size: var(--root-size) }` rule in `globals.css`, and `sizes`/`next/image` for photos.
 - Never use `px` for layout sizes in screens (borders and hairlines excepted), or they will not scale.
 - Grids: categories 2 columns on phones, 3 on desktop; trips 1 / 2 / 4; destinations a bento with one large tile.
+
+### Layout tokens and named utilities (spec M0-13)
+
+Font sizes stay on the even scale (12, 14, 16, 18, 20 px and up at the 16 px base); 11, 13, 15, 17 and 19 px are not used. Buttons, tables and navigation use 14 px (`text-sm`), large buttons 16 px.
+
+Use default Tailwind utilities first (`aspect-4/3`, `aspect-video`, `min-h-152`, `grid-cols-2`). Where no default fits, these
+come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbitrary values are not used. Names describe a size or a layout pattern, not the component that first used them; classes are written in Tailwind's canonical form (`aria-current:`, `has-checked:`).
+
+| Class | Value | Used for |
+| --- | --- | --- |
+| `tracking-eyebrow` | 0.14em | Section eyebrows, footer headings |
+| `tracking-tagline` | 0.16em | Logo tagline |
+| `h-header`, `top-header-offset` | `--header-height`, plus 1.5rem | Header height; sticky side columns below the header |
+| `max-h-viewport-sm`, `-md`, `-lg`, `-xl` | 62dvh, 68dvh, 90dvh, 92dvh | A viewport-height scale; today: photo viewer image (`sm`, `md` from 640 px), dialogs (`lg`) and bottom sheets on phones (`xl`) |
+| `xs:` | 23.75rem (380 px) | Small-phone breakpoint (logo tagline) |
+| `auto-rows-{n}` | grid rows of n on the spacing scale (`auto-rows-34` is 8.5rem, `-44` is 11rem, `-56` is 14rem) | Photo tile grids |
+| `grid-cols-start-{n}` | a first column of n on the spacing scale, then the rest (`-11` is 2.75rem, `-18` is 4.5rem, `-60` is 15rem, `-80` is 20rem) | Itinerary layouts, filter bar |
+| `grid-cols-end-{n}` | the rest, then a last column of n (`-80` is 20rem, `-88` is 22rem, `-96` is 24rem) | Detail pages, forms with a help column, hero with a card |
+| `grid-cols-footer` | 1.4fr 1fr 1fr 1.2fr | Footer columns |
+| `grid-cols-feature` | 1.1fr and 1fr | Photo and text side by side |
+| `scrollbar-none` | `scrollbar-width: none` | Scrolling tab rows |
+| `details-marker:` | `::-webkit-details-marker` | Hide the native disclosure marker |
 
 ## Radius
 

@@ -27,6 +27,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M0-08-ci-and-deploy`: CI checks and automatic deploy of main
 - `M0-11-m1-mockups`: the remaining batch 1 HTML mockups (trips, destinations, hotels and transport, request quote and thank you, contact and about), two or three per round (Tests: n/a, mockup). Done, approved by the owner on October 25th, 2026 (the quote thank-you message shows on the request-quote page; filter design and itinerary layout deferred)
 - `M0-12-app-design-tokens`: mirror the approved M0-07 tokens and dark theme into `src/app/globals.css`, expose them to Tailwind through `@theme inline`, load Barlow and Fraunces with `next/font`, and keep a parity test against `mockup.css`
+- `M0-13-tailwind-default-utilities`: prefer default Tailwind utilities; tokens and named utilities in `globals.css` (mirrored in `mockup.js`) replace arbitrary values; a guard test enforces it; rule in `AGENTS.md`
 
 ---
 

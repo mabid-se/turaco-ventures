@@ -304,7 +304,7 @@
   <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
   <header data-scroll-header data-scrolled="false"
     class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
-    <div class="ui-container flex h-(--header-height) items-center gap-3">
+    <div class="ui-container flex h-header items-center gap-3">
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
@@ -313,14 +313,13 @@
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
           <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
-          <span
-            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+          <span class="mt-1 hidden text-xs font-semibold uppercase tracking-tagline opacity-80 xs:block">Mountains
             are calling you</span>
         </span>
       </a>
 
       <nav aria-label="Main" class="ml-auto hidden lg:block">
-        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+        <ul class="flex items-center gap-1 text-sm font-semibold">
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
               href="m1-02-destinations-list.html">Destinations</a></li>
@@ -417,7 +416,7 @@
       </div>
     </section>
 
-    <div class="ui-container ui-section grid gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
+    <div class="ui-container ui-section grid gap-10 pt-10 lg:grid-cols-end-96 lg:gap-14">
       <!-- Contact form (react-hook-form + zod in the app); mockup-only switch previews every state -->
       <section class="ui-card overflow-hidden lg:self-start" aria-labelledby="form-title"
         data-state-group="#contact-states">
@@ -455,7 +454,8 @@
                 <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
-                  </svg>Enter your name</p>
+                  </svg>Enter your name
+                </p>
               </div>
               <div class="col-span-2 sm:col-span-1">
                 <label for="ct-phone" class="ui-label">Phone <span class="text-destructive"
@@ -487,19 +487,20 @@
                 <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
-                  </svg>Enter a phone number, for example 300 1234567</p>
+                  </svg>Enter a phone number, for example 300 1234567
+                </p>
               </div>
               <fieldset class="col-span-2">
                 <legend class="ui-label">How should we contact you?</legend>
                 <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
                   <label
-                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-checked:border-foreground has-checked:bg-accent"><input
                       type="radio" name="contact" value="whatsapp" checked class="size-4 accent-primary" /><svg
                       class="size-4 text-whatsapp" aria-hidden="true">
                       <use href="#i-whatsapp" />
                     </svg>WhatsApp</label>
                   <label
-                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-[:checked]:border-foreground has-[:checked]:bg-accent"><input
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-checked:border-foreground has-checked:bg-accent"><input
                       type="radio" name="contact" value="call" class="size-4 accent-primary" /><svg class="size-4"
                       aria-hidden="true">
                       <use href="#i-phone" />
@@ -514,7 +515,8 @@
                 <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
-                  </svg>Enter a valid email, for example name@example.com</p>
+                  </svg>Enter a valid email, for example name@example.com
+                </p>
               </div>
               <div class="col-span-2 sm:col-span-1">
                 <label for="ct-city" class="ui-label">Your city <span
@@ -598,8 +600,7 @@
       </section>
 
       <!-- Contact details -->
-      <aside class="grid content-start gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start"
-        aria-label="Contact details">
+      <aside class="grid content-start gap-5 lg:sticky lg:top-header-offset lg:self-start" aria-label="Contact details">
         <div class="ui-card p-5">
           <h2 class="text-h3">Talk to us</h2>
           <ul class="mt-4 grid gap-3">
@@ -674,8 +675,7 @@
   <!-- Footer -->
   <footer class="bg-inverse pb-24 text-inverse-foreground">
     <div class="ui-container">
-      <div
-        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-footer">
         <div class="col-span-2 lg:col-span-1">
           <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
             class="h-24 w-auto" />
@@ -683,7 +683,7 @@
             custom trips, hotels and transport.</p>
         </div>
         <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Explore</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline"
@@ -695,7 +695,7 @@
           </ul>
         </nav>
         <nav aria-labelledby="footer-company">
-          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Company</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
@@ -705,7 +705,7 @@
           </ul>
         </nav>
         <div class="col-span-2 sm:col-span-1">
-          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
                 href="tel:+923053554532"><svg class="size-4" aria-hidden="true">

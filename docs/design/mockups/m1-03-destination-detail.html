@@ -9,6 +9,8 @@
              choice for both detail pages, October 25th, 2026).
              The map is a placeholder panel with an "Open in Google Maps" link (no tiles or embeds in M1).
              "Request a quote" will link to m1-08-request-quote.html?destination=naran-kaghan once round 4 exists.
+             "Hotels in Naran" uses the same hotel card as the hotels page (M0-11 revision 2): a photo carousel,
+             "View photos" (the slides viewer with that hotel's photos) and "Get a quote" (the quick-quote dialog).
              Hotel names, rates and tips are sample data. Photos are placeholders (assets/images/web/CREDITS.md).
              Links to screens that are not mocked up yet go to index.html#planned.
 -->
@@ -145,6 +147,37 @@
         stroke-linecap="round" stroke-linejoin="round">
         <path d="m15 18-6-6 6-6" />
       </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6" />
+        <path d="m21 3-7 7" />
+        <path d="m3 21 7-7" />
+        <path d="M9 21H3v-6" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
     </defs>
   </svg>
 
@@ -155,7 +188,7 @@
   <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
   <header data-scroll-header data-scrolled="false"
     class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
-    <div class="ui-container flex h-(--header-height) items-center gap-3">
+    <div class="ui-container flex h-header items-center gap-3">
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
@@ -164,16 +197,15 @@
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
           <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
-          <span
-            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+          <span class="mt-1 hidden text-xs font-semibold uppercase tracking-tagline opacity-80 xs:block">Mountains
             are calling you</span>
         </span>
       </a>
 
       <nav aria-label="Main" class="ml-auto hidden lg:block">
-        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+        <ul class="flex items-center gap-1 text-sm font-semibold">
           <li><a
-              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-[current=true]:underline"
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-current:underline"
               href="m1-02-destinations-list.html" aria-current="true">Destinations</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
@@ -221,7 +253,7 @@
       class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=true]:bg-accent"
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-current:bg-accent"
               href="m1-02-destinations-list.html" aria-current="true">Destinations</a></li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
               href="m1-04-trips-list.html">Trips</a>
@@ -255,7 +287,7 @@
       <div
         class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/60 to-inverse/35 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/55 lg:to-inverse/10">
       </div>
-      <div class="ui-container flex min-h-[34rem] flex-col justify-end pb-12 pt-32 lg:min-h-[40rem] lg:pb-16">
+      <div class="ui-container flex min-h-136 flex-col justify-end pb-12 pt-32 lg:min-h-160 lg:pb-16">
         <nav aria-label="Breadcrumb">
           <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
@@ -306,7 +338,7 @@
     <section class="ui-container pt-10 sm:pt-12" aria-labelledby="photos-title">
       <h2 id="photos-title" class="sr-only">Photos</h2>
       <ul id="destination-gallery" data-viewer-gallery="#viewer-slides"
-        class="grid auto-rows-[8.5rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] sm:grid-cols-4 sm:gap-4">
+        class="grid auto-rows-34 grid-cols-2 gap-3 sm:auto-rows-44 sm:grid-cols-4 sm:gap-4">
         <li class="col-span-2 row-span-2">
           <button type="button" data-viewer-open="0"
             aria-label="Open photo 1 of 7: The road through upper Kaghan Valley below green peaks"
@@ -355,10 +387,10 @@
     </section>
 
     <!-- About, attractions and tips, with the planning card beside them -->
-    <div class="ui-container ui-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+    <div class="ui-container ui-section grid gap-12 lg:grid-cols-end-88 lg:gap-14">
       <div class="grid gap-14">
         <section aria-labelledby="about-title">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">About</p>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">About</p>
           <h2 id="about-title" class="mt-2 text-h2">Lakes, meadows and the Babusar road</h2>
           <div class="mt-5 grid max-w-2xl gap-4 text-lg">
             <p>Kaghan Valley follows the Kunhar River for about 160 km, from Balakot up to Babusar Top. Naran town sits
@@ -369,7 +401,7 @@
         </section>
 
         <section aria-labelledby="attractions-title">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">What to see</p>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">What to see</p>
           <h2 id="attractions-title" class="mt-2 text-h2">Attractions</h2>
           <ul class="mt-6 grid gap-4 sm:grid-cols-2">
             <li class="ui-card flex gap-4 p-5">
@@ -436,7 +468,7 @@
         </section>
 
         <section aria-labelledby="tips-title">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Good to know</p>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Good to know</p>
           <h2 id="tips-title" class="mt-2 text-h2">Travel tips</h2>
           <ul class="mt-6 grid gap-3">
             <li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-info" aria-hidden="true">
@@ -461,8 +493,7 @@
       </div>
 
       <!-- Planning card and map (sticky beside the content on desktop) -->
-      <aside class="grid content-start gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start"
-        aria-label="Plan your trip">
+      <aside class="grid content-start gap-5 lg:sticky lg:top-header-offset lg:self-start" aria-label="Plan your trip">
         <div class="ui-card p-5">
           <h2 class="text-h3">Plan your Naran trip</h2>
           <div class="mt-5">
@@ -472,51 +503,51 @@
             <ol class="mt-3 grid grid-cols-12 gap-1" aria-hidden="true">
               <li data-season="closed" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
               </li>
               <li data-season="closed" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">F</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">F</span>
               </li>
               <li data-season="closed" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">M</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">M</span>
               </li>
               <li data-season="ok" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">A</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">A</span>
               </li>
               <li data-season="best" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">M</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">M</span>
               </li>
               <li data-season="best" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
               </li>
               <li data-season="best" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">J</span>
               </li>
               <li data-season="best" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">A</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">A</span>
               </li>
               <li data-season="best" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">S</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">S</span>
               </li>
               <li data-season="ok" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">O</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">O</span>
               </li>
               <li data-season="closed" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">N</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">N</span>
               </li>
               <li data-season="closed" class="group/month grid gap-1 text-center"><span
                   class="h-2 rounded-full bg-border group-data-[season=best]/month:bg-primary group-data-[season=ok]/month:bg-primary/45"></span><span
-                  class="text-[0.6875rem] font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">D</span>
+                  class="text-xs font-semibold text-muted-foreground group-data-[season=best]/month:text-foreground">D</span>
               </li>
             </ol>
             <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
@@ -561,8 +592,7 @@
 
         <!-- Map placeholder: no tiles or embeds in M1 -->
         <div class="ui-card overflow-hidden">
-          <div
-            class="ui-topo grid aspect-[16/10] place-items-center bg-inverse px-4 text-center text-inverse-foreground">
+          <div class="ui-topo grid aspect-16/10 place-items-center bg-inverse px-4 text-center text-inverse-foreground">
             <span class="grid justify-items-center gap-2">
               <span
                 class="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"><svg
@@ -590,7 +620,7 @@
       <div class="ui-container">
         <div class="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Go with us</p>
+            <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Go with us</p>
             <h2 id="trips-title" class="mt-2 text-h2">Trips to Naran</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3">
@@ -610,7 +640,7 @@
           <ul class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=ready]:grid">
             <li>
               <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
+                <div class="relative aspect-16/10 overflow-hidden">
                   <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                     loading="lazy" />
@@ -622,7 +652,7 @@
                       class="text-xs font-semibold uppercase">/ person</span></p>
                 </div>
                 <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Group trip</p>
+                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Group trip</p>
                   <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran,
                       Kaghan &amp; Babusar Top</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
@@ -646,7 +676,7 @@
             </li>
             <li>
               <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
+                <div class="relative aspect-16/10 overflow-hidden">
                   <img src="assets/images/web/dest-naran-jalkhad.jpg"
                     alt="A jeep on the winding road below a snowy peak at Jalkhad"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -658,7 +688,7 @@
                       class="font-heading text-xl font-bold">Price on request</span></p>
                 </div>
                 <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Private trip</p>
+                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Private trip</p>
                   <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran
                       &amp; Shogran family trip</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
@@ -681,7 +711,7 @@
             </li>
             <li>
               <article class="ui-card group/card flex h-full flex-col overflow-hidden">
-                <div class="relative aspect-[16/10] overflow-hidden">
+                <div class="relative aspect-16/10 overflow-hidden">
                   <img src="assets/images/web/slide-fairy-meadows.jpg"
                     alt="Nanga Parbat reflected in a pond at Fairy Meadows"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -694,7 +724,7 @@
                       class="text-xs font-semibold uppercase">/ person</span></p>
                 </div>
                 <div class="flex flex-1 flex-col p-5">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Group trip</p>
+                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Group trip</p>
                   <h3 class="mt-2 text-h3"><a href="m1-05-trip-detail.html" class="after:absolute after:inset-0">Naran,
                       Babusar &amp; Fairy Meadows</a></h3>
                   <dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
@@ -721,7 +751,7 @@
           <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]:grid" aria-busy="true">
             <span class="sr-only" role="status">Loading trips</span>
             <div class="ui-card overflow-hidden">
-              <div class="ui-skeleton aspect-[16/10] rounded-none"></div>
+              <div class="ui-skeleton aspect-16/10 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-3 w-24"></div>
                 <div class="ui-skeleton h-6 w-4/5"></div>
@@ -729,7 +759,7 @@
               </div>
             </div>
             <div class="ui-card hidden overflow-hidden sm:block">
-              <div class="ui-skeleton aspect-[16/10] rounded-none"></div>
+              <div class="ui-skeleton aspect-16/10 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-3 w-24"></div>
                 <div class="ui-skeleton h-6 w-4/5"></div>
@@ -737,7 +767,7 @@
               </div>
             </div>
             <div class="ui-card hidden overflow-hidden lg:block">
-              <div class="ui-skeleton aspect-[16/10] rounded-none"></div>
+              <div class="ui-skeleton aspect-16/10 rounded-none"></div>
               <div class="grid gap-3 p-5">
                 <div class="ui-skeleton h-3 w-24"></div>
                 <div class="ui-skeleton h-6 w-4/5"></div>
@@ -784,7 +814,7 @@
       <div class="ui-container">
         <div class="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Where you stay</p>
+            <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Where you stay</p>
             <h2 id="hotels-title" class="mt-2 text-h2">Hotels in Naran</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3">
@@ -800,99 +830,295 @@
         </div>
 
         <div id="hotel-states" data-state="ready" class="group mt-10">
-          <!-- Loaded -->
-          <ul class="hidden gap-5 md:grid-cols-3 group-data-[state=ready]:grid">
+          <!-- Loaded: the same hotel card as the hotels page (M0-11 revision 2) -->
+          <ul data-viewer-gallery="#quote-dialog"
+            class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=ready]:grid">
             <li>
-              <article class="ui-card flex h-full flex-col p-5">
-                <div class="flex items-start gap-4">
+              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                  data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                  aria-label="Photos of Riverside Hotel">
+                  <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                    aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-timber-snow.jpg"
+                      alt="A timber hotel with green balconies in falling snow"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-room-double.jpg"
+                      alt="A double room with a red bedspread and a patterned carpet"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
                   <span
-                    class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
-                      class="size-5" aria-hidden="true">
-                      <use href="#i-bed" />
-                    </svg></span>
-                  <div>
-                    <h3 class="text-h3"><a href="m1-06-hotels.html?destination=naran"
-                        class="after:absolute after:inset-0">Riverside
-                        Hotel</a></h3>
-                    <p class="mt-1 text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                  <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                    aria-hidden="true"><span data-carousel-dot data-active="true"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                  <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                    aria-live="polite"><span data-carousel-count data-active="true"
+                      class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">2 / 4</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">3 / 4</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">4 / 4</span></span>
+                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                      <use href="#i-map-pin" />
+                    </svg>Naran</span>
+                  <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse" data-size="icon"
+                    data-carousel-open data-viewer-open="0" data-viewer-group="riverside-hotel"
+                    data-viewer-label="Photos of Riverside Hotel" aria-label="View all 4 photos of Riverside Hotel"><svg
+                      aria-hidden="true">
+                      <use href="#i-expand" />
+                    </svg></button>
+                  <button type="button"
+                    class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                    data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                    aria-label="Previous photo of Riverside Hotel"><svg aria-hidden="true">
+                      <use href="#i-chevron-left" />
+                    </svg></button>
+                  <button type="button"
+                    class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                    data-variant="inverse" data-size="icon" data-carousel-step="1"
+                    aria-label="Next photo of Riverside Hotel"><svg aria-hidden="true">
+                      <use href="#i-chevron-right" />
+                    </svg></button>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <h3 class="text-h3">Riverside Hotel</h3>
+                  <p class="mt-1 text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
+                  <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                    <li class="ui-badge" data-variant="secondary">Family rooms</li>
+                    <li class="ui-badge" data-variant="secondary">Heaters</li>
+                    <li class="ui-badge" data-variant="secondary">Parking</li>
+                  </ul>
+                  <div class="mt-auto pt-5">
+                    <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                      <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                          class="font-heading text-2xl font-bold tabular-nums">PKR 9,500</span></p>
+                      <button type="button" class="ui-button" data-variant="outline" data-viewer-open="0">Get a
+                        quote<span class="sr-only"> for Riverside Hotel</span></button>
+                    </div>
                   </div>
                 </div>
-                <ul class="mt-4 flex flex-wrap gap-2">
-                  <li class="ui-badge" data-variant="secondary">Family rooms</li>
-                  <li class="ui-badge" data-variant="secondary">Heaters</li>
-                  <li class="ui-badge" data-variant="secondary">Parking</li>
-                </ul>
-                <p class="mt-auto border-t pt-4"><span class="block text-xs text-muted-foreground">From, per
-                    night</span><span class="font-heading text-2xl font-bold tabular-nums">PKR 9,500</span></p>
               </article>
             </li>
             <li>
-              <article class="ui-card flex h-full flex-col p-5">
-                <div class="flex items-start gap-4">
+              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                  data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                  aria-label="Photos of Lake View Lodge">
+                  <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                    aria-label="1 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-wooden-snow.jpg"
+                      alt="A wooden mountain hotel with arched balconies in the snow"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="2 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="3 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-lawn.jpg"
+                      alt="Garden tables on the lawn outside a row of hotel rooms"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="4 of 4" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/dest-naran-jalkhad.jpg"
+                      alt="A jeep on the winding road below a snowy peak at Jalkhad"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
                   <span
-                    class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
-                      class="size-5" aria-hidden="true">
-                      <use href="#i-bed" />
-                    </svg></span>
-                  <div>
-                    <h3 class="text-h3"><a href="m1-06-hotels.html?destination=naran"
-                        class="after:absolute after:inset-0">Lake View
-                        Lodge</a></h3>
-                    <p class="mt-1 text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                  <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                    aria-hidden="true"><span data-carousel-dot data-active="true"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                  <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                    aria-live="polite"><span data-carousel-count data-active="true"
+                      class="hidden data-[active=true]:inline">1 / 4</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">2 / 4</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">3 / 4</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">4 / 4</span></span>
+                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                      <use href="#i-map-pin" />
+                    </svg>Naran</span>
+                  <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse" data-size="icon"
+                    data-carousel-open data-viewer-open="0" data-viewer-group="lake-view-lodge"
+                    data-viewer-label="Photos of Lake View Lodge" aria-label="View all 4 photos of Lake View Lodge"><svg
+                      aria-hidden="true">
+                      <use href="#i-expand" />
+                    </svg></button>
+                  <button type="button"
+                    class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                    data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                    aria-label="Previous photo of Lake View Lodge"><svg aria-hidden="true">
+                      <use href="#i-chevron-left" />
+                    </svg></button>
+                  <button type="button"
+                    class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                    data-variant="inverse" data-size="icon" data-carousel-step="1"
+                    aria-label="Next photo of Lake View Lodge"><svg aria-hidden="true">
+                      <use href="#i-chevron-right" />
+                    </svg></button>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <h3 class="text-h3">Lake View Lodge</h3>
+                  <p class="mt-1 text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
+                  <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                    <li class="ui-badge" data-variant="secondary">Family suites</li>
+                    <li class="ui-badge" data-variant="secondary">Restaurant</li>
+                    <li class="ui-badge" data-variant="secondary">Hot water</li>
+                  </ul>
+                  <div class="mt-auto pt-5">
+                    <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                      <p><span class="block text-xs text-muted-foreground">From, per night</span><span
+                          class="font-heading text-2xl font-bold tabular-nums">PKR 14,000</span></p>
+                      <button type="button" class="ui-button" data-variant="outline" data-viewer-open="1">Get a
+                        quote<span class="sr-only"> for Lake View Lodge</span></button>
+                    </div>
                   </div>
                 </div>
-                <ul class="mt-4 flex flex-wrap gap-2">
-                  <li class="ui-badge" data-variant="secondary">Family suites</li>
-                  <li class="ui-badge" data-variant="secondary">Restaurant</li>
-                  <li class="ui-badge" data-variant="secondary">Hot water</li>
-                </ul>
-                <p class="mt-auto border-t pt-4"><span class="block text-xs text-muted-foreground">From, per
-                    night</span><span class="font-heading text-2xl font-bold tabular-nums">PKR 14,000</span></p>
               </article>
             </li>
             <li>
-              <article class="ui-card flex h-full flex-col p-5">
-                <div class="flex items-start gap-4">
+              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
+                <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
+                  data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
+                  aria-label="Photos of Batakundi Camp Resort">
+                  <div data-carousel-slide data-active="true" role="group" aria-roledescription="slide"
+                    aria-label="1 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="2 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/hotel-cottage.jpg"
+                      alt="A wood and stone cottage with a green roof in an autumn valley"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
+                  <div data-carousel-slide data-active="false" role="group" aria-roledescription="slide"
+                    aria-label="3 of 3" class="absolute inset-0 hidden cursor-zoom-in data-[active=true]:block">
+                    <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+                      class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                      loading="lazy" />
+                  </div>
                   <span
-                    class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
-                      class="size-5" aria-hidden="true">
-                      <use href="#i-bed" />
-                    </svg></span>
-                  <div>
-                    <h3 class="text-h3"><a href="m1-06-hotels.html?destination=naran"
-                        class="after:absolute after:inset-0">Batakundi
-                        Camp Resort</a></h3>
-                    <p class="mt-1 text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-inverse/60 to-transparent"></span>
+                  <span class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+                    aria-hidden="true"><span data-carousel-dot data-active="true"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span><span
+                      data-carousel-dot data-active="false"
+                      class="h-1.5 w-1.5 rounded-full bg-inverse-foreground/60 transition-all data-[active=true]:w-4 data-[active=true]:bg-inverse-foreground"></span></span>
+                  <span class="ui-badge absolute bottom-3 right-3 tabular-nums" data-variant="inverse"
+                    aria-live="polite"><span data-carousel-count data-active="true"
+                      class="hidden data-[active=true]:inline">1 / 3</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">2 / 3</span><span data-carousel-count data-active="false"
+                      class="hidden data-[active=true]:inline">3 / 3</span></span>
+                  <span class="ui-badge absolute left-3 top-3" data-variant="inverse"><svg aria-hidden="true">
+                      <use href="#i-map-pin" />
+                    </svg>Naran</span>
+                  <button type="button" class="ui-button absolute right-3 top-3" data-variant="inverse" data-size="icon"
+                    data-carousel-open data-viewer-open="0" data-viewer-group="batakundi-camp-resort"
+                    data-viewer-label="Photos of Batakundi Camp Resort"
+                    aria-label="View all 3 photos of Batakundi Camp Resort"><svg aria-hidden="true">
+                      <use href="#i-expand" />
+                    </svg></button>
+                  <button type="button"
+                    class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 left-2"
+                    data-variant="inverse" data-size="icon" data-carousel-step="-1"
+                    aria-label="Previous photo of Batakundi Camp Resort"><svg aria-hidden="true">
+                      <use href="#i-chevron-left" />
+                    </svg></button>
+                  <button type="button"
+                    class="ui-button absolute top-1/2 -translate-y-1/2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/photos:opacity-100 pointer-fine:group-focus-within/photos:opacity-100 right-2"
+                    data-variant="inverse" data-size="icon" data-carousel-step="1"
+                    aria-label="Next photo of Batakundi Camp Resort"><svg aria-hidden="true">
+                      <use href="#i-chevron-right" />
+                    </svg></button>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <h3 class="text-h3">Batakundi Camp Resort</h3>
+                  <p class="mt-1 text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
+                  <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
+                    <li class="ui-badge" data-variant="secondary">Huts and tents</li>
+                    <li class="ui-badge" data-variant="secondary">Bonfire</li>
+                    <li class="ui-badge" data-variant="secondary">June to September</li>
+                  </ul>
+                  <div class="mt-auto pt-5">
+                    <div class="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                      <p><span class="block text-xs text-muted-foreground">Rates</span><span
+                          class="font-heading text-2xl font-bold">Price on request</span></p>
+                      <button type="button" class="ui-button" data-variant="outline" data-viewer-open="2">Get a
+                        quote<span class="sr-only"> for Batakundi Camp Resort</span></button>
+                    </div>
                   </div>
                 </div>
-                <ul class="mt-4 flex flex-wrap gap-2">
-                  <li class="ui-badge" data-variant="secondary">Huts and tents</li>
-                  <li class="ui-badge" data-variant="secondary">Bonfire</li>
-                  <li class="ui-badge" data-variant="secondary">June to September</li>
-                </ul>
-                <p class="mt-auto border-t pt-4"><span class="block text-xs text-muted-foreground">Rooms and
-                    rates</span><span class="font-heading text-2xl font-bold">Price on request</span></p>
               </article>
             </li>
           </ul>
 
           <!-- Loading -->
-          <div class="hidden gap-5 md:grid-cols-3 group-data-[state=loading]:grid" aria-busy="true">
+          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]:grid" aria-busy="true">
             <span class="sr-only" role="status">Loading hotels</span>
-            <div class="ui-card grid gap-3 p-5">
-              <div class="ui-skeleton h-6 w-3/5"></div>
-              <div class="ui-skeleton h-4 w-4/5"></div>
-              <div class="ui-skeleton h-12"></div>
+            <div class="ui-card overflow-hidden">
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
             </div>
-            <div class="ui-card hidden gap-3 p-5 md:grid">
-              <div class="ui-skeleton h-6 w-3/5"></div>
-              <div class="ui-skeleton h-4 w-4/5"></div>
-              <div class="ui-skeleton h-12"></div>
+            <div class="ui-card hidden sm:block overflow-hidden">
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
             </div>
-            <div class="ui-card hidden gap-3 p-5 md:grid">
-              <div class="ui-skeleton h-6 w-3/5"></div>
-              <div class="ui-skeleton h-4 w-4/5"></div>
-              <div class="ui-skeleton h-12"></div>
+            <div class="ui-card hidden lg:block overflow-hidden">
+              <div class="ui-skeleton aspect-4/3 rounded-none"></div>
+              <div class="grid gap-3 p-5">
+                <div class="ui-skeleton h-6 w-3/5"></div>
+                <div class="ui-skeleton h-4 w-4/5"></div>
+                <div class="ui-skeleton h-12"></div>
+              </div>
             </div>
           </div>
 
@@ -959,8 +1185,7 @@
   <!-- Footer -->
   <footer class="bg-inverse pb-24 text-inverse-foreground">
     <div class="ui-container">
-      <div
-        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-footer">
         <div class="col-span-2 lg:col-span-1">
           <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
             class="h-24 w-auto" />
@@ -968,7 +1193,7 @@
             custom trips, hotels and transport.</p>
         </div>
         <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Explore</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline"
@@ -980,7 +1205,7 @@
           </ul>
         </nav>
         <nav aria-labelledby="footer-company">
-          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Company</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
@@ -990,7 +1215,7 @@
           </ul>
         </nav>
         <div class="col-span-2 sm:col-span-1">
-          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
                 href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
@@ -1044,14 +1269,14 @@
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">1 / 7</span> · Upper Kaghan Valley</figcaption>
       </figure>
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">2 / 7</span> · Babusar Top</figcaption>
       </figure>
@@ -1059,14 +1284,14 @@
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/dest-naran-jalkhad.jpg"
           alt="A jeep on the winding road below a snowy peak at Jalkhad"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">3 / 7</span> · The road past Jalkhad</figcaption>
       </figure>
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/slide-naran.jpg" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">4 / 7</span> · Saif-ul-Malook Lake</figcaption>
       </figure>
@@ -1074,21 +1299,21 @@
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-shogran.jpg"
           alt="A hotel on a green lawn at Shogran with clouds over the Kaghan mountains"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">5 / 7</span> · Shogran</figcaption>
       </figure>
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-siri-paye.jpg" alt="Evening light on the meadows and pine slopes of Siri Paye"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">6 / 7</span> · Siri Paye meadows</figcaption>
       </figure>
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-paye-lake.jpg" alt="Makra Peak reflected in a pond at Paye meadow"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">7 / 7</span> · Paye meadow and Makra Peak
         </figcaption>
@@ -1106,27 +1331,465 @@
     </div>
     <div class="ui-container flex shrink-0 justify-start gap-2 overflow-x-auto py-4 sm:justify-center">
       <button type="button" data-viewer-go="0" aria-current="false" aria-label="Photo 1: Upper Kaghan Valley"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="1" aria-current="false" aria-label="Photo 2: Babusar Top"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="2" aria-current="false" aria-label="Photo 3: The road past Jalkhad"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
           loading="lazy" /></button>
       <button type="button" data-viewer-go="3" aria-current="false" aria-label="Photo 4: Saif-ul-Malook Lake"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/slide-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="4" aria-current="false" aria-label="Photo 5: Shogran"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-shogran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="5" aria-current="false" aria-label="Photo 6: Siri Paye meadows"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-siri-paye.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="6" aria-current="false" aria-label="Photo 7: Paye meadow and Makra Peak"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-paye-lake.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+    </div>
+  </div>
+
+  <!-- Quick-quote dialog (shadcn Dialog on desktop, bottom Sheet on phones). Every "Get a quote" opens it with that
+       item (the three Naran hotels here); it sends a hotel quote request (POST /public/quote-requests). Mockup-only switch previews its states. -->
+  <div id="quote-dialog" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog"
+    aria-modal="true" aria-labelledby="quote-dialog-title"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6">
+    <div
+      class="flex max-h-viewport-xl w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-viewport-lg sm:max-w-2xl sm:rounded-2xl"
+      data-state-group="#qq-states">
+      <div class="border-b p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="quote-dialog-title" class="text-h3">Get a quote</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Tell us your dates and rooms. We reply with availability and
+              the price.</p>
+          </div>
+          <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-viewer-close
+            aria-label="Close"><svg aria-hidden="true">
+              <use href="#i-x" />
+            </svg></button>
+        </div>
+        <div class="mt-4 rounded-xl bg-muted p-3">
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-timber-snow.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Riverside Hotel</p>
+              <p class="truncate text-sm text-muted-foreground">Naran bazaar, beside the Kunhar River</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 9,500 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-wooden-snow.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Lake View Lodge</p>
+              <p class="truncate text-sm text-muted-foreground">Lake road, 10 minutes from the jeep stand</p>
+              <p class="text-sm font-semibold tabular-nums">From PKR 14,000 per night</p>
+            </div>
+          </div>
+          <div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex">
+            <img src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover"
+              loading="lazy" />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">Batakundi Camp Resort</p>
+              <p class="truncate text-sm text-muted-foreground">Batakundi, 16 km above Naran</p>
+              <p class="text-sm font-semibold tabular-nums">Price on request</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="ui-badge" data-variant="outline">Mockup only</span>
+          <div class="ui-tabs-list overflow-x-auto" role="group" aria-label="Preview dialog state">
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="form"
+              aria-pressed="true">Form</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="errors"
+              aria-pressed="false">Errors</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending"
+              aria-pressed="false">Sending</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent"
+              aria-pressed="false">Sent</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
+              aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicate"
+              aria-pressed="false">Duplicate</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qq-states" data-state="form" data-state-initial="form" class="group/qq flex min-h-0 flex-1 flex-col">
+        <form id="qq-form" data-mock-form novalidate
+          class="min-h-0 flex-1 overflow-y-auto p-4 group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden sm:p-5">
+          <div class="ui-alert mb-5 hidden items-start group-data-[state=failed]/qq:flex" data-variant="destructive"
+            role="alert">
+            <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>
+            <div>
+              <p class="font-semibold">We could not send your request</p>
+              <p class="mt-1 text-sm text-muted-foreground">Your details are still here. Try again, or send them to us
+                on WhatsApp.</p>
+            </div>
+          </div>
+          <p class="mb-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/qq:flex"
+            role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg>Please check the marked fields.</p>
+          <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+            <legend class="mb-3 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Your hotel
+              booking</legend>
+            <div class="col-span-2 sm:col-span-1">
+              <label for="qq-room" class="ui-label">Room type</label>
+              <div class="mt-2">
+                <div class="relative"><select id="qq-room" class="ui-input cursor-pointer appearance-none pr-10">
+                    <option>Standard double</option>
+                    <option>Family room (4 people)</option>
+                    <option>Deluxe double</option>
+                  </select><svg
+                    class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true">
+                    <use href="#i-chevron-down" />
+                  </svg></div>
+              </div>
+            </div>
+            <div>
+              <label for="qq-rooms" class="ui-label">Rooms</label>
+              <div class="mt-2"><input id="qq-rooms" type="number" inputmode="numeric" min="1" value="1"
+                  class="ui-input" /></div>
+            </div>
+            <div>
+              <label for="qq-checkin" class="ui-label">Check-in</label>
+              <div class="mt-2"><input id="qq-checkin" type="date" min="2026-10-25" class="ui-input" /></div>
+            </div>
+            <div>
+              <label for="qq-checkout" class="ui-label">Check-out</label>
+              <div class="mt-2"><input id="qq-checkout" type="date" min="2026-10-25"
+                  class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                <svg class="size-4 shrink-0" aria-hidden="true">
+                  <use href="#i-alert" />
+                </svg>Check-out must be after check-in
+              </p>
+            </div>
+            <div>
+              <label for="qq-adults" class="ui-label">Adults</label>
+              <div class="mt-2"><input id="qq-adults" type="number" inputmode="numeric" min="1" value="2"
+                  class="ui-input" /></div>
+            </div>
+            <div>
+              <label for="qq-children" class="ui-label">Children <span class="font-normal text-muted-foreground">(under
+                  12)</span></label>
+              <div class="mt-2"><input id="qq-children" type="number" inputmode="numeric" min="0" value="0"
+                  class="ui-input" /></div>
+            </div>
+          </fieldset>
+          <div class="mt-6 border-t pt-6">
+            <fieldset class="grid gap-5 sm:grid-cols-2">
+              <legend class="mb-3 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Your details
+              </legend>
+              <div>
+                <label for="qq-name" class="ui-label">Your name</label>
+                <div class="mt-2"><input id="qq-name" type="text" autocomplete="name"
+                    class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+                <p
+                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                  <svg class="size-4 shrink-0" aria-hidden="true">
+                    <use href="#i-alert" />
+                  </svg>Enter your name
+                </p>
+              </div>
+              <div>
+                <label for="qq-phone" class="ui-label">Phone</label>
+                <div class="mt-2 flex gap-2">
+                  <label for="qq-country" class="sr-only">Country code</label>
+                  <div class="relative w-36 shrink-0"><select id="qq-country"
+                      class="ui-input cursor-pointer appearance-none pr-9">
+                      <option>Pakistan +92</option>
+                      <option>UAE +971</option>
+                      <option>Saudi Arabia +966</option>
+                      <option>Qatar +974</option>
+                      <option>UK +44</option>
+                      <option>USA +1</option>
+                      <option>Canada +1</option>
+                    </select><svg
+                      class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden="true">
+                      <use href="#i-chevron-down" />
+                    </svg></div>
+                  <input id="qq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567"
+                    aria-describedby="qq-phone-hint" class="ui-input group-data-[state=errors]/qq:border-destructive" />
+                </div>
+                <p id="qq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">We reply on this number.</p>
+                <p
+                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                  <svg class="size-4 shrink-0" aria-hidden="true">
+                    <use href="#i-alert" />
+                  </svg>Enter a phone number, for example 300 1234567
+                </p>
+              </div>
+              <fieldset class="sm:col-span-2">
+                <legend class="ui-label">How should we contact you?</legend>
+                <div class="mt-2 grid grid-cols-2 gap-2 sm:max-w-sm">
+                  <label
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-checked:border-foreground has-checked:bg-accent"><input
+                      type="radio" name="qq-contact" value="whatsapp" checked class="size-4 accent-primary" /><svg
+                      class="size-4 text-whatsapp" aria-hidden="true">
+                      <use href="#i-whatsapp" />
+                    </svg>WhatsApp</label>
+                  <label
+                    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold has-checked:border-foreground has-checked:bg-accent"><input
+                      type="radio" name="qq-contact" value="call" class="size-4 accent-primary" /><svg class="size-4"
+                      aria-hidden="true">
+                      <use href="#i-phone" />
+                    </svg>Call</label>
+                </div>
+              </fieldset>
+              <div>
+                <label for="qq-email" class="ui-label">Email <span
+                    class="font-normal text-muted-foreground">(optional)</span></label>
+                <div class="mt-2"><input id="qq-email" type="email" autocomplete="email" class="ui-input" /></div>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="qq-notes" class="ui-label">Notes <span
+                    class="font-normal text-muted-foreground">(optional)</span></label>
+                <div class="mt-2"><textarea id="qq-notes" rows="3" placeholder="Anything we should know"
+                    class="ui-input h-24 py-2"></textarea></div>
+              </div>
+            </fieldset>
+          </div>
+          <!-- Spam protection: honeypot (hidden from people and screen readers) and the Turnstile widget -->
+          <div class="hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1"
+                autocomplete="off" /></label></div>
+          <div
+            class="mt-6 flex min-h-16 items-center gap-3 rounded-md border border-dashed px-4 text-sm text-muted-foreground">
+            <svg class="size-5 shrink-0" aria-hidden="true">
+              <use href="#i-shield-check" />
+            </svg>Cloudflare Turnstile check (placeholder)
+          </div>
+        </form>
+
+        <!-- Sent -->
+        <div
+          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=sent]/qq:flex"
+          role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success text-success-foreground"><svg
+              class="size-7" aria-hidden="true">
+              <use href="#i-circle-check" />
+            </svg></span>
+          <h3 class="mt-5 text-h3">Request sent</h3>
+          <p class="mt-2 max-w-sm text-muted-foreground">Thank you. We check availability and send your quote on
+            WhatsApp or by phone.</p>
+          <a class="ui-button mt-6" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Chat with us now</a>
+        </div>
+
+        <!-- Already requested: the API answers 409 (same phone, same item, same date, and the
+             earlier request is still open). Nothing new is saved; the text only repeats what the visitor typed. -->
+        <div
+          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=duplicate]/qq:flex"
+          role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+              class="size-7" aria-hidden="true">
+              <use href="#i-clock" />
+            </svg></span>
+          <h3 class="mt-5 text-h3">We already have this request</h3>
+          <p class="mt-2 max-w-sm text-muted-foreground">You have already asked about this hotel for the same check-in
+            date from this phone number. We are
+            working on it and will contact you, so there is no need to send it again.</p>
+          <a class="ui-button mt-6" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>Message us on WhatsApp</a>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <p
+            class="text-sm text-muted-foreground group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden">
+            No payment now. We reply on WhatsApp or by phone.</p>
+          <button type="submit" form="qq-form"
+            class="ui-button group-data-[state=sending]/qq:hidden group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden"
+            data-size="lg" data-set-state="sent">Send request <svg aria-hidden="true">
+              <use href="#i-arrow-right" />
+            </svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/qq:inline-flex" data-size="lg"
+            aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
+              <use href="#i-loader" />
+            </svg>Sending…</button>
+          <button type="button" class="ui-button hidden w-full group-data-[state=duplicate]/qq:inline-flex sm:w-auto"
+            data-variant="ghost" data-size="lg" data-set-state="form" data-focus="#qq-room">Change details</button>
+          <button type="button"
+            class="ui-button hidden w-full group-data-[state=sent]/qq:inline-flex group-data-[state=duplicate]/qq:inline-flex sm:ml-auto sm:w-auto"
+            data-variant="outline" data-size="lg" data-viewer-close>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo viewer for hotel and vehicle cards: the same slides viewer as the detail pages (shadcn Dialog +
+       Carousel in the app). A card's "View photos" button (or a click on its photo) opens it with that item's
+       photos only, on the photo the card shows. -->
+  <div id="photo-viewer" data-viewer data-state="closed" data-index="0" data-group="" role="dialog" aria-modal="true"
+    aria-label="Photos"
+    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex">
+    <div class="ui-container flex h-16 shrink-0 items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p data-group="riverside-hotel" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Riverside Hotel</p>
+        <p data-group="lake-view-lodge" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Lake View Lodge</p>
+        <p data-group="batakundi-camp-resort" data-in-group="false"
+          class="truncate text-sm font-semibold data-[in-group=false]:hidden">Batakundi Camp Resort</p>
+      </div>
+      <button type="button" class="ui-button" data-variant="outline-inverse" data-size="icon" data-viewer-close
+        aria-label="Close photos"><svg aria-hidden="true">
+          <use href="#i-x" />
+        </svg></button>
+    </div>
+    <div data-viewer-backdrop class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20">
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-timber-snow.jpg" alt="A timber hotel with green balconies in falling snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Outside in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-double.jpg"
+          alt="A double room with a red bedspread and a patterned carpet"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Double room</figcaption>
+      </figure>
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="riverside-hotel" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · Lawn with a view</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-wooden-snow.jpg"
+          alt="A wooden mountain hotel with arched balconies in the snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 4</span> · Outside in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-room-family.jpg" alt="A family room with a double bed and a sofa"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 4</span> · Family room</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-lawn.jpg" alt="Garden tables on the lawn outside a row of hotel rooms"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 4</span> · Garden</figcaption>
+      </figure>
+      <figure data-slide data-group="lake-view-lodge" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/dest-naran-jalkhad.jpg"
+          alt="A jeep on the winding road below a snowy peak at Jalkhad"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">4 / 4</span> · On the way</figcaption>
+      </figure>
+      <figure data-slide data-group="batakundi-camp-resort" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-aframe-huts.jpg" alt="A-frame huts under deep snow"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">1 / 3</span> · Huts in winter</figcaption>
+      </figure>
+      <figure data-slide data-group="batakundi-camp-resort" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/hotel-cottage.jpg"
+          alt="A wood and stone cottage with a green roof in an autumn valley"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">2 / 3</span> · Cottage</figcaption>
+      </figure>
+      <figure data-slide data-group="batakundi-camp-resort" data-active="false"
+        class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
+        <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
+        <figcaption class="text-center text-sm text-inverse-foreground/85"><span
+            class="font-semibold tabular-nums text-inverse-foreground">3 / 3</span> · Lawn with a view</figcaption>
+      </figure>
+      <button type="button" class="ui-button absolute left-2 top-1/2 -translate-y-1/2 sm:left-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="-1" aria-label="Previous photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-left" />
+        </svg></button>
+      <button type="button" class="ui-button absolute right-2 top-1/2 -translate-y-1/2 sm:right-6"
+        data-variant="outline-inverse" data-size="icon" data-viewer-step="1" aria-label="Next photo"><svg
+          aria-hidden="true">
+          <use href="#i-chevron-right" />
+        </svg></button>
+    </div>
+    <div class="ui-container flex shrink-0 justify-start gap-2 overflow-x-auto py-4 sm:justify-center">
+      <button type="button" data-viewer-go="0" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Outside in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-timber-snow.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: Double room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-double.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="riverside-hotel" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 1: Outside in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-wooden-snow.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 2: Family room"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-room-family.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 3: Garden"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-lawn.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="3" data-group="lake-view-lodge" data-in-group="false" aria-current="false"
+        aria-label="Photo 4: On the way"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
+          loading="lazy" /></button>
+      <button type="button" data-viewer-go="0" data-group="batakundi-camp-resort" data-in-group="false"
+        aria-current="false" aria-label="Photo 1: Huts in winter"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-aframe-huts.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="1" data-group="batakundi-camp-resort" data-in-group="false"
+        aria-current="false" aria-label="Photo 2: Cottage"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/hotel-cottage.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
+      <button type="button" data-viewer-go="2" data-group="batakundi-camp-resort" data-in-group="false"
+        aria-current="false" aria-label="Photo 3: Lawn with a view"
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
+          src="assets/images/web/svc-hotels.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
     </div>
   </div>
 
