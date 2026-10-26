@@ -213,7 +213,7 @@
   <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
   <header data-scroll-header data-scrolled="false"
     class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
-    <div class="ui-container flex h-(--header-height) items-center gap-3">
+    <div class="ui-container flex h-header items-center gap-3">
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
@@ -222,19 +222,18 @@
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
           <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
-          <span
-            class="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.16em] opacity-80 min-[380px]:block">Mountains
+          <span class="mt-1 hidden text-xs font-semibold uppercase tracking-tagline opacity-80 xs:block">Mountains
             are calling you</span>
         </span>
       </a>
 
       <nav aria-label="Main" class="ml-auto hidden lg:block">
-        <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+        <ul class="flex items-center gap-1 text-sm font-semibold">
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
               href="m1-02-destinations-list.html">Destinations</a></li>
           <li><a
-              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-[current=true]:underline"
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline aria-current:underline"
               href="m1-04-trips-list.html" aria-current="true">Trips</a></li>
           <li><a
               class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
@@ -281,7 +280,7 @@
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
               href="m1-02-destinations-list.html">Destinations</a></li>
-          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=true]:bg-accent"
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-current:bg-accent"
               href="m1-04-trips-list.html" aria-current="true">Trips</a>
           </li>
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-06-hotels.html">Hotels</a>
@@ -355,7 +354,7 @@
     <section class="ui-container pt-8 sm:pt-10" aria-labelledby="photos-title">
       <h2 id="photos-title" class="sr-only">Photos</h2>
       <ul id="trip-gallery" data-viewer-gallery="#viewer-slides"
-        class="grid auto-rows-[8.5rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] sm:grid-cols-4 sm:gap-4">
+        class="grid auto-rows-34 grid-cols-2 gap-3 sm:auto-rows-44 sm:grid-cols-4 sm:gap-4">
         <li class="col-span-2 row-span-2">
           <button type="button" data-viewer-open="0"
             aria-label="Open photo 1 of 7: Saif-ul-Malook Lake below snowy peaks near Naran"
@@ -404,10 +403,10 @@
     </section>
 
     <!-- Overview, itinerary, inclusions and departures, with the price card beside them -->
-    <div class="ui-container ui-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+    <div class="ui-container ui-section grid gap-12 lg:grid-cols-end-88 lg:gap-14">
       <div class="grid gap-14">
         <section aria-labelledby="overview-title">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Overview</p>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Overview</p>
           <h2 id="overview-title" class="mt-2 text-h2">Three days in Kaghan Valley</h2>
           <p class="mt-5 max-w-2xl text-lg">Our weekly group trip from Islamabad. You ride up the Kaghan Valley along
             the Kunhar River, take a jeep to Saif-ul-Malook Lake, and stand in the snow at Babusar Top. Guides,
@@ -433,7 +432,7 @@
 
         <!-- Itinerary (Accordion: native details, state through the open attribute) -->
         <section aria-labelledby="itinerary-title">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Itinerary</p>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Itinerary</p>
           <h2 id="itinerary-title" class="mt-2 text-h2">Day by day</h2>
           <div class="mt-4 flex flex-wrap items-center gap-3" data-state-group="#itinerary-options">
             <span class="ui-badge" data-variant="outline">Mockup only</span>
@@ -451,11 +450,11 @@
             <div class="hidden gap-3 group-data-[state=accordion]/itin:grid">
               <details class="ui-card group overflow-hidden" open>
                 <summary
-                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 [&amp;::-webkit-details-marker]:hidden">
+                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 details-marker:hidden">
                   <span
                     class="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">1</span>
                   <span class="flex-1"><span
-                      class="block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day
+                      class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day
                       1, Thursday</span><span class="block font-heading text-xl font-semibold">Islamabad to
                       Naran</span></span>
                   <svg class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
@@ -482,11 +481,11 @@
               </details>
               <details class="ui-card group overflow-hidden">
                 <summary
-                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 [&amp;::-webkit-details-marker]:hidden">
+                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 details-marker:hidden">
                   <span
                     class="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">2</span>
                   <span class="flex-1"><span
-                      class="block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day
+                      class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day
                       2, Friday</span><span class="block font-heading text-xl font-semibold">Saif-ul-Malook, Lulusar
                       and Babusar Top</span></span>
                   <svg class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
@@ -512,11 +511,11 @@
               </details>
               <details class="ui-card group overflow-hidden">
                 <summary
-                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 [&amp;::-webkit-details-marker]:hidden">
+                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 details-marker:hidden">
                   <span
                     class="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">3</span>
                   <span class="flex-1"><span
-                      class="block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day
+                      class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day
                       3, Saturday</span><span class="block font-heading text-xl font-semibold">Naran to
                       Islamabad</span></span>
                   <svg class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
@@ -541,26 +540,26 @@
 
             <!-- Option B: timeline, every day open, timed stops on a line -->
             <ol
-              class="relative hidden gap-10 before:absolute before:bottom-4 before:left-[1.3125rem] before:top-4 before:w-0.5 before:bg-border group-data-[state=timeline]/itin:grid">
-              <li class="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 sm:gap-6">
+              class="relative hidden gap-10 before:absolute before:bottom-4 before:left-5.25 before:top-4 before:w-0.5 before:bg-border group-data-[state=timeline]/itin:grid">
+              <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
                 <span
                   class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">1</span>
                 <div class="pb-2">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day 1, Thursday</p>
+                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 1, Thursday</p>
                   <h3 class="mt-1 text-h3">Islamabad to Naran</h3>
                   <p class="mt-2 max-w-2xl">The road climbs through Abbottabad, Mansehra and Balakot. We reach Naran by
                     evening, check in and walk the bazaar before dinner.</p>
                   <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">7:00 am</span><span>Pickup in
                         Islamabad</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">9:30 am</span><span>Breakfast
                         stop in Abbottabad</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">1:00 pm</span><span>Break at
                         Kiwai waterfall</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">6:00 pm</span><span>Check in at
                         Naran, evening in the bazaar</span></li>
                   </ol>
@@ -574,28 +573,28 @@
                   </ul>
                 </div>
               </li>
-              <li class="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 sm:gap-6">
+              <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
                 <span
                   class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">2</span>
                 <div class="pb-2">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day 2, Friday</p>
+                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 2, Friday</p>
                   <h3 class="mt-1 text-h3">Saif-ul-Malook, Lulusar and Babusar Top</h3>
                   <p class="mt-2 max-w-2xl">Jeeps to the lake in the morning, then the high road to Babusar. If the pass
                     is closed by snow, we visit Jalkhad and Batakundi instead.</p>
                   <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">8:00 am</span><span>Jeeps to
                         Saif-ul-Malook Lake</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">12:00 pm</span><span>Back in
                         Naran for lunch</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">2:00 pm</span><span>Lulusar
                         Lake</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">3:30 pm</span><span>Babusar
                         Top, 4,173 m</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">7:30 pm</span><span>Dinner and
                         bonfire in Naran</span></li>
                   </ol>
@@ -609,21 +608,21 @@
                   </ul>
                 </div>
               </li>
-              <li class="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 sm:gap-6">
+              <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
                 <span
                   class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">3</span>
                 <div class="pb-2">
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day 3, Saturday</p>
+                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 3, Saturday</p>
                   <h3 class="mt-1 text-h3">Naran to Islamabad</h3>
                   <p class="mt-2 max-w-2xl">A slow morning, then the drive home with a lunch stop in Balakot.</p>
                   <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 am</span><span>Breakfast
                         and check-out</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">1:30 pm</span><span>Lunch stop
                         in Balakot</span></li>
-                    <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                    <li class="grid grid-cols-start-18 gap-3"><span
                         class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 pm</span><span>Back in
                         Islamabad</span></li>
                   </ol>
@@ -676,42 +675,42 @@
                   <button type="button" role="tab" id="day-tab-1" aria-controls="day-panel-1" aria-selected="true"
                     tabindex="0"
                     class="flex min-h-14 flex-1 flex-col justify-center border-b-2 border-transparent px-4 py-2 text-center hover:bg-accent aria-selected:border-primary aria-selected:bg-card sm:min-h-16 sm:min-w-36 sm:text-left"><span
-                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-[0.14em] sm:text-muted-foreground">Day
+                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-eyebrow sm:text-muted-foreground">Day
                       1</span><span class="hidden text-sm font-semibold sm:block">Islamabad to Naran</span></button>
                   <button type="button" role="tab" id="day-tab-2" aria-controls="day-panel-2" aria-selected="false"
                     tabindex="-1"
                     class="flex min-h-14 flex-1 flex-col justify-center border-b-2 border-transparent px-4 py-2 text-center hover:bg-accent aria-selected:border-primary aria-selected:bg-card sm:min-h-16 sm:min-w-36 sm:text-left"><span
-                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-[0.14em] sm:text-muted-foreground">Day
+                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-eyebrow sm:text-muted-foreground">Day
                       2</span><span class="hidden text-sm font-semibold sm:block">Saif-ul-Malook, Lulusar and Babusar
                       Top</span></button>
                   <button type="button" role="tab" id="day-tab-3" aria-controls="day-panel-3" aria-selected="false"
                     tabindex="-1"
                     class="flex min-h-14 flex-1 flex-col justify-center border-b-2 border-transparent px-4 py-2 text-center hover:bg-accent aria-selected:border-primary aria-selected:bg-card sm:min-h-16 sm:min-w-36 sm:text-left"><span
-                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-[0.14em] sm:text-muted-foreground">Day
+                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-eyebrow sm:text-muted-foreground">Day
                       3</span><span class="hidden text-sm font-semibold sm:block">Naran to Islamabad</span></button>
                 </div>
                 <div role="tabpanel" id="day-panel-1" aria-labelledby="day-tab-1" tabindex="0" data-state="active"
-                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-[15rem_minmax(0,1fr)]">
+                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-start-60">
                   <img src="assets/images/web/dest-naran.jpg"
                     alt="The road through upper Kaghan Valley below green peaks"
-                    class="aspect-[16/10] w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
+                    class="aspect-16/10 w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day 1, Thursday
+                    <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 1, Thursday
                     </p>
                     <h3 class="mt-1 text-h3">Islamabad to Naran</h3>
                     <p class="mt-2">The road climbs through Abbottabad, Mansehra and Balakot. We reach Naran by evening,
                       check in and walk the bazaar before dinner.</p>
                     <ol class="mt-4 grid gap-3 border-t pt-4">
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">7:00 am</span><span>Pickup in
                           Islamabad</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">9:30 am</span><span>Breakfast
                           stop in Abbottabad</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">1:00 pm</span><span>Break at
                           Kiwai waterfall</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">6:00 pm</span><span>Check in
                           at Naran, evening in the bazaar</span></li>
                     </ol>
@@ -726,28 +725,28 @@
                   </div>
                 </div>
                 <div role="tabpanel" id="day-panel-2" aria-labelledby="day-tab-2" tabindex="0" data-state="inactive"
-                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-[15rem_minmax(0,1fr)]">
+                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-start-60">
                   <img src="assets/images/web/slide-naran.jpg" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
-                    class="aspect-[16/10] w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
+                    class="aspect-16/10 w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day 2, Friday</p>
+                    <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 2, Friday</p>
                     <h3 class="mt-1 text-h3">Saif-ul-Malook, Lulusar and Babusar Top</h3>
                     <p class="mt-2">Jeeps to the lake in the morning, then the high road to Babusar. If the pass is
                       closed by snow, we visit Jalkhad and Batakundi instead.</p>
                     <ol class="mt-4 grid gap-3 border-t pt-4">
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">8:00 am</span><span>Jeeps to
                           Saif-ul-Malook Lake</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">12:00 pm</span><span>Back in
                           Naran for lunch</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">2:00 pm</span><span>Lulusar
                           Lake</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">3:30 pm</span><span>Babusar
                           Top, 4,173 m</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">7:30 pm</span><span>Dinner
                           and bonfire in Naran</span></li>
                     </ol>
@@ -762,22 +761,22 @@
                   </div>
                 </div>
                 <div role="tabpanel" id="day-panel-3" aria-labelledby="day-tab-3" tabindex="0" data-state="inactive"
-                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-[15rem_minmax(0,1fr)]">
+                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-start-60">
                   <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
-                    class="aspect-[16/10] w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
+                    class="aspect-16/10 w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Day 3, Saturday
+                    <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 3, Saturday
                     </p>
                     <h3 class="mt-1 text-h3">Naran to Islamabad</h3>
                     <p class="mt-2">A slow morning, then the drive home with a lunch stop in Balakot.</p>
                     <ol class="mt-4 grid gap-3 border-t pt-4">
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 am</span><span>Breakfast
                           and check-out</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">1:30 pm</span><span>Lunch
                           stop in Balakot</span></li>
-                      <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><span
+                      <li class="grid grid-cols-start-18 gap-3"><span
                           class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 pm</span><span>Back in
                           Islamabad</span></li>
                     </ol>
@@ -797,7 +796,7 @@
         </section>
 
         <section aria-labelledby="inclusions-title">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">What you pay for</p>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">What you pay for</p>
           <h2 id="inclusions-title" class="mt-2 text-h2">Included and not included</h2>
           <div class="mt-6 grid gap-4 sm:grid-cols-2">
             <div class="ui-card p-5">
@@ -844,7 +843,7 @@
         <section aria-labelledby="departures-title" data-state-group="#departure-states">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Dates</p>
+              <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Dates</p>
               <h2 id="departures-title" class="mt-2 text-h2">Upcoming departures</h2>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -987,7 +986,7 @@
       </div>
 
       <!-- Price card (sticky beside the content on desktop) -->
-      <aside class="grid content-start gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start"
+      <aside class="grid content-start gap-5 lg:sticky lg:top-header-offset lg:self-start"
         aria-label="Price and booking">
         <div class="ui-card p-5" data-state-group="#price-states">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1047,7 +1046,7 @@
             loading="lazy" />
           <span class="flex-1">
             <span
-              class="block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Destination</span>
+              class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Destination</span>
             <span class="block font-heading text-lg font-semibold">Naran &amp; Kaghan Valley</span>
             <span class="block text-sm text-muted-foreground">Best season, tips and hotels</span>
           </span>
@@ -1084,8 +1083,7 @@
   <!-- Footer -->
   <footer class="bg-inverse pb-24 text-inverse-foreground">
     <div class="ui-container">
-      <div
-        class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-footer">
         <div class="col-span-2 lg:col-span-1">
           <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
             class="h-24 w-auto" />
@@ -1093,7 +1091,7 @@
             custom trips, hotels and transport.</p>
         </div>
         <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Explore</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline"
@@ -1105,7 +1103,7 @@
           </ul>
         </nav>
         <nav aria-labelledby="footer-company">
-          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
             Company</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
@@ -1115,7 +1113,7 @@
           </ul>
         </nav>
         <div class="col-span-2 sm:col-span-1">
-          <h2 class="font-sans text-sm font-semibold uppercase tracking-[0.14em] text-primary">Contact</h2>
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
                 href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
@@ -1169,7 +1167,7 @@
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/slide-naran.jpg" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">1 / 7</span> · Saif-ul-Malook Lake, day 2
         </figcaption>
@@ -1177,7 +1175,7 @@
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">2 / 7</span> · Babusar Top, day 2</figcaption>
       </figure>
@@ -1185,7 +1183,7 @@
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/dest-naran-jalkhad.jpg"
           alt="A jeep on the winding road below a snowy peak at Jalkhad"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">3 / 7</span> · The road past Jalkhad, day 2
         </figcaption>
@@ -1193,7 +1191,7 @@
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/dest-naran.jpg" alt="The road through upper Kaghan Valley below green peaks"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">4 / 7</span> · Upper Kaghan Valley, day 1
         </figcaption>
@@ -1202,7 +1200,7 @@
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-shogran.jpg"
           alt="A hotel on a green lawn at Shogran with clouds over the Kaghan mountains"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">5 / 7</span> · Shogran, Kaghan Valley
         </figcaption>
@@ -1210,14 +1208,14 @@
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-siri-paye.jpg" alt="Evening light on the meadows and pine slopes of Siri Paye"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">6 / 7</span> · Siri Paye meadows</figcaption>
       </figure>
       <figure data-slide data-active="false"
         class="hidden h-full w-full flex-col items-center justify-center gap-3 data-[active=true]:flex">
         <img src="assets/images/web/trip-paye-lake.jpg" alt="Makra Peak reflected in a pond at Paye meadow"
-          class="max-h-[62dvh] max-w-full rounded-xl object-contain sm:max-h-[68dvh]" loading="lazy" />
+          class="max-h-viewport-sm max-w-full rounded-xl object-contain sm:max-h-viewport-md" loading="lazy" />
         <figcaption class="text-center text-sm text-inverse-foreground/85"><span
             class="font-semibold tabular-nums text-inverse-foreground">7 / 7</span> · Paye meadow and Makra Peak
         </figcaption>
@@ -1235,26 +1233,26 @@
     </div>
     <div class="ui-container flex shrink-0 justify-start gap-2 overflow-x-auto py-4 sm:justify-center">
       <button type="button" data-viewer-go="0" aria-current="false" aria-label="Photo 1: Saif-ul-Malook Lake, day 2"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/slide-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="1" aria-current="false" aria-label="Photo 2: Babusar Top, day 2"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="2" aria-current="false" aria-label="Photo 3: The road past Jalkhad, day 2"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/dest-naran-jalkhad.jpg" alt="" class="size-full object-cover"
           loading="lazy" /></button>
       <button type="button" data-viewer-go="3" aria-current="false" aria-label="Photo 4: Upper Kaghan Valley, day 1"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/dest-naran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="4" aria-current="false" aria-label="Photo 5: Shogran, Kaghan Valley"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-shogran.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="5" aria-current="false" aria-label="Photo 6: Siri Paye meadows"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-siri-paye.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
       <button type="button" data-viewer-go="6" aria-current="false" aria-label="Photo 7: Paye meadow and Makra Peak"
-        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-[current=true]:opacity-100 aria-[current=true]:ring-primary sm:size-16"><img
+        class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
           src="assets/images/web/trip-paye-lake.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
     </div>
   </div>

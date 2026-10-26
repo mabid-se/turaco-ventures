@@ -24,11 +24,24 @@
     '--radius-sm: calc(var(--radius) * 0.6); --radius-md: calc(var(--radius) * 0.8);' +
     '--radius-lg: var(--radius); --radius-xl: calc(var(--radius) * 1.4);' +
     '--radius-2xl: calc(var(--radius) * 1.8); --radius-3xl: calc(var(--radius) * 2.2);' +
-    '--shadow-sm: var(--shadow-sm); --shadow-md: var(--shadow-md); --shadow-lg: var(--shadow-lg);';
+    '--shadow-sm: var(--shadow-sm); --shadow-md: var(--shadow-md); --shadow-lg: var(--shadow-lg);' +
+    // Layout tokens (spec M0-13), the same as @theme inline in src/app/globals.css.
+    '--tracking-eyebrow: 0.14em; --tracking-tagline: 0.16em;' +
+    '--spacing-header: var(--header-height); --spacing-header-offset: calc(var(--header-height) + 1.5rem);' +
+    '--spacing-viewport-sm: 62dvh; --spacing-viewport-md: 68dvh; --spacing-viewport-lg: 90dvh; --spacing-viewport-xl: 92dvh;' +
+    '--breakpoint-xs: 23.75rem;';
+  // Named utilities and the details-marker variant (spec M0-13), the same as in src/app/globals.css.
+  var utilities = '@custom-variant details-marker (&::-webkit-details-marker);' +
+    '@utility grid-cols-start-* { grid-template-columns: --spacing(--value(integer)) minmax(0, 1fr); }' +
+    '@utility grid-cols-end-* { grid-template-columns: minmax(0, 1fr) --spacing(--value(integer)); }' +
+    '@utility auto-rows-* { grid-auto-rows: --spacing(--value(integer)); }' +
+    '@utility grid-cols-footer { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }' +
+    '@utility grid-cols-feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }' +
+    '@utility scrollbar-none { scrollbar-width: none; }';
   var tw = document.createElement('style');
   tw.setAttribute('type', 'text/tailwindcss');
   tw.textContent = '@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));' +
-    '@theme inline {' + theme + '}';
+    '@theme inline {' + theme + '}' + utilities;
   document.head.appendChild(tw);
 
   // Theme: saved choice, else the system preference.
