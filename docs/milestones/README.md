@@ -58,7 +58,7 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 **Hand-over between the repos (3 commands):**
 
 1. API repo: `npm run openapi:export`, commit `openapi.json`.
-2. Web repo: `npm run api:sync` (copies `../turaco-api/openapi.json` to `openapi/openapi.json`) and `npm run api:generate` (writes `src/lib/api/generated`).
+2. Web repo: `npm run generate:type` (copies `../turaco-ventures-api/openapi.json` to `openapi/openapi.json`, then writes `src/lib/api/generated/schema.d.ts`). To try API changes before they are exported and committed, `npm run generate:local` reads the running local API (`http://localhost:4000/api/docs-json`); run `generate:type` again before committing.
 3. Web repo: commit both files with the feature.
 
 The web repo keeps its own committed copy of `openapi.json`, so it builds without the API repo and agents never need access to the other repo. Specs record the link: the web spec lists the API spec under "Related spec" and "API contract".

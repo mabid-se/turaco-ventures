@@ -12,8 +12,7 @@ export function formatCalendarDate(value: string): string {
   const date = new Date(year, month - 1, day)
   date.setFullYear(year)
 
-  const isRealDate =
-    date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+  const isRealDate = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
 
   if (!isRealDate) return 'N/A'
 

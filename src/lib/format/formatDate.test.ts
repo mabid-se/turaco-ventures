@@ -9,9 +9,7 @@ describe('formatDate', () => {
   it('formats the required ordinal suffix days correctly', () => {
     const days = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31]
 
-    const results = days.map((day) =>
-      formatDate(`2026-05-${String(day).padStart(2, '0')}T12:00:00+05:00`),
-    )
+    const results = days.map((day) => formatDate(`2026-05-${String(day).padStart(2, '0')}T12:00:00+05:00`))
 
     expect(results).toEqual([
       'May 1st, 2026',

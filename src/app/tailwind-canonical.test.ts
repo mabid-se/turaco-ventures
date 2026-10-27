@@ -30,18 +30,13 @@ describe('canonical Tailwind classes (spec M0-13, revision 2)', () => {
   // Checking about 1,500 classes takes a few seconds, more when the whole suite runs in parallel.
   it('every class in src and the mockups is already canonical', { timeout: 30_000 }, () => {
     const classes = [...uses.keys()]
-    const canonical = classes.map(
-      (className) => ds.canonicalizeCandidates([className], { rem: 16 })[0],
-    )
+    const canonical = classes.map((className) => ds.canonicalizeCandidates([className], { rem: 16 })[0])
     const notCanonical = classes.flatMap((className, i) =>
       canonical[i] && canonical[i] !== className
         ? [`${className} -> ${canonical[i]} (${[...(uses.get(className) ?? [])].join(', ')})`]
         : [],
     )
-    expect(
-      notCanonical.slice(0, 25),
-      `${notCanonical.length} classes have a canonical form`,
-    ).toEqual([])
+    expect(notCanonical.slice(0, 25), `${notCanonical.length} classes have a canonical form`).toEqual([])
   })
 
   it('the neutral layout utilities compile on the spacing scale', async () => {

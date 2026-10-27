@@ -1,11 +1,11 @@
-import { defineConfig, globalIgnores } from 'eslint/config'
+import vitest from '@vitest/eslint-plugin'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
 import prettier from 'eslint-config-prettier/flat'
 import testingLibrary from 'eslint-plugin-testing-library'
-import vitest from '@vitest/eslint-plugin'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
-const GENERATED = ['src/components/ui/**', 'src/lib/api/generated/**']
+const GENERATED = ['src/components/ui/**', 'src/lib/api/generated/**', 'src/types/schemas.ts']
 
 const viewRestrictedImports = {
   patterns: [
@@ -47,6 +47,7 @@ const eslintConfig = defineConfig([
     'coverage/**',
     'next-env.d.ts',
     'src/lib/api/generated/**',
+    'src/types/schemas.ts',
   ]),
   {
     files: ['src/**/*.{ts,tsx}'],
@@ -60,18 +61,15 @@ const eslintConfig = defineConfig([
         'error',
         {
           selector: "JSXAttribute[name.name='className'] ConditionalExpression",
-          message:
-            'No ternaries in className. Use aria-* or data-* attributes with Tailwind variants.',
+          message: 'No ternaries in className. Use aria-* or data-* attributes with Tailwind variants.',
         },
         {
           selector: "JSXAttribute[name.name='className'] LogicalExpression",
-          message:
-            'No conditional class logic in className. Use aria-* or data-* attributes with Tailwind variants.',
+          message: 'No conditional class logic in className. Use aria-* or data-* attributes with Tailwind variants.',
         },
         {
           selector: "CallExpression[callee.name='cn'] ConditionalExpression",
-          message:
-            'No ternaries inside cn(). Use aria-* or data-* attributes with Tailwind variants.',
+          message: 'No ternaries inside cn(). Use aria-* or data-* attributes with Tailwind variants.',
         },
       ],
     },
@@ -83,9 +81,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ['src/features/*/{hooks,logic,schemas}/**/*.ts'],
-    rules: {
-      'max-lines': ['warn', { max: 150, skipBlankLines: true, skipComments: true }],
-    },
+    rules: { 'max-lines': ['warn', { max: 150, skipBlankLines: true, skipComments: true }] },
   },
   {
     files: ['**/*.test.{ts,tsx}', 'src/test/**/*.{ts,tsx}'],

@@ -19,14 +19,14 @@ The current milestone and next task are in docs/PROGRESS.md. Prompts the owner u
 
 - Install: `npm install` (CI uses `npm ci`)
 - Dev server: `npm run dev`
-- Lint: `npm run lint` Format check: `npm run format:check`
+- Lint: `npm run lint` Format: `npm run format` Format check: `npm run format:check` (Prettier, line width 120)
 - Typecheck: `npm run typecheck`
 - Unit and component tests: `npm test` (one file: `npm test -- <path>`)
 - Coverage: `npm run test:coverage`
 - E2E (Maestro): `npm run test:e2e`
 - Build: `npm run build`
-- Copy openapi.json from the sibling API repo: `npm run api:sync`
-- Regenerate the API client types: `npm run api:generate`
+- Regenerate the API types (src/lib/api/generated/schema.d.ts) and zod schemas (src/types/schemas.ts) from the sibling API repo's committed openapi.json: `npm run generate:type`
+- Same, from the running local API (uncommitted API changes): `npm run generate:local`
   Lint, typecheck and tests must pass before you say a task is done.
 
 ## Workflow (mandatory)
@@ -118,7 +118,7 @@ Layers
 ## Boundaries
 
 - Do not add dependencies without asking.
-- Do not edit generated files (src/lib/api/generated).
+- Do not edit generated files (src/lib/api/generated, src/types/schemas.ts).
 - Do not touch .env files or commit secrets.
 - Do not change files outside the folders named in the task. Do not edit
   docs/design/mockups unless the task is a mockup task.

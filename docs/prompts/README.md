@@ -15,7 +15,7 @@ Copy a prompt into a **fresh chat** in VS Code (Copilot agent mode or Antigravit
 | 7    | web       | M0-04 (layouts), M0-05 (shared components), M0-06 (Maestro spike) | Need the design system from step 4                       |
 | 8    | api + web | API M0-07, web M0-08 (CI and deploy)                              | Last, because they check everything                      |
 
-The general rule for every later milestone is in `docs/milestones/README.md` under "Which repo first".
+The general rule for every later milestone is in `docs/milestones/README.mdunder "Which repo first".
 
 ## Prompt 0: orientation (read-only, run once per repo)
 

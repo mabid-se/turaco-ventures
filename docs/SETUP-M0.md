@@ -95,8 +95,8 @@ Add `"type": "module"` (T3 already sets it, and `src/env.js` relies on it), then
   "test:watch": "vitest",
   "test:coverage": "vitest run --coverage",
   "test:e2e": "maestro test e2e/maestro",
-  "api:sync": "node scripts/api-sync.mjs",
-  "api:generate": "openapi-typescript openapi/openapi.json -o src/lib/api/generated/schema.d.ts",
+  "generate:type": "node scripts/api-sync.mjs && openapi-typescript openapi/openapi.json -o src/lib/api/generated/schema.d.ts && openapi-zod-client openapi/openapi.json -o src/types/schemas.ts --export-schemas --strict-objects --template scripts/openapi-zod-client/schemas.hbs -p scripts/openapi-zod-client/schemas.hbs",
+  "generate:local": undefined,
   "db:generate": "drizzle-kit generate",
   "db:migrate": "drizzle-kit migrate",
   "db:push": "drizzle-kit push",
@@ -236,8 +236,10 @@ What it enforces: no `style` prop, no ternary or `&&`/`||` inside `className`, n
   "semi": false,
   "singleQuote": true,
   "trailingComma": "all",
-  "printWidth": 100,
-  "plugins": ["prettier-plugin-tailwindcss"]
+  "printWidth": 120,
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./src/app/globals.css",
+  "tailwindFunctions": ["cn", "cva"]
 }
 ```
 
@@ -305,7 +307,7 @@ export default { extends: ["@commitlint/config-conventional"] };
 {
   "*.{ts,tsx}": [
     "prettier --write",
-    "eslint --fix --max-warnings=0",
+    "eslint --fix --max-warnings=0 --no-warn-ignored",
     "vitest related --run --passWithNoTests"
   ],
   "*.{js,mjs,cjs,mts,json,css,md,yml,yaml}": ["prettier --write"]
@@ -430,4 +432,4 @@ Open `docs/prompts/README.md` and follow the M0 order table. In short: finish th
 | "install scripts blocked" (npm 12)                    | Review with `npm install-scripts ls`, approve what you trust                                                                       |
 | `next dev` adds a block to `AGENTS.md`                | Next.js re-adds its "This is NOT the Next.js you know" notice. It is already in the provided `AGENTS.md`; commit it with your work |
 | Hook says `husky - pre-commit script failed`          | Read the lines above it. Fix the cause. Never use `--no-verify`                                                                    |
-| `npm run api:sync` cannot find the file               | The API repo must be a sibling folder named `turaco-api` with an exported `openapi.json`                                           |
+| `npm run generate:type` cannot find the file          | The API repo must be a sibling folder named `turaco-ventures-api` (or set `API_REPO_DIR`) with an exported `openapi.json`          |

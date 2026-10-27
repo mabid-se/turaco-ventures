@@ -16,7 +16,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/components/ui/**', 'src/lib/api/generated/**'],
+      exclude: ['src/components/ui/**', 'src/lib/api/generated/**', 'src/types/schemas.ts'],
     },
   },
 })

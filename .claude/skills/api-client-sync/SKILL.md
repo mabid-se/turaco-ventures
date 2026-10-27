@@ -11,7 +11,7 @@ The API repo exported a new openapi.json, or a spec needs an endpoint.
 
 ## Steps
 
-1. Run `npm run api:sync` (copies ../turaco-api/openapi.json to openapi/openapi.json), then `npm run api:generate` (writes src/lib/api/generated/schema.d.ts).
+1. Run `npm run generate:type` (copies ../turaco-ventures-api/openapi.json to openapi/openapi.json, then writes src/lib/api/generated/schema.d.ts and the zod schemas and endpoint list in src/types/schemas.ts; `API_REPO_DIR` points elsewhere). For API changes not yet exported, `npm run generate:local` reads http://localhost:4000/api/docs-json; run `generate:type` before committing so the types match the committed openapi.json.
 2. If the endpoint you need is not in the generated types, stop and report it. Do not hand-write types or URLs.
 3. Use the typed client from src/lib/api (openapi-fetch). The wrapper in src/lib/api maps API errors to one error type.
 4. Write hooks in features/<name>/hooks: `use<Thing>Query` and `use<Thing>Mutation` using TanStack Query. Query keys come from one key factory per feature.
@@ -20,7 +20,7 @@ The API repo exported a new openapi.json, or a spec needs an endpoint.
 
 ## Do not
 
-- Edit files in src/lib/api/generated.
+- Edit files in src/lib/api/generated or src/types/schemas.ts (change scripts/openapi-zod-client/schemas.hbs and regenerate instead).
 - Calculate totals that will be saved. Show what the API returns.
 - Call fetch directly in components or views.
 

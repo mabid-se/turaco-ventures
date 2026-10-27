@@ -1,7 +1,7 @@
 {
   "*.{ts,tsx}": [
     "prettier --write",
-    "eslint --fix --max-warnings=0",
+    "eslint --fix --max-warnings=0 --no-warn-ignored",
     "vitest related --run --passWithNoTests"
   ],
   "*.{js,mjs,cjs,mts,json,css,md,yml,yaml}": ["prettier --write"]

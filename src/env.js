@@ -17,7 +17,7 @@ export const env = createEnv({
    * Client-side variables must start with NEXT_PUBLIC_.
    */
   client: {
-    NEXT_PUBLIC_API_URL: z.string().url().default('http://localhost:4000/api/v1'),
+    NEXT_PUBLIC_API_URL: z.string().url().default('http://localhost:4000'),
     NEXT_PUBLIC_SITE_URL: z.string().url().default('http://localhost:3000'),
     NEXT_PUBLIC_WHATSAPP_NUMBER: z.string().optional(),
   },

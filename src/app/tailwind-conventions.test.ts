@@ -19,15 +19,10 @@ function violations(className: string): string[] {
   const found: string[] = []
   const { variants, utility } = parts(className)
   for (const variant of variants) {
-    if (/[[(]/.test(variant) && !STATE_VARIANT.test(variant))
-      found.push(`arbitrary variant "${variant}:"`)
+    if (/[[(]/.test(variant) && !STATE_VARIANT.test(variant)) found.push(`arbitrary variant "${variant}:"`)
   }
   const bare = utility.replace(/^!/, '').replace(/^-/, '')
-  if (
-    /^\[[^\]]+\]$/.test(bare) ||
-    /-\[[^\]]+\](?:\/[\w.[\]]+)?$/.test(bare) ||
-    /-\([^)]+\)$/.test(bare)
-  ) {
+  if (/^\[[^\]]+\]$/.test(bare) || /-\[[^\]]+\](?:\/[\w.[\]]+)?$/.test(bare) || /-\([^)]+\)$/.test(bare)) {
     found.push(`arbitrary value "${utility}"`)
   }
   if (/\/\[[^\]]+\]$/.test(bare)) found.push(`arbitrary modifier "${utility}"`)
@@ -48,9 +43,7 @@ describe('Tailwind conventions (spec M0-13)', () => {
 
   it('no arbitrary values or arbitrary variants in src and the mockups', () => {
     const left = report.filter((item) => !(item.className in ALLOWED))
-    const summary = left
-      .slice(0, 25)
-      .map((item) => `${item.file}: ${item.className} (${item.rule})`)
+    const summary = left.slice(0, 25).map((item) => `${item.file}: ${item.className} (${item.rule})`)
     expect(summary, `${left.length} arbitrary classes; first ones listed`).toEqual([])
   })
 
@@ -68,9 +61,7 @@ describe('Tailwind conventions (spec M0-13)', () => {
   it('every exception in the allowlist is still needed', () => {
     const used = new Set(report.map((item) => item.className))
     for (const className of Object.keys(ALLOWED)) {
-      expect(used.has(className), `${className} is no longer used; remove it from ALLOWED`).toBe(
-        true,
-      )
+      expect(used.has(className), `${className} is no longer used; remove it from ALLOWED`).toBe(true)
     }
   })
 
