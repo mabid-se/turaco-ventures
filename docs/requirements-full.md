@@ -58,7 +58,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Styling                  | Tailwind CSS + shadcn/ui                                                                                                      | Design tokens set once in M0; no inline styles (section 13.5)                                                                                                                                     |
 | Class helpers            | `cn()` (clsx + tailwind-merge), `cva` for variants                                                                            | Variants are lookups, never ternaries in `className`                                                                                                                                              |
 | Data fetching            | TanStack Query                                                                                                                | Wraps the generated OpenAPI client; lives in the logic layer only                                                                                                                                 |
-| API client               | `openapi-typescript` (types) + `openapi-fetch` (typed fetch), generated from a committed copy of the backend's `openapi.json` | `npm run api:sync` copies the file from the sibling API repo, `npm run api:generate` builds the types. Never hand-write types for API data                                                        |
+| API client               | `openapi-typescript` (types) + `openapi-fetch` (typed fetch), generated from a committed copy of the backend's `openapi.json` | `npm run generate:type` copies the file from the sibling API repo and builds the types plus zod schemas in `src/types/schemas.ts` (`openapi-zod-client`); `generate:local` reads the running local API. Never hand-write types for API data|
 | Forms                    | react-hook-form + zod                                                                                                         | Same validation rules as the API                                                                                                                                                                  |
 | Tables                   | TanStack Table (shadcn data-table)                                                                                            | Server-side pagination and filters                                                                                                                                                                |
 | Auth                     | Better Auth client                                                                                                            | Sessions via cookies; role read from session                                                                                                                                                      |
@@ -189,7 +189,7 @@ Dependencies: M1 needs backend M0-M1. Content for M1 is loaded by a seed script 
 **Hand-over between the repos (3 commands):**
 
 1. API repo: `npm run openapi:export`, commit `openapi.json`.
-2. Web repo: `npm run api:sync` (copies `../turaco-api/openapi.json` to `openapi/openapi.json`) and `npm run api:generate` (writes `src/lib/api/generated`).
+2. Web repo: `npm run generate:type` (copies `../turaco-ventures-api/openapi.json` to `openapi/openapi.json`, then writes `src/lib/api/generated/schema.d.ts`). To try API changes before they are exported and committed, `npm run generate:local` reads the running local API (`http://localhost:4000/api/docs-json`); run `generate:type` again before committing.
 3. Web repo: commit both files with the feature.
 
 The web repo keeps its own committed copy of `openapi.json`, so it builds without the API repo and agents never need access to the other repo. Specs record the link: the web spec lists the API spec under "Related spec" and "API contract".
@@ -714,7 +714,7 @@ The backend and frontend meet at the OpenAPI spec. Work in this order for every 
 
 1. Backend: spec, tests, endpoint, Swagger decorators, confirm in `/api/docs`.
 2. Backend: export the spec (`openapi.json`) and commit it.
-3. Frontend: copy or fetch the spec, regenerate the typed client (`npm run api:generate`), commit.
+3. Frontend: copy or fetch the spec, regenerate the typed client (`npm run generate:type`), commit.
 4. Frontend: spec, tests (MSW handlers mirror the real responses), screen, using the generated client only.
 
 Never let the frontend agent guess an endpoint. If the spec is missing something, fix the backend first.
@@ -790,7 +790,7 @@ docs/design/mockups/ (reference only).
 - Coverage: `npm run test:coverage`
 - E2E (Maestro): `npm run test:e2e`
 - Build: `npm run build`
-- Regenerate API client from openapi.json: `npm run api:generate`
+- Regenerate API client from openapi.json: `npm run generate:type` (live local API: `npm run generate:local`)
 Lint, typecheck and tests must pass before you say a task is done.
 
 ## Workflow (mandatory)
@@ -1109,7 +1109,7 @@ Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the shor
 | `test` / `test:watch`     | `vitest run` / `vitest`                     | hook (related), CI                  |
 | `test:coverage`           | `vitest run --coverage`                     | CI                                  |
 | `test:e2e`                | `maestro test e2e/maestro`                  | CI, milestone end                   |
-| `api:generate`            | generate the client from `openapi.json`     | after API changes                   |
+| `generate:type`           | generate the client from `openapi.json`     | after API changes                   |
 | `prepare`                 | `husky`                                     | installs git hooks on `npm install` |
 
 ### 13.2 Strict test-driven development
@@ -1167,7 +1167,7 @@ npm test
 {
   "*.{ts,tsx}": [
     "prettier --write",
-    "eslint --fix --max-warnings=0",
+    "eslint --fix --max-warnings=0 --no-warn-ignored",
     "vitest related --run --passWithNoTests"
   ],
   "*.{js,mjs,cjs,json,css,md,yml,yaml}": ["prettier --write"]

@@ -19,7 +19,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M0-01-scaffold-and-tooling`: Next.js with npm, strict TypeScript, ESLint rules, Prettier, Vitest, RTL, MSW, Husky, lint-staged, commitlint (Tests: n/a for config; add a rule-trigger check)
 - `M0-02-format-helpers`: formatPKR, formatDate, formatCalendarDate, slugify (pure, tests first)
-- `M0-03-api-client-and-query-provider`: generated client from openapi.json, TanStack Query provider, API wrapper
+- `M0-03-api-client-and-query-provider`: generated client from openapi.json (`npm run generate:type` from the committed file, `npm run generate:local` from the running API; types in `src/lib/api/generated`, zod schemas and endpoint list in `src/types/schemas.ts`), TanStack Query provider, API wrapper with one error type, MSW test setup and a `/status` sample page. Code and tests done October 28th, 2026; the manual `/status` check is pending
 - `M0-04-layout-shells`: public, admin and account layouts
 - `M0-05-shared-components`: PageHeader, DataTable, MoneyText, StatusBadge, EmptyState, ConfirmDialog, form field wrappers
 - `M0-06-maestro-spike`: one flow running locally and in CI; decide the fallback if it fails
@@ -28,6 +28,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M0-11-m1-mockups`: the remaining batch 1 HTML mockups (trips, destinations, hotels and transport, request quote and thank you, contact and about), two or three per round (Tests: n/a, mockup). Done, approved by the owner on October 25th, 2026 (the quote thank-you message shows on the request-quote page; filter design and itinerary layout deferred)
 - `M0-12-app-design-tokens`: mirror the approved M0-07 tokens and dark theme into `src/app/globals.css`, expose them to Tailwind through `@theme inline`, load Barlow and Fraunces with `next/font`, and keep a parity test against `mockup.css`
 - `M0-13-tailwind-default-utilities`: prefer default Tailwind utilities; tokens and named utilities in `globals.css` (mirrored in `mockup.js`) replace arbitrary values; a guard test enforces it; rule in `AGENTS.md`
+- `M0-14-formatter-configuration`: Prettier at line width 120, the Tailwind class sorter reads `src/app/globals.css` and sorts `cn()` and `cva()`, VS Code formats and fixes ESLint on save, and the generated `src/types/schemas.ts` uses the same style (Tests: n/a, config). Done October 28th, 2026
 
 ---
 

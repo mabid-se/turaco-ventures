@@ -23,7 +23,7 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 | `test` / `test:watch` | `vitest run` / `vitest` | hook (related), CI |
 | `test:coverage` | `vitest run --coverage` | CI |
 | `test:e2e` | `maestro test e2e/maestro` | CI, milestone end |
-| `api:generate` | generate the client from `openapi.json` | after API changes |
+| `generate:type` | generate the client from `openapi.json` (`generate:local`: from the running local API) | after API changes |
 | `prepare` | `husky` | installs git hooks on `npm install` |
 
 ### 13.2 Strict test-driven development
@@ -81,7 +81,7 @@ npm test
 {
   "*.{ts,tsx}": [
     "prettier --write",
-    "eslint --fix --max-warnings=0",
+    "eslint --fix --max-warnings=0 --no-warn-ignored",
     "vitest related --run --passWithNoTests"
   ],
   "*.{js,mjs,cjs,json,css,md,yml,yaml}": ["prettier --write"]
@@ -93,7 +93,9 @@ Rules:
 - **Never bypass with `--no-verify`.** Agents are told this in `AGENTS.md`. A failing hook is fixed, not skipped.
 - Keep `pre-commit` under about 30 to 60 seconds. If it grows slower, move the slow part to `pre-push`, not out of the pipeline.
 - **CI repeats every check** (lint, format check, typecheck, tests, build). Hooks can be bypassed on a laptop; CI is the source of truth. Set `HUSKY=0` in CI so hooks do not run twice.
-- `prettier-plugin-tailwindcss` sorts class names so diffs stay small.
+- Prettier settings live in `.prettierrc.json`: no semicolons, single quotes, trailing commas, line width 120 (spec M0-14).
+- `prettier-plugin-tailwindcss` sorts class names so diffs stay small. It reads `src/app/globals.css` (`tailwindStylesheet`, required for Tailwind 4 tokens) and also sorts classes inside `cn()` and `cva()`.
+- `.vscode/settings.json` formats with Prettier and applies ESLint fixes on save, with a ruler at column 120.
 - Never put secrets or `.env` files in a commit; add `.env*` (except `.env.example`) to `.gitignore`.
 
 ### 13.4 Date and money formatting

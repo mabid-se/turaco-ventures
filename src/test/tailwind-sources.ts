@@ -18,10 +18,7 @@ function walk(dir: string, accept: (file: string) => boolean): string[] {
 
 /** App source (no tests, no generated client) and the HTML mockups. */
 export const SOURCE_FILES = [
-  ...walk(
-    path.join(ROOT, 'src'),
-    (file) => /\.(tsx?|css)$/.test(file) && !/\.test\.tsx?$/.test(file),
-  ),
+  ...walk(path.join(ROOT, 'src'), (file) => /\.(tsx?|css)$/.test(file) && !/\.test\.tsx?$/.test(file)),
   ...walk(path.join(ROOT, 'docs/design/mockups'), (file) => file.endsWith('.html')),
 ]
 
@@ -35,14 +32,11 @@ export function classesOf(source: string, file: string): string[] {
   if (file.endsWith('.css')) {
     for (const match of source.matchAll(/@apply\s+([^;]+);/g)) lists.push(match[1] ?? '')
   } else {
-    for (const match of source.matchAll(
-      /\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g,
-    )) {
+    for (const match of source.matchAll(/\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)) {
       lists.push(match[1] ?? match[2] ?? match[3] ?? '')
     }
     for (const call of source.matchAll(/\b(?:cn|cva|clsx)\(([\s\S]*?)\)/g)) {
-      for (const literal of (call[1] ?? '').matchAll(/['"`]([^'"`]+)['"`]/g))
-        lists.push(literal[1] ?? '')
+      for (const literal of (call[1] ?? '').matchAll(/['"`]([^'"`]+)['"`]/g)) lists.push(literal[1] ?? '')
     }
   }
   return lists.flatMap((list) => list.replace(/&amp;/g, '&').split(/\s+/)).filter(Boolean)

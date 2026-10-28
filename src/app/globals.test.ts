@@ -254,9 +254,7 @@ describe('design tokens', () => {
       if (!/oklch\(/i.test(value)) return
       const parent = decl.parent
       const selector = parent?.type === 'rule' ? normalizeSelector(parent.selector) : ''
-      expect([':root', '.dark'], `${decl.prop} sits in ${selector || 'unknown'}`).toContain(
-        selector,
-      )
+      expect([':root', '.dark'], `${decl.prop} sits in ${selector || 'unknown'}`).toContain(selector)
     })
   })
 
@@ -438,8 +436,7 @@ describe('font sizes on the even scale (spec M0-13, revision 1)', () => {
           (/^--text-[\w-]+$/.test(decl.prop) && !decl.prop.endsWith('--line-height'))
         if (!isSize) return
         for (const px of fixedSizesPx(normalize(decl.value))) {
-          if (OFF_SCALE_PX.includes(px))
-            offScale.push(`${name}: ${decl.prop}: ${decl.value} (${px} px)`)
+          if (OFF_SCALE_PX.includes(px)) offScale.push(`${name}: ${decl.prop}: ${decl.value} (${px} px)`)
         }
       })
     }

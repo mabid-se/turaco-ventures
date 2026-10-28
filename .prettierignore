@@ -4,6 +4,8 @@ coverage
 package-lock.json
 openapi/openapi.json
 src/lib/api/generated
+src/types/schemas.ts
+scripts/openapi-zod-client/schemas.hbs
 src/components/ui
 docs
 .claude/skills
