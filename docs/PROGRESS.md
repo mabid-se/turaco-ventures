@@ -13,11 +13,11 @@
 - M0-14 formatter configuration (October 28th, 2026): Prettier line width 120, the Tailwind plugin reads `src/app/globals.css` (`tailwindStylesheet`) and sorts classes in `cn()` and `cva()`, `.vscode/settings.json` formats with Prettier and fixes ESLint on save (ruler at 120), `.vscode/extensions.json` recommends Prettier, ESLint and Tailwind CSS IntelliSense, and `src/types/schemas.ts` is generated in the same style. The repo was reformatted once. The configured plugin exposed `rounded-pill` in the M0-03 status view, which is not a utility (`--radius-pill` is not in `@theme inline`); it is now `rounded-full`, as in the mockups. Spec: `docs/specs/M0-14-formatter-configuration.spec.md`.
 - M0-03 API client and query provider (October 28th, 2026; manual AC-10 check passed October 29th, 2026): typed `openapi-fetch` client from the committed `openapi.json` (`npm run generate:type`, or `npm run generate:local` from the running API), zod schemas in `src/types/schemas.ts`, `apiRequest` with the API's error shape, TanStack Query provider, and the noindex `/status` page. With `NEXT_PUBLIC_API_URL=http://localhost:4000` and the API running, `/status` shows "API: ok", "Database: up" at 375 and 1280 px; 88 tests pass, lint, typecheck and format check clean. Spec: `docs/specs/M0-03-api-client-and-query-provider.spec.md`, notes in `docs/specs/M0-03-api-client-and-query-provider-notes.md`.
 - M0-08 CI and deploy (November 1st, 2026): `.github/workflows/ci.yml` runs lint, format check, typecheck, tests and build on every push and pull request; Vercel's GitHub integration deploys `main` to production and other branches to previews (free plan now, paid once the business earns). Setup and environment variables: `docs/reference/deployment.md`. The API moved to Render the same day (API M0-07 revision 1). Spec: `docs/specs/M0-08-ci-and-deploy.spec.md`.
+- M0-08 live (November 1st, 2026): production site at `https://turacoventures.vercel.app` (Vercel, free plan); `/status` shows "API: ok" and "Database: up" from `https://turaco-api.onrender.com`.
 
 ## Next
 
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file).
-- Finish M0-08: import the repo into Vercel and set the environment variables in `docs/reference/deployment.md` once the API is live on Render; then `/status` on the production URL must show "API: ok".
 - M0 slices without a spec yet: M0-04 layout shells, M0-05 shared components, M0-06 Maestro spike.
 - Owner decisions deferred: filter design and itinerary layout (M0-11 open questions).
 

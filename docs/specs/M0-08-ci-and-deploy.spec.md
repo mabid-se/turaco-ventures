@@ -78,6 +78,8 @@ npx yaml valid ci.yml      parses
 | AC   | Check                                  | Result  |
 | ---- | -------------------------------------- | ------- |
 | AC-1 | first GitHub Actions run               | CI      |
-| AC-2 | first Vercel import and deploy         | pending |
-| AC-3 | production `/status` after API is live | pending |
+| AC-2 | first Vercel import and deploy         | pass    |
+| AC-3 | production `/status` after API is live | pass    |
 | AC-4 | docs review                            | pass    |
+
+Live verification (November 1st, 2026): Vercel deploys `main` to `https://turacoventures.vercel.app`. The owner confirmed `/status` shows "API: ok" and "Database: up" against `https://turaco-api.onrender.com`; `/` and `/status` return 200, and the API answers that origin with `access-control-allow-origin: https://turacoventures.vercel.app`.
