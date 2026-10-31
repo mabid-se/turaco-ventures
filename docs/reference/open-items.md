@@ -2,7 +2,7 @@
 
 ## 11. Open items to verify before building
 
-- **Hosting for the Next.js app:** confirm whether the chosen host's free plan allows commercial use (as far as I know, Vercel's free Hobby plan is non-commercial). Alternatives with free commercial tiers include Cloudflare and Netlify; verify current terms.
+- **Hosting for the Next.js app:** decided November 1st, 2026 (M0-08): Vercel, free plan now and a paid plan once the business earns (the free Hobby plan is meant for non-commercial use). The API is on Render. Setup: `docs/reference/deployment.md`.
 - **Facebook login:** requires a Meta developer app and may need app review and a privacy policy URL.
 - **Google login:** requires a Google Cloud OAuth client and consent screen.
 - **Apple sign-in:** requires a paid Apple Developer account; postponed to the mobile phase.
