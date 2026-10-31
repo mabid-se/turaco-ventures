@@ -70,7 +70,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Git hooks                | Husky + lint-staged (+ commitlint)                                                                                            | Section 13.3                                                                                                                                                                                      |
 | Rich text                | Tiptap or a simple markdown textarea                                                                                          | For destination and trip descriptions (decide in M3)                                                                                                                                              |
 | File upload              | Direct upload to storage with a presigned URL from the API                                                                    | Images and receipt photos                                                                                                                                                                         |
-| Hosting                  | To be verified (see section 11)                                                                                               | Free-tier terms for commercial use must be checked                                                                                                                                                |
+| Hosting                  | Vercel (free plan now, paid when the business earns); API on Render                                                           | Deploys from GitHub; see `docs/reference/deployment.md`                                                                                                                                           |
 | PWA                      | Web manifest + service worker (next-pwa or Serwist)                                                                           | Staff install the app on their phone                                                                                                                                                              |
 
 ---
@@ -615,7 +615,7 @@ Mock up each batch just before its milestone.
 
 ## 11. Open items to verify before building
 
-- **Hosting for the Next.js app:** confirm whether the chosen host's free plan allows commercial use (as far as I know, Vercel's free Hobby plan is non-commercial). Alternatives with free commercial tiers include Cloudflare and Netlify; verify current terms.
+- **Hosting for the Next.js app:** decided November 1st, 2026 (M0-08): Vercel, free plan now and a paid plan once the business earns (the free Hobby plan is meant for non-commercial use). The API is on Render. Setup: `docs/reference/deployment.md`.
 - **Facebook login:** requires a Meta developer app and may need app review and a privacy policy URL.
 - **Google login:** requires a Google Cloud OAuth client and consent screen.
 - **Apple sign-in:** requires a paid Apple Developer account; postponed to the mobile phase.
