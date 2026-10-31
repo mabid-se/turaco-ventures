@@ -1,6 +1,5 @@
-import type { Metadata } from 'next'
-
 import { ApiStatusContainer } from '@/features/system-status/containers/ApiStatusContainer'
+import type { Metadata } from 'next'
 
 // Technical page: proves the deployed web app reaches the API. Kept out of search.
 export const metadata = {

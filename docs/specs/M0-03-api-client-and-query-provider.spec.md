@@ -1,6 +1,6 @@
 # M0-03 API client and query provider
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API M0-04-global-validation-errors-logging, API M0-05-swagger-and-openapi-export, API M0-06-health-endpoint
 Approved: October 28th, 2026
@@ -229,5 +229,11 @@ opeopenapi.json`, exit 1, and `schema.d.ts` was not rewritten (its timestamp sta
 
 - The local API answered `GET http://localhost:4000/api/v1/health` with `{"status":"ok","database":"up",...}` and `Access-Control-Allow-Origin: http://localhost:3000`.
 - `curl http://localhost:3000/status` (dev server): `<title>API status</title>`, `<meta name="robots" content="noindex, nofollow"/>`, the `API status` heading and "Checking the API...".
-- The client bundle still holds `http://localhost:4000/api/v1`, which comes from the local `.env` (not read, not changed). The browser therefore calls `/api/v1/api/v1/health`, which the API answers with `404 "Cannot GET /api/v1/api/v1/health"`, so the page shows the error state. Owner action: set `NEXT_PUBLIC_API_URL=http://localhost:4000` in `.env`, restart `npm run dev` and open `/status`.
-- Screenshots at 375 px and 1280 px: not taken, because the Playwright MCP server was not connected in this session. To do after the `.env` change.
+- The client bundle still held `http://localhost:4000/api/v1` from the local `.env`, so the browser called `/api/v1/api/v1/health` and got `404`. Owner action: set `NEXT_PUBLIC_API_URL=http://localhost:4000`.
+
+### Manual (AC-10), October 29th, 2026: passed
+
+- The owner updated `.env` (not read by the agent). API on port 4000: `GET /api/v1/health` returned `200 {"status":"ok","database":"up",...}`; with `Origin: http://localhost:3000` the response and the `OPTIONS` preflight carry `Access-Control-Allow-Origin: http://localhost:3000`.
+- Headless Chrome on `http://localhost:3000/status` (dev server), after hydration: `<title>API status</title>`, `<meta name="robots" content="noindex, nofollow">`, heading "API status", then "API: ok", "Database: up", "Last checked: October 29th, 2026" (the healthy state, date through `formatDate`).
+- Screenshots at 375 px and 1280 px, taken with headless Chrome over the DevTools protocol (`Emulation.setDeviceMetricsOverride`, because the Playwright MCP server was not connected and plain `--window-size` cannot go below about 500 px): healthy card at both widths; `document.documentElement.scrollWidth` equals the viewport (375 and 1280), so there is no horizontal overflow. The screenshots stay outside the repo.
+- Same day: `npm run lint` 0 problems, `npm run typecheck` clean, `npm run format:check` clean, `npm test` `Tests 88 passed (88)`.

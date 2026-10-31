@@ -1,6 +1,5 @@
+import type { ApiHealth } from '@/features/system-status/types'
 import { formatDate } from '@/lib/format/formatDate'
-
-import type { ApiHealth } from '../types'
 
 type ApiStatusViewProps = {
   isLoading: boolean
