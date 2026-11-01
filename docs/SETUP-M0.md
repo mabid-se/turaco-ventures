@@ -344,7 +344,6 @@ npm test
 ```
 NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_WHATSAPP_NUMBER=
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 DATABASE_URL="file:./db.sqlite"

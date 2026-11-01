@@ -52,15 +52,21 @@ Vitest + React Testing Library + MSW, Maestro for E2E. English only. PKR only.
 
 ## Code rules (ESLint enforces most of these)
 
-Layers
+Structure (same as the sibling project CaseInvestigation; owner, November 1st, 2026)
 
-- UI layer (features/_/views, components/shared): props in, JSX out. No
-  data fetching, no mutations, no router hooks, no imports from lib/api,
-  TanStack Query or features/_/hooks. Only local UI state (open/closed).
-- Logic layer (features/*/hooks, logic, schemas): no JSX. Hooks return a
-  view-model (data, flags, handlers). Pure functions live in logic/.
-- Containers (features/*/containers) call one hook and render one view.
-- Components and views: 200 lines maximum (blank lines and comments excluded).
+- Components live in src/app/_components: layout/ (header, footer, sidebar), shared/ (presentational:
+  props in, JSX out), ui/ (shadcn primitives). Components used by one route live next to it in a
+  route-local _components folder (src/app/status/_components/ApiStatus.tsx).
+- Hooks live in src/hooks (use-api-status.ts, use-scrolled.ts). Components may call hooks directly.
+- One src/lib/constants.ts holds the app name, contact details, page links and nav lists. Small helpers
+  go in src/lib/utils.ts; date and money in lib/format.
+- Shared components (_components/shared) never fetch, use the router or import lib/api, tRPC or server
+  code; ESLint enforces it. Layout and route components may.
+- Components are arrow functions (`const Name = () => ...`) with `export default Name` at the end, imported
+  by the `@/` alias. Types, constants and helpers stay named exports. shadcn primitives keep the CLI's output.
+- Do not create files for 2 or 3 lines of code: keep small helpers, types and constants in the component
+  or in constants.ts / utils.ts. Split a component only when it nears the line limit.
+- Components: 200 lines maximum (blank lines and comments excluded).
   Styling
 - No inline styles: never use the `style` prop.
 - No ternaries inside className or cn(). Express state with aria-* or data-*
@@ -113,7 +119,7 @@ Layers
 - Co-locate tests: Name.test.tsx next to Name.tsx.
 - Query by role, label and text. Mock only the network (MSW) and time.
 - No it.skip, no .only, no snapshot tests for logic.
-- E2E flows are Maestro YAML in e2e/maestro.
+- E2E flows are Maestro YAML in .maestro (numbered feature folders, see .maestro/README.md).
 
 ## Boundaries
 
@@ -127,7 +133,7 @@ Layers
 ## Working style
 
 - Give a short plan first for changes that touch more than one file.
-- Reuse components in components/shared before creating new ones.
+- Reuse components in src/app/_components/shared before creating new ones.
 - Finish with a 5-line summary: what changed, tests added, what you assumed.
 
 ## MCP servers (docs/reference/mcp-servers.md)

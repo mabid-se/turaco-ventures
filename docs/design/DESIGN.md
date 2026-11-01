@@ -133,6 +133,7 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | --- | --- | --- |
 | `tracking-eyebrow` | 0.14em | Section eyebrows, footer headings |
 | `tracking-tagline` | 0.16em | Logo tagline |
+| `px-gutter`, `max-w-page` | `--space-gutter`, `--container-max` plus two gutters | Page container in the app: `mx-auto w-full max-w-page px-gutter` (the mockups' `ui-container`) |
 | `h-header`, `top-header-offset` | `--header-height`, plus 1.5rem | Header height; sticky side columns below the header |
 | `max-h-viewport-sm`, `-md`, `-lg`, `-xl` | 62dvh, 68dvh, 90dvh, 92dvh | A viewport-height scale; today: photo viewer image (`sm`, `md` from 640 px), dialogs (`lg`) and bottom sheets on phones (`xl`) |
 | `xs:` | 23.75rem (380 px) | Small-phone breakpoint (logo tagline) |

@@ -1,4 +1,4 @@
-import { ApiStatusContainer } from '@/features/system-status/containers/ApiStatusContainer'
+import ApiStatus from '@/app/status/_components/ApiStatus'
 import type { Metadata } from 'next'
 
 // Technical page: proves the deployed web app reaches the API. Kept out of search.
@@ -7,6 +7,6 @@ export const metadata = {
   robots: { index: false, follow: false },
 } satisfies Metadata
 
-export default function StatusPage() {
-  return <ApiStatusContainer />
-}
+const StatusPage = () => <ApiStatus />
+
+export default StatusPage

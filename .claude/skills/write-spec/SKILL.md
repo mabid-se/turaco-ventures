@@ -18,7 +18,7 @@ Every new task, and every behavior change. No spec, no work.
 5. Fill each section for the web repo:
    - Goal: one or two sentences. Non-goals: what this slice will not build.
    - Acceptance criteria: numbered AC-1, AC-2 in Given / When / Then form, about ten at most, each testable.
-   - Affected modules: routes, features/<name> folders, shared components, the approved mockup file, lib files.
+   - Affected modules: routes and their _components, src/app/_components (layout, shared, ui), src/hooks, src/lib/constants.ts, the approved mockup file.
    - API contract: generated client operations used (names, request, response). No hand-written types.
    - Data and transaction behavior: query keys, invalidation, URL state, double-submit protection. Totals always come from the API.
    - Authorization behavior: which roles see the route, menu item and buttons; redirect and 403 behavior.

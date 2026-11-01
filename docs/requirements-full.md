@@ -148,7 +148,7 @@ Conventions (details and lint rules in section 13):
 - All forms use react-hook-form + zod; show field errors inline and a toast on success or failure.
 - Every list page has loading skeletons, an empty state and an error state.
 - Status values (lead, quotation, booking, trip run) use one shared `<StatusBadge>`.
-- Environment variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, Better Auth client settings.
+- Environment variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, Better Auth client settings.
 
 ---
 

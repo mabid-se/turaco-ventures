@@ -1,0 +1,32 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+import PublicLayout from './layout'
+
+describe('Public layout', () => {
+  it('renders skip link first, then header, main#main, footer and the WhatsApp link', async () => {
+    render(
+      <PublicLayout>
+        <h1>Page</h1>
+      </PublicLayout>,
+    )
+
+    const skip = screen.getByRole('link', { name: 'Skip to content' })
+    expect(skip).toHaveAttribute('href', '#main')
+    await userEvent.tab()
+    expect(skip).toHaveFocus()
+
+    const main = screen.getByRole('main')
+    expect(main).toHaveAttribute('id', 'main')
+    expect(main).toContainElement(screen.getByRole('heading', { name: 'Page' }))
+
+    const whatsApp = screen.getByRole('link', { name: 'Chat with us on WhatsApp, +92 305 3554532' })
+    expect(whatsApp).toHaveAttribute('href', 'https://wa.me/923053554532')
+
+    const order = [skip, screen.getByRole('banner'), main, screen.getByRole('contentinfo'), whatsApp]
+    for (const [index, element] of order.slice(1).entries()) {
+      expect(order[index]?.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    }
+  })
+})

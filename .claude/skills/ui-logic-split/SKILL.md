@@ -1,6 +1,6 @@
 ---
 name: ui-logic-split
-description: Place code in the right layer (view, container, hook, logic, schema) and respect the 200-line, no-inline-style and no-className-ternary rules. Use when building any component, screen or form.
+description: Place code in the right folder (route _components, _components/layout, shared, ui, src/hooks, lib/constants) and respect the 200-line, no-inline-style and no-className-ternary rules. Use when building any component, screen or form.
 ---
 
 # UI and logic split
@@ -9,21 +9,24 @@ description: Place code in the right layer (view, container, hook, logic, schema
 
 Any new component, screen or form. Full rules: docs/STANDARDS.md sections 13.5 to 13.7.
 
-## Layers
+## Where code goes (same as the sibling project CaseInvestigation)
 
-| Layer     | Folder                              | Contains                                                          | Never contains                                                                  |
-| --------- | ----------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| View (UI) | features/*/views, components/shared | JSX, Tailwind classes, props, local open/closed state             | fetching, mutations, TanStack Query, router hooks, lib/api, hooks from features |
-| Logic     | features/*/hooks, logic, schemas    | queries, mutations, form state, rules, zod schemas                | JSX, Tailwind classes                                                           |
-| Container | features/*/containers               | one hook call, one view render                                    | styling, rules (about 40 lines)                                                 |
-| Page      | app/**/page.tsx                     | renders one container (or loads server data and renders one view) | anything else                                                                   |
+| Kind               | Folder                           | Notes                                                                        |
+| ------------------ | -------------------------------- | ---------------------------------------------------------------------------- |
+| Route component    | src/app/<route>/\_components     | Used by one route only; may call hooks                                       |
+| Layout             | src/app/\_components/layout       | Header, footer, sidebar; may call hooks                                      |
+| Shared             | src/app/\_components/shared       | Props in, JSX out. No fetching, router, lib/api, tRPC (ESLint enforces)      |
+| Primitive          | src/app/\_components/ui           | shadcn, restyled to tokens and the Tailwind rules                            |
+| Hook               | src/hooks/use-\*.ts               | Queries (TanStack Query + generated client), mutations, form or browser state |
+| Constant or helper | src/lib/constants.ts, utils.ts   | App name, contact details, page links, nav lists; small helpers             |
 
 ## Steps
 
-1. Write the view test first with plain props (no mocks). Then the view.
-2. Write the hook test (renderHook + MSW). Then the hook. It returns a view-model: data, flags, handlers.
-3. Write the container: `const vm = useX(); return <XView {...vm} />`.
-4. Keep every file at 200 lines or fewer. Split by responsibility (subcomponent, hook, *.data.ts, pure function).
+1. Write the component test first. Shared components: plain props. Others: render them as they are, with MSW for the network.
+2. Hooks get their own test (renderHook + MSW) when they hold logic worth testing.
+3. Do not create a file for 2 or 3 lines of code: keep small helpers, types and constants in the component, or in constants.ts / utils.ts. One test file per component or hook.
+4. Keep every component at 200 lines or fewer. Split only then, into a subcomponent in the same folder (Name/index.tsx plus Name/Part.tsx).
+5. Write components as arrow functions with a default export at the end: `const Name = () => { ... }` then `export default Name`. Import them by alias: `import Name from '@/app/_components/shared/Name'`. Types, constants and helpers stay named exports. ESLint (`react/function-component-definition`) enforces the arrow functions.
 
 ## Styling rules
 
@@ -34,6 +37,6 @@ Any new component, screen or form. Full rules: docs/STANDARDS.md sections 13.5 t
 
 ## Checklist before finishing
 
-- Views import nothing from the logic layer
+- Shared components import no hooks, router or API code; no 2 or 3 line files were added
 - Loading, empty and error states exist and are tested
 - `npm run lint` passes (it enforces most of the above)

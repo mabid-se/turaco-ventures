@@ -334,6 +334,9 @@ const LAYOUT_TOKENS: Record<string, string> = {
   '--spacing-viewport-lg': '90dvh',
   '--spacing-viewport-xl': '92dvh',
   '--breakpoint-xs': '23.75rem',
+  // Spec M0-04: the page container (mockup ui-container) as px-gutter and max-w-page.
+  '--spacing-gutter': 'var(--space-gutter)',
+  '--container-page': 'calc(var(--container-max) + 2 * var(--space-gutter))',
 }
 
 const LAYOUT_UTILITIES: Record<string, [string, string]> = {

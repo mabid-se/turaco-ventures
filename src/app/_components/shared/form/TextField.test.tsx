@@ -1,0 +1,51 @@
+import TextField from '@/app/_components/shared/form/TextField'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useForm } from 'react-hook-form'
+import { describe, expect, it, vi } from 'vitest'
+
+describe('TextField', () => {
+  it('links label, description and error and sets aria-invalid', () => {
+    render(
+      <TextField
+        label="Phone"
+        description="Pakistani or international number."
+        error="Enter a phone number."
+        required
+      />,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Phone' })
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAttribute('aria-required', 'true')
+    expect(input).toHaveAccessibleDescription('Pakistani or international number. Enter a phone number.')
+    expect(screen.getByText('Enter a phone number.')).toBeInTheDocument()
+  })
+
+  it('has no error state without an error', () => {
+    render(<TextField label="City" />)
+
+    const input = screen.getByRole('textbox', { name: 'City' })
+    expect(input).not.toHaveAttribute('aria-invalid')
+    expect(input).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('works with register() from react-hook-form', async () => {
+    const onSubmit = vi.fn()
+    const Form = () => {
+      const { register, handleSubmit } = useForm<{ name: string }>({ defaultValues: { name: '' } })
+      return (
+        <form onSubmit={handleSubmit((values) => onSubmit(values))}>
+          <TextField label="Name" {...register('name')} />
+          <button type="submit">Send</button>
+        </form>
+      )
+    }
+    render(<Form />)
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Ayesha Khan')
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(onSubmit).toHaveBeenCalledWith({ name: 'Ayesha Khan' })
+  })
+})

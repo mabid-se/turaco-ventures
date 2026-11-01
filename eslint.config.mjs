@@ -5,33 +5,33 @@ import prettier from 'eslint-config-prettier/flat'
 import testingLibrary from 'eslint-plugin-testing-library'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-const GENERATED = ['src/components/ui/**', 'src/lib/api/generated/**', 'src/types/schemas.ts']
+const GENERATED = ['src/app/_components/ui/**', 'src/lib/api/generated/**', 'src/types/schemas.ts']
 
-const viewRestrictedImports = {
+const sharedRestrictedImports = {
   patterns: [
     {
       group: ['@tanstack/react-query'],
-      message: 'Views and shared components must not fetch data. Use a hook in the logic layer.',
+      message: 'Shared components must not fetch data. Fetch in a hook (src/hooks) and pass props.',
     },
     {
       group: ['next/navigation'],
-      message: 'Router hooks belong in hooks or containers, not views.',
+      message: 'Shared components do not use the router. Pass the path or handlers as props.',
     },
     {
       group: ['@/lib/api', '@/lib/api/*'],
-      message: 'Views must not import the API client.',
+      message: 'Shared components must not import the API client.',
     },
     {
       group: ['@/trpc', '@/trpc/*', '@trpc/*'],
-      message: 'Views must not call tRPC. Use a hook in the logic layer.',
+      message: 'Shared components must not call tRPC. Use a hook in src/hooks.',
     },
     {
       group: ['@/server', '@/server/*', 'better-auth/react'],
-      message: 'Views must not import server or auth code.',
+      message: 'Shared components must not import server or auth code.',
     },
     {
       group: ['**/hooks/*', '**/hooks'],
-      message: 'Views receive data through props, not hooks.',
+      message: 'Shared components receive data through props, not app hooks.',
     },
   ],
 }
@@ -49,6 +49,17 @@ const eslintConfig = defineConfig([
     'src/lib/api/generated/**',
     'src/types/schemas.ts',
   ]),
+  {
+    // Components are arrow functions, like the sibling project (owner, November 1st, 2026). shadcn primitives keep the CLI's output.
+    files: ['src/**/*.tsx'],
+    ignores: GENERATED,
+    rules: {
+      'react/function-component-definition': [
+        'error',
+        { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
+      ],
+    },
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: [...GENERATED, '**/*.test.{ts,tsx}'],
@@ -75,12 +86,13 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ['src/features/*/views/**/*.{ts,tsx}', 'src/components/shared/**/*.{ts,tsx}'],
+    // Shared components stay presentational (props in, JSX out). Layout and route _components may call hooks.
+    files: ['src/app/_components/shared/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', viewRestrictedImports] },
+    rules: { 'no-restricted-imports': ['error', sharedRestrictedImports] },
   },
   {
-    files: ['src/features/*/{hooks,logic,schemas}/**/*.ts'],
+    files: ['src/hooks/**/*.ts'],
     rules: { 'max-lines': ['warn', { max: 150, skipBlankLines: true, skipComments: true }] },
   },
   {

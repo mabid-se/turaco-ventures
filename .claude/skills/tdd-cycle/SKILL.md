@@ -17,7 +17,7 @@ Every task with an approved spec in docs/specs/. Exempt only when the spec says
 2. Choose the level for each test:
    - pure functions and hooks: Vitest (renderHook for hooks, MSW for the API)
    - views: React Testing Library with plain props, no mocks
-   - whole user journeys: a Maestro flow in e2e/maestro
+   - whole user journeys: a Maestro flow in .maestro
 3. RED: write the tests only. Run `npm test -- <file>`. Confirm every new test
    fails for the expected reason (missing behavior, not a typo or bad import).
    Paste the failing summary under "Test evidence"; after GREEN paste the passing one.

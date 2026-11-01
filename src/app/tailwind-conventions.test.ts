@@ -11,9 +11,15 @@ import { describe, expect, it } from 'vitest'
 */
 
 /** Exceptions that are still needed, with the reason. Each entry must still be used somewhere. */
-const ALLOWED: Record<string, string> = {}
+const ALLOWED: Record<string, string> = {
+  // Spec M0-04: the shadcn Button sizes and shields the icons inside it; Tailwind has no default descendant variant.
+  '[&_svg]:pointer-events-none': 'shadcn Button: clicks on an icon reach the button',
+  '[&_svg]:size-4.5': 'shadcn Button: icon size from mockup.css .ui-button svg (1.125rem)',
+  '[&_svg]:shrink-0': 'shadcn Button: icons keep their size in narrow buttons',
+}
 
-const STATE_VARIANT = /^(?:(?:group|peer)-)?(?:data|aria|has|not|in)-\[/
+// Also compound forms such as not-data-[...]: and has-data-[...]: (spec M0-05, shadcn primitives).
+const STATE_VARIANT = /^(?:(?:group|peer)-)?(?:(?:not|has|in)-)?(?:data|aria|has|not|in)-\[/
 
 function violations(className: string): string[] {
   const found: string[] = []
@@ -52,6 +58,9 @@ describe('Tailwind conventions (spec M0-13)', () => {
     expect(violations('aria-[current=page]:underline')).toEqual([])
     expect(violations('has-[#mobile-menu[data-state=open]]:text-foreground')).toEqual([])
     expect(violations('group-has-[option[value=x]:checked]/form:block')).toEqual([])
+    // Spec M0-05: compound state variants from shadcn primitives.
+    expect(violations('not-data-[variant=destructive]:focus:text-accent-foreground')).toEqual([])
+    expect(violations('has-data-[slot=field]:gap-3')).toEqual([])
     expect(violations('min-[380px]:block')).not.toEqual([])
     expect(violations('w-[3px]')).not.toEqual([])
     expect(violations('h-(--header-height)')).not.toEqual([])

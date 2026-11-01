@@ -10,9 +10,10 @@ export function createTestQueryClient() {
 }
 
 function wrapperFor(client: QueryClient) {
-  return function QueryWrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  }
+  const QueryWrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+  return QueryWrapper
 }
 
 export function renderWithQuery(ui: ReactElement) {

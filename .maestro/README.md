@@ -1,0 +1,50 @@
+# Maestro E2E Tests
+
+Maestro end-to-end flows for the Turaco Ventures web app (spec `docs/specs/M0-06-maestro-spike.spec.md`).
+Web support is beta: Chromium only (downloaded by Maestro on the first run), the `en-US` locale, and a preset
+viewport unless `--screen-size 1280x800` is passed (headless only; CI passes it so the desktop navigation shows). Phone widths are checked with Playwright screenshots, not here.
+
+## Setup
+
+1. Install Java 17 or newer, for example `winget install EclipseAdoptium.Temurin.21.JDK`.
+2. Install the Maestro CLI 2.12.0 (pinned): download `maestro.zip` from
+   <https://github.com/mobile-dev-inc/maestro/releases/tag/cli-2.12.0>, extract it to `C:\maestro`, add
+   `C:\maestro\bin` to `PATH` and open a new terminal. `maestro --version` prints `2.12.0`.
+   On Linux and in CI: `MAESTRO_VERSION=2.12.0 curl -fsSL "https://get.maestro.mobile.dev" | bash`.
+3. Create `.maestro/env/env` from the example:
+
+   ```powershell
+   Copy-Item .maestro/env/env.example .maestro/env/env
+   ```
+
+   The `env` file is gitignored. Test credentials go there later (M2), never in a flow.
+
+4. Start the app: `npm run build` and `npm run start` (or `npm run dev`).
+
+## Run
+
+```powershell
+npm run test:e2e
+```
+
+Or one folder or flow:
+
+```powershell
+$envArgs = Get-Content .maestro/env/env | Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { "-e", $_ }
+maestro test .maestro/01_home @envArgs
+maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
+```
+
+## Environment Variables
+
+- `APP_URL` - Application URL.
+
+## Conventions
+
+- One numbered folder per feature (`01_home`, later `02_request_quote`), one journey per file with a prefix and number
+  (`hm01_home_smoke.yaml`). Add new folders to `config.yaml`.
+- Shared steps (for example a login) go in `utils/` and are used with `- runFlow: ../utils/<name>.yaml`.
+- Tags: `smoke` runs in CI on pull requests and on `main`; `pending` marks stubs and is excluded.
+- Start every flow with `launchApp: { clearState: true }`; wait with `extendedWaitUntil` or `assertVisible`, never a
+  fixed sleep. Prefer visible text and accessible names; use `data-testid` only when neither works.
+- On web, `text:` (and a bare string) matches only an element's own text, not text in child elements and not `aria-label`. Match an `aria-label` with `id:` (Maestro reads the id, then aria-label, name, title, for, data-testid). Selectors are regular expressions: escape `+ . ( ) ?` (`'WhatsApp, \+92'`).

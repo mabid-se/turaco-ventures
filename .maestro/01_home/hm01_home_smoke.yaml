@@ -1,0 +1,28 @@
+# HM-01 — the home page shows the public site frame (spec M0-06 AC-3).
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ).
+url: ${APP_URL}
+tags:
+  - smoke
+  - home
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: 'Turaco Ventures, home'
+    timeout: 15000
+- assertVisible: 'Destinations'
+- assertVisible: 'Trips'
+- assertVisible: 'Hotels'
+- assertVisible: 'Transport'
+- assertVisible: 'About'
+- assertVisible: 'Contact'
+- assertVisible: 'Request a quote'
+- assertVisible:
+    id: 'Chat with us on WhatsApp, \+92 305 3554532'
+- scrollUntilVisible:
+    element:
+      text: 'Explore'
+- tapOn:
+    id: 'Turaco Ventures, home'
+- assertVisible: 'Domestic tourism in Pakistan.'

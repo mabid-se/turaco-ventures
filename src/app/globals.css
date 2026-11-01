@@ -89,6 +89,9 @@
   --spacing-viewport-lg: 90dvh;
   --spacing-viewport-xl: 92dvh;
   --breakpoint-xs: 23.75rem;
+  /* Page container (mockup ui-container, spec M0-04): mx-auto w-full max-w-page px-gutter. */
+  --spacing-gutter: var(--space-gutter);
+  --container-page: calc(var(--container-max) + 2 * var(--space-gutter));
 }
 
 /*
