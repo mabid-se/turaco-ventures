@@ -7,8 +7,8 @@
   States:    "Upcoming departures" has a "Preview state" control (loaded, loading, empty, error); flexible
              trips have no departures section. The price card previews the public price and "Price on request".
              Photo viewer (owner's choice, October 25th, 2026): "+N" and every photo open a full-screen slides
-             viewer. Itinerary options still open (switch on the page): A accordion (native details),
-             B timeline, C day tabs.
+             viewer. Itinerary (owner's choice, November 2nd, 2026): a timeline, every day open with
+             timed stops, meals and the night's stay.
   Notes:     "Request a quote" and "Choose this date" will link to m1-08-request-quote.html?trip=naran-kaghan-babusar
              (plus &departure=2026-10-29) once round 4 exists. Itinerary, inclusions and dates are sample data.
              Photos are placeholders (assets/images/web/CREDITS.md). Links to screens that are not mocked up yet
@@ -430,369 +430,109 @@
           </ul>
         </section>
 
-        <!-- Itinerary (Accordion: native details, state through the open attribute) -->
+        <!-- Itinerary (timeline, owner's choice) -->
         <section aria-labelledby="itinerary-title">
           <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Itinerary</p>
           <h2 id="itinerary-title" class="mt-2 text-h2">Day by day</h2>
-          <div class="mt-4 flex flex-wrap items-center gap-3" data-state-group="#itinerary-options">
-            <span class="ui-badge" data-variant="outline">Mockup only</span>
-            <div class="ui-tabs-list" role="group" aria-label="Itinerary option">
-              <button type="button" class="ui-tabs-trigger" data-set-state="accordion" aria-pressed="true">A:
-                Accordion</button>
-              <button type="button" class="ui-tabs-trigger" data-set-state="timeline" aria-pressed="false">B:
-                Timeline</button>
-              <button type="button" class="ui-tabs-trigger" data-set-state="tabs" aria-pressed="false">C: Day
-                tabs</button>
-            </div>
-          </div>
-          <div id="itinerary-options" data-state="accordion" class="group/itin mt-6">
-            <!-- Option A: accordion, one day open at a time (shadcn Accordion) -->
-            <div class="hidden gap-3 group-data-[state=accordion]/itin:grid">
-              <details class="ui-card group overflow-hidden" open>
-                <summary
-                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 details-marker:hidden">
-                  <span
-                    class="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">1</span>
-                  <span class="flex-1"><span
-                      class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day
-                      1, Thursday</span><span class="block font-heading text-xl font-semibold">Islamabad to
-                      Naran</span></span>
-                  <svg class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
-                    <use href="#i-chevron-down" />
-                  </svg>
-                </summary>
-                <div class="grid gap-4 border-t px-4 pb-5 pt-4 sm:px-5 sm:pl-20">
-                  <p>Pickup at 7:00 am in Islamabad. The road climbs through Abbottabad, Mansehra and Balakot, with a
-                    breakfast stop and a break at Kiwai waterfall. We reach Naran by evening, check in and walk the
-                    bazaar
-                    before dinner.</p>
-                  <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-clock" />
-                      </svg>About 7 hours on the road</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-utensils" />
-                      </svg>Dinner</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-bed" />
-                      </svg>Night in Naran</li>
-                  </ul>
-                </div>
-              </details>
-              <details class="ui-card group overflow-hidden">
-                <summary
-                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 details-marker:hidden">
-                  <span
-                    class="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">2</span>
-                  <span class="flex-1"><span
-                      class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day
-                      2, Friday</span><span class="block font-heading text-xl font-semibold">Saif-ul-Malook, Lulusar
-                      and Babusar Top</span></span>
-                  <svg class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
-                    <use href="#i-chevron-down" />
-                  </svg>
-                </summary>
-                <div class="grid gap-4 border-t px-4 pb-5 pt-4 sm:px-5 sm:pl-20">
-                  <p>Jeeps leave for Saif-ul-Malook Lake at 8:00 am and come back by noon. After lunch we drive past
-                    Batakundi to Lulusar Lake and up to Babusar Top, then return to Naran for dinner and a bonfire. If
-                    Babusar Pass is closed by snow, we visit Jalkhad and Batakundi instead.</p>
-                  <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-clock" />
-                      </svg>Full day</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-utensils" />
-                      </svg>Breakfast and dinner</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-bed" />
-                      </svg>Night in Naran</li>
-                  </ul>
-                </div>
-              </details>
-              <details class="ui-card group overflow-hidden">
-                <summary
-                  class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 hover:bg-accent sm:p-5 details-marker:hidden">
-                  <span
-                    class="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">3</span>
-                  <span class="flex-1"><span
-                      class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day
-                      3, Saturday</span><span class="block font-heading text-xl font-semibold">Naran to
-                      Islamabad</span></span>
-                  <svg class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
-                    <use href="#i-chevron-down" />
-                  </svg>
-                </summary>
-                <div class="grid gap-4 border-t px-4 pb-5 pt-4 sm:px-5 sm:pl-20">
-                  <p>Breakfast and check-out at 9:00 am. We stop in Balakot for lunch and reach Islamabad around 9:00
-                    pm.
-                  </p>
-                  <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-clock" />
-                      </svg>About 7 hours on the road</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-utensils" />
-                      </svg>Breakfast</li>
-                  </ul>
-                </div>
-              </details>
-            </div>
-
-            <!-- Option B: timeline, every day open, timed stops on a line -->
-            <ol
-              class="relative hidden gap-10 before:absolute before:bottom-4 before:left-5.25 before:top-4 before:w-0.5 before:bg-border group-data-[state=timeline]/itin:grid">
-              <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
-                <span
-                  class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">1</span>
-                <div class="pb-2">
-                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 1, Thursday</p>
-                  <h3 class="mt-1 text-h3">Islamabad to Naran</h3>
-                  <p class="mt-2 max-w-2xl">The road climbs through Abbottabad, Mansehra and Balakot. We reach Naran by
-                    evening, check in and walk the bazaar before dinner.</p>
-                  <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">7:00 am</span><span>Pickup in
-                        Islamabad</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">9:30 am</span><span>Breakfast
-                        stop in Abbottabad</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">1:00 pm</span><span>Break at
-                        Kiwai waterfall</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">6:00 pm</span><span>Check in at
-                        Naran, evening in the bazaar</span></li>
-                  </ol>
-                  <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-muted-foreground">
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-utensils" />
-                      </svg>Dinner</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-bed" />
-                      </svg>Night in Naran</li>
-                  </ul>
-                </div>
-              </li>
-              <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
-                <span
-                  class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">2</span>
-                <div class="pb-2">
-                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 2, Friday</p>
-                  <h3 class="mt-1 text-h3">Saif-ul-Malook, Lulusar and Babusar Top</h3>
-                  <p class="mt-2 max-w-2xl">Jeeps to the lake in the morning, then the high road to Babusar. If the pass
-                    is closed by snow, we visit Jalkhad and Batakundi instead.</p>
-                  <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">8:00 am</span><span>Jeeps to
-                        Saif-ul-Malook Lake</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">12:00 pm</span><span>Back in
-                        Naran for lunch</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">2:00 pm</span><span>Lulusar
-                        Lake</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">3:30 pm</span><span>Babusar
-                        Top, 4,173 m</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">7:30 pm</span><span>Dinner and
-                        bonfire in Naran</span></li>
-                  </ol>
-                  <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-muted-foreground">
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-utensils" />
-                      </svg>Breakfast and dinner</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-bed" />
-                      </svg>Night in Naran</li>
-                  </ul>
-                </div>
-              </li>
-              <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
-                <span
-                  class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">3</span>
-                <div class="pb-2">
-                  <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 3, Saturday</p>
-                  <h3 class="mt-1 text-h3">Naran to Islamabad</h3>
-                  <p class="mt-2 max-w-2xl">A slow morning, then the drive home with a lunch stop in Balakot.</p>
-                  <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 am</span><span>Breakfast
-                        and check-out</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">1:30 pm</span><span>Lunch stop
-                        in Balakot</span></li>
-                    <li class="grid grid-cols-start-18 gap-3"><span
-                        class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 pm</span><span>Back in
-                        Islamabad</span></li>
-                  </ol>
-                  <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-muted-foreground">
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-utensils" />
-                      </svg>Breakfast</li>
-                    <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                        <use href="#i-house" />
-                      </svg>Home</li>
-                  </ul>
-                </div>
-              </li>
-            </ol>
-
-            <!-- Option C: day tabs with a photo per day and the route on top (shadcn Tabs) -->
-            <div class="hidden gap-4 group-data-[state=tabs]/itin:grid">
-              <ol class="flex flex-wrap items-center gap-2" aria-label="Route">
-                <li class="flex items-center gap-2"><span
-                    class="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Islamabad</span>
-                </li>
-                <li class="flex items-center gap-2"><svg class="size-4 text-muted-foreground" aria-hidden="true">
-                    <use href="#i-arrow-right" />
-                  </svg><span
-                    class="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Naran</span>
-                </li>
-                <li class="flex items-center gap-2"><svg class="size-4 text-muted-foreground" aria-hidden="true">
-                    <use href="#i-arrow-right" />
-                  </svg><span
-                    class="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Saif-ul-Malook</span>
-                </li>
-                <li class="flex items-center gap-2"><svg class="size-4 text-muted-foreground" aria-hidden="true">
-                    <use href="#i-arrow-right" />
-                  </svg><span
-                    class="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Babusar
-                    Top</span></li>
-                <li class="flex items-center gap-2"><svg class="size-4 text-muted-foreground" aria-hidden="true">
-                    <use href="#i-arrow-right" />
-                  </svg><span
-                    class="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Naran</span>
-                </li>
-                <li class="flex items-center gap-2"><svg class="size-4 text-muted-foreground" aria-hidden="true">
-                    <use href="#i-arrow-right" />
-                  </svg><span
-                    class="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Islamabad</span>
-                </li>
-              </ol>
-              <div class="ui-card overflow-hidden">
-                <div role="tablist" aria-label="Itinerary days" class="flex overflow-x-auto border-b bg-muted">
-                  <button type="button" role="tab" id="day-tab-1" aria-controls="day-panel-1" aria-selected="true"
-                    tabindex="0"
-                    class="flex min-h-14 flex-1 flex-col justify-center border-b-2 border-transparent px-4 py-2 text-center hover:bg-accent aria-selected:border-primary aria-selected:bg-card sm:min-h-16 sm:min-w-36 sm:text-left"><span
-                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-eyebrow sm:text-muted-foreground">Day
-                      1</span><span class="hidden text-sm font-semibold sm:block">Islamabad to Naran</span></button>
-                  <button type="button" role="tab" id="day-tab-2" aria-controls="day-panel-2" aria-selected="false"
-                    tabindex="-1"
-                    class="flex min-h-14 flex-1 flex-col justify-center border-b-2 border-transparent px-4 py-2 text-center hover:bg-accent aria-selected:border-primary aria-selected:bg-card sm:min-h-16 sm:min-w-36 sm:text-left"><span
-                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-eyebrow sm:text-muted-foreground">Day
-                      2</span><span class="hidden text-sm font-semibold sm:block">Saif-ul-Malook, Lulusar and Babusar
-                      Top</span></button>
-                  <button type="button" role="tab" id="day-tab-3" aria-controls="day-panel-3" aria-selected="false"
-                    tabindex="-1"
-                    class="flex min-h-14 flex-1 flex-col justify-center border-b-2 border-transparent px-4 py-2 text-center hover:bg-accent aria-selected:border-primary aria-selected:bg-card sm:min-h-16 sm:min-w-36 sm:text-left"><span
-                      class="text-sm font-semibold sm:text-xs sm:uppercase sm:tracking-eyebrow sm:text-muted-foreground">Day
-                      3</span><span class="hidden text-sm font-semibold sm:block">Naran to Islamabad</span></button>
-                </div>
-                <div role="tabpanel" id="day-panel-1" aria-labelledby="day-tab-1" tabindex="0" data-state="active"
-                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-start-60">
-                  <img src="assets/images/web/dest-naran.jpg"
-                    alt="The road through upper Kaghan Valley below green peaks"
-                    class="aspect-16/10 w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 1, Thursday
-                    </p>
-                    <h3 class="mt-1 text-h3">Islamabad to Naran</h3>
-                    <p class="mt-2">The road climbs through Abbottabad, Mansehra and Balakot. We reach Naran by evening,
-                      check in and walk the bazaar before dinner.</p>
-                    <ol class="mt-4 grid gap-3 border-t pt-4">
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">7:00 am</span><span>Pickup in
-                          Islamabad</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">9:30 am</span><span>Breakfast
-                          stop in Abbottabad</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">1:00 pm</span><span>Break at
-                          Kiwai waterfall</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">6:00 pm</span><span>Check in
-                          at Naran, evening in the bazaar</span></li>
-                    </ol>
-                    <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-4 border-t pt-4 text-sm text-muted-foreground">
-                      <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                          <use href="#i-utensils" />
-                        </svg>Dinner</li>
-                      <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                          <use href="#i-bed" />
-                        </svg>Night in Naran</li>
-                    </ul>
-                  </div>
-                </div>
-                <div role="tabpanel" id="day-panel-2" aria-labelledby="day-tab-2" tabindex="0" data-state="inactive"
-                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-start-60">
-                  <img src="assets/images/web/slide-naran.jpg" alt="Saif-ul-Malook Lake below snowy peaks near Naran"
-                    class="aspect-16/10 w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 2, Friday</p>
-                    <h3 class="mt-1 text-h3">Saif-ul-Malook, Lulusar and Babusar Top</h3>
-                    <p class="mt-2">Jeeps to the lake in the morning, then the high road to Babusar. If the pass is
-                      closed by snow, we visit Jalkhad and Batakundi instead.</p>
-                    <ol class="mt-4 grid gap-3 border-t pt-4">
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">8:00 am</span><span>Jeeps to
-                          Saif-ul-Malook Lake</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">12:00 pm</span><span>Back in
-                          Naran for lunch</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">2:00 pm</span><span>Lulusar
-                          Lake</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">3:30 pm</span><span>Babusar
-                          Top, 4,173 m</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">7:30 pm</span><span>Dinner
-                          and bonfire in Naran</span></li>
-                    </ol>
-                    <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-4 border-t pt-4 text-sm text-muted-foreground">
-                      <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                          <use href="#i-utensils" />
-                        </svg>Breakfast and dinner</li>
-                      <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                          <use href="#i-bed" />
-                        </svg>Night in Naran</li>
-                    </ul>
-                  </div>
-                </div>
-                <div role="tabpanel" id="day-panel-3" aria-labelledby="day-tab-3" tabindex="0" data-state="inactive"
-                  class="hidden gap-5 p-4 data-[state=active]:grid sm:p-5 md:grid-cols-start-60">
-                  <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
-                    class="aspect-16/10 w-full rounded-xl object-cover md:aspect-auto md:h-full" loading="lazy" />
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 3, Saturday
-                    </p>
-                    <h3 class="mt-1 text-h3">Naran to Islamabad</h3>
-                    <p class="mt-2">A slow morning, then the drive home with a lunch stop in Balakot.</p>
-                    <ol class="mt-4 grid gap-3 border-t pt-4">
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 am</span><span>Breakfast
-                          and check-out</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">1:30 pm</span><span>Lunch
-                          stop in Balakot</span></li>
-                      <li class="grid grid-cols-start-18 gap-3"><span
-                          class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 pm</span><span>Back in
-                          Islamabad</span></li>
-                    </ol>
-                    <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-4 border-t pt-4 text-sm text-muted-foreground">
-                      <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                          <use href="#i-utensils" />
-                        </svg>Breakfast</li>
-                      <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
-                          <use href="#i-house" />
-                        </svg>Home</li>
-                    </ul>
-                  </div>
-                </div>
+          <!-- Timeline: every day open, timed stops on a line (owner's choice over accordion and day tabs) -->
+          <ol
+            class="relative mt-6 grid gap-10 before:absolute before:bottom-4 before:left-5.25 before:top-4 before:w-0.5 before:bg-border">
+            <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
+              <span
+                class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">1</span>
+              <div class="pb-2">
+                <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 1, Thursday</p>
+                <h3 class="mt-1 text-h3">Islamabad to Naran</h3>
+                <p class="mt-2 max-w-2xl">The road climbs through Abbottabad, Mansehra and Balakot. We reach Naran by
+                  evening, check in and walk the bazaar before dinner.</p>
+                <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">7:00 am</span><span>Pickup in
+                      Islamabad</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">9:30 am</span><span>Breakfast
+                      stop in Abbottabad</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">1:00 pm</span><span>Break at
+                      Kiwai waterfall</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">6:00 pm</span><span>Check in at
+                      Naran, evening in the bazaar</span></li>
+                </ol>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-muted-foreground">
+                  <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
+                      <use href="#i-utensils" />
+                    </svg>Dinner</li>
+                  <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
+                      <use href="#i-bed" />
+                    </svg>Night in Naran</li>
+                </ul>
               </div>
-            </div>
-          </div>
+            </li>
+            <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
+              <span
+                class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">2</span>
+              <div class="pb-2">
+                <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 2, Friday</p>
+                <h3 class="mt-1 text-h3">Saif-ul-Malook, Lulusar and Babusar Top</h3>
+                <p class="mt-2 max-w-2xl">Jeeps to the lake in the morning, then the high road to Babusar. If the pass
+                  is closed by snow, we visit Jalkhad and Batakundi instead.</p>
+                <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">8:00 am</span><span>Jeeps to
+                      Saif-ul-Malook Lake</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">12:00 pm</span><span>Back in
+                      Naran for lunch</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">2:00 pm</span><span>Lulusar
+                      Lake</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">3:30 pm</span><span>Babusar
+                      Top, 4,173 m</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">7:30 pm</span><span>Dinner and
+                      bonfire in Naran</span></li>
+                </ol>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-muted-foreground">
+                  <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
+                      <use href="#i-utensils" />
+                    </svg>Breakfast and dinner</li>
+                  <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
+                      <use href="#i-bed" />
+                    </svg>Night in Naran</li>
+                </ul>
+              </div>
+            </li>
+            <li class="relative grid grid-cols-start-11 gap-4 sm:gap-6">
+              <span
+                class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-background">3</span>
+              <div class="pb-2">
+                <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Day 3, Saturday</p>
+                <h3 class="mt-1 text-h3">Naran to Islamabad</h3>
+                <p class="mt-2 max-w-2xl">A slow morning, then the drive home with a lunch stop in Balakot.</p>
+                <ol class="ui-card mt-4 grid gap-3 p-4 sm:p-5">
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 am</span><span>Breakfast
+                      and check-out</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">1:30 pm</span><span>Lunch stop
+                      in Balakot</span></li>
+                  <li class="grid grid-cols-start-18 gap-3"><span
+                      class="text-sm font-semibold tabular-nums text-muted-foreground">9:00 pm</span><span>Back in
+                      Islamabad</span></li>
+                </ol>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-muted-foreground">
+                  <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
+                      <use href="#i-utensils" />
+                    </svg>Breakfast</li>
+                  <li class="flex items-center gap-2"><svg class="size-4" aria-hidden="true">
+                      <use href="#i-house" />
+                    </svg>Home</li>
+                </ul>
+              </div>
+            </li>
+          </ol>
         </section>
 
         <section aria-labelledby="inclusions-title">

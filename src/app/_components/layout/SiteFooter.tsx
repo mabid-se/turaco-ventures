@@ -15,12 +15,13 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
 } from '@/lib/constants'
+import { cn } from '@/lib/utils'
 import { MapPin, Phone } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
 const HEADING = 'font-sans text-sm font-semibold tracking-eyebrow text-primary uppercase'
-const LINK = 'inline-flex min-h-11 items-center hover:underline'
+const LINK = 'inline-flex min-h-11 min-w-11 items-center hover:underline'
 
 /** Site footer on navy (spec M0-04 AC-7), from the approved m1-01 landing mockup. */
 const SiteFooter = () => {
@@ -32,7 +33,7 @@ const SiteFooter = () => {
             <Image
               src={LOGO_ON_DARK}
               alt={`${SITE_NAME}: ${SITE_TAGLINE}`}
-              width={111}
+              width={112}
               height={96}
               className="h-24 w-auto"
             />
@@ -77,7 +78,7 @@ const SiteFooter = () => {
           <ul className="flex gap-4">
             {FOOTER_LEGAL_ITEMS.map((item) => (
               <li key={item.link}>
-                <Link className={LINK} href={item.link}>
+                <Link className={cn(LINK, 'lg:justify-end')} href={item.link}>
                   {item.name}
                 </Link>
               </li>

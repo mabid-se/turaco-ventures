@@ -14,12 +14,12 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | --- | --- | --- | --- | --- |
 | Design system (tokens, components) | `mockup.css`, `index.html`, `../DESIGN.md` | none | M0-07 | approved (October 24th, 2026) |
 | Landing page | `m1-01-landing.html` | `/` | M1 | approved (October 24th, 2026) |
-| Destinations list | `m1-02-destinations-list.html` | `/destinations` | M1 | approved (October 25th, 2026; layout only, content comes from the API); filter design open: A card, B dropdowns, C tabs |
+| Destinations list | `m1-02-destinations-list.html` | `/destinations` | M1 | approved (October 25th, 2026; layout only, content comes from the API); filter design: A card with chips (owner, November 2nd, 2026) |
 | Destination detail (sample: Naran & Kaghan) | `m1-03-destination-detail.html` | `/destinations/[slug]` | M1 | approved (October 25th, 2026; layout only, content comes from the API); gallery "+N" and slides viewer added the same day at the owner's request. M0-11 revision 2 (approved October 26th, 2026): "Hotels in Naran" uses the shared hotel card (photo carousel, "View photos", "Get a quote"). |
-| Trips list | `m1-04-trips-list.html` | `/trips` | M1 | approved (October 25th, 2026, with open decisions); filter design open: A card, B dropdowns, C tabs |
-| Trip detail (sample: Naran, Kaghan & Babusar Top) | `m1-05-trip-detail.html` | `/trips/[slug]` | M1 | approved (October 25th, 2026, with open decisions); photo viewer: slides (chosen); itinerary open: A accordion, B timeline, C day tabs |
-| Hotels | `m1-06-hotels.html` | `/hotels` | M1 | approved (October 25th, 2026, filter design open); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs. M0-11 revision 2 (approved October 26th, 2026): photo carousel and "View photos" gallery on every card. |
-| Transport | `m1-07-transport.html` | `/transport` | M1 | approved (October 25th, 2026, filter design open); quick-quote dialog per item; filter design open: A card, B dropdowns, C tabs. M0-11 revision 2 (approved October 26th, 2026): photo carousel and "View photos" gallery on every card. |
+| Trips list | `m1-04-trips-list.html` | `/trips` | M1 | approved (October 25th, 2026); filter design: A card with chips (owner, November 2nd, 2026) |
+| Trip detail (sample: Naran, Kaghan & Babusar Top) | `m1-05-trip-detail.html` | `/trips/[slug]` | M1 | approved (October 25th, 2026); photo viewer: slides (chosen); itinerary: timeline (owner, November 2nd, 2026) |
+| Hotels | `m1-06-hotels.html` | `/hotels` | M1 | approved (October 25th, 2026); quick-quote dialog per item; filter design: A card with chips (owner, November 2nd, 2026). M0-11 revision 2 (approved October 26th, 2026): photo carousel and "View photos" gallery on every card. |
+| Transport | `m1-07-transport.html` | `/transport` | M1 | approved (October 25th, 2026); quick-quote dialog per item; filter design: A card with chips (owner, November 2nd, 2026). M0-11 revision 2 (approved October 26th, 2026): photo carousel and "View photos" gallery on every card. |
 | Request a quote (two steps, thank-you message on the same page) | `m1-08-request-quote.html` | `/request-quote` | M1 | approved (October 25th, 2026) |
 | Contact | `m1-10-contact.html` | `/contact` | M1 | approved (October 25th, 2026) |
 | About (story and figures are placeholders) | `m1-11-about.html` | `/about` | M1 | approved (October 25th, 2026; story, "why travel with us" and figures are placeholders) |

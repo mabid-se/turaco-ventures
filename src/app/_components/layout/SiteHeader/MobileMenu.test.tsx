@@ -49,6 +49,18 @@ describe('MobileMenu', () => {
     expect(menuButton).toHaveFocus()
   })
 
+  it('works as a disclosure like the mockup: the Menu button toggles it and there is no second close button', async () => {
+    render(<Harness />)
+    const menuButton = screen.getByRole('button', { name: 'Menu' })
+
+    await userEvent.click(menuButton)
+    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+
+    await userEvent.click(menuButton)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('closes when a link is chosen', async () => {
     // jsdom cannot navigate; stop the link's default action after React has handled the click.
     const preventNavigation = (event: MouseEvent) => event.preventDefault()

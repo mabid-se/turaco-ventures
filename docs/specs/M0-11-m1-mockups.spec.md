@@ -141,6 +141,7 @@ Deferred by the owner (October 25th, 2026), to be decided later and not blocking
 
 - Filter design for the four list pages (`m1-02`, `m1-04`, `m1-06`, `m1-07`): A card, B dropdowns or C tabs. All three stay in the mockups until then; the chosen one is kept and the others removed.
 - Itinerary layout on the trip detail page (`m1-05`): A accordion, B timeline or C day tabs. Same rule.
+- Decided (owner, November 2nd, 2026): filter design A (card with chips) on all four list pages, and itinerary B (timeline). The other options and the "Mockup only" option switchers were removed from `m1-02`, `m1-04`, `m1-05`, `m1-06` and `m1-07`, and the filter-reset code they needed was removed from `mockup.js`.
 
 ## Revision 2: owner test findings (October 25th, 2026)
 

@@ -39,8 +39,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# maestro
-.maestro
+# maestro: .maestro/ holds the flows; .maestro/.gitignore ignores env/env and run output
 
 # local SQLite database (Better Auth sessions only)
 /db.sqlite

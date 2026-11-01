@@ -24,6 +24,7 @@ export const INSTAGRAM_LINK = 'https://www.instagram.com/turacoventures.pk'
 /** Logo files (DESIGN.md "Logo"): a new logo replaces these files under the same names. */
 export const LOGO_LIGHT = '/brand/logo.png'
 export const LOGO_ON_DARK = '/brand/logo-on-dark.png'
+export const LOGO_ICON = '/brand/logo.ico'
 
 export const HOME_PAGE_LINK = '/'
 export const DESTINATIONS_PAGE_LINK = '/destinations'
