@@ -22,7 +22,7 @@
 ## Next
 
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file).
-- M0-06 Maestro spike (passes locally, November 2nd, 2026; red run seen first, then three green runs against `next start`): push and check that the PR's `e2e` job is green, then re-run it until five runs in a row are green (AC-7) and paste the run links and the job duration into the spec. Then set the spec to `implemented`. To run locally, install Java 17+ and Maestro 2.12.0 (`.maestro/README.md`) and copy `.maestro/env/env.example` to `.maestro/env/env`.
+- M0-06 Maestro spike (passes locally and in CI, November 2nd, 2026: red run seen first, three local green runs, and the pull request's `e2e` job green in 2 minutes): re-run the `e2e` job on the pull request four more times without code changes ("Re-run jobs"); if all are green, AC-7 is met. Then set the spec to `implemented`. To run locally, install Java 17+ and Maestro 2.12.0 (`.maestro/README.md`) and copy `.maestro/env/env.example` to `.maestro/env/env`.
 
 ## Decisions and known issues
 
