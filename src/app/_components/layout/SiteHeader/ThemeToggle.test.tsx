@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'next-themes'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ThemeToggle } from './ThemeToggle'
+import ThemeToggle from './ThemeToggle'
 
 // jsdom has no matchMedia; next-themes reads it for the system theme. This stub reports a light system theme.
 beforeEach(() => {

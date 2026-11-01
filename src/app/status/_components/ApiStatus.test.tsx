@@ -6,7 +6,7 @@ import { healthDownHandler } from '@/test/handlers/health'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
-import { ApiStatus } from './ApiStatus'
+import ApiStatus from './ApiStatus'
 
 describe('ApiStatus', () => {
   it('shows the loading state, then the healthy state with the formatted date', async () => {

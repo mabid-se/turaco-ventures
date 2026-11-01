@@ -27,7 +27,7 @@ type Props = FieldFrameProps & { children: (control: FieldControlProps) => React
  * Label, description and error around one form control (spec M0-05 AC-9). The control gets its id and the
  * aria-describedby, aria-invalid and aria-required attributes from here, so every field is announced the same way.
  */
-export function FieldFrame({ label, description, error, required, id, children }: Props) {
+const FieldFrame = ({ label, description, error, required, id, children }: Props) => {
   const generated = useId()
   const controlId = id ?? generated
   const descriptionId = `${controlId}-description`
@@ -62,3 +62,5 @@ export function FieldFrame({ label, description, error, required, id, children }
     </Field>
   )
 }
+
+export default FieldFrame

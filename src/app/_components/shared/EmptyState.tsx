@@ -11,7 +11,7 @@ type EmptyStateProps = {
 }
 
 /** Empty list or search result (spec M0-05 AC-4, DESIGN.md "Empty state block"). */
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+const EmptyState = ({ icon, title, description, action }: EmptyStateProps) => {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center text-card-foreground">
       {icon && (
@@ -28,3 +28,5 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
     </div>
   )
 }
+
+export default EmptyState

@@ -22,10 +22,10 @@ type StatusBadgeProps = {
 }
 
 /** One badge for every business status (spec M0-05 AC-3). The tone picks a cva variant; no ternary in classes. */
-export function StatusBadge({ tone, label, status }: StatusBadgeProps) {
-  return (
-    <Badge variant={tone} data-tone={tone} data-status={status}>
-      {label}
-    </Badge>
-  )
-}
+const StatusBadge: React.FC<StatusBadgeProps> = ({ tone, label, status }) => (
+  <Badge variant={tone} data-tone={tone} data-status={status}>
+    {label}
+  </Badge>
+)
+
+export default StatusBadge

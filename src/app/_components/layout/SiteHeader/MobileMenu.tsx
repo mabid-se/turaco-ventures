@@ -1,24 +1,19 @@
-import { Menu } from 'lucide-react'
-import Link from 'next/link'
-
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/app/_components/ui/sheet'
 import { MAIN_NAV_ITEMS, REQUEST_QUOTE_PAGE_LINK, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@/lib/constants'
 import { isActiveLink } from '@/lib/utils'
+import { Menu } from 'lucide-react'
+import Link from 'next/link'
 
-type MobileMenuProps = {
-  currentPath: string
-  isOpen: boolean
-  onOpenChange: (isOpen: boolean) => void
-}
+type MobileMenuProps = { currentPath: string; isOpen: boolean; onOpenChange: (isOpen: boolean) => void }
 
 /**
  * Phone and tablet menu (spec M0-04 AC-4): a Sheet below the header. Radix gives the Menu button aria-expanded,
  * closes on Escape and returns focus to it; every link closes the sheet. The header owns the open state, so it
  * can turn solid while the menu is open.
  */
-export function MobileMenu({ currentPath, isOpen, onOpenChange }: MobileMenuProps) {
+const MobileMenu = ({ currentPath, isOpen, onOpenChange }: MobileMenuProps) => {
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
@@ -66,3 +61,5 @@ export function MobileMenu({ currentPath, isOpen, onOpenChange }: MobileMenuProp
     </Sheet>
   )
 }
+
+export default MobileMenu

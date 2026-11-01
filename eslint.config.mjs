@@ -50,6 +50,17 @@ const eslintConfig = defineConfig([
     'src/types/schemas.ts',
   ]),
   {
+    // Components are arrow functions, like the sibling project (owner, November 1st, 2026). shadcn primitives keep the CLI's output.
+    files: ['src/**/*.tsx'],
+    ignores: GENERATED,
+    rules: {
+      'react/function-component-definition': [
+        'error',
+        { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
+      ],
+    },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     ignores: [...GENERATED, '**/*.test.{ts,tsx}'],
     rules: {

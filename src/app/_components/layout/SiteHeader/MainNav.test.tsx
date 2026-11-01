@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { MainNav } from './MainNav'
+import MainNav from './MainNav'
 
 function navLinks() {
   return within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')

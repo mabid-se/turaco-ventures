@@ -62,6 +62,8 @@ Structure (same as the sibling project CaseInvestigation; owner, November 1st, 2
   go in src/lib/utils.ts; date and money in lib/format.
 - Shared components (_components/shared) never fetch, use the router or import lib/api, tRPC or server
   code; ESLint enforces it. Layout and route components may.
+- Components are arrow functions (`const Name = () => ...`) with `export default Name` at the end, imported
+  by the `@/` alias. Types, constants and helpers stay named exports. shadcn primitives keep the CLI's output.
 - Do not create files for 2 or 3 lines of code: keep small helpers, types and constants in the component
   or in constants.ts / utils.ts. Split a component only when it nears the line limit.
 - Components: 200 lines maximum (blank lines and comments excluded).

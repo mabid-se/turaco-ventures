@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { STATUS_TONES, StatusBadge } from './StatusBadge'
+import StatusBadge, { STATUS_TONES } from './StatusBadge'
 
 describe('StatusBadge', () => {
   it('renders the label with data-tone and data-status', () => {

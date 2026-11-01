@@ -1,7 +1,3 @@
-import { MapPin, Phone } from 'lucide-react'
-import Image from 'next/image'
-import Link from 'next/link'
-
 import { FacebookIcon, InstagramIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import {
@@ -19,12 +15,15 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
 } from '@/lib/constants'
+import { MapPin, Phone } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
 
 const HEADING = 'font-sans text-sm font-semibold tracking-eyebrow text-primary uppercase'
 const LINK = 'inline-flex min-h-11 items-center hover:underline'
 
 /** Site footer on navy (spec M0-04 AC-7), from the approved m1-01 landing mockup. */
-export function SiteFooter() {
+const SiteFooter = () => {
   return (
     <footer className="bg-inverse pt-14 pb-24 text-inverse-foreground">
       <div className="mx-auto w-full max-w-page px-gutter">
@@ -90,21 +89,21 @@ export function SiteFooter() {
   )
 }
 
-function FooterNav({ id, title, items }: { id: string; title: string; items: NavItem[] }) {
-  return (
-    <nav aria-labelledby={id}>
-      <h2 id={id} className={HEADING}>
-        {title}
-      </h2>
-      <ul className="mt-4 grid gap-1 text-sm">
-        {items.map((item) => (
-          <li key={item.link}>
-            <Link className={LINK} href={item.link}>
-              {item.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
+const FooterNav = ({ id, title, items }: { id: string; title: string; items: NavItem[] }) => (
+  <nav aria-labelledby={id}>
+    <h2 id={id} className={HEADING}>
+      {title}
+    </h2>
+    <ul className="mt-4 grid gap-1 text-sm">
+      {items.map((item) => (
+        <li key={item.link}>
+          <Link className={LINK} href={item.link}>
+            {item.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)
+
+export default SiteFooter

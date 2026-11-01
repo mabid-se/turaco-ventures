@@ -4,16 +4,14 @@ import { useApiStatus } from '@/hooks/use-api-status'
 import { formatDate } from '@/lib/format/formatDate'
 
 /** The /status page body (spec M0-03): proves the web app reaches the API. */
-export function ApiStatus() {
-  return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-5 py-16">
-      <h1 className="font-heading text-h2 text-foreground">API status</h1>
-      <StatusBody />
-    </main>
-  )
-}
+const ApiStatus = () => (
+  <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-5 py-16">
+    <h1 className="font-heading text-h2 text-foreground">API status</h1>
+    <StatusBody />
+  </main>
+)
 
-function StatusBody() {
+const StatusBody = () => {
   const { isLoading, health, errorMessage, retry } = useApiStatus()
 
   if (isLoading) {
@@ -52,3 +50,5 @@ function StatusBody() {
     </ul>
   )
 }
+
+export default ApiStatus

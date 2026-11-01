@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
 
-import { TextareaField } from './TextareaField'
+import TextareaField from './TextareaField'
 
 describe('TextareaField', () => {
   it('links label and error and forwards the ref', () => {

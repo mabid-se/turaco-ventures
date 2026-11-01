@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DataTablePagination } from './DataTablePagination'
+import DataTablePagination from './DataTablePagination'
 
 describe('DataTablePagination', () => {
   it('shows Page 2 of 5 and calls onPageChange', async () => {

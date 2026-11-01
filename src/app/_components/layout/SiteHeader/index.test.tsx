@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { SiteHeader } from '.'
+import SiteHeader from '.'
 
 describe('SiteHeader', () => {
   it('shows the home logo link, main nav, Request a quote, theme toggle and Menu button', () => {

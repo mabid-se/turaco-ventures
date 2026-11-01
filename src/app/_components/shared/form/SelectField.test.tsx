@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { SelectField } from './SelectField'
+import SelectField from './SelectField'
 
 // jsdom lacks the pointer-capture and scrolling APIs Radix Select calls.
 beforeAll(() => {
@@ -21,7 +21,7 @@ const OPTIONS = [
 describe('SelectField', () => {
   it('selects an option with the keyboard and calls onValueChange', async () => {
     const onValueChange = vi.fn()
-    function Harness() {
+    const Harness = () => {
       const [value, setValue] = useState('')
       return (
         <SelectField

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ErrorState } from './ErrorState'
+import ErrorState from './ErrorState'
 
 describe('ErrorState', () => {
   it('has role alert, the default title and Try again with onRetry', async () => {

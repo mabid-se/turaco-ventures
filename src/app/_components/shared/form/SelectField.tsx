@@ -1,8 +1,7 @@
 'use client'
 
+import FieldFrame, { type FieldFrameProps } from '@/app/_components/shared/form/FieldFrame'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/_components/ui/select'
-
-import { FieldFrame, type FieldFrameProps } from './FieldFrame'
 
 export type SelectOption = { value: string; label: string }
 
@@ -17,7 +16,7 @@ type SelectFieldProps = FieldFrameProps & {
 }
 
 /** Select with label, description and inline error (spec M0-05 AC-9), built on the shadcn (Radix) Select. */
-export function SelectField(props: SelectFieldProps) {
+const SelectField = (props: SelectFieldProps) => {
   const { label, description, error, required, id, options, value, onValueChange, placeholder, name } = props
   return (
     <FieldFrame label={label} description={description} error={error} required={required} id={id}>
@@ -38,3 +37,5 @@ export function SelectField(props: SelectFieldProps) {
     </FieldFrame>
   )
 }
+
+export default SelectField

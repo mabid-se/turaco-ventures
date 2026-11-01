@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { type DataTableColumn, DataTable } from '.'
+import DataTable, { type DataTableColumn } from '.'
 
 type Hotel = { id: string; name: string; city: string; rooms: number }
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CURRENT_YEAR } from '@/lib/constants'
 
-import { SiteFooter } from './SiteFooter'
+import SiteFooter from './SiteFooter'
 
 function linksOf(name: string) {
   return within(screen.getByRole('navigation', { name }))

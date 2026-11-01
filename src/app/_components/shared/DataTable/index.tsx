@@ -1,15 +1,18 @@
 'use client'
 
-import { type ColumnDef, type RowData, tableFeatures, useTable } from '@tanstack/react-table'
-import { type ReactNode, useMemo } from 'react'
-
+import DataTablePagination from '@/app/_components/shared/DataTable/DataTablePagination'
+import SortableHeader, {
+  ARIA_SORT,
+  nextSort,
+  type SortState,
+  sortStateOf,
+} from '@/app/_components/shared/DataTable/SortableHeader'
+import EmptyState from '@/app/_components/shared/EmptyState'
+import ErrorState from '@/app/_components/shared/ErrorState'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/app/_components/ui/table'
-
-import { EmptyState } from '../EmptyState'
-import { ErrorState } from '../ErrorState'
-import { DataTablePagination } from './DataTablePagination'
-import { ARIA_SORT, nextSort, SortableHeader, type SortState, sortStateOf } from './SortableHeader'
+import { type ColumnDef, type RowData, tableFeatures, useTable } from '@tanstack/react-table'
+import { type ReactNode, useMemo } from 'react'
 
 /** One column of a DataTable (spec M0-05). Features describe columns with this shape, not with TanStack types. */
 export type DataTableColumn<Row> = {
@@ -54,7 +57,7 @@ type DataTableProps<Row> = {
  * Server-driven list table (spec M0-05 AC-5 to AC-7) on TanStack Table v9. Sorting and paging are controlled
  * props; the table never reorders or slices the rows it gets.
  */
-export function DataTable<Row extends RowData>(props: DataTableProps<Row>) {
+const DataTable = <Row extends RowData>(props: DataTableProps<Row>) => {
   const { caption, columns, rows, isLoading, hasError, empty, sorting = null, onSortingChange } = props
 
   const columnDefs = useMemo<ColumnDef<typeof features, Row>[]>(
@@ -134,13 +137,13 @@ export function DataTable<Row extends RowData>(props: DataTableProps<Row>) {
 
 type HeaderLabelProps = { label: string; canSort: boolean; sort: SortState; onToggle: () => void }
 
-function HeaderLabel({ label, canSort, sort, onToggle }: HeaderLabelProps) {
+const HeaderLabel = ({ label, canSort, sort, onToggle }: HeaderLabelProps) => {
   if (!canSort) return <>{label}</>
   return <SortableHeader label={label} sort={sort} onToggle={onToggle} />
 }
 
 /** Placeholder rows while the first page loads (spec M0-05 AC-6). */
-function SkeletonRows({ columnCount, rowCount }: { columnCount: number; rowCount: number }) {
+const SkeletonRows = ({ columnCount, rowCount }: { columnCount: number; rowCount: number }) => {
   const rows = Array.from({ length: rowCount }, (_, index) => index)
   const columns = Array.from({ length: columnCount }, (_, index) => index)
   return (
@@ -157,3 +160,5 @@ function SkeletonRows({ columnCount, rowCount }: { columnCount: number; rowCount
     </TableBody>
   )
 }
+
+export default DataTable

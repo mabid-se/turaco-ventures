@@ -1,9 +1,8 @@
+import TextField from '@/app/_components/shared/form/TextField'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
-
-import { TextField } from './TextField'
 
 describe('TextField', () => {
   it('links label, description and error and sets aria-invalid', () => {
@@ -33,7 +32,7 @@ describe('TextField', () => {
 
   it('works with register() from react-hook-form', async () => {
     const onSubmit = vi.fn()
-    function Form() {
+    const Form = () => {
       const { register, handleSubmit } = useForm<{ name: string }>({ defaultValues: { name: '' } })
       return (
         <form onSubmit={handleSubmit((values) => onSubmit(values))}>

@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
-import { MobileMenu } from './MobileMenu'
+import MobileMenu from './MobileMenu'
 
 // The header holds the open state; the test holds it the same way.
-function Harness() {
+const Harness = () => {
   const [isOpen, setIsOpen] = useState(false)
   return <MobileMenu currentPath="/hotels" isOpen={isOpen} onOpenChange={setIsOpen} />
 }

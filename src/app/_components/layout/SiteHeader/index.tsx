@@ -1,10 +1,8 @@
 'use client'
 
-import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useState } from 'react'
-
+import MainNav from '@/app/_components/layout/SiteHeader/MainNav'
+import MobileMenu from '@/app/_components/layout/SiteHeader/MobileMenu'
+import ThemeToggle from '@/app/_components/layout/SiteHeader/ThemeToggle'
 import { Button } from '@/app/_components/ui/button'
 import { useScrolled } from '@/hooks/use-scrolled'
 import {
@@ -16,17 +14,17 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
 } from '@/lib/constants'
-
-import { MainNav } from './MainNav'
-import { MobileMenu } from './MobileMenu'
-import { ThemeToggle } from './ThemeToggle'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 
 /**
  * Site header (spec M0-04 AC-2 to AC-6), from the approved m1-01 landing mockup. Solid by default; on an overlay
  * route (photo hero) it is transparent until the visitor scrolls or opens the menu. Both logo files are in the DOM;
  * data-solid and the dark class pick one (Logo.png only on the solid light header).
  */
-export function SiteHeader() {
+const SiteHeader = () => {
   const currentPath = usePathname() ?? HOME_PAGE_LINK
   const isScrolled = useScrolled(8)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -79,3 +77,5 @@ export function SiteHeader() {
     </header>
   )
 }
+
+export default SiteHeader

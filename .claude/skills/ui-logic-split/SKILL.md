@@ -26,6 +26,7 @@ Any new component, screen or form. Full rules: docs/STANDARDS.md sections 13.5 t
 2. Hooks get their own test (renderHook + MSW) when they hold logic worth testing.
 3. Do not create a file for 2 or 3 lines of code: keep small helpers, types and constants in the component, or in constants.ts / utils.ts. One test file per component or hook.
 4. Keep every component at 200 lines or fewer. Split only then, into a subcomponent in the same folder (Name/index.tsx plus Name/Part.tsx).
+5. Write components as arrow functions with a default export at the end: `const Name = () => { ... }` then `export default Name`. Import them by alias: `import Name from '@/app/_components/shared/Name'`. Types, constants and helpers stay named exports. ESLint (`react/function-component-definition`) enforces the arrow functions.
 
 ## Styling rules
 

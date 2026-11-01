@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { Hotel } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
-import { EmptyState } from './EmptyState'
+import EmptyState from './EmptyState'
 
 describe('EmptyState', () => {
   it('shows title, sentence and a single action', () => {

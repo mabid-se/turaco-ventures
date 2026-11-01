@@ -211,14 +211,18 @@ export function useHotels(filters: HotelFilters) {
 }
 
 // src/app/admin/hotels/_components/HotelsList.tsx
-export function HotelsList() {
+const HotelsList = () => {
   const { hotels, isLoading, errorMessage, retry } = useHotels(useHotelFilters())
   if (isLoading) return <HotelsListSkeleton />
   if (errorMessage) return <ErrorState message={errorMessage} onRetry={retry} />
   if (hotels.length === 0) return <EmptyState title="No hotels yet" description="Add the first hotel." />
   return <DataTable caption="Hotels" columns={HOTEL_COLUMNS} rows={hotels} getRowId={(hotel) => hotel.id} empty={...} />
 }
+
+export default HotelsList
 ```
+
+Components are arrow functions (`const Name = () => ...`) with `export default Name` at the end of the file, and are imported by the `@/` alias (`import EmptyState from '@/app/_components/shared/EmptyState'`). Types, constants and helpers stay named exports. ESLint `react/function-component-definition` enforces the arrow functions; shadcn primitives in `_components/ui` keep the CLI's output.
 
 Enforcement: ESLint `no-restricted-imports` for `src/app/_components/shared/**` forbids `@tanstack/react-query`, `next/navigation`, `@/lib/api`, tRPC, server code and hooks folders.
 

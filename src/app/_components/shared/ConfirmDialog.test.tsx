@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ConfirmDialog } from './ConfirmDialog'
+import ConfirmDialog from './ConfirmDialog'
 
 function renderDialog(props: Partial<ComponentProps<typeof ConfirmDialog>> = {}) {
   const handlers = { onConfirm: vi.fn(), onOpenChange: vi.fn() }

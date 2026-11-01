@@ -1,6 +1,5 @@
+import type { DataTableSort } from '@/app/_components/shared/DataTable'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-
-import type { DataTableSort } from '.'
 
 export type SortState = 'asc' | 'desc' | 'none'
 
@@ -29,7 +28,7 @@ type SortableHeaderProps = {
 }
 
 /** The button inside a sortable header cell; the cell itself carries aria-sort (spec M0-05 AC-7). */
-export function SortableHeader({ label, sort, onToggle }: SortableHeaderProps) {
+const SortableHeader = ({ label, sort, onToggle }: SortableHeaderProps) => {
   const Icon = ICON[sort]
   return (
     <button
@@ -43,3 +42,5 @@ export function SortableHeader({ label, sort, onToggle }: SortableHeaderProps) {
     </button>
   )
 }
+
+export default SortableHeader

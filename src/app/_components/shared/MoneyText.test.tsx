@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { MoneyText } from './MoneyText'
+import MoneyText from './MoneyText'
 
 describe('MoneyText', () => {
   it('shows the PKR amount with tabular figures', () => {

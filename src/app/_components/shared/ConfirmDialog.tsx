@@ -27,7 +27,7 @@ type ConfirmDialogProps = {
 }
 
 /** Confirmation for actions that are hard to undo (spec M0-05 AC-8). */
-export function ConfirmDialog(props: ConfirmDialogProps) {
+const ConfirmDialog = (props: ConfirmDialogProps) => {
   const { open, onOpenChange, title, description, confirmLabel, pendingLabel, isPending = false } = props
   const variant = props.destructive ? 'destructive' : 'default'
 
@@ -59,3 +59,5 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     </AlertDialog>
   )
 }
+
+export default ConfirmDialog
