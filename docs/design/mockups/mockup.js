@@ -110,10 +110,6 @@
       document.querySelector(group.getAttribute('data-state-group')).setAttribute('data-state', value);
       // data-focus="#id" moves focus there after the change (for example to the next step's heading).
       if (el.hasAttribute('data-focus')) document.querySelector(el.getAttribute('data-focus')).focus();
-      // Switching between filter designs starts every filter form from scratch.
-      if (group.hasAttribute('data-reset-filters')) {
-        document.querySelectorAll('form[data-filter]').forEach(function (form) { form.reset(); });
-      }
     } else {
       // [data-close="menu-id"] closes a disclosure, for example links inside the mobile menu.
       var opener = document.querySelector('[aria-controls="' + el.getAttribute('data-close') + '"]');

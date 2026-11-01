@@ -1,6 +1,6 @@
 # M0-04 Layout shells
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: none (no API endpoint). Builds on M0-07, M0-12 and M0-13.
 Approved: November 1st, 2026 (owner in chat, with the decisions below)
@@ -41,6 +41,7 @@ AC-4 (Mobile menu)
 Given a width below 1024 px,
 When the visitor presses "Menu",
 Then the button gets `aria-expanded="true"` and a Sheet opens with a `nav` named "Mobile" (the six links of AC-2, with the same `aria-current`), a large "Request a quote" link and an outline "WhatsApp +92 305 3554532" link. Escape, the close button or choosing a link closes it, and focus returns to "Menu".
+Revision 2 (AC-9 visual check, November 2nd, 2026): as in the mockup, the menu is a disclosure, not a modal. The Menu button's icon turns into an X and it is the close button; the Sheet is not modal (`modal={false}`), so there is no backdrop and no second close button.
 
 AC-5 (Theme toggle)
 Given the header,
@@ -146,16 +147,25 @@ As built (revision 1 file layout):
 | AC-2 | Unit (Vitest) | `src/lib/utils.test.ts` | exact and nested paths, nothing on the home page; no match on a shared prefix |
 | AC-2 | Component (RTL) | `src/app/_components/layout/SiteHeader/MainNav.test.tsx` | `lists six links in order and sets aria-current on the current one`, `marks no link on the home page` |
 | AC-3 | Component (RTL) | `src/app/_components/layout/SiteHeader/index.test.tsx` | `shows the home logo link, main nav, Request a quote, theme toggle and Menu button` |
-| AC-4 | Component (RTL) | `src/app/_components/layout/SiteHeader/MobileMenu.test.tsx`, `index.test.tsx` | opens with aria-expanded and lists the actions; closes on Escape and returns focus; closes when a link is chosen; opens from the header |
+| AC-4 | Component (RTL) | `src/app/_components/layout/SiteHeader/MobileMenu.test.tsx`, `index.test.tsx` | opens with aria-expanded and lists the actions; closes on Escape and returns focus; works as a disclosure (the Menu button toggles it, no second close button); closes when a link is chosen; opens from the header |
 | AC-5 | Component (RTL) | `src/app/_components/layout/SiteHeader/ThemeToggle.test.tsx` | `toggles dark mode with aria-pressed and remembers the choice`, `starts from the saved choice` |
 | AC-6 | Hook (renderHook) | `src/hooks/use-scrolled.test.ts` | threshold on and off; reads the position on mount |
 | AC-6 | Component (RTL) | `src/app/_components/layout/SiteHeader/index.test.tsx` | `is solid on routes without a photo hero and carries both logo files` |
 | AC-7 | Component (RTL) | `src/app/_components/layout/SiteFooter.test.tsx` | explore and company navs; logo, tel links, address and social names; year line with privacy and terms |
-| AC-9 | Manual (Playwright MCP) | screenshots | pending, see below |
+| AC-9 | Manual (headless Chrome) | screenshots | done November 2nd, 2026, see below |
 | AC-10 | Commands | n/a | lint, format:check, typecheck, test, build |
 
 Red (November 1st, 2026, first build): every new test file failed with `Failed to resolve import` before the components existed; `src/app/globals.test.ts` failed 2 tests with `--spacing-gutter: expected undefined to be 'var(--space-gutter)'` before the page container tokens existed.
 
 Green (revision 1, November 1st, 2026): `npm test`: 38 files, 135 tests passed, no React or jsdom warnings. `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run build` pass (`/` and `/status` prerendered). The overlay header mode has no test yet because no route uses it; M1-01 adds `/` to `OVERLAY_HEADER_ROUTES` and its test. The Pakistan-time year is a constant (`CURRENT_YEAR`), so the fake-time test was dropped.
 
-AC-9 is open. The Playwright MCP was not available in the implementing session, so no screenshots were taken. A smoke check of `next start` (first build) served `/` with the whole frame and `/status` without it. The status stays `approved` until the 375 px and 1280 px screenshots (light, dark, menu open) are compared with `m1-01-landing.html`.
+AC-9 (November 2nd, 2026): the Playwright MCP was not loaded, so the check ran in headless Chrome over the DevTools protocol (a scratch script, no new package) against `npm run dev`. `/` was captured at 375 x 812 and 1280 x 800, light and dark, with the menu open at 375 px, and compared with `m1-01-landing.html` at the same sizes (scrolled, so its header is solid).
+
+- Matches: the header at both widths and in both themes (logo, wordmark, tagline from `xs`, Main nav from `lg`, theme toggle, Request a quote), the footer columns and bottom row, the WhatsApp button. No sideways scrolling at either width, with the menu open or closed. In dark mode the `dark` class is set from the system theme.
+- Fixed after the first pass:
+  - The menu had a 36 px close button inside the Sheet and a blurred backdrop, while the mockup turns the Menu button into an X (red test first, see the AC-4 row).
+  - When focused, the skip link had no padding (`not-sr-only` resets padding; now `focus:px-4 focus:py-3`).
+  - Footer links shorter than 44 px wide (Trips, Hotels, Terms) are now `min-w-11`; the legal links align right on desktop so the row still ends at the edge.
+  - The footer logo width is 112 (96 x 1460 / 1257 = 111.5), which stops next/image's "width or height modified" warning.
+- Second pass: every visible tap target at 375 px is at least 44 px (the skip link only shows on focus). The console shows no errors or hydration warnings except the two below.
+- Owner decisions (November 2nd, 2026): the footer keeps the full office address (`OFFICE_ADDRESS` in `constants.ts`), not the mockup's "Islamabad, Pakistan". The owner added `public/brand/logo.ico`; the root metadata links it (`icons: { icon: LOGO_ICON }`, test `src/app/layout.test.tsx`), so the browser no longer asks for `/favicon.ico`. On the placeholder page the footer logo is in the first screen, so Next suggests `loading="eager"` for it; this goes away when M1-01 adds the hero.

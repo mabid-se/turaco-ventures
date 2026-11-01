@@ -1,4 +1,4 @@
-import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/constants'
+import { LOGO_ICON, SITE_DESCRIPTION, SITE_NAME } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { TRPCReactProvider } from '@/trpc/react'
 import type { Metadata } from 'next'
@@ -17,7 +17,7 @@ const fraunces = Fraunces({
   variable: '--font-fraunces',
 })
 
-export const metadata: Metadata = { title: SITE_NAME, description: SITE_DESCRIPTION }
+export const metadata: Metadata = { title: SITE_NAME, description: SITE_DESCRIPTION, icons: { icon: LOGO_ICON } }
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
   // suppressHydrationWarning: next-themes sets the theme class on <html> before React hydrates (spec M0-04 AC-5).

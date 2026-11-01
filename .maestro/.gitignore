@@ -1,0 +1,6 @@
+# Maestro test artifacts
+env/env
+env/.env
+!env/env.example
+maestro-output/
+*.mp4

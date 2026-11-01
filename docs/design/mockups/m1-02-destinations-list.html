@@ -4,8 +4,7 @@
   Milestone: M1 (public website and lead capture), spec M0-11 round 1
   Audience:  visitor (public, indexed)
   API:       GET /public/destinations (search, region filter)
-  Options:   owner review, pick one filter design (switch on the page): A card with chips, B dropdowns,
-             C underline tabs. The others are removed after the choice.
+  Filters:   design A, a card with chips (owner's choice, November 2nd, 2026; the same on all four list pages).
   States:    the results have a "Preview state" control (loaded, loading, empty, error). Search and the
              region filter work in the mockup and show a "no match" state; in the app both live in the URL
              (?q=hunza&region=gilgit-baltistan) and the API does the filtering.
@@ -241,7 +240,7 @@
     </div>
   </header>
 
-  <main id="main" data-state="card" class="group/fopt">
+  <main id="main">
     <!-- Page header on a photo band -->
     <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
       <img src="assets/images/web/hero-hunza.jpg"
@@ -250,8 +249,7 @@
       <div
         class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
       </div>
-      <div
-        class="ui-container pb-24 pt-32 group-data-[state=select]/fopt:pb-14 group-data-[state=tabs]/fopt:pb-14 lg:pb-28 lg:pt-40">
+      <div class="ui-container pb-24 pt-32 lg:pb-28 lg:pt-40">
         <nav aria-label="Breadcrumb">
           <ol class="flex flex-wrap items-center gap-1 text-sm font-semibold text-inverse-foreground/85">
             <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-01-landing.html">Home</a></li>
@@ -269,9 +267,8 @@
       </div>
     </section>
 
-    <!-- Search and region filter (shadcn Input + ToggleGroup), raised over the photo band (option A) -->
-    <section class="ui-container relative z-10 -mt-14 hidden group-data-[state=card]/fopt:block"
-      aria-label="Find a destination">
+    <!-- Search and region filter (shadcn Input + ToggleGroup), raised over the photo band -->
+    <section class="ui-container relative z-10 -mt-14" aria-label="Find a destination">
       <form id="destination-filter" role="search" data-filter="#destination-results"
         class="ui-card grid gap-4 p-4 shadow-lg sm:p-5 lg:grid-cols-start-80 lg:items-end">
         <div class="grid gap-2">
@@ -307,86 +304,6 @@
               <span class="tabular-nums text-muted-foreground group-aria-pressed:text-background/75">1</span></button>
           </div>
         </fieldset>
-      </form>
-    </section>
-
-    <!-- Mockup only: compare filter designs (the owner picks one; the others are removed) -->
-    <div class="ui-container pt-6" data-state-group="#main" data-reset-filters>
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="ui-badge" data-variant="outline">Mockup only</span>
-        <div class="ui-tabs-list" role="group" aria-label="Filter design option">
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="card" aria-pressed="true">A:
-            Card</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="select"
-            aria-pressed="false">B:
-            Dropdowns</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="tabs" aria-pressed="false">C:
-            Tabs</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Option B: one slim row, search and a region dropdown (shadcn Input + Select) -->
-    <section class="ui-container hidden pt-6 group-data-[state=select]/fopt:block" aria-label="Find a destination">
-      <form id="destination-filter-b" role="search" data-filter="#destination-results" data-active="false"
-        class="group/filters flex flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center">
-        <div class="relative sm:w-80">
-          <label for="destination-search-b" class="sr-only">Search destinations</label>
-          <svg class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true">
-            <use href="#i-search" />
-          </svg>
-          <input id="destination-search-b" type="search" class="ui-input pl-10" data-filter-search
-            placeholder="Search destinations" autocomplete="off" />
-        </div>
-        <div class="relative sm:w-64">
-          <label for="destination-region-b" class="sr-only">Region</label>
-          <select id="destination-region-b" class="ui-input cursor-pointer appearance-none pr-10" data-filter-select>
-            <option value="">All regions</option>
-            <option value="gb">Gilgit-Baltistan (3)</option>
-            <option value="kpk">Khyber Pakhtunkhwa (4)</option>
-            <option value="ajk">Azad Kashmir (1)</option>
-            <option value="punjab">Punjab (1)</option>
-          </select>
-          <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true">
-            <use href="#i-chevron-down" />
-          </svg>
-        </div>
-        <button type="reset" class="ui-button hidden group-data-[active=true]/filters:inline-flex"
-          data-variant="ghost"><svg aria-hidden="true">
-            <use href="#i-x" />
-          </svg>Clear</button>
-      </form>
-    </section>
-
-    <!-- Option C: underline tabs for regions and a compact search on the right -->
-    <section class="ui-container hidden pt-6 group-data-[state=tabs]/fopt:block" aria-label="Find a destination">
-      <form id="destination-filter-c" role="search" data-filter="#destination-results" data-active="false"
-        class="flex flex-col-reverse gap-3 border-b sm:flex-row sm:items-end sm:justify-between">
-        <div role="group" aria-label="Region" class="-mb-px flex overflow-x-auto scrollbar-none">
-          <button type="button" data-filter-value="" aria-pressed="true"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">All</button>
-          <button type="button" data-filter-value="gb" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Gilgit-Baltistan</button>
-          <button type="button" data-filter-value="kpk" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Khyber
-            Pakhtunkhwa</button>
-          <button type="button" data-filter-value="ajk" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Azad
-            Kashmir</button>
-          <button type="button" data-filter-value="punjab" aria-pressed="false"
-            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground">Punjab</button>
-        </div>
-        <div class="relative sm:mb-3 sm:w-64">
-          <label for="destination-search-c" class="sr-only">Search destinations</label>
-          <svg class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true">
-            <use href="#i-search" />
-          </svg>
-          <input id="destination-search-c" type="search" class="ui-input pl-10" data-filter-search
-            placeholder="Search destinations" autocomplete="off" />
-        </div>
       </form>
     </section>
 

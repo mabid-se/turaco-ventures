@@ -5,12 +5,18 @@ tags:
   - smoke
   - home
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible:
-      id: 'Turaco Ventures, home'
-    timeout: 15000
+# Start-up guard: with clearState, Maestro web (beta) swaps the browser window, and the first check can hit the old
+# one ("No message with id 8 received", then "Detected a window change"). Only the start is retried; every check
+# below still fails the flow at once.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
 - assertVisible: 'Destinations'
 - assertVisible: 'Trips'
 - assertVisible: 'Hotels'
