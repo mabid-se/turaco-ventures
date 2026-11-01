@@ -98,6 +98,6 @@ When the API repo has finished its M1 slice and committed `openapi.json`:
 
 ```
 Read AGENTS.md, docs/PROGRESS.md and docs/milestones/M1-public-website-and-lead-capture.md.
-Run npm run api:sync and npm run api:generate and report which public endpoints are now in the generated client.
+Run npm run generate:type and report which public endpoints are now in the generated client.
 Then propose the order of the M1 slices as a table (id, one sentence, needs). Do not write specs, tests or code.
 ```

@@ -22,6 +22,14 @@
 
 ## Next
 
+M0 is complete (M0-06 closed November 2nd, 2026). M1, public website and lead capture, starts. The API repo has public destinations (`GET /api/v1/public/destinations`, `/{slug}`) and trips (`GET /api/v1/public/trips`, `/{slug}`); hotels, transport and quote requests are not built there yet.
+
+1. `M1-01-landing-page` (next task): draft the spec from `docs/design/mockups/m1-01-landing.html` (prompt A). The first step is syncing the API client (`npm run generate:type`, skill `api-client-sync`): the generated client still has only `/api/v1/health`. Featured trips and destinations come from the API; the spec decides what the page shows for parts the API has no endpoint for yet (reviews, quick quote). M1-01 also adds `/` to `OVERLAY_HEADER_ROUTES` (photo hero under a transparent header) with its test.
+2. `M1-03-destinations-list-and-detail` (API ready): mockups `m1-02` and `m1-03`, card filters (owner's choice).
+3. `M1-04-trips-list-and-detail` (API ready): mockups `m1-04` and `m1-05`, card filters and the itinerary timeline (owner's choice).
+4. Waiting for the API: `M1-05-transport-and-hotels-listings`, `M1-06-request-quote-form` (leads endpoint, 409 for duplicates), and `M1-02-about-and-contact-pages` (contact form endpoint). `M1-07-seo-and-legal-pages` comes last.
+
+- Housekeeping: specs M0-09 and M0-12 still say `Status: approved` although both are listed under Done; check them against their acceptance criteria and set them to `implemented` (M0-09 AC-3 waits for the owner's one-time approval of the `context7` and `playwright` MCP servers).
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file).
 
 ## Decisions and known issues
