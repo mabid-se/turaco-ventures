@@ -76,7 +76,7 @@ jobs:
           exit 1
       - name: Run smoke flows
         run: >
-          maestro test .maestro --headless --include-tags=smoke -e APP_URL="$APP_URL"
+          maestro test .maestro --headless --screen-size 1280x800 --include-tags=smoke -e APP_URL="$APP_URL"
           --format junit --output maestro-report.xml --debug-output maestro-debug
       - name: Upload Maestro report
         if: failure()
@@ -88,3 +88,4 @@ jobs:
             maestro-debug/
             next-start.log
           if-no-files-found: ignore
+          include-hidden-files: true

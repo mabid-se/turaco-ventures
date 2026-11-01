@@ -13,7 +13,8 @@ Whole user journeys (login, send a quote request, create a quotation). Not for l
 
 - Web support is beta, Chromium only, fixed viewport and en-US locale. You cannot check phone widths here.
 - A web flow starts with `url: <address>` instead of `appId`, then `---`, then steps (launchApp, tapOn, inputText, assertVisible).
-- Selectors prefer visible text, so use clear labels and stable accessible names.
+- Selectors prefer visible text, so use clear labels and stable accessible names. On web, `text:` (and a bare string) matches only an element's own text, not text in child elements and not `aria-label`. Match an `aria-label` with `id:` (Maestro reads the id, then aria-label, name, title, for, data-testid). Selectors are regular expressions: escape `+ . ( ) ?` (`'WhatsApp, \+92'`).
+- Headless runs take `--screen-size 1280x800`; CI uses it so the desktop navigation (lg, 1024 px) shows.
 - Browser state persists between flows in a run; use clearState when a flow needs a clean start.
 
 ## Steps

@@ -1,8 +1,8 @@
 # Maestro E2E Tests
 
 Maestro end-to-end flows for the Turaco Ventures web app (spec `docs/specs/M0-06-maestro-spike.spec.md`).
-Web support is beta: Chromium only (downloaded by Maestro on the first run), a preset viewport and the `en-US`
-locale. Phone widths are checked with Playwright screenshots, not here.
+Web support is beta: Chromium only (downloaded by Maestro on the first run), the `en-US` locale, and a preset
+viewport unless `--screen-size 1280x800` is passed (headless only; CI passes it so the desktop navigation shows). Phone widths are checked with Playwright screenshots, not here.
 
 ## Setup
 
@@ -46,4 +46,5 @@ maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
 - Shared steps (for example a login) go in `utils/` and are used with `- runFlow: ../utils/<name>.yaml`.
 - Tags: `smoke` runs in CI on pull requests and on `main`; `pending` marks stubs and is excluded.
 - Start every flow with `launchApp: { clearState: true }`; wait with `extendedWaitUntil` or `assertVisible`, never a
-  fixed sleep. Prefer visible text and accessible names; use an `id` only when no visible text works.
+  fixed sleep. Prefer visible text and accessible names; use `data-testid` only when neither works.
+- On web, `text:` (and a bare string) matches only an element's own text, not text in child elements and not `aria-label`. Match an `aria-label` with `id:` (Maestro reads the id, then aria-label, name, title, for, data-testid). Selectors are regular expressions: escape `+ . ( ) ?` (`'WhatsApp, \+92'`).
