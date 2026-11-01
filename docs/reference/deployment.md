@@ -23,7 +23,6 @@ behind a green `ci` run.
    | ----------------------------- | ----------------------------------------- | --------------------------------------------- |
    | `NEXT_PUBLIC_API_URL`         | `https://<api-service>.onrender.com`      | API **origin only**, no `/api/v1`             |
    | `NEXT_PUBLIC_SITE_URL`        | `https://<project>.vercel.app`            | change when the domain is added               |
-   | `NEXT_PUBLIC_WHATSAPP_NUMBER` | company WhatsApp number                   | optional                                      |
 
    `BETTER_AUTH_*` and `DATABASE_URL` are not needed until M2.
    `NEXT_PUBLIC_*` values are baked in at build time: after changing one,

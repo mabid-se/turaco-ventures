@@ -6,7 +6,7 @@ openapi/openapi.json
 src/lib/api/generated
 src/types/schemas.ts
 scripts/openapi-zod-client/schemas.hbs
-src/components/ui
+src/app/_components/ui
 docs
 .claude/skills
 .claude/settings.local.json

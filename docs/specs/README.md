@@ -38,7 +38,7 @@
 | Goal | One or two sentences: what the slice delivers and for whom |
 | Non-goals | What this slice deliberately does not build (stops scope creep) |
 | Acceptance criteria | Numbered `AC-n`, Given / When / Then, each testable |
-| Affected modules | Routes, `features/<name>` folders (views, containers, hooks, logic, schemas), shared components, the approved mockup file, `lib` files |
+| Affected modules | Routes and their `_components`, `src/app/_components` (layout, shared, ui), `src/hooks`, `src/lib/constants.ts` and other `lib` files, the approved mockup file |
 | API contract | The generated client methods used (operation names, request and response types), query and path parameters, and the API spec this depends on. No hand-written types |
 | Data and transaction behavior | Query keys and cache invalidation, pagination and filters kept in the URL, form submit behavior, double-submit protection, optimistic updates (only where safe), what is shown versus recomputed (totals always come from the API) |
 | Authorization behavior | Which roles see the route, menu item and buttons; redirect and 403 behavior; a reminder that the API is the real gatekeeper |

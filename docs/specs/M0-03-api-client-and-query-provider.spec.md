@@ -81,6 +81,8 @@ Then the container renders the view with live data, the page has a title and `ro
 
 ## Affected modules
 
+> Moved on November 1st, 2026 (M0-04 revision 1, sibling project structure): the hook is now `src/hooks/use-api-status.ts` (query, key and view-model in one file) and the page body `src/app/status/_components/ApiStatus.tsx`; the `features/system-status` files below no longer exist. Tests moved with them (`src/hooks/use-api-status.test.ts`, `src/app/status/_components/ApiStatus.test.tsx`, now with MSW).
+
 - `package.json` scripts: `generate:type` (sync, then `openapi-typescript` and `openapi-zod-client` from `openapi/openapi.json`) and `generate:local` (the same two generators from `http://localhost:4000/api/docs-json`) replace `api:sync` and `api:generate`; dev dependency `openapi-zod-client@1.18.3`.
 - `scripts/openapi-zod-client/schemas.hbs` and `scripts/openapi-zod-client/.prettierrc.json` (moved there in M0-14 so the generated file uses the repo style): the `openapi-zod-client` template, its default template without the Zodios import and client (`export const endpoints = [...] as const`).
 - `src/types/schemas.ts`: generated, committed, never edited; ignored in `eslint.config.mjs`, `.prettierignore` and the coverage settings in `vitest.config.ts`.

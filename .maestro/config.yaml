@@ -1,0 +1,9 @@
+# Maestro workspace configuration (same layout as the CaseInvestigation suite).
+# Flows live in numbered, feature-named folders. Work-in-progress stubs are tagged `pending`
+# and excluded by default, so CI only runs implemented coverage.
+
+flows:
+  - '01_home/**'
+
+excludeTags:
+  - pending

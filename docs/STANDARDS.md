@@ -22,7 +22,7 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 | `typecheck` | `tsc --noEmit` | hook, CI |
 | `test` / `test:watch` | `vitest run` / `vitest` | hook (related), CI |
 | `test:coverage` | `vitest run --coverage` | CI |
-| `test:e2e` | `maestro test e2e/maestro` | CI, milestone end |
+| `test:e2e` | `maestro test .maestro` (env values from `.maestro/env/env`) | CI, milestone end |
 | `generate:type` | generate the client from `openapi.json` (`generate:local`: from the running local API) | after API changes |
 | `prepare` | `husky` | installs git hooks on `npm install` |
 
@@ -33,8 +33,8 @@ This file is the full set of engineering standards. `AGENTS.md` holds the short 
 | Level | Tool | What it covers | Mocks allowed |
 |---|---|---|---|
 | Pure logic | Vitest | `logic/`, `lib/format`, schemas | none |
-| Hooks | Vitest + `renderHook` + MSW | `hooks/` (queries, mutations, form state) | network (MSW) and time |
-| Views | React Testing Library + user-event | `views/` and `components/shared` with plain props | none |
+| Hooks | Vitest + `renderHook` + MSW | `src/hooks` (queries, mutations, form state) | network (MSW) and time |
+| Components | React Testing Library + user-event | `src/app/_components` and route `_components`; shared ones with plain props, others with MSW | network (MSW) and time |
 | Journeys | Maestro | The critical user flows end to end | none (real API in a test environment) |
 
 How to apply it without waste:
@@ -121,7 +121,7 @@ Rules:
 
 - Enforced by ESLint (`react/forbid-dom-props` and `react/forbid-component-props` with `style`).
 - For values that change at runtime, use a native element or a class lookup: `<progress>` and `<meter>` for percentages, `cva` variants for fixed sets, Tailwind arbitrary variants on `data-*` attributes.
-- Exemption: generated shadcn primitives in `src/components/ui/` (some set inline transforms internally). Only that folder is exempt; no hand-written file is.
+- Exemption: generated shadcn primitives in `src/app/_components/ui/` (some set inline transforms internally). Only that folder is exempt; no hand-written file is.
 
 **No ternaries inside `className`. Use `aria-*` (or `data-*`) attributes with Tailwind variants.**
 
@@ -163,7 +163,7 @@ ESLint excerpt (ideas; test that each rule triggers on a deliberately bad file):
 // eslint.config.mjs (excerpt)
 {
   files: ['src/**/*.{ts,tsx}'],
-  ignores: ['src/components/ui/**', 'src/lib/api/generated/**'],
+  ignores: ['src/app/_components/ui/**', 'src/lib/api/generated/**'],
   rules: {
     'no-nested-ternary': 'error',
     'react/forbid-dom-props': ['error', { forbid: ['style'] }],
@@ -184,57 +184,51 @@ Also apply the same `className` rule to `cn(...)` calls and template strings use
 
 ### 13.6 Component size: 200 lines maximum
 
-- Limit: **200 lines per component file** (blank lines and comments not counted), enforced by `max-lines`. Applies to everything in `src/app`, `src/features` and `src/components/shared`.
+- Limit: **200 lines per component file** (blank lines and comments not counted), enforced by `max-lines`. Applies to everything in `src/app` (including `_components`) and `src/hooks`.
 - Suggested limit for hooks and logic files: 150 lines (warning).
-- Exempt: `src/components/ui/` (shadcn primitives), `src/lib/api/generated/`, test files and Maestro flows.
-- When a file grows past about 150 lines, split by responsibility, not by arbitrary pieces: extract a subcomponent, a hook, a constants file (`*.data.ts`) or a pure function. Do not create `Part2.tsx`.
+- Exempt: `src/app/_components/ui/` (shadcn primitives), `src/lib/api/generated/`, test files and Maestro flows.
+- When a file grows past about 150 lines, split by responsibility, not by arbitrary pieces: extract a subcomponent or a hook (`src/hooks`); constants go in `src/lib/constants.ts`. Do not create `Part2.tsx`, and do not create files for 2 or 3 lines of code.
 
-### 13.7 Separate UI and logic layers
+### 13.7 Folder structure and layers
 
-| Layer | Folder | Contains | Must not contain |
+The web app follows the structure of the sibling project CaseInvestigation (owner, November 1st, 2026), so code is easy to find and there are few tiny files.
+
+| Kind | Folder | Contains | Must not contain |
 |---|---|---|---|
-| UI (views) | `features/*/views`, `components/shared` | JSX, Tailwind classes, props, local UI state (open or closed), formatting through `lib/format` | Data fetching, mutations, TanStack Query, router hooks, `lib/api`, business rules, zod parsing |
-| Logic | `features/*/hooks`, `features/*/logic`, `features/*/schemas` | Queries, mutations, form state, rules, mappers, calculations, zod schemas | JSX, Tailwind classes |
-| Glue | `features/*/containers`, `app/**/page.tsx` | One hook call, one view render, passing props (about 40 lines at most) | Styling, rules |
-
-Flow: `page.tsx` renders `HotelsListContainer`; the container calls `useHotelsList()`; the hook returns a view-model; the container passes it to `HotelsListView`. For server-rendered public pages, `page.tsx` may load data on the server and pass it straight to a view.
+| Route | `src/app/**/page.tsx`, `layout.tsx` | Metadata, server data loading, one or a few components | Styling details, rules |
+| Route components | `src/app/<route>/_components/` | Components only that route uses; may call hooks | Code shared by other routes |
+| Layout | `src/app/_components/layout/` | Header, footer, sidebar; may call hooks (`usePathname`, theme) | Data for one page |
+| Shared | `src/app/_components/shared/` | Presentational components: props in, JSX out (PageHeader, DataTable, MoneyText, form fields) | Fetching, TanStack Query, router, `lib/api`, tRPC, server code |
+| Primitives | `src/app/_components/ui/` | shadcn components, restyled to the design tokens | App logic |
+| Hooks | `src/hooks/` (`use-*.ts`) | Queries, mutations, form state, browser state | JSX |
+| Constants and helpers | `src/lib/constants.ts`, `src/lib/utils.ts`, `src/lib/format/` | App name, contact details, page links, nav lists; small helpers; date and money | Components |
 
 ```tsx
-// hooks/useHotelsList.ts (logic: no JSX)
-export function useHotelsList(filters: HotelFilters) {
-  const query = useHotelsQuery(filters)
-  return {
-    hotels: query.data?.data ?? [],
-    isLoading: query.isLoading,
-    hasError: query.isError,
-    retry: query.refetch,
-  }
+// src/hooks/use-hotels.ts
+export function useHotels(filters: HotelFilters) {
+  const query = useQuery({ queryKey: ['hotels', filters], queryFn: () => apiRequest(() => apiClient.GET('/api/v1/hotels')) })
+  return { hotels: query.data?.data ?? [], isLoading: query.isPending, errorMessage: query.error?.message ?? null, retry: query.refetch }
 }
 
-// views/HotelsListView.tsx (UI: props in, JSX out)
-export function HotelsListView({ hotels, isLoading, hasError, onRetry }: Props) {
+// src/app/admin/hotels/_components/HotelsList.tsx
+export function HotelsList() {
+  const { hotels, isLoading, errorMessage, retry } = useHotels(useHotelFilters())
   if (isLoading) return <HotelsListSkeleton />
-  if (hasError) return <ErrorState onRetry={onRetry} />
-  if (hotels.length === 0) return <EmptyState title="No hotels yet" />
-  return <HotelsTable hotels={hotels} />
-}
-
-// containers/HotelsListContainer.tsx (glue)
-export function HotelsListContainer() {
-  const vm = useHotelsList(useHotelFilters())
-  return <HotelsListView {...vm} onRetry={vm.retry} />
+  if (errorMessage) return <ErrorState message={errorMessage} onRetry={retry} />
+  if (hotels.length === 0) return <EmptyState title="No hotels yet" description="Add the first hotel." />
+  return <DataTable caption="Hotels" columns={HOTEL_COLUMNS} rows={hotels} getRowId={(hotel) => hotel.id} empty={...} />
 }
 ```
 
-Enforcement: ESLint `no-restricted-imports` overrides for `features/*/views/**` and `components/shared/**` forbid `@tanstack/react-query`, `next/navigation`, `@/lib/api/**` and `**/hooks/**`.
+Enforcement: ESLint `no-restricted-imports` for `src/app/_components/shared/**` forbids `@tanstack/react-query`, `next/navigation`, `@/lib/api`, tRPC, server code and hooks folders.
 
-Why it matters: views are tested with plain props (no mocks); hooks are tested with MSW; each approved mockup maps to one view; the same hooks can be reused by the Expo mobile app later.
+Rules of thumb: do not create a file for 2 or 3 lines of code; keep small helpers, types and constants in the component that uses them, or in `constants.ts` and `utils.ts`. One test file per component or hook, not per helper. Split a component only when it nears 200 lines.
 
 ### 13.8 End-to-end tests with Maestro
 
 - **Why Maestro:** flows are readable YAML, and Maestro's own description says it covers Android, iOS and web, so the same style of flow can serve the web app now and the Expo apps later. Maestro CLI is installed with its own script or Homebrew, not through npm; `npm run test:e2e` only wraps the CLI. Document the install in the README and CI.
 - **Verify first (M0 spike):** web support is newer than mobile support. In M0, get one flow (the quote request) running locally and in CI against a built app and a test API. Check what Maestro needs (for example a Java runtime), how it selects elements on web (text, accessibility labels or ids), and how it handles file upload and the PWA. If the spike fails, decide on a fallback before building more.
-- **Folder:** `e2e/maestro/flows/*.yaml`, shared pieces in `e2e/maestro/subflows/` (for example `login.yaml`), config in `e2e/maestro/config.yaml`.
+- **Folder:** `.maestro/` with one numbered folder per feature (`01_home/hm01_home_smoke.yaml`), shared pieces in `.maestro/utils/` (for example `login.yaml`), values in `.maestro/env/env` (gitignored, from `env.example`), config in `.maestro/config.yaml` (lists the folders, excludes `pending`).
 - **Selectors:** prefer visible text and accessible labels, which also keeps the UI accessible. Agree on an id convention during the spike if text is not enough.
 - **Test data:** the API's test environment is seeded with known users (one per role) and known content. Flows never depend on production data.
 - **Critical flows:** quote request, login (each role), create quotation, add expense, record payment. Write each flow file before the screens it covers are finished; run the flows at the end of a slice and at milestone end, because they are slower than unit tests.
@@ -250,7 +244,7 @@ Why it matters: views are tested with plain props (no mocks); hooks are tested w
 - [ ] No nested ternaries; at most one ternary per component JSX
 - [ ] Dates only through `formatDate` / `formatCalendarDate` (`May 12th, 2026`); money only through `formatPKR`
 - [ ] Every component file is 200 lines or fewer
-- [ ] Views contain no fetching, router or business logic; logic files contain no JSX
+- [ ] Shared components contain no fetching or router calls; no files for 2 or 3 lines of code
 - [ ] Loading, empty and error states exist and are tested
 - [ ] Lint, typecheck and tests pass; hooks were not bypassed
 - [ ] `docs/PROGRESS.md` updated and spec set to `implemented`

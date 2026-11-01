@@ -1,14 +1,17 @@
 # M0-06 Maestro spike
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: M0-04-layout-shells (the flow checks its header and footer), M0-08-ci-and-deploy (the CI workflow it extends)
+Approved: November 1st, 2026 (owner in chat, with the decisions below)
 
 Tests: the Maestro flow is the test. No unit or component code changes.
 
 ## Goal
 
 Find out whether Maestro can be our end-to-end tool for the web app: one smoke flow for the home page passes locally and in GitHub Actions against a production build. If it cannot, record the fallback decision in `docs/PROGRESS.md` before more flows are written.
+
+Revision 1 (owner, November 1st, 2026): the flows follow the sibling project CaseInvestigation: a root `.maestro/` folder with numbered feature folders, `utils/` for shared steps, `env/env.example` for values, a `config.yaml` that lists the folders and excludes `pending`, and `APP_URL` instead of `BASE_URL`.
 
 ## Non-goals
 
@@ -22,18 +25,18 @@ Find out whether Maestro can be our end-to-end tool for the web app: one smoke f
 
 AC-1 (Install documented)
 Given a Windows 11 laptop and an Ubuntu CI runner,
-When the steps in `e2e/maestro/README.md` are followed,
-Then `maestro --version` prints a version on both. The README lists the Java version Maestro needs, the install commands for each platform and the Maestro version we pin.
+When the steps in `.maestro/README.md` are followed,
+Then `maestro --version` prints a version on both. The README lists the Java version Maestro needs (17 or newer), the install commands for each platform and the Maestro version we pin (CLI 2.12.0, released October 26th, 2026; CI pins it with `MAESTRO_VERSION`).
 
 AC-2 (Folder and config)
 Given the repo,
-When `e2e/maestro` is read,
-Then it has `config.yaml` (flow paths `flows/*`), `flows/home-smoke.yaml`, an empty `subflows/` folder kept with `.gitkeep`, and `README.md`. The flow starts with `url: ${BASE_URL}` and is tagged `smoke`.
+When `.maestro` is read,
+Then it has `config.yaml` (flows `01_home/**`, `excludeTags: pending`), `01_home/hm01_home_smoke.yaml`, `utils/` (kept with `.gitkeep`), `env/env.example` (`APP_URL`), a `.gitignore` for `env/env` and artifacts, and `README.md`. The flow starts with `url: ${APP_URL}` and is tagged `smoke`.
 
 AC-3 (Home smoke flow)
 Given the built app is running (`npm run build` then `npm run start`),
 When `npm run test:e2e` runs,
-Then `home-smoke.yaml` passes. It opens `/` and asserts that the "Turaco Ventures, home" link, the six Main navigation links, the "Request a quote" link, the footer "Explore" heading and the "Chat with us on WhatsApp" link are visible. It then taps the "Turaco Ventures, home" link and asserts that the home page heading is still shown. It uses visible text and accessible names only (no test ids, no fixed waits). Other pages are not visited, because the linked routes arrive in M1.
+Then `hm01_home_smoke.yaml` passes. It opens `/` and asserts that the "Turaco Ventures, home" link, the six Main navigation links, the "Request a quote" link, the footer "Explore" heading and the "Chat with us on WhatsApp" link are visible. It then taps the "Turaco Ventures, home" link and asserts that the home page heading is still shown. It uses visible text and accessible names only (no test ids, no fixed waits). Other pages are not visited, because the linked routes arrive in M1.
 
 AC-4 (Seen failing first)
 Given the flow is written before it is run,
@@ -43,10 +46,10 @@ Then Maestro fails on that step with a readable message, which is pasted into Te
 AC-5 (Script)
 Given `package.json`,
 When `npm run test:e2e` runs,
-Then it calls Maestro on `e2e/maestro` with `BASE_URL` defaulting to `http://localhost:3000`, and `npm run test:e2e -- --include-tags smoke` runs only smoke flows.
+Then it reads `.maestro/env/env` and runs `maestro test .maestro` with each line as `-e KEY=value` (the sibling project's PowerShell script; the owner works on Windows, CI calls Maestro directly).
 
 AC-6 (CI job)
-Given a push (or a pull request, see open question 1),
+Given a pull request, or a push to `main` (decision 1),
 When `.github/workflows/ci.yml` runs,
 Then a separate `e2e` job (after the quality gates pass) installs Java and the pinned Maestro, builds and starts the app, waits for `/` to answer, runs the smoke flows and uploads Maestro's report and screenshots as an artifact when it fails. The job finishes in under about 10 minutes.
 
@@ -58,11 +61,11 @@ Then all five pass. Any failure is investigated and its cause written down.
 AC-8 (Decision recorded)
 Given the spike results,
 When it ends,
-Then `docs/PROGRESS.md` records the decision: Maestro stays (with the selector convention, the install steps, run times and limits found) or the fallback chosen by the owner (open question 2) and why. The "Maestro CLI is not installed yet" line in PROGRESS is replaced.
+Then `docs/PROGRESS.md` records the decision: Maestro stays (with the selector convention, the install steps, run times and limits found) or the fallback the owner chooses (decision 2) and why. The "Maestro CLI is not installed yet" line in PROGRESS is replaced.
 
 ## Affected modules
 
-- `e2e/maestro/config.yaml`, `e2e/maestro/flows/home-smoke.yaml`, `e2e/maestro/subflows/.gitkeep`, `e2e/maestro/README.md` (new)
+- `.maestro/config.yaml`, `.maestro/01_home/hm01_home_smoke.yaml`, `.maestro/utils/.gitkeep`, `.maestro/env/env.example`, `.maestro/.gitignore`, `.maestro/README.md` (new)
 - `package.json` (`test:e2e` script only, AC-5)
 - `.github/workflows/ci.yml` (new `e2e` job)
 - `.prettierignore` only if Prettier rewrites the Maestro YAML in a way Maestro rejects
@@ -101,11 +104,11 @@ Not applicable: no app code changes. The CI artifact (report, screenshots) is th
 - Maestro downloads or finds its own Chromium; if it needs Chrome installed on the runner, the CI job installs it.
 - Selector convention: visible text and accessible names. Test ids only when no visible text works, and then as `data-testid` with a kebab-case name, recorded in the decision.
 
-## Open questions
+## Decisions (November 1st, 2026)
 
-1. CI trigger: the e2e job adds a build, a server start and a browser run (probably 3 to 6 minutes). Run it on every push like the other checks, or only on pull requests and on `main`? If the repo is private, GitHub's free plan has 2,000 Actions minutes a month.
-2. Fallback if Maestro web fails the spike: (a) Playwright Test (`@playwright/test`, a new dev dependency; the Playwright MCP is already used for screenshots, and it can also check phone widths), or (b) keep Maestro but run it only locally at the end of each milestone, with no e2e job in CI. I suggest (a). Which do you prefer, so the decision in AC-8 is quick?
-3. Should the smoke flow also open `/status` and check "API: ok"? That needs a running API in CI. I suggest not now; it fits better once the API has a test environment.
+1. CI trigger (owner): the `e2e` job runs on pull requests and on pushes to `main`, not on every branch push.
+2. Fallback: decided by the owner only if the spike fails. Candidates: Playwright Test (new dev dependency, suggested) or Maestro run locally at milestone end without a CI job.
+3. The smoke flow does not open `/status` (it would need a running API in CI); that waits for the API test environment.
 
 ## Test evidence
 
@@ -113,11 +116,13 @@ Pre-implementation plan:
 
 | AC | Level | File | Planned check |
 | --- | --- | --- | --- |
-| AC-1 | Manual | `e2e/maestro/README.md` | `maestro --version` output on Windows and in the CI log |
-| AC-2 | Review | `e2e/maestro/` | files present, `url: ${BASE_URL}`, tag `smoke` |
-| AC-3 | E2E (Maestro) | `e2e/maestro/flows/home-smoke.yaml` | `home-smoke` passes locally against `npm run start` |
-| AC-4 | E2E (Maestro) | `e2e/maestro/flows/home-smoke.yaml` | failing run output pasted (red), then passing run (green) |
-| AC-5 | Command | `package.json` | `npm run test:e2e` and `npm run test:e2e -- --include-tags smoke` output |
+| AC-1 | Manual | `.maestro/README.md` | `maestro --version` output on Windows and in the CI log |
+| AC-2 | Review | `.maestro/` | files present, `url: ${APP_URL}`, tag `smoke` |
+| AC-3 | E2E (Maestro) | `.maestro/01_home/hm01_home_smoke.yaml` | `hm01_home_smoke` passes locally against `npm run start` |
+| AC-4 | E2E (Maestro) | `.maestro/01_home/hm01_home_smoke.yaml` | failing run output pasted (red), then passing run (green) |
+| AC-5 | Command | `package.json` | `npm run test:e2e` output |
 | AC-6 | CI | `.github/workflows/ci.yml` | link to the green `e2e` job and its duration |
 | AC-7 | CI | `.github/workflows/ci.yml` | five run links, all green |
 | AC-8 | Review | `docs/PROGRESS.md` | decision entry present |
+
+Progress (November 1st, 2026): the AC-2 and AC-5 files are written (`.maestro/config.yaml`, `01_home/hm01_home_smoke.yaml`, `utils/.gitkeep`, `env/env.example`, `.gitignore`, `README.md`, the `test:e2e` script), and the `e2e` job is in `.github/workflows/ci.yml`. Install steps and flags were checked against docs.maestro.dev (web browser page) and the install script, which reads `MAESTRO_VERSION`. Nothing has run yet: Java and the Maestro CLI are not installed on the owner's laptop, and the CI job only runs on a pull request or on `main`. To verify on the first run: that `assertVisible` matches accessible names on web ("Turaco Ventures, home", the WhatsApp link); that the preset viewport is at least 1024 px wide, so the desktop navigation shows (otherwise add `--screen-size=1920x1080` in CI); and that CLI 2.12.0 accepts `--format junit --output` and `--debug-output`. AC-1, AC-3, AC-4, AC-6, AC-7 and AC-8 are open, so the status stays `approved`.

@@ -18,9 +18,9 @@ Whole user journeys (login, send a quote request, create a quotation). Not for l
 
 ## Steps
 
-1. Put flows in e2e/maestro. Shared steps (login) go in e2e/maestro/subflows and are reused with runFlow.
+1. Put flows in .maestro/<nn>_<feature>/ (for example .maestro/01_home/hm01_home_smoke.yaml) and list new folders in .maestro/config.yaml. Shared steps (login) go in .maestro/utils and are reused with runFlow. Values such as APP_URL come from .maestro/env/env (copy env.example).
 2. Run against a local build with seeded test data (the API test database, never production).
-3. Name flows after the journey: `quote-request.yaml`. One journey per file.
+3. Name flows with the folder prefix, a number and the journey: `rq01_quote_request.yaml`. One journey per file.
 4. Add to CI: smoke flows on every push, full flows at the end of a milestone.
 5. If Maestro web proves unreliable in CI (M0 spike), record the decision and the fallback in docs/PROGRESS.md.
 

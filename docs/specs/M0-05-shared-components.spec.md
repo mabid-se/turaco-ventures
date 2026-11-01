@@ -1,12 +1,16 @@
 # M0-05 Shared components
 
-Status: draft
+Status: implemented
 Repo: web
 Related spec: none (no API endpoint). Uses M0-02 (`formatPKR`) and the M0-07 and M0-12 tokens.
+Approved: November 1st, 2026 (owner in chat; open questions settled with the suggested defaults below)
+Implemented: November 1st, 2026
 
 ## Goal
 
-The presentational building blocks every list, detail and form screen from M1 onward reuses: PageHeader, MoneyText, StatusBadge, EmptyState, ErrorState, DataTable, ConfirmDialog and the form field wrappers. Each is a view in `src/components/shared` with plain props and its own tests, so features compose them instead of rebuilding them.
+The presentational building blocks every list, detail and form screen from M1 onward reuses: PageHeader, MoneyText, StatusBadge, EmptyState, ErrorState, DataTable, ConfirmDialog and the form field wrappers. Each is a presentational component in `src/app/_components/shared` with plain props and its own tests, so pages compose them instead of rebuilding them.
+
+Revision 1 (owner, November 1st, 2026): the code follows the sibling project CaseInvestigation (`src/app/_components`, `src/hooks`, one `src/lib/constants.ts`, no files for 2 or 3 lines of code). Behaviour and acceptance criteria are unchanged; the files below were merged and moved.
 
 ## Non-goals
 
@@ -14,8 +18,8 @@ The presentational building blocks every list, detail and form screen from M1 on
 - No status-to-colour mapping for real business statuses (lead, quotation, booking, trip run). Their enum values are not in `openapi.json` yet; each feature adds its own lookup (`status -> { tone, label }`) when its endpoint exists.
 - No date picker field (it needs shadcn Calendar and `react-day-picker`, a new dependency; it comes with the first form that needs dates, M1-06).
 - No phone number field with country handling (M1-06 decides).
-- No toast component unless open question 3 says so.
-- No admin card list for phones unless open question 1 says so.
+- No toast component (decision 3).
+- No admin card list for phones; DataTable scrolls sideways on small screens until the M2 admin mockup (decision 1).
 - No changes to `docs/design/mockups`.
 
 ## Acceptance criteria
@@ -53,9 +57,9 @@ When DataTable renders,
 Then loading shows skeleton rows inside the table with `aria-busy="true"`, error shows ErrorState with the given retry handler, and no rows shows EmptyState with the given empty content. Only one of the three shows, in that order of priority.
 
 AC-7 (DataTable sorting and pagination, server driven)
-Given `sorting`, `onSortingChange`, `pagination` (page, page size, page count) and `onPageChange`,
+Given `sorting` (one column, `{ id, desc }` or null), `onSortingChange`, `pagination` (page and page count) and `onPageChange`,
 When the visitor presses a sortable column header or "Previous" / "Next",
-Then the table calls the handler with the new sorting or page and does not sort or slice the rows itself. Sortable headers are buttons inside a header cell with `aria-sort` (`ascending`, `descending` or `none`). The footer shows "Page 2 of 5"; "Previous" is disabled on page 1 and "Next" on the last page.
+Then the table calls the handler with the new sorting (each press cycles a column: none, ascending, descending, none) or page, and does not sort or slice the rows itself. Sortable headers are buttons inside a header cell with `aria-sort` (`ascending`, `descending` or `none`). The footer shows "Page 2 of 5"; "Previous" is disabled on page 1 and "Next" on the last page.
 
 AC-8 (ConfirmDialog)
 Given `open`, `title`, `description`, `confirmLabel`, an optional `destructive` flag and `onConfirm`,
@@ -70,13 +74,14 @@ Then the label is linked to the control, the description and the error are linke
 AC-10 (Repo checks)
 Given the changes,
 When `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` run,
-Then all pass, every component file is 200 lines or fewer, nothing in `components/shared` imports from TanStack Query, `next/navigation`, `lib/api` or a hooks folder, and `package.json` dependencies are unchanged (unless open question 3 approves a toast package).
+Then all pass, every component file is 200 lines or fewer, nothing in `src/app/_components/shared` imports from TanStack Query, `next/navigation`, `lib/api` or a hooks folder, and `package.json` dependencies are unchanged.
 
 ## Affected modules
 
-- `src/components/shared/` (new files, each with a co-located test): `PageHeader.tsx`, `MoneyText.tsx`, `StatusBadge.tsx`, `EmptyState.tsx`, `ErrorState.tsx`, `data-table/DataTable.tsx` (plus `DataTableSkeleton.tsx`, `DataTablePagination.tsx`, `SortableHeader.tsx` to stay under 200 lines), `ConfirmDialog.tsx`, `form/TextField.tsx`, `form/TextareaField.tsx`, `form/SelectField.tsx`, `form/FieldMessage.tsx`.
-- `src/components/ui/`: shadcn CLI primitives `badge`, `table`, `skeleton`, `alert-dialog`, `input`, `textarea`, `select`, `label`, `field` (and `button` if M0-04 has not added it yet). Badge gets the DESIGN.md tones with cva.
-- `src/lib/format/formatPKR.ts` is used, not changed.
+- `src/app/_components/shared/` (each with a co-located test): `PageHeader.tsx`, `MoneyText.tsx`, `StatusBadge.tsx`, `EmptyState.tsx`, `ErrorState.tsx`, `ConfirmDialog.tsx`, `DataTable/index.tsx` (the table, its column and sort types and the skeleton rows), `DataTable/SortableHeader.tsx` (the header button and the `sortStateOf` and `nextSort` helpers), `DataTable/DataTablePagination.tsx`, `form/FieldFrame.tsx` (label, description, error and ARIA wiring), `form/TextField.tsx`, `form/TextareaField.tsx`, `form/SelectField.tsx`.
+- `src/app/_components/ui/`: shadcn `badge`, `table`, `skeleton`, `alert-dialog`, `input`, `textarea`, `select`, `label`, `field`. The CLI output broke the AGENTS.md Tailwind rules (arbitrary values and selectors such as `grid-rows-[auto_1fr]`, `[&_tr]:`, `[a]:`, `ring-[3px]`, non-canonical `has-[:focus-visible]:`), so they were restyled to the mockups (`ui-badge`, `ui-input`, `ui-table`) and trimmed to what this slice uses; `separator` was removed with FieldSeparator. Inputs and the select trigger are 44 px high with 16 px text.
+- `src/app/tailwind-conventions.test.ts`: compound state variants (`not-data-[...]:`, `has-data-[...]:`) count as state variants, with test cases.
+- `eslint.config.mjs`: the presentational import rules apply to `src/app/_components/shared/**`.
 - `docs/PROGRESS.md`.
 
 ## API contract
@@ -89,7 +94,7 @@ Not applicable: these are presentational components. Features pass them data fro
 - DataTable is server driven: sorting and pagination are controlled props, so a feature hook can keep them in the URL and in the query key. The table never reorders or slices `rows`.
 - ConfirmDialog protects against double submit through `isPending` (AC-8); the feature passes the mutation's pending state.
 - MoneyText shows API amounts only; totals are never computed in the UI.
-- TanStack Table (`@tanstack/react-table` 9.x, already installed) runs inside DataTable. It is a UI library, not a data fetcher, so the view-layer import rules allow it. The agent reads the current v9 docs through Context7 before coding, because v9 changed the API from v8.
+- TanStack Table (`@tanstack/react-table` 9.3, already installed) lays out headers and rows inside DataTable (`useTable` with `tableFeatures({})` and `table.FlexRender`). Sorting does not use TanStack's sorting feature: v9 cannot sort columns without an accessor, and the API sorts anyway, so `aria-sort` and the next sort come from the `sorting` prop through `sortStateOf` and `nextSort` in `DataTable/SortableHeader.tsx`. The v9 API was read from the installed package types (Context7 was not available in the session).
 
 ## Authorization behavior
 
@@ -112,29 +117,29 @@ Not applicable: no events or logging in presentational components. Tests check t
 - FormField wrappers are built on shadcn's `field` primitive (Field, FieldLabel, FieldDescription, FieldError) rather than the older `form` component, which needs react-hook-form context inside the view. If the shadcn version in the repo does not ship `field`, the agent stops and reports it.
 - Admin page titles use Fraunces only for the `h1` (DESIGN.md "Typography").
 
-## Open questions
+## Decisions (November 1st, 2026)
 
-1. Phone layout for DataTable: DESIGN.md says admin tables become card lists on small screens. Should DataTable get a generic card list now (each row as a card with column names as labels below 768 px), or should it scroll sideways for now and get the card list in M2 with the admin mockup (batch 2)? I suggest M2.
-2. Form fields: are TextField, TextareaField and SelectField enough for M0-05? Checkbox or radio groups (preferred contact WhatsApp or call) and the date and phone fields would come with M1-02 and M1-06.
-3. Toasts: AGENTS.md wants a toast on form success and failure, and the first forms come in M1-02 and M1-06. shadcn's toast is Sonner (`sonner`, a new dependency). Add it here as a shared `Toaster` in the root layout, or leave it for the first form slice?
+1. DataTable scrolls sideways on phones for now; the card list comes in M2 with the admin mockup (batch 2).
+2. Form fields in this slice: TextField, TextareaField and SelectField. Checkbox, radio, date and phone fields come with M1-02 and M1-06.
+3. No toast yet: Sonner (a new dependency) is decided in the first form slice.
 
 ## Test evidence
 
-Pre-implementation plan:
+As built (revision 1 file layout):
 
-| AC | Level | File | Planned test name |
+| AC | Level | File | Test name |
 | --- | --- | --- | --- |
-| AC-1 | View (RTL) | `src/components/shared/PageHeader.test.tsx` | `renders one h1 with eyebrow, description and actions` |
-| AC-2 | View (RTL) | `src/components/shared/MoneyText.test.tsx` | `shows PKR amount, From prefix, Price on request for null and for NaN` |
-| AC-3 | View (RTL) | `src/components/shared/StatusBadge.test.tsx` | `renders the label with data-tone and data-status for each tone` |
-| AC-4 | View (RTL) | `src/components/shared/EmptyState.test.tsx` | `shows title, sentence and a single action` |
-| AC-4 | View (RTL) | `src/components/shared/ErrorState.test.tsx` | `has role alert, default title, and Try again only with onRetry` |
-| AC-5 | View (RTL) | `src/components/shared/data-table/DataTable.test.tsx` | `renders headers and rows and marks end-aligned columns` |
-| AC-6 | View (RTL) | `src/components/shared/data-table/DataTable.test.tsx` | `shows loading, then error, then empty state by priority` |
-| AC-7 | View (RTL) | `src/components/shared/data-table/DataTable.test.tsx` | `calls onSortingChange with aria-sort and keeps row order` |
-| AC-7 | View (RTL) | `src/components/shared/data-table/DataTablePagination.test.tsx` | `shows Page 2 of 5, disables bounds and calls onPageChange` |
-| AC-8 | View (RTL) | `src/components/shared/ConfirmDialog.test.tsx` | `confirms once, cancels with Escape, and locks while pending` |
-| AC-9 | View (RTL) | `src/components/shared/form/TextField.test.tsx` | `links label, description and error, sets aria-invalid and works with register()` |
-| AC-9 | View (RTL) | `src/components/shared/form/TextareaField.test.tsx` | `links label and error and forwards the ref` |
-| AC-9 | View (RTL) | `src/components/shared/form/SelectField.test.tsx` | `selects an option with the keyboard and calls onValueChange` |
+| AC-1 | Component (RTL) | `src/app/_components/shared/PageHeader.test.tsx` | `renders one h1 with eyebrow, description and actions`, `leaves out the optional parts` |
+| AC-2 | Component (RTL) | `src/app/_components/shared/MoneyText.test.tsx` | PKR amount with tabular figures; negatives; From prefix; Price on request for null and NaN |
+| AC-3 | Component (RTL) | `src/app/_components/shared/StatusBadge.test.tsx` | `renders the label with data-tone and data-status`, `supports every tone from DESIGN.md` |
+| AC-4 | Component (RTL) | `src/app/_components/shared/EmptyState.test.tsx`, `ErrorState.test.tsx` | title, sentence and one action; role alert, default title, Try again only with onRetry |
+| AC-5 | Component (RTL) | `src/app/_components/shared/DataTable/index.test.tsx` | `renders headers and rows and marks end-aligned columns` |
+| AC-6 | Component (RTL) | `src/app/_components/shared/DataTable/index.test.tsx` | `shows loading, then error, then empty state by priority` |
+| AC-7 | Component and unit | `DataTable/index.test.tsx`, `DataTablePagination.test.tsx`, `SortableHeader.test.ts` | aria-sort and onSortingChange with the row order kept; pagination only when given; Page 2 of 5 and bounds; sort cycle |
+| AC-8 | Component (RTL) | `src/app/_components/shared/ConfirmDialog.test.tsx` | confirms once; cancels with Cancel and Escape; locks while pending; default variant |
+| AC-9 | Component (RTL) | `src/app/_components/shared/form/TextField.test.tsx`, `TextareaField.test.tsx`, `SelectField.test.tsx` | label, description and error linked; aria-invalid and aria-required; `register()` works; ref forwarded; keyboard selection |
 | AC-10 | Commands | n/a | lint, format:check, typecheck, test, build |
+
+Red (November 1st, 2026): all 11 new test files failed with `Failed to resolve import` (no component existed). The first DataTable run then failed `calls onSortingChange with aria-sort and keeps row order` (`aria-sort` missing, because TanStack v9's `getCanSort()` is false for columns without an accessor); fixed by deriving the sort state from props.
+
+Green (revision 1, November 1st, 2026): `npm test`: 38 files, 135 tests passed, no React or jsdom warnings. `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run build` pass. `package.json` dependencies are unchanged by this slice.

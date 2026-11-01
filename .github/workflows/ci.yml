@@ -34,3 +34,57 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Spec M0-06: Maestro smoke flows against a production build. Pull requests and main only (owner,
+  # November 1st, 2026), to save Actions minutes; other branch pushes still run the quality gates.
+  e2e:
+    name: E2E smoke (Maestro)
+    needs: quality
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MAESTRO_VERSION: 2.12.0
+      APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - run: maestro --version
+      - name: Start the app
+        run: nohup npm run start > next-start.log 2>&1 &
+      - name: Wait for the app
+        run: |
+          for attempt in $(seq 1 60); do
+            curl -fsS "$APP_URL" > /dev/null && exit 0
+            sleep 1
+          done
+          echo "The app did not answer on $APP_URL within 60 seconds."
+          cat next-start.log
+          exit 1
+      - name: Run smoke flows
+        run: >
+          maestro test .maestro --headless --include-tags=smoke -e APP_URL="$APP_URL"
+          --format junit --output maestro-report.xml --debug-output maestro-debug
+      - name: Upload Maestro report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-report
+          path: |
+            maestro-report.xml
+            maestro-debug/
+            next-start.log
+          if-no-files-found: ignore

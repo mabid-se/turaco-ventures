@@ -1,0 +1,24 @@
+# HM-01 — the home page shows the public site frame (spec M0-06 AC-3).
+url: ${APP_URL}
+tags:
+  - smoke
+  - home
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Turaco Ventures, home'
+    timeout: 15000
+- assertVisible: 'Destinations'
+- assertVisible: 'Trips'
+- assertVisible: 'Hotels'
+- assertVisible: 'Transport'
+- assertVisible: 'About'
+- assertVisible: 'Contact'
+- assertVisible: 'Request a quote'
+- assertVisible: 'Chat with us on WhatsApp, +92 305 3554532'
+- scrollUntilVisible:
+    element:
+      text: 'Explore'
+- tapOn: 'Turaco Ventures, home'
+- assertVisible: 'Domestic tourism in Pakistan.'

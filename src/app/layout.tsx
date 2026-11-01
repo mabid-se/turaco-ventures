@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import './globals.css'
 import { Barlow, Fraunces } from 'next/font/google'
+import { ThemeProvider } from 'next-themes'
 import { TRPCReactProvider } from '@/trpc/react'
 import { cn } from '@/lib/utils'
 
@@ -27,9 +28,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={cn(barlow.variable, fraunces.variable)}>
+    // suppressHydrationWarning: next-themes sets the theme class on <html> before React hydrates (spec M0-04 AC-5).
+    <html lang="en" className={cn(barlow.variable, fraunces.variable)} suppressHydrationWarning>
       <body>
-        <TRPCReactProvider>{children}</TRPCReactProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <TRPCReactProvider>{children}</TRPCReactProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
