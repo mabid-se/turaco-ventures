@@ -22,7 +22,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M0-03-api-client-and-query-provider`: generated client from openapi.json (`npm run generate:type` from the committed file, `npm run generate:local` from the running API; types in `src/lib/api/generated`, zod schemas and endpoint list in `src/types/schemas.ts`), TanStack Query provider, API wrapper with one error type, MSW test setup and a `/status` sample page. Code and tests done October 28th, 2026; the manual `/status` check is pending
 - `M0-04-layout-shells`: public, admin and account layouts
 - `M0-05-shared-components`: PageHeader, DataTable, MoneyText, StatusBadge, EmptyState, ConfirmDialog, form field wrappers
-- `M0-06-maestro-spike`: one flow running locally and in CI; decide the fallback if it fails
+- `M0-06-maestro-spike`: one flow running locally and in CI; decide the fallback if it fails. Done November 2nd, 2026: Maestro stays (owner accepted)
 - `M0-07-design-system-and-landing-mockup`: DESIGN.md, mockup.css, the landing page mockup (Tests: n/a, mockup). Done, approved by the owner on October 24th, 2026
 - `M0-08-ci-and-deploy`: CI checks and automatic deploy of main
 - `M0-11-m1-mockups`: the remaining batch 1 HTML mockups (trips, destinations, hotels and transport, request quote and thank you, contact and about), two or three per round (Tests: n/a, mockup). Done, approved by the owner on October 25th, 2026 (the quote thank-you message shows on the request-quote page; filter design and itinerary layout decided November 2nd, 2026: card filters and the timeline)
