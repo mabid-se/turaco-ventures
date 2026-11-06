@@ -1,9 +1,10 @@
 # M0-06 Maestro spike
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M0-04-layout-shells (the flow checks its header and footer), M0-08-ci-and-deploy (the CI workflow it extends)
 Approved: November 1st, 2026 (owner in chat, with the decisions below)
+Implemented: November 2nd, 2026 (owner accepted it; see AC-7 under Test evidence)
 
 Tests: the Maestro flow is the test. No unit or component code changes.
 
@@ -143,4 +144,4 @@ AC-7 runs (November 2nd, 2026): runs 1 to 3 green on the pull request; run 4 (af
 
 Fix: the flow's start (`launchApp` and the first `extendedWaitUntil`) runs inside Maestro's `retry` command (`maxRetries: 2`); every later check stays outside it, so a real failure still fails at once. Locally, against `next start`, five runs in a row passed (13 to 14 s). The rule is in `.maestro/README.md` and skill `maestro-e2e`. The AC-7 count restarts with this change.
 
-Open: AC-7 needs five green runs of the `e2e` job in a row after the fix (the push that adds it, then "Re-run jobs"). AC-8 is drafted in `docs/PROGRESS.md` (Maestro stays) and becomes final with them; then the status becomes `implemented`.
+Closed (November 2nd, 2026): after the fix, the owner re-ran the `e2e` job and reported two or three green runs. AC-7 asked for five in a row; the owner accepted M0-06 with these runs. If the job fails again, read `maestro.log` from the `maestro-report` artifact first and compare it with the cause above. AC-8: the decision is recorded in `docs/PROGRESS.md` (Maestro stays the E2E tool).
