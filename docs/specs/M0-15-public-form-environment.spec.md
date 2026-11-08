@@ -1,0 +1,88 @@
+# M0-15 Public form environment (Turnstile site key)
+
+Status: draft
+Repo: web
+Related spec: API M1-04-quote-request-and-contact (implemented November 6th, 2026; guide `turaco-api/docs/reference/public-form-setup.md`)
+
+Tests: n/a (environment configuration and docs). Evidence is command output (see Test evidence).
+
+## Goal
+
+Line the web app's environment up with the API's public form setup, so the quote and contact form slices (M1-02, M1-05, M1-06) can render Cloudflare Turnstile without further configuration work: the web declares and validates the public site key, documents which value goes where locally, in Vercel Production and in Vercel Preview, and how it pairs with the API's `TURNSTILE_SECRET_KEY` on Render.
+
+## Non-goals
+
+- No Turnstile widget, script loading, honeypot field, `submissionKey` handling or form code (M1-06 and M1-02 build them against the generated client).
+- No API client sync (`npm run generate:type`); the forms' slices do that.
+- No change to the local `.env` file. It holds real values; the agent never reads or writes it. The owner adds the new key by hand (see Rollout).
+- No change to the API repo; its `.env.example` and `render.yaml` already declare `TURNSTILE_SECRET_KEY`.
+- No CI change; the e2e job gets the test key in M1-06 (see Decisions).
+
+## Acceptance criteria
+
+- AC-1 Given `.env.example`, when a developer copies it to `.env`, then it contains `NEXT_PUBLIC_TURNSTILE_SITE_KEY` set to Cloudflare's always-pass test site key `1x00000000000000000000AA`, with a comment that names the matching API secret, the real-key rule for production and the redeploy rule; every other variable keeps its current value.
+- AC-2 Given `src/env.js`, when the app boots, then `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is validated in `client` as an optional non-empty string and listed in `runtimeEnv`; an empty value counts as unset (`emptyStringAsUndefined`).
+- AC-3 Given the variable is not set (CI, a fresh clone, the Maestro build), when `npm run build` runs, then the build succeeds, because no code reads the key until M1-06 (M1-06 decides the missing-key behavior of the widget).
+- AC-4 Given the web repo, when `src/`, `.env.example` and the CI workflow are searched for a declaration of `TURNSTILE_SECRET_KEY` or any `NEXT_PUBLIC_*SECRET*` variable, then none exists; the secret's name appears only in comments and docs, as an API (Render) variable.
+- AC-5 Given `docs/reference/deployment.md`, when it is read, then its Vercel table lists `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Production only: the real site key; no Preview value, see Decisions) and a Turnstile section explains: one widget, its hostnames, the site key goes to Vercel and the secret to Render, the local pairing table (empty secret skips the check, test secret plus test site key exercises it, the always-fail pair tests errors), redeploy after a change, and the `CORS_ORIGINS` link.
+- AC-6 Given the environment lists in `docs/requirements-full.md` (section 5), `docs/reference/project-structure.md` and `docs/SETUP-M0.md` (4.11), when they are compared with `.env.example`, then they name the same variables.
+- AC-7 Given the changes, when `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` run, then all pass.
+
+## Affected modules
+
+- `.env.example`
+- `src/env.js`
+- `docs/reference/deployment.md`
+- `docs/requirements-full.md` (section 5, environment variables line)
+- `docs/reference/project-structure.md` (environment variables line)
+- `docs/SETUP-M0.md` (4.11, `.env.example` block)
+- `docs/PROGRESS.md`
+
+## API contract
+
+Not applicable: no endpoint is called in this slice. For the form slices: `POST /api/v1/public/quote-requests` (body adds `turnstileToken` and a browser-generated UUID `submissionKey`) and `POST /api/v1/public/contact` (body adds `turnstileToken`), both with the hidden `website` honeypot sent as an empty string; `400` for a failed token or filled honeypot, `409` for an open duplicate quote request, `429` after five requests per hour per IP and route (API M1-04).
+
+## Data and transaction behavior
+
+Not applicable: no data changes. `NEXT_PUBLIC_*` values are inlined at build time, so a changed key needs a Vercel redeploy.
+
+## Authorization behavior
+
+Not applicable: no routes or roles change. The site key is public by design; the API's secret is the real check.
+
+## Error behavior
+
+- A key present but empty is treated as unset; a wrong type fails env validation at boot with t3-env's message.
+- Mismatched pairs (documented in deployment.md): a test site key against the real production secret makes every form `400`; a real site key on a hostname missing from the widget fails in the widget. Both appear in the troubleshooting table.
+
+## Observability behavior
+
+Not applicable: nothing new is logged. The site key may appear in page source; the secret and tokens never reach the web repo or its logs.
+
+## Rollout (owner, by hand)
+
+1. Local `.env`: add `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (the agent does not open `.env`).
+2. Cloudflare: create the widget (Add widget manually, Managed mode) with `turacoventures.vercel.app` (and the custom domain later); copy both keys.
+3. Render (`turaco-api`): set `TURNSTILE_SECRET_KEY` to the real secret before go-live #1.
+4. Vercel: set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` for Production only, with the real site key (done by the owner, November 6th, 2026). No redeploy is needed until a form reads the key.
+
+## Decisions (owner, November 6th, 2026)
+
+- The spec ID stays `M0-15` (foundation configuration, like M0-08), although M0 is otherwise closed.
+- CI: the Maestro `e2e` job gets `NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA` in M1-06, together with the first form flow; M0-15 leaves CI unchanged.
+- Vercel: the real site key, copied from the Cloudflare widget, is set for Production only. Preview has no key, so forms on preview deployments do not submit (preview origins are also not in the API's `CORS_ORIGINS`, and a preview submission would create a real lead); forms are tested against a local API. Revisit when a staging API exists.
+- Guarding against a test or missing site key on the live site (fail the Vercel Production build, a smoke submission after go-live, alerting on Turnstile failures) moves to M1-06 and M7, when the forms read the key. M0-15 adds no guard.
+
+## Test evidence
+
+Tests: n/a (environment configuration and docs; test-first exempt per AGENTS.md workflow item 3). Planned checks:
+
+| AC   | Check                                                                                | Result |
+| ---- | ------------------------------------------------------------------------------------ | ------ |
+| AC-1 | review `.env.example`                                                                |        |
+| AC-2 | review `src/env.js`; `npm run typecheck`                                             |        |
+| AC-3 | `npm run build` with the variable unset (CI)                                         |        |
+| AC-4 | `git grep -n -E "^\s*(TURNSTILE_SECRET_KEY\|NEXT_PUBLIC_[A-Z_]*SECRET[A-Z_]*)\s*[:=]" -- src .env.example .github` returns nothing |        |
+| AC-5 | docs review of `docs/reference/deployment.md`                                        |        |
+| AC-6 | docs review against `.env.example`                                                   |        |
+| AC-7 | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` |        |

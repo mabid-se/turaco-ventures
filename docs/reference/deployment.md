@@ -23,6 +23,7 @@ behind a green `ci` run.
    | ----------------------------- | ----------------------------------------- | --------------------------------------------- |
    | `NEXT_PUBLIC_API_URL`         | `https://<api-service>.onrender.com`      | API **origin only**, no `/api/v1`             |
    | `NEXT_PUBLIC_SITE_URL`        | `https://<project>.vercel.app`            | change when the domain is added               |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | real site key from the Turnstile widget | public; see "Cloudflare Turnstile" below      |
 
    `BETTER_AUTH_*` and `DATABASE_URL` are not needed until M2.
    `NEXT_PUBLIC_*` values are baked in at build time: after changing one,
@@ -36,12 +37,69 @@ Preview deployments call the same production API. If a preview needs API access
 from the browser, add its URL to `CORS_ORIGINS` too, or test previews against a
 local API.
 
+## Cloudflare Turnstile (public forms)
+
+The quote and contact forms are protected by Cloudflare Turnstile, a honeypot
+field and the API's limit of 5 requests per hour per IP. Full guide in the API
+repo: `docs/reference/public-form-setup.md` (spec `M0-15-public-form-environment`
+here, API spec `M1-04-quote-request-and-contact`).
+
+One widget holds two keys:
+
+| Key        | Variable                         | Where it lives                       |
+| ---------- | -------------------------------- | ------------------------------------ |
+| Site key   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web: local `.env`, Vercel (public)   |
+| Secret key | `TURNSTILE_SECRET_KEY`           | API only: local API `.env`, Render   |
+
+The secret never goes into this repo, a `NEXT_PUBLIC_*` variable, the browser
+or logs. If it leaks, rotate it in Cloudflare and update Render.
+
+### Create the widget (once)
+
+1. Cloudflare dashboard → **Turnstile** → **Add widget manually** (not "Set up
+   with Spin").
+2. Name it `Turaco Website`, mode **Managed**.
+3. Hostnames: `turacoventures.vercel.app`; later `turacoventures.com` and
+   `www.turacoventures.com`. Add `localhost` only to try the real key locally.
+4. Copy the site key into Vercel and the secret into Render (`turaco-api` →
+   Environment; `render.yaml` already declares the key). Redeploy both.
+
+### Which pair to use where
+
+| Environment       | Web `NEXT_PUBLIC_TURNSTILE_SITE_KEY`   | API `TURNSTILE_SECRET_KEY`              | Result                                  |
+| ----------------- | -------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Local, quick      | `1x00000000000000000000AA` (test)      | empty                                   | API skips the check (not in production) |
+| Local, real check | `1x00000000000000000000AA` (test)      | `1x0000000000000000000000000000000AA`   | always passes, real verification path   |
+| Local, failures   | `2x00000000000000000000AB` (test)      | `2x0000000000000000000000000000000AA`   | always fails, for error states          |
+| Local, challenge  | `3x00000000000000000000FF` (test)      | `1x0000000000000000000000000000000AA`   | forces the interactive challenge        |
+| Production        | real site key                          | real secret (same widget)               | real check                              |
+
+Test keys produce the token `XXXX.DUMMY.TOKEN.XXXX`. A test secret accepts only
+dummy tokens and a real secret only real tokens, so never ship a test site key to
+production: every form would answer `400`. In production an empty API secret
+fails closed (every form `400`).
+
+The site key is set in Vercel for **Production only** (owner, November 6th, 2026).
+Previews have no key, so their forms do not submit: previews call the production
+API, their origins are not in `CORS_ORIGINS`, and a submission would create a
+real lead. Test forms against a local API. Revisit when a staging API exists.
+
+### Troubleshooting
+
+| Symptom                                    | Check                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| Widget does not render                     | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` set? Redeployed after setting it?  |
+| Every form `400` in production             | Render secret missing or wrong, or a test site key on Vercel        |
+| Works locally, fails on the deployed site  | The deployed hostname is not in the widget's hostname list          |
+| Browser blocks the request (CORS)          | The site's origin is missing from the API's `CORS_ORIGINS`          |
+| Every visitor gets `429`                   | API `trust proxy` setting or the proxy chain changed (API guide §6) |
+
 ## Custom domain (later)
 
 Vercel project → **Settings → Domains** → add `www.<your-domain>` and follow the
 DNS steps. Put the API on `api.<your-domain>` (Render custom domain) so login
-cookies work in M2. Then update `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`
-and the API's `CORS_ORIGINS`.
+cookies work in M2. Then update `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`,
+the API's `CORS_ORIGINS` and the Turnstile widget's hostname list.
 
 ## Rollback
 
