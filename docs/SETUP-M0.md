@@ -339,11 +339,12 @@ npm test
 
 ### 4.11 `.env.example` and `.gitignore`
 
-`.env.example`:
+`.env.example` (the committed file also carries a comment per variable; `NEXT_PUBLIC_TURNSTILE_SITE_KEY` was added in M0-15 and is Cloudflare's always-pass test key):
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 DATABASE_URL="file:./db.sqlite"

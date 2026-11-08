@@ -24,7 +24,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 5 | Guests can submit the quote form; login is optional. | Decided |
 | 6 | Leads, quotations and bookings stay separate modules for now, but link cleanly so they can be connected later. | Decided |
 | 7 | Flat vendor rates now; UI and data must not block seasonal rates later. | Decided |
-| 8 | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call. | Assumption (easy to flip) |
+| 8 | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call. Public quote requests create leads only. Quick or detailed quotations are created by team members from leads and use real `QT-YYYY-####` numbers. | Decided (owner, November 7th, 2026) |
 | 9 | Trips can be tagged scheduled departure, flexible date, or both. | Decided |
 | 10 | Staff roles: super admin, sales, operations, accounts. Exact permissions are in the backend doc, section 7. | Assumption |
 | 11 | No mockups exist yet. The AI coding agent creates them as static HTML files inside this repo (`docs/design/mockups/`), following section 10. They are reference material and are never deployed. | Decided |
@@ -38,3 +38,4 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 19 | E2E tests use Maestro. Web support is verified in an M0 spike; fallback decided only if the spike fails. | Decided / verify |
 | 20 | Components are 200 lines at most. Structure follows the sibling project CaseInvestigation: `src/app/_components` (layout, shared, ui), route `_components`, `src/hooks`, `src/lib/constants.ts`; no files for 2 or 3 lines of code (owner, November 1st, 2026; replaces the views, containers, hooks, logic split). | Decided |
 | 21 | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating and text, optionally about a trip; staff publish them before they show. Built in M5. | Decided |
+| 22 | Pricing-rule rollout (owner, November 7th, 2026): use interim sell-price handling first (vendor cost hidden from non-owner users), and lock one final margin formula in API M4-02 so UI behavior is consistent everywhere. | Decided |
