@@ -1,4 +1,7 @@
 import { TZDate } from '@date-fns/tz'
+import type { z } from 'zod'
+
+import type { schemas } from '@/types/schemas'
 
 // App-wide constants: company details, page links and navigation lists (one place, as in the sibling project).
 // Company details are the same in every environment, so they are constants, not environment variables.
@@ -13,9 +16,16 @@ export const CURRENT_YEAR = new TZDate(new Date(), 'Asia/Karachi').getFullYear()
 
 export const WHATSAPP_NUMBER = '+92 305 3554532'
 export const WHATSAPP_LINK = 'https://wa.me/923053554532'
-export const PHONE_NUMBERS = [
-  { display: '+92 305 3554532', link: 'tel:+923053554532' },
-  { display: '+92 330 5978097', link: 'tel:+923305978097' },
+/** Call number (owner, November 9th, 2026): +92 330 5978097 takes calls and WhatsApp. */
+export const CALL_NUMBER = '+92 330 5978097'
+export const CALL_LINK = 'tel:+923305978097'
+
+export type ContactNumber = { label: string; display: string; link: string; kind: 'whatsapp' | 'call' }
+
+/** +92 305 3554532 takes WhatsApp only, so it is never a tel: link (spec M1-01 AC-10). */
+export const CONTACT_NUMBERS: ContactNumber[] = [
+  { label: 'WhatsApp', display: WHATSAPP_NUMBER, link: WHATSAPP_LINK, kind: 'whatsapp' },
+  { label: 'Call or WhatsApp', display: CALL_NUMBER, link: CALL_LINK, kind: 'call' },
 ]
 export const OFFICE_ADDRESS = 'D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan'
 export const FACEBOOK_LINK = 'https://www.facebook.com/turacoventures.pk'
@@ -36,6 +46,50 @@ export const CONTACT_PAGE_LINK = '/contact'
 export const REQUEST_QUOTE_PAGE_LINK = '/request-quote'
 export const PRIVACY_PAGE_LINK = '/privacy'
 export const TERMS_PAGE_LINK = '/terms'
+
+export const tripDetailLink = (slug: string) => `${TRIPS_PAGE_LINK}/${slug}`
+export const destinationDetailLink = (slug: string) => `${DESTINATIONS_PAGE_LINK}/${slug}`
+
+export type TripCategory = z.infer<typeof schemas.PublicTripListItemDto>['categories'][number]
+
+export type TripCategoryItem = { value: TripCategory; name: string; line: string; link: string }
+
+/**
+ * The seven trip categories (owner, October 24th, 2026) with the landing tile line. Six open the trips list filtered by
+ * the API value; "custom" is for leads only, so it opens the quote form (spec M1-01 AC-5).
+ */
+const tripCategory = (value: TripCategory, name: string, line: string): TripCategoryItem => ({
+  value,
+  name,
+  line,
+  link: `${TRIPS_PAGE_LINK}?category=${value}`,
+})
+
+export const TRIP_CATEGORY_ITEMS: TripCategoryItem[] = [
+  tripCategory('students', 'Students', 'School, college and university trips'),
+  tripCategory('families', 'Families', 'Family rooms, private transport, an easy pace'),
+  tripCategory('honeymoon', 'Honeymoon', 'Private trips to quiet valleys'),
+  tripCategory('friends_and_solo', 'Friends and solo', 'Join a weekly group departure'),
+  tripCategory('corporate', 'Corporate teams', 'Retreats and offsites, fully arranged'),
+  tripCategory('visitors_from_abroad', 'Visitors from abroad', 'Overseas Pakistanis and international guests'),
+]
+
+export const CUSTOM_TRIP_ITEM: TripCategoryItem = {
+  value: 'custom',
+  name: 'Custom trip',
+  line: 'Your dates, your budget, your route. Tell us where you want to go and we plan the rest.',
+  link: `${REQUEST_QUOTE_PAGE_LINK}?need=trip&category=custom`,
+}
+
+export type Region = z.infer<typeof schemas.PublicDestinationListItemDto>['region']
+
+/** Region names on cards (spec M1-01); the mockups use the short "KPK". */
+export const REGION_LABELS: Record<Region, string> = {
+  gilgit_baltistan: 'Gilgit-Baltistan',
+  khyber_pakhtunkhwa: 'KPK',
+  azad_kashmir: 'Azad Kashmir',
+  punjab: 'Punjab',
+}
 
 export type NavItem = { name: string; link: string }
 
@@ -66,5 +120,44 @@ export const FOOTER_LEGAL_ITEMS: NavItem[] = [
   { name: 'Terms', link: TERMS_PAGE_LINK },
 ]
 
+export type HeroSlide = { src: string; alt: string; name: string; caption: string }
+
+/**
+ * The landing hero photos (spec M1-01 AC-3), in order. Placeholders until the owner's final photos replace the files;
+ * adding, removing or reordering a photo is a change to this list only.
+ */
+export const HERO_SLIDES: HeroSlide[] = [
+  {
+    src: '/images/web/hero-hunza-2830.jpg',
+    alt: 'Snow-capped peaks above blossoming apricot trees in Hunza',
+    name: 'Hunza Valley',
+    caption: 'Hunza Valley, Gilgit-Baltistan',
+  },
+  {
+    src: '/images/web/slide-naran.jpg',
+    alt: 'Saif-ul-Malook Lake below snowy peaks near Naran',
+    name: 'Saif-ul-Malook Lake',
+    caption: 'Saif-ul-Malook Lake, Naran',
+  },
+  {
+    src: '/images/web/slide-fairy-meadows.jpg',
+    alt: 'Nanga Parbat reflected in a pond at Fairy Meadows',
+    name: 'Fairy Meadows',
+    caption: 'Fairy Meadows and Nanga Parbat',
+  },
+  {
+    src: '/images/web/slide-valley.jpg',
+    alt: 'A glacier river running through pine forest in Khyber Pakhtunkhwa',
+    name: 'forest valley',
+    caption: 'Forest valleys of Khyber Pakhtunkhwa',
+  },
+]
+
 /** Routes whose page starts with a photo hero: the header sits transparent over it until the visitor scrolls. */
-export const OVERLAY_HEADER_ROUTES: string[] = []
+export const OVERLAY_HEADER_ROUTES: string[] = [HOME_PAGE_LINK]
+
+/**
+ * Hosts whose photos may go through next/image (spec M1-01 Decision 2). The live site serves the placeholder photos
+ * in public/images/web until M3 chooses the photo storage; that host joins this list then.
+ */
+export const IMAGE_HOSTS = ['turacoventures.vercel.app']

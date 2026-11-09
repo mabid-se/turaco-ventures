@@ -127,7 +127,7 @@ Not applicable: public pages, every visitor (guest or signed in) sees the same f
 ## Assumptions
 
 - Header and footer are the same on every public page; only the header mode (solid or overlay) differs per route.
-- Phone numbers are +92 305 3554532 (also WhatsApp) and +92 330 5978097, as in the approved mockups. The footer shows the full office address (D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan), as decided on October 29th, 2026.
+- Phone numbers are +92 305 3554532 (also WhatsApp) and +92 330 5978097, as in the approved mockups. Corrected November 9th, 2026 (owner): +92 305 3554532 is WhatsApp only and +92 330 5978097 takes calls and WhatsApp; spec M1-01 changes the footer's AC-7 links accordingly. The footer shows the full office address (D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan), as decided on October 29th, 2026.
 - Social links: `https://www.facebook.com/turacoventures.pk` and `https://www.instagram.com/turacoventures.pk`.
 - shadcn `button` and `sheet` need no new npm package (`radix-ui` and `class-variance-authority` are installed). If the CLI wants to add one, the agent stops and asks.
 

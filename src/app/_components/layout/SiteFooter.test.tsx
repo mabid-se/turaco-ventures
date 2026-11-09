@@ -28,12 +28,21 @@ describe('SiteFooter', () => {
     ])
   })
 
-  it('renders the logo, tel links, address and social names', () => {
+  it('renders the logo, contact numbers, address and social names', () => {
     render(<SiteFooter />)
 
     expect(screen.getByRole('img', { name: 'Turaco Ventures: Mountains are calling you' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '+92 305 3554532' })).toHaveAttribute('href', 'tel:+923053554532')
-    expect(screen.getByRole('link', { name: '+92 330 5978097' })).toHaveAttribute('href', 'tel:+923305978097')
+    // Spec M1-01 AC-10: +92 305 3554532 takes WhatsApp only, +92 330 5978097 takes calls.
+    expect(screen.getByRole('link', { name: 'WhatsApp +92 305 3554532' })).toHaveAttribute(
+      'href',
+      'https://wa.me/923053554532',
+    )
+    expect(screen.getByRole('link', { name: 'Call or WhatsApp +92 330 5978097' })).toHaveAttribute(
+      'href',
+      'tel:+923305978097',
+    )
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+    expect(hrefs).not.toContain('tel:+923053554532')
     expect(
       screen.getByText('D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan'),
     ).toBeInTheDocument()

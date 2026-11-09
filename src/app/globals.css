@@ -92,6 +92,8 @@
   /* Page container (mockup ui-container, spec M0-04): mx-auto w-full max-w-page px-gutter. */
   --spacing-gutter: var(--space-gutter);
   --container-page: calc(var(--container-max) + 2 * var(--space-gutter));
+  /* Section padding (mockup ui-section, spec M1-01): py-section. */
+  --spacing-section: var(--space-section);
 }
 
 /*
@@ -119,6 +121,13 @@
 }
 @utility scrollbar-none {
   scrollbar-width: none;
+}
+/* Contour lines for navy bands (mockup ui-topo, spec M1-01); the mockups keep their own relative path. */
+@utility bg-topo {
+  background-image: url('/patterns/topo.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* ---------- Tokens: light ("sand paper"), mirrored from docs/design/mockups/mockup.css ---------- */

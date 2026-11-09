@@ -49,6 +49,511 @@
           "Health"
         ]
       }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API process is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check that the API process is up (no database query; for uptime pings)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/public/destinations": {
+      "get": {
+        "operationId": "listPublicDestinations",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search text matched against the destination name and summary",
+            "schema": {
+              "example": "hunza",
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "description": "Only destinations in this region",
+            "schema": {
+              "example": "gilgit_baltistan",
+              "type": "string",
+              "enum": [
+                "gilgit_baltistan",
+                "khyber_pakhtunkhwa",
+                "azad_kashmir",
+                "punjab"
+              ]
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "Only featured destinations (landing page)",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published destinations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDestinationListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published destinations (search, region, featured, paginated)",
+        "tags": [
+          "Public Destinations"
+        ]
+      }
+    },
+    "/api/v1/public/destinations/{slug}": {
+      "get": {
+        "operationId": "getPublicDestinationBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "hunza-valley",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Destination detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDestinationDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Destination not found (standard error shape)"
+          }
+        },
+        "summary": "One published destination with images, attractions and linked hotels",
+        "tags": [
+          "Public Destinations"
+        ]
+      }
+    },
+    "/api/v1/public/trips": {
+      "get": {
+        "operationId": "listPublicTrips",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Only trips that include this category",
+            "schema": {
+              "example": "families",
+              "type": "string",
+              "enum": [
+                "students",
+                "families",
+                "honeymoon",
+                "friends_and_solo",
+                "corporate",
+                "visitors_from_abroad",
+                "custom"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Only trips of this type",
+            "schema": {
+              "example": "scheduled",
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "flexible",
+                "both"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort order for the list",
+            "schema": {
+              "example": "next_departure",
+              "type": "string",
+              "enum": [
+                "next_departure"
+              ]
+            }
+          },
+          {
+            "name": "destinationSlug",
+            "required": false,
+            "in": "query",
+            "description": "Only trips linked to this destination slug",
+            "schema": {
+              "example": "hunza-valley",
+              "type": "string"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "Only featured trips (landing page)",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published trips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTripListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published trips (category, type, destination, featured, paginated)",
+        "tags": [
+          "Public Trips"
+        ]
+      }
+    },
+    "/api/v1/public/trips/{slug}": {
+      "get": {
+        "operationId": "getPublicTripBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "hunza-five-days",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTripDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found (standard error shape)"
+          }
+        },
+        "summary": "One published trip with images, itinerary, inclusions and future departures",
+        "tags": [
+          "Public Trips"
+        ]
+      }
+    },
+    "/api/v1/public/hotels": {
+      "get": {
+        "operationId": "listPublicHotels",
+        "parameters": [
+          {
+            "name": "destinationSlug",
+            "required": false,
+            "in": "query",
+            "description": "Only hotels in the destination with this slug",
+            "schema": {
+              "example": "hunza-valley",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published hotels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicHotelListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published hotels (destination filter, paginated)",
+        "tags": [
+          "Public Hotels"
+        ]
+      }
+    },
+    "/api/v1/public/vehicles": {
+      "get": {
+        "operationId": "listPublicVehicles",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Only vehicles of this type",
+            "schema": {
+              "example": "van",
+              "type": "string",
+              "enum": [
+                "car",
+                "van",
+                "jeep",
+                "coaster",
+                "bus"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published vehicles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicVehicleListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters (standard error shape)"
+          }
+        },
+        "summary": "List published vehicles (type filter, paginated)",
+        "tags": [
+          "Public Vehicles"
+        ]
+      }
+    },
+    "/api/v1/public/quote-requests": {
+      "post": {
+        "operationId": "createPublicQuoteRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuoteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lead created (or the first response retried)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadCreatedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or failed Turnstile check"
+          },
+          "409": {
+            "description": "An open duplicate quote request already exists"
+          },
+          "429": {
+            "description": "More than five submissions per hour from this IP"
+          }
+        },
+        "summary": "Create a website lead from a trip, hotel or transport quote request",
+        "tags": [
+          "Public Leads"
+        ]
+      }
+    },
+    "/api/v1/public/contact": {
+      "post": {
+        "operationId": "createPublicContactLead",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContactRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Contact lead created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadCreatedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or failed Turnstile check"
+          },
+          "429": {
+            "description": "More than five submissions per hour from this IP"
+          }
+        },
+        "summary": "Create a website lead from the contact form",
+        "tags": [
+          "Public Leads"
+        ]
+      }
     }
   },
   "info": {
@@ -84,6 +589,1449 @@
           "status",
           "database",
           "timestamp"
+        ]
+      },
+      "LivenessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "API process status",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "PublicDestinationListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "gilgit_baltistan"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Karimabad, forts and the pass to China."
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "Card image, or null when the destination has no photos yet",
+            "example": "https://cdn.example.com/hunza.jpg",
+            "nullable": true
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Best travel season built from the best months, for example Apr–Sep",
+            "example": "Apr–Sep"
+          },
+          "tripCount": {
+            "type": "number",
+            "description": "How many published, non-archived trips include this destination",
+            "example": 3
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "region",
+          "summary",
+          "isFeatured",
+          "bestSeason",
+          "tripCount"
+        ]
+      },
+      "PaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          },
+          "total": {
+            "type": "number",
+            "example": 134
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "PublicDestinationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicDestinationListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicDestinationImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/hunza.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Baltit Fort above Karimabad"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicAttractionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Baltit Fort"
+          },
+          "description": {
+            "type": "string",
+            "example": "A restored fort above Karimabad."
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/baltit.jpg"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ]
+      },
+      "PublicHotelDestinationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ]
+      },
+      "PublicHotelImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/eagle.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Sunset from the terrace"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicHotelRoomTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Deluxe"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "capacity"
+        ]
+      },
+      "PublicHotelListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Eagle Nest"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/PublicHotelDestinationDto"
+          },
+          "address": {
+            "type": "string",
+            "example": "Duikar, Hunza"
+          },
+          "starRating": {
+            "type": "number",
+            "nullable": true,
+            "example": 4
+          },
+          "amenities": {
+            "example": [
+              "Wi-Fi",
+              "Breakfast"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/eagle.jpg"
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest room price per night that is valid today; null when prices are hidden on the website",
+            "example": 12500
+          },
+          "images": {
+            "description": "Gallery images in display order, with optional captions",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelImageDto"
+            }
+          },
+          "roomTypes": {
+            "description": "Bookable room types, ordered by name; archived room types are hidden",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelRoomTypeDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "destination",
+          "address",
+          "amenities",
+          "startingPrice",
+          "images",
+          "roomTypes"
+        ]
+      },
+      "PublicDestinationDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "gilgit_baltistan"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Karimabad, forts and the pass to China."
+          },
+          "description": {
+            "type": "string",
+            "example": "The long description shown on the destination page."
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "example": "Apr–Sep"
+          },
+          "seasonMonths": {
+            "type": "array",
+            "description": "Twelve month states from January",
+            "example": [
+              "possible",
+              "possible",
+              "possible",
+              "best",
+              "best",
+              "best"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "best",
+                "possible",
+                "closed"
+              ]
+            }
+          },
+          "travelTips": {
+            "description": "Practical tips shown as a list",
+            "example": [
+              "Carry cash; ATMs are rare."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 36.3167
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 74.65
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicDestinationImageDto"
+            }
+          },
+          "attractions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAttractionDto"
+            }
+          },
+          "hotels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelListItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "region",
+          "summary",
+          "description",
+          "seasonMonths",
+          "travelTips",
+          "isFeatured",
+          "images",
+          "attractions",
+          "hotels"
+        ]
+      },
+      "PublicDestinationDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicDestinationDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PublicTripCardDestinationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Kaghan Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "kaghan-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "khyber_pakhtunkhwa"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "region"
+        ]
+      },
+      "PublicTripNextDepartureDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "example": "2026-12-03",
+            "description": "Calendar date (YYYY-MM-DD)"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "description": "The departure price; null when the trip price is hidden",
+            "example": 16500
+          }
+        },
+        "required": [
+          "startDate",
+          "price"
+        ]
+      },
+      "PublicTripListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Weekend"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-weekend"
+          },
+          "categories": {
+            "type": "array",
+            "example": [
+              "families"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "students",
+                "families",
+                "honeymoon",
+                "friends_and_solo",
+                "corporate",
+                "visitors_from_abroad",
+                "custom"
+              ]
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "flexible",
+              "both"
+            ],
+            "example": "scheduled"
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 3
+          },
+          "startCity": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Every Thursday"
+          },
+          "highlights": {
+            "example": [
+              "Saif-ul-Malook",
+              "Babusar views"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/naran.jpg"
+          },
+          "defaultPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The trip's default package price; null when the price is hidden",
+            "example": 50000
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest public starting price; null when the price is hidden",
+            "example": 45000
+          },
+          "primaryDestination": {
+            "nullable": true,
+            "description": "The first published destination on the trip, or null when none is linked",
+            "example": {
+              "name": "Kaghan Valley",
+              "slug": "kaghan-valley",
+              "region": "khyber_pakhtunkhwa"
+            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicTripCardDestinationDto"
+              }
+            ]
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Best travel season for the trip, for example May–Sep",
+            "example": "May–Sep"
+          },
+          "nextDeparture": {
+            "nullable": true,
+            "description": "The earliest future scheduled departure, or null when none is scheduled",
+            "example": {
+              "startDate": "2026-12-03",
+              "price": 16500
+            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicTripNextDepartureDto"
+              }
+            ]
+          },
+          "savings": {
+            "type": "number",
+            "nullable": true,
+            "description": "defaultPrice minus startingPrice, or null when there is no saving to show",
+            "example": 500
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "A short note shown on the trip card, for example a group-size hint",
+            "example": "Custom groups of 10 or more"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "categories",
+          "type",
+          "durationDays",
+          "startCity",
+          "scheduleLabel",
+          "highlights",
+          "isFeatured",
+          "coverImageUrl",
+          "defaultPrice",
+          "startingPrice",
+          "primaryDestination",
+          "bestSeason",
+          "nextDeparture",
+          "savings",
+          "cardNote"
+        ]
+      },
+      "PublicTripListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicTripDestinationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "gilgit_baltistan",
+              "khyber_pakhtunkhwa",
+              "azad_kashmir",
+              "punjab"
+            ],
+            "example": "gilgit_baltistan"
+          },
+          "summary": {
+            "type": "string",
+            "example": "Forts and views"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "region",
+          "summary"
+        ]
+      },
+      "PublicTripImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/hunza.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Karimabad bazaar"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicTripDayStopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "time": {
+            "type": "string",
+            "example": "09:00",
+            "description": "Pakistan local time in HH:mm",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "label": {
+            "type": "string",
+            "example": "Boat ride on Attabad Lake"
+          }
+        },
+        "required": [
+          "id",
+          "time",
+          "label"
+        ]
+      },
+      "PublicTripDayDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Arrival in Hunza"
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive from Islamabad and check in."
+          },
+          "meals": {
+            "type": "array",
+            "example": [
+              "breakfast"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ]
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "example": "Karimabad"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "About 7 hours on the road"
+          },
+          "stops": {
+            "description": "Timed stops for the day, ordered by sort order then time",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDayStopDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "dayNumber",
+          "title",
+          "details",
+          "meals",
+          "overnightPlace",
+          "travelTime",
+          "stops"
+        ]
+      },
+      "PublicTripInclusionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "example": "Transport from Islamabad"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "included",
+              "excluded"
+            ],
+            "example": "included"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "kind"
+        ]
+      },
+      "PublicTripDepartureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-03-15",
+            "description": "Calendar date (YYYY-MM-DD)"
+          },
+          "seatsTotal": {
+            "type": "number",
+            "example": 20
+          },
+          "seatsTaken": {
+            "type": "number",
+            "example": 4
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "cancelled",
+              "completed"
+            ],
+            "example": "scheduled"
+          },
+          "departurePrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The departure price; null when the trip price is hidden",
+            "example": 45000
+          }
+        },
+        "required": [
+          "id",
+          "startDate",
+          "seatsTotal",
+          "seatsTaken",
+          "status",
+          "departurePrice"
+        ]
+      },
+      "PublicTripDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Five Days"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-five-days"
+          },
+          "description": {
+            "type": "string",
+            "example": "The full Hunza package."
+          },
+          "categories": {
+            "type": "array",
+            "example": [
+              "families"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "students",
+                "families",
+                "honeymoon",
+                "friends_and_solo",
+                "corporate",
+                "visitors_from_abroad",
+                "custom"
+              ]
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "flexible",
+              "both"
+            ],
+            "example": "both"
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 5
+          },
+          "startCity": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Every Thursday"
+          },
+          "highlights": {
+            "example": [
+              "Baltit Fort",
+              "Attabad Lake"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Best travel season for the trip, for example May–Sep",
+            "example": "May–Sep"
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "A short note shown on the trip card, for example a group-size hint",
+            "example": "Custom groups of 10 or more"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "defaultPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 80000
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 75000
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDestinationDto"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripImageDto"
+            }
+          },
+          "itineraryDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDayDto"
+            }
+          },
+          "inclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripInclusionDto"
+            }
+          },
+          "departures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTripDepartureDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "description",
+          "categories",
+          "type",
+          "durationDays",
+          "startCity",
+          "scheduleLabel",
+          "highlights",
+          "bestSeason",
+          "cardNote",
+          "isFeatured",
+          "defaultPrice",
+          "startingPrice",
+          "destinations",
+          "images",
+          "itineraryDays",
+          "inclusions",
+          "departures"
+        ]
+      },
+      "PublicTripDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicTripDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PublicHotelListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicHotelListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicVehicleImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cdn.example.com/hiace.jpg"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional gallery caption",
+            "example": "Front view"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sortOrder"
+        ]
+      },
+      "PublicVehicleListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Toyota Hiace"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "car",
+              "van",
+              "jeep",
+              "coaster",
+              "bus"
+            ],
+            "example": "van"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 12
+          },
+          "description": {
+            "type": "string",
+            "example": "Comfortable van for mountain roads."
+          },
+          "features": {
+            "example": [
+              "Driver included",
+              "Air-conditioned"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/hiace.jpg"
+          },
+          "startingPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The lowest day rate that is valid today; null when prices are hidden on the website",
+            "example": 22000
+          },
+          "images": {
+            "description": "Gallery images in display order, with optional captions",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVehicleImageDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "capacity",
+          "description",
+          "features",
+          "startingPrice",
+          "images"
+        ]
+      },
+      "PublicVehicleListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVehicleListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "QuoteHotelItemDto": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string",
+            "example": "2f8b1d7e-6a1c-4f4d-9a55-3c8f2e1b7a10"
+          },
+          "roomTypeId": {
+            "type": "string",
+            "example": "7b2e4c1a-3d5f-4a8b-9c6d-1e2f3a4b5c6d"
+          },
+          "rooms": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "hotelId"
+        ]
+      },
+      "QuoteVehicleItemDto": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "example": "5c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "vehicleId"
+        ]
+      },
+      "CreateQuoteRequestDto": {
+        "type": "object",
+        "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "description": "Cloudflare Turnstile token from the form."
+          },
+          "website": {
+            "type": "string",
+            "description": "Honeypot field. Must stay empty; a filled value is rejected.",
+            "example": ""
+          },
+          "submissionKey": {
+            "type": "string",
+            "description": "UUID made once per form fill, so retries return the first response.",
+            "example": "3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport"
+            ],
+            "example": "trip"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "adults": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1
+          },
+          "children": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "city": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "example": "whatsapp"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "students",
+              "families",
+              "honeymoon",
+              "friends_and_solo",
+              "corporate",
+              "visitors_from_abroad",
+              "custom"
+            ],
+            "example": "families"
+          },
+          "notes": {
+            "type": "string",
+            "example": "Please arrange a family-friendly hotel."
+          },
+          "tripId": {
+            "type": "string",
+            "example": "2f8b1d7e-6a1c-4f4d-9a55-3c8f2e1b7a10"
+          },
+          "departureId": {
+            "type": "string",
+            "example": "7b2e4c1a-3d5f-4a8b-9c6d-1e2f3a4b5c6d"
+          },
+          "destinationId": {
+            "type": "string",
+            "example": "5c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "destinationText": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "startCity": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "example": "2026-05-12"
+          },
+          "travelEndDate": {
+            "type": "string",
+            "example": "2026-05-17"
+          },
+          "days": {
+            "type": "number",
+            "example": 5,
+            "minimum": 0
+          },
+          "hotels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteHotelItemDto"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteVehicleItemDto"
+            }
+          }
+        },
+        "required": [
+          "turnstileToken",
+          "submissionKey",
+          "requestType",
+          "name",
+          "countryCode",
+          "phoneNumber",
+          "adults"
+        ]
+      },
+      "LeadCreatedDto": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": "string",
+            "example": "3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "general"
+            ],
+            "example": "trip"
+          },
+          "addOnNote": {
+            "type": "string",
+            "description": "Present when a quote request chose no hotels and no vehicles; they are optional add-ons.",
+            "example": "This request does not include hotels or vehicles; they are optional add-ons."
+          }
+        },
+        "required": [
+          "leadId",
+          "requestType"
+        ]
+      },
+      "LeadCreatedResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LeadCreatedDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateContactRequestDto": {
+        "type": "object",
+        "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "description": "Cloudflare Turnstile token from the form."
+          },
+          "website": {
+            "type": "string",
+            "description": "Honeypot field. Must stay empty; a filled value is rejected.",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "+92"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.com"
+          },
+          "city": {
+            "type": "string",
+            "example": "Islamabad"
+          },
+          "preferredContact": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "call"
+            ],
+            "example": "whatsapp"
+          },
+          "message": {
+            "type": "string",
+            "example": "Please call me back about a Hunza trip."
+          }
+        },
+        "required": [
+          "turnstileToken",
+          "name",
+          "countryCode",
+          "phoneNumber"
         ]
       }
     }

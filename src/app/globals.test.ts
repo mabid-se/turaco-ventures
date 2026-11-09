@@ -337,6 +337,8 @@ const LAYOUT_TOKENS: Record<string, string> = {
   // Spec M0-04: the page container (mockup ui-container) as px-gutter and max-w-page.
   '--spacing-gutter': 'var(--space-gutter)',
   '--container-page': 'calc(var(--container-max) + 2 * var(--space-gutter))',
+  // Spec M1-01: section padding (mockup ui-section) as py-section.
+  '--spacing-section': 'var(--space-section)',
 }
 
 const LAYOUT_UTILITIES: Record<string, [string, string]> = {
@@ -475,5 +477,16 @@ describe('neutral layout names (spec M0-13, revision 2)', () => {
       expect(APP_CSS, name).not.toMatch(new RegExp(`${name}(?![\\w-])`))
       expect(MOCKUP_JS, name).not.toMatch(new RegExp(`${name}(?![\\w-])`))
     }
+  })
+})
+
+// Spec M1-01: the mockup's ui-topo contour lines for navy bands, served from public/patterns.
+describe('bg-topo utility (spec M1-01)', () => {
+  it('globals.css draws the contour pattern from /patterns/topo.svg', () => {
+    const topo = utilities(APP_CSS).get('bg-topo')
+    expect(topo?.get('background-image')).toBe("url('/patterns/topo.svg')")
+    expect(topo?.get('background-size')).toBe('cover')
+    expect(topo?.get('background-position')).toBe('center')
+    expect(topo?.get('background-repeat')).toBe('no-repeat')
   })
 })

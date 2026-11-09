@@ -1,8 +1,20 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { usePathname } from 'next/navigation'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SiteHeader from '.'
+
+// The route decides the header mode; outside a Next.js request there is no router, so the path is set here.
+vi.mock('next/navigation', () => ({ usePathname: vi.fn() }))
+
+beforeEach(() => {
+  vi.mocked(usePathname).mockReturnValue('/about')
+})
+
+afterEach(() => {
+  window.scrollY = 0
+})
 
 describe('SiteHeader', () => {
   it('shows the home logo link, main nav, Request a quote, theme toggle and Menu button', () => {
@@ -27,6 +39,30 @@ describe('SiteHeader', () => {
       .map((img) => img.getAttribute('src') ?? '')
     expect(sources.some((src) => src.includes('logo.png'))).toBe(true)
     expect(sources.some((src) => src.includes('logo-on-dark.png'))).toBe(true)
+  })
+
+  // Spec M1-01 AC-1: the home page has a photo hero, so the header starts transparent over it.
+  it('uses the overlay header on the home page and turns solid after scrolling', () => {
+    vi.mocked(usePathname).mockReturnValue('/')
+    render(<SiteHeader />)
+
+    const header = screen.getByRole('banner')
+    expect(header).toHaveAttribute('data-overlay', 'true')
+    expect(header).toHaveAttribute('data-solid', 'false')
+
+    act(() => {
+      window.scrollY = 9
+      window.dispatchEvent(new Event('scroll'))
+    })
+    expect(header).toHaveAttribute('data-solid', 'true')
+  })
+
+  it('keeps the solid header on other routes', () => {
+    vi.mocked(usePathname).mockReturnValue('/trips')
+    render(<SiteHeader />)
+
+    expect(screen.getByRole('banner')).toHaveAttribute('data-overlay', 'false')
+    expect(screen.getByRole('banner')).toHaveAttribute('data-solid', 'true')
   })
 
   it('opens the mobile menu from the header', async () => {

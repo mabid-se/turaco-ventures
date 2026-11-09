@@ -1,4 +1,4 @@
-import { FacebookIcon, InstagramIcon } from '@/app/_components/shared/icons/BrandIcons'
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import {
   CURRENT_YEAR,
@@ -10,7 +10,7 @@ import {
   LOGO_ON_DARK,
   type NavItem,
   OFFICE_ADDRESS,
-  PHONE_NUMBERS,
+  CONTACT_NUMBERS,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
@@ -22,6 +22,10 @@ import Link from 'next/link'
 
 const HEADING = 'font-sans text-sm font-semibold tracking-eyebrow text-primary uppercase'
 const LINK = 'inline-flex min-h-11 min-w-11 items-center hover:underline'
+const CONTACT_ICONS = {
+  whatsapp: <WhatsAppIcon className="size-4" />,
+  call: <Phone className="size-4" aria-hidden="true" />,
+}
 
 /** Site footer on navy (spec M0-04 AC-7), from the approved m1-01 landing mockup. */
 const SiteFooter = () => {
@@ -44,11 +48,15 @@ const SiteFooter = () => {
           <div className="col-span-2 sm:col-span-1">
             <h2 className={HEADING}>Contact</h2>
             <ul className="mt-4 grid gap-1 text-sm">
-              {PHONE_NUMBERS.map((phone) => (
-                <li key={phone.link}>
-                  <a className="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href={phone.link}>
-                    <Phone className="size-4" aria-hidden="true" />
-                    {phone.display}
+              {CONTACT_NUMBERS.map((contact) => (
+                <li key={contact.link}>
+                  <a
+                    className="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                    href={contact.link}
+                    aria-label={`${contact.label} ${contact.display}`}
+                  >
+                    {CONTACT_ICONS[contact.kind]}
+                    {contact.display}
                   </a>
                 </li>
               ))}

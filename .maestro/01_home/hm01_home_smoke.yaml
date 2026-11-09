@@ -1,4 +1,4 @@
-# HM-01 — the home page shows the public site frame (spec M0-06 AC-3).
+# HM-01 — the home page shows the public site frame (spec M0-06 AC-3) and the landing page (spec M1-01 AC-12).
 # On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ).
 url: ${APP_URL}
 tags:
@@ -26,9 +26,19 @@ tags:
 - assertVisible: 'Request a quote'
 - assertVisible:
     id: 'Chat with us on WhatsApp, \+92 305 3554532'
+# The footer's year line (the hero now also shows "Explore", so the footer is found by its own text).
 - scrollUntilVisible:
     element:
-      text: 'Explore'
+      text: '.*All prices in PKR\.'
 - tapOn:
     id: 'Turaco Ventures, home'
-- assertVisible: 'Domestic tourism in Pakistan.'
+# Landing page (spec M1-01): static sections only, so the flow does not depend on API data.
+- assertVisible: 'The mountains are calling you'
+- assertVisible:
+    id: 'Pause slideshow'
+- scrollUntilVisible:
+    element:
+      text: 'Trips for every kind of traveller'
+- scrollUntilVisible:
+    element:
+      text: 'Plan your trip with a real person'
