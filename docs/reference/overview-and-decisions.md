@@ -27,7 +27,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 8 | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call. Public quote requests create leads only. Quick or detailed quotations are created by team members from leads and use real `QT-YYYY-####` numbers. | Decided (owner, November 7th, 2026) |
 | 9 | Trips can be tagged scheduled departure, flexible date, or both. | Decided |
 | 10 | Staff roles: super admin, sales, operations, accounts. Exact permissions are in the backend doc, section 7. | Assumption |
-| 11 | No mockups exist yet. The AI coding agent creates them as static HTML files inside this repo (`docs/design/mockups/`), following section 10. They are reference material and are never deployed. | Decided |
+| 11 | Mockups are static HTML files the AI coding agent creates inside this repo (`docs/design/mockups/`), following section 10; the M1 batch is approved (M0-07, M0-11). They are reference material and are never deployed. | Decided |
 | 12 | Mobile-first design for the staff expense-entry screen. | Decided |
 | 13 | Launch order: public website goes live first (milestone M1). | Decided |
 | 14 | npm is the only package manager. | Decided |
@@ -39,3 +39,9 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 20 | Components are 200 lines at most. Structure follows the sibling project CaseInvestigation: `src/app/_components` (layout, shared, ui), route `_components`, `src/hooks`, `src/lib/constants.ts`; no files for 2 or 3 lines of code (owner, November 1st, 2026; replaces the views, containers, hooks, logic split). | Decided |
 | 21 | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating and text, optionally about a trip; staff publish them before they show. Built in M5. | Decided |
 | 22 | Pricing-rule rollout (owner, November 7th, 2026): use interim sell-price handling first (vendor cost hidden from non-owner users), and lock one final margin formula in API M4-02 so UI behavior is consistent everywhere. | Decided |
+| 23 | Auth runs in the API (owner, November 9th, 2026): Better Auth lives in NestJS on Neon (users with roles, sessions, staff invites). The web uses the Better Auth client only; Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` to the API so the session cookie stays on the web domain, and reads the user and role from `GET /me`. Drizzle and SQLite leave the web in M2. | Decided |
+| 24 | Public cards (owner, November 9th, 2026): hotel and vehicle cards carry all their photos; the destination page's hotels use the same card as `/hotels`; hotel cards carry their room types, and the room type is optional in a hotel request ("Let us choose"). | Decided |
+| 25 | Mockup details get content fields (owner, November 9th, 2026): image captions (viewer label and alt text), timed itinerary stops, best-season months (best, possible, closed), travel tips as a list and an attraction order. Staff enter them in M3. | Decided |
+| 26 | Operations staff read leads, quotations, booking requests and reviews, and have no access to payments (owner, November 9th, 2026). | Decided |
+| 27 | A rate is the customer price; an optional vendor cost price on each rate is seen and edited only by the super admin (owner, November 9th, 2026). | Decided |
+| 28 | The in-app notifications list moves to after launch (owner, November 9th, 2026); customers see statuses on their quotes and bookings pages. | Decided |

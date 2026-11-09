@@ -33,6 +33,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Complete the Maestro flows for the critical journeys (quote request, login for each role, create quotation, add expense, record payment); flows are written progressively from M1
 - Cross-browser and real-device testing (Android Chrome, iOS Safari)
 - Content review: legal pages, contact details, social links
+- Audit log page for the super admin (`/admin/audit-log`), reading the API's audit log
+- Error reports carry the API's `x-request-id` (the API exposes the header through CORS in its M7)
 - Documentation: README, deployment guide, how to regenerate the API client
 
 **Acceptance criteria**

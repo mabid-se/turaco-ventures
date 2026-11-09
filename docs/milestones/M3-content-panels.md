@@ -15,7 +15,7 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M3-01-image-uploader`: shared component with progress, reorder, delete
+- `M3-01-image-uploader`: shared component with progress, reorder, delete, caption
 - `M3-02-vendors-panel`
 - `M3-03-destinations-panel`: with attractions and hotel links
 - `M3-04-hotels-panel`: room types and rates
@@ -29,32 +29,32 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Features covered**
 
-*Destinations panel*
-- List, create, edit, archive; fields: name, slug, region, short and long description, best season, travel tips, map location, featured, cover and gallery images
-- Attractions list inside a destination (name, description, image)
+_Destinations panel_
+- List, create, edit, archive; fields: name, slug, region, short and long description, best season as twelve months each marked best, possible or closed (the "May–Sep" text is built from them), travel tips as a list of lines, map location, featured, cover and gallery images with captions
+- Attractions list inside a destination (name, description, image), in an order staff set
 - Link hotels to a destination
 
-*Trips panel*
+_Trips panel_
 - List with filters (category, scheduled/flexible, active)
-- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, start city, schedule label (for example "Every Thursday"), highlights, base price (PKR), show price publicly, featured, description, images
-- Day-by-day itinerary builder (add, reorder, delete days; title, details, meals, night stop and travel time per day)
+- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, start city, schedule label (for example "Every Thursday"), highlights, best season (for example "May–Sep"), card note (for example "Custom groups of 10 or more"), base price (PKR), show price publicly, featured, description, images with captions
+- Day-by-day itinerary builder (add, reorder, delete days; title, details, timed stops such as "7:00 AM Pickup in Islamabad", meals, night stop and travel time per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status
 
-*Hotels panel*
-- Hotel list and form: name, destination, address, star rating, amenities, images, show price publicly, vendor link
-- Room types per hotel with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates)
+_Hotels panel_
+- Hotel list and form: name, destination, address, star rating, amenities, images with captions, show price publicly, vendor link
+- Room types per hotel (name, capacity; shown on the public hotel card) with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates). A rate is the customer price; an optional cost price (what the vendor charges) is shown and edited only for the super admin (owner, November 9th, 2026)
 
-*Transport panel*
-- Vehicles list and form: name, type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, description, features, show price publicly, vendor, images
-- Rate per day per vehicle (flat now, same optional validity dates)
+_Transport panel_
+- Vehicles list and form: name, type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, description, features, show price publicly, vendor, images with captions
+- Rate per day per vehicle (flat now, same optional validity dates), with the same owner-only cost price
 
-*Vendors directory (internal only)*
+_Vendors directory (internal only)_
 - Vendor list and form: name, type (hotel, transporter, other), contact person, phone, city, notes
 - Vendors never log in; this is just the team's address book
 
-*Shared*
-- Image uploader with progress, reorder, delete
+_Shared_
+- Image uploader with progress, reorder, delete and a caption per image (shown in the public photo viewer and used as alt text)
 - "Public price visible" toggle per item
 - Publish/unpublish toggles
 

@@ -109,7 +109,9 @@ Production** (instant, no rebuild).
 ## Known limits
 
 - Better Auth currently keeps sessions in a local SQLite file. Vercel functions
-  cannot keep files, so M2 must move auth storage to Postgres (or the API).
+  cannot keep files; M2 moves auth into the API (decision 23) and removes it.
+  The web then rewrites `/api/auth/*` and logged-in `/api/v1/*` to the API, so
+  the session cookie stays on the web's domain.
 - The free API on Render sleeps after 15 minutes idle; its uptime ping keeps it
   awake. Public pages should be pre-rendered so visitors do not wait on the API.
 

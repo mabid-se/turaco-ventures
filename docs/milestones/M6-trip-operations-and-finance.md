@@ -29,24 +29,24 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Features covered**
 
-*Trip runs (a trip actually happening)*
+_Trip runs (a trip actually happening)_
 - Create a trip run from a quotation, a departure, or from scratch
 - Fields: title, dates, destination(s), customer/group name, number of people, status (planned, ongoing, completed, cancelled)
 - Overview tab: summary cards (total received, total spent, profit/loss)
 
-*Expense tracking (mobile-first, installable PWA)*
+_Expense tracking (mobile-first, installable PWA)_
 - "Add expense" screen optimized for one hand on a phone: amount, category, payment method (cash or transaction), date/time (defaults to now), note, optional receipt photo (camera or gallery)
 - Categories: accommodation, fuel, meals, toll, parking, entry tickets, activities, vehicle rent, tips, miscellaneous (custom categories allowed)
 - Expense list per trip with filters and daily subtotals; edit and delete rules by role
 - Quick-add chips for common entries (for example "Toll", "Fuel", "Breakfast")
 - Receipt photo viewer
 
-*Customer payments ledger (offline payments recorded by staff)*
+_Customer payments ledger (offline payments recorded by staff)_
 - Record payment: amount, date, method (cash, bank transfer, mobile wallet, cheque, other), reference, note
-- Advance and installments shown as a schedule with remaining balance
+- Advance and installments shown as the list of payments with a running balance against the expected amount (the quotation total) and the balance due; there is no plan of future due dates
 - **PDF receipt** generated when a payment is recorded; download and share via WhatsApp text
 
-*Reports*
+_Reports_
 - Trip summary: income, expenses by category, profit/loss
 - Simple date-range report across trips (for accounts)
 - Export to CSV
