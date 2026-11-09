@@ -26,19 +26,28 @@ tags:
 - assertVisible: 'Request a quote'
 - assertVisible:
     id: 'Chat with us on WhatsApp, \+92 305 3554532'
-# The footer's year line (the hero now also shows "Explore", so the footer is found by its own text).
-- scrollUntilVisible:
-    element:
-      text: '.*All prices in PKR\.'
-- tapOn:
-    id: 'Turaco Ventures, home'
 # Landing page (spec M1-01): static sections only, so the flow does not depend on API data.
 - assertVisible: 'The mountains are calling you'
 - assertVisible:
     id: 'Pause slideshow'
+# The landing page is long, so the flow scrolls down in steps (section by section) and gives the footer more time
+# than the 20 second default. One scroll from the top to the footer timed out in CI.
 - scrollUntilVisible:
     element:
       text: 'Trips for every kind of traveller'
 - scrollUntilVisible:
     element:
       text: 'Plan your trip with a real person'
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      text: '.*All prices in PKR\.'
+    timeout: 20000
+# The header logo leads home. Scrolling up finds the hero whether or not the click scrolled the page to the top.
+- tapOn:
+    id: 'Turaco Ventures, home'
+- scrollUntilVisible:
+    element:
+      text: 'The mountains are calling you'
+    direction: UP
+    timeout: 40000
