@@ -15,7 +15,8 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M2-01-auth-pages`: login, register, forgot and reset password, email verification
+- `M2-00-auth-client-and-rewrites`: Better Auth client against the API, Next.js rewrites for `/api/auth/*` and logged-in `/api/v1/*`, session from `GET /me`, remove Drizzle/SQLite (decision 23)
+- `M2-01-auth-pages`: login, register, forgot and reset password, email verification, accept invite
 - `M2-02-social-login`: Google and Facebook
 - `M2-03-route-protection-and-role-menu`: /admin and /account guards, 403 page, role-aware sidebar
 - `M2-04-admin-dashboard-v1`
@@ -33,14 +34,15 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Session handling, logout, "remember me"
 - Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page
 - Role-aware admin sidebar (menu items shown per role)
-- Admin dashboard (v1): counts of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
+- Auth runs in the API (owner, November 9th, 2026; decision 23): the web uses the Better Auth client only. Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` calls to the API so the session cookie stays on the web's own domain; `middleware.ts` checks that the cookie exists, layouts read the user and role from `GET /me` (the CaseInvestigation pattern), and Drizzle/SQLite leave the web
+- Admin dashboard (v1): counts from `GET /admin/dashboard` of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
 - **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note)
-- Staff management (super admin only): invite staff by email, assign role, deactivate
+- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role, deactivate
 - Profile page for any logged-in user (name, phone, change password)
 - Optional: when a logged-in customer submits the quote form, the lead is linked to their account
 
 **Routes**
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
 
 **Acceptance criteria**
 - Each role sees only its allowed menu items

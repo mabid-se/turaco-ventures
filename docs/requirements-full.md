@@ -23,30 +23,36 @@ All customer payments happen offline for now. The app only RECORDS them.
 
 ## 2. Decisions and assumptions
 
-| #   | Decision / assumption                                                                                                                                                                                                                                                                                                                               | Status                                   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Two separate repos: `turaco-web` (this document) and `turaco-api` (NestJS). No monorepo.                                                                                                                                                                                                                                                            | Decided                                  |
-| 2   | Web app first. iOS and Android (Expo) come later and reuse the same API.                                                                                                                                                                                                                                                                            | Decided                                  |
-| 3   | English only, PKR only. WhatsApp highlight text can be generated in English and Urdu.                                                                                                                                                                                                                                                               | Decided                                  |
-| 4   | Login: Email, Google, Facebook at launch. Apple sign-in comes with the mobile apps.                                                                                                                                                                                                                                                                 | Decided                                  |
-| 5   | Guests can submit the quote form; login is optional.                                                                                                                                                                                                                                                                                                | Decided                                  |
-| 6   | Leads, quotations and bookings stay separate modules for now, but link cleanly so they can be connected later.                                                                                                                                                                                                                                      | Decided                                  |
-| 7   | Flat vendor rates now; UI and data must not block seasonal rates later.                                                                                                                                                                                                                                                                             | Decided                                  |
-| 8   | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call. Public quote requests create leads only. Quick or detailed quotations are created by team members from leads and use real `QT-YYYY-####` numbers.                                                                                         | Decided (owner, November 7th, 2026)      |
-| 9   | Trips can be tagged scheduled departure, flexible date, or both.                                                                                                                                                                                                                                                                                    | Decided                                  |
-| 10  | Staff roles: super admin, sales, operations, accounts. Exact permissions are in the backend doc, section 7.                                                                                                                                                                                                                                         | Assumption                               |
-| 11  | No mockups exist yet. The AI coding agent creates them as static HTML files inside this repo (`docs/design/mockups/`), following section 10. They are reference material and are never deployed.                                                                                                                                                    | Decided                                  |
-| 12  | Mobile-first design for the staff expense-entry screen.                                                                                                                                                                                                                                                                                             | Decided                                  |
-| 13  | Launch order: public website goes live first (milestone M1).                                                                                                                                                                                                                                                                                        | Decided                                  |
-| 14  | npm is the only package manager.                                                                                                                                                                                                                                                                                                                    | Decided                                  |
-| 15  | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed). | Decided                                  |
-| 16  | Git hooks in both repos: Husky + lint-staged + Prettier, plus ESLint, whole-project typecheck, related tests and commitlint.                                                                                                                                                                                                                        | Decided (additions suggested)            |
-| 17  | Dates display as `May 12th, 2026` in Pakistan time; time as `3:30 PM`; date ranges as `May 12th, 2026 - May 17th, 2026`.                                                                                                                                                                                                                            | Decided (time and range formats assumed) |
-| 18  | No inline styles; no ternaries in `className` (use `aria-*` or `data-*`); no nested or multiple inline ternaries.                                                                                                                                                                                                                                   | Decided                                  |
-| 19  | E2E tests use Maestro. Web support is verified in an M0 spike; fallback decided only if the spike fails.                                                                                                                                                                                                                                            | Decided / verify                         |
-| 20  | Components are 200 lines at most; UI and logic live in separate layers (views, containers, hooks, logic).                                                                                                                                                                                                                                           | Decided                                  |
+| # | Decision / assumption | Status |
+|---|---|---|
+| 1 | Two separate repos: `turaco-web` (this document) and `turaco-api` (NestJS). No monorepo. | Decided |
+| 2 | Web app first. iOS and Android (Expo) come later and reuse the same API. | Decided |
+| 3 | English only, PKR only. WhatsApp highlight text can be generated in English and Urdu. | Decided |
+| 4 | Login: Email, Google, Facebook at launch. Apple sign-in comes with the mobile apps. | Decided |
+| 5 | Guests can submit the quote form; login is optional. | Decided |
+| 6 | Leads, quotations and bookings stay separate modules for now, but link cleanly so they can be connected later. | Decided |
+| 7 | Flat vendor rates now; UI and data must not block seasonal rates later. | Decided |
+| 8 | Visitors do NOT see a price after submitting the quote form; staff contact them by WhatsApp or call. Public quote requests create leads only. Quick or detailed quotations are created by team members from leads and use real `QT-YYYY-####` numbers. | Decided (owner, November 7th, 2026) |
+| 9 | Trips can be tagged scheduled departure, flexible date, or both. | Decided |
+| 10 | Staff roles: super admin, sales, operations, accounts. Exact permissions are in the backend doc, section 7. | Assumption |
+| 11 | Mockups are static HTML files the AI coding agent creates inside this repo (`docs/design/mockups/`), following section 10; the M1 batch is approved (M0-07, M0-11). They are reference material and are never deployed. | Decided |
+| 12 | Mobile-first design for the staff expense-entry screen. | Decided |
+| 13 | Launch order: public website goes live first (milestone M1). | Decided |
+| 14 | npm is the only package manager. | Decided |
+| 15 | Strict test-driven development; every task starts from an approved spec file written from the owner's template (required sections: Goal, Non-goals, Acceptance criteria, Affected modules, API contract, Data and transaction behavior, Authorization behavior, Error behavior, Observability behavior, Test evidence; extra sections are allowed). | Decided |
+| 16 | Git hooks in both repos: Husky + lint-staged + Prettier, plus ESLint, whole-project typecheck, related tests and commitlint. | Decided (additions suggested) |
+| 17 | Dates display as `May 12th, 2026` in Pakistan time; time as `3:30 PM`; date ranges as `May 12th, 2026 - May 17th, 2026`. | Decided (time and range formats assumed) |
+| 18 | No inline styles; no ternaries in `className` (use `aria-*` or `data-*`); no nested or multiple inline ternaries. | Decided |
+| 19 | E2E tests use Maestro. Web support is verified in an M0 spike; fallback decided only if the spike fails. | Decided / verify |
+| 20 | Components are 200 lines at most. Structure follows the sibling project CaseInvestigation: `src/app/_components` (layout, shared, ui), route `_components`, `src/hooks`, `src/lib/constants.ts`; no files for 2 or 3 lines of code (owner, November 1st, 2026; replaces the views, containers, hooks, logic split). | Decided |
 | 21 | Customer reviews (owner, October 25th, 2026): logged-in customers post a rating and text, optionally about a trip; staff publish them before they show. Built in M5. | Decided |
 | 22 | Pricing-rule rollout (owner, November 7th, 2026): use interim sell-price handling first (vendor cost hidden from non-owner users), and lock one final margin formula in API M4-02 so UI behavior is consistent everywhere. | Decided |
+| 23 | Auth runs in the API (owner, November 9th, 2026): Better Auth lives in NestJS on Neon (users with roles, sessions, staff invites). The web uses the Better Auth client only; Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` to the API so the session cookie stays on the web domain, and reads the user and role from `GET /me`. Drizzle and SQLite leave the web in M2. | Decided |
+| 24 | Public cards (owner, November 9th, 2026): hotel and vehicle cards carry all their photos; the destination page's hotels use the same card as `/hotels`; hotel cards carry their room types, and the room type is optional in a hotel request ("Let us choose"). | Decided |
+| 25 | Mockup details get content fields (owner, November 9th, 2026): image captions (viewer label and alt text), timed itinerary stops, best-season months (best, possible, closed), travel tips as a list and an attraction order. Staff enter them in M3. | Decided |
+| 26 | Operations staff read leads, quotations, booking requests and reviews, and have no access to payments (owner, November 9th, 2026). | Decided |
+| 27 | A rate is the customer price; an optional vendor cost price on each rate is seen and edited only by the super admin (owner, November 9th, 2026). | Decided |
+| 28 | The in-app notifications list moves to after launch (owner, November 9th, 2026); customers see statuses on their quotes and bookings pages. | Decided |
 
 ---
 
@@ -58,11 +64,11 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Framework                | Next.js (App Router) + TypeScript (strict)                                                                                    | SSR/ISR for public pages (SEO), client components for admin                                                                                                                                       |
 | Styling                  | Tailwind CSS + shadcn/ui                                                                                                      | Design tokens set once in M0; no inline styles (section 13.5)                                                                                                                                     |
 | Class helpers            | `cn()` (clsx + tailwind-merge), `cva` for variants                                                                            | Variants are lookups, never ternaries in `className`                                                                                                                                              |
-| Data fetching            | TanStack Query                                                                                                                | Wraps the generated OpenAPI client; lives in the logic layer only                                                                                                                                 |
+| Data fetching            | TanStack Query                                                                                                                | Wraps the generated OpenAPI client; used from hooks in `src/hooks`, which components may call directly                                                                                                                                 |
 | API client               | `openapi-typescript` (types) + `openapi-fetch` (typed fetch), generated from a committed copy of the backend's `openapi.json` | `npm run generate:type` copies the file from the sibling API repo and builds the types plus zod schemas in `src/types/schemas.ts` (`openapi-zod-client`); `generate:local` reads the running local API. Never hand-write types for API data|
 | Forms                    | react-hook-form + zod                                                                                                         | Same validation rules as the API                                                                                                                                                                  |
 | Tables                   | TanStack Table (shadcn data-table)                                                                                            | Server-side pagination and filters                                                                                                                                                                |
-| Auth                     | Better Auth client                                                                                                            | Sessions via cookies; role read from session                                                                                                                                                      |
+| Auth                     | Better Auth client (the server runs in the API; decision 23)                                                                                                            | Session cookie set by the API through the Next.js rewrite of `/api/auth/*`; user and role from `GET /me`; no auth database in the web after M2                                                                                                                                                      |
 | Dates                    | date-fns (v4) + `@date-fns/tz`                                                                                                | Single `formatDate` helper; output like `May 12th, 2026` (section 13.4)                                                                                                                           |
 | Unit and component tests | Vitest + React Testing Library + user-event                                                                                   | Strict TDD (section 13.2). Needs `@types/node@22` or newer (see `docs/SETUP-M0.md`)                                                                                                               |
 | API mocking in tests     | MSW                                                                                                                           | The only thing mocked in tests besides time                                                                                                                                                       |
@@ -78,14 +84,14 @@ All customer payments happen offline for now. The app only RECORDS them.
 
 ## 4. Users and roles (as seen by the UI)
 
-| Role        | Sees                                                                    | Typical user                               |
-| ----------- | ----------------------------------------------------------------------- | ------------------------------------------ |
-| Guest       | Public site, quote form                                                 | Anyone                                     |
-| Customer    | Public site + `/account`                                                | Parent, teacher, corporate contact, family |
-| Super admin | Everything, including staff management                                  | Owner                                      |
-| Sales       | Leads, quotations; read-only on trips, destinations, vendors            | Sales team                                 |
-| Operations  | Destinations, trips, vendors, transport, hotels, trip runs and expenses | Trip managers                              |
-| Accounts    | Payments, expenses, reports; read-only elsewhere                        | Accountant                                 |
+| Role | Sees | Typical user |
+|---|---|---|
+| Guest | Public site, quote form | Anyone |
+| Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
+| Super admin | Everything, including staff management | Owner |
+| Sales | Leads, quotations; read-only on trips, destinations, vendors | Sales team |
+| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on leads, quotations, booking requests and reviews; no payments (decision 26) | Trip managers |
+| Accounts | Payments, expenses, reports; read-only on content, leads, quotations, booking requests and trip runs; no reviews | Accountant |
 
 The UI hides what a role cannot use, but the API is the real gatekeeper. Never rely on hiding buttons for security.
 
@@ -102,30 +108,25 @@ turaco-web/
       account/                    # customer area
       admin/                      # staff area (layout enforces login + role)
       q/[token]/                  # public shareable quote page
-    features/                     # one folder per feature
-      hotels/                     # example: same shape for destinations, trips, leads, ...
-        views/                    # UI layer: presentational components, max 200 lines each
-          HotelsListView.tsx
-          HotelsListView.test.tsx
-        containers/               # glue: calls one hook, renders one view (tiny)
-          HotelsListContainer.tsx
-        hooks/                    # logic layer: queries, mutations, form state, view-models
-          useHotelsList.ts
-          useHotelsList.test.ts
-        logic/                    # logic layer: pure functions (mappers, calculations)
-        schemas/                  # zod schemas
-    components/
-      ui/                         # shadcn primitives (exempt from line limit)
-      shared/                     # shared presentational components (UI layer only)
+      admin/hotels/               # example route
+        page.tsx
+        _components/              # components only this route uses
+          HotelsList.tsx          # may call hooks directly
+          HotelsList.test.tsx
+      _components/
+        layout/                   # SiteHeader/, SiteFooter, WhatsAppButton, later the admin sidebar
+        shared/                   # presentational: PageHeader, DataTable/, MoneyText, form/ ...
+        ui/                       # shadcn primitives (exempt from line limit)
+    hooks/                        # use-api-status.ts, use-scrolled.ts, use-hotels.ts ...
     lib/
       api/                        # wrapper + generated/ client (never edit generated/)
       auth/                       # Better Auth client, role helpers
       format/                     # formatDate, formatPKR, ... (pure, fully tested)
-      utils/
+      constants.ts                # app name, contact details, page links, nav lists
+      utils.ts                    # cn() and small helpers
     test/                         # test setup, MSW handlers, factories
     styles/
-  e2e/
-    maestro/                      # Maestro flows (YAML) and shared sub-flows
+  .maestro/                       # Maestro flows: 01_home/, 02_.../, utils/, env/, config.yaml
   public/
 docs/
   milestones/                     # one file per milestone (M0..M7)
@@ -134,14 +135,14 @@ docs/
   STANDARDS.md                    # copy of section 13 of this document
   PROGRESS.md
 AGENTS.md
-.agents/skills/                   # agent skills
+.claude/skills/                   # agent skills (auto-loaded by Claude Code)
 .husky/                           # git hooks
 ```
 
 Conventions (details and lint rules in section 13):
 
 - **Spec first, test first.** No task starts without an approved spec; no production code is written without a failing test.
-- **UI and logic are separate layers.** Views only render props. Hooks and logic files hold data fetching, state and rules. Containers connect the two.
+- **Structure follows the sibling project (CaseInvestigation).** Components in `src/app/_components` (layout, shared, ui) or a route-local `_components` folder, hooks in `src/hooks`, constants in `src/lib/constants.ts`. Shared components only render props; layout and route components may call hooks. No files for 2 or 3 lines of code.
 - **Components are at most 200 lines.** Split by responsibility.
 - **No inline styles.** No ternaries inside `className`; use `aria-*` or `data-*` attributes with Tailwind variants. Avoid multiple or nested inline ternaries.
 - All money is shown through one `<MoneyText>` / `formatPKR()` helper (format: `PKR 12,500`).
@@ -233,16 +234,16 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 **Goal:** A professional public website that turns visitors into leads.
 
 **Features covered**
-
-- Landing page: hero, trip categories (students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip; owner decision October 24th, 2026), featured destinations, featured trips, transport and hotels, how it works, testimonials placeholder, contact strip. Featured trips and destinations are the ones staff mark as featured
+- Landing page (mockup approved in M0-07): hero with a destination photo slideshow (pause button, no autoplay with reduced motion), "Who we travel with" tiles for the seven trip categories (see Notes), featured trips, featured destinations, transport and hotels, how it works, testimonials placeholder, contact strip. Featured trips and destinations are the ones staff mark as featured
 - About page
 - Contact page with a contact form (name, phone, preferred contact WhatsApp or call, email, city, message) and the company's phone, WhatsApp, Facebook and Instagram links
-- Destinations list (search, filter by region) and destination detail page (photos, description, attractions, linked hotels, trips to this destination, map location, travel tips, best season)
-- Trips list (filter by category, scheduled vs flexible) and trip detail page (photos, start city, schedule such as "Every Thursday", highlights, day-by-day itinerary with meals, night stop and travel time, inclusions, exclusions, price, upcoming departures if scheduled)
-- Transport page (listed vehicles) and Hotels page (listed hotels). Every hotel and vehicle card shows a photo carousel (previous and next, dots and a counter such as "2 / 4", swipe on phones, no autoplay) and a "View photos" button that opens a full-screen gallery of that item's photos; the same hotel card and vehicle card are used on every page that lists them (for example the destination page's hotels; owner, October 25th, 2026). Every hotel and vehicle has a "Get a quote" button that opens a quote-request dialog (a bottom sheet on phones): the item summary, then for hotels the room type, rooms and check-in and check-out dates, for vehicles the number of vehicles, pickup city, start date and days, then adults, children, name, phone, preferred contact and notes. It sends a hotel or transport quote request to the same endpoint as the quote form
-- **Quote request form** (guest allowed): what the visitor needs (trip, hotel or transport, preset from the page they came from), name, phone (Pakistani or international), preferred contact (WhatsApp or call), email, city, destination or chosen trip, travel dates (optional for trips: "not decided yet"; check-in and check-out for hotels), number of days, adults, children, trip category, starting city (trip) or pickup city (transport), optional chosen hotels/vehicles, notes
-- Thank-you message on the same page after submission (no separate thank-you page; owner, October 25th, 2026): the form is replaced by "Thank you, we have your request" with focus on the heading, "We will contact you on WhatsApp or by phone", a summary of what was sent, no price, a WhatsApp action, "Send another request" (clears the form) and "Browse trips". If no hotels and no vehicles were selected, show a plain note that these are optional add-ons. The analytics event `quote_request_sent` fires at that moment
+- Destinations list (search, filter by region) and destination detail page (photos with captions, description, attractions in the order staff set, linked hotels with the shared hotel card, trips to this destination, map location, travel tips as a list, best season with a 12-month strip of best, possible and closed months; owner, November 9th, 2026)
+- Trips list (filter by category, fixed or flexible dates; a trip of type `both` shows under both; fixed departures first, by next date) and trip detail page (photos with captions, start city, schedule such as "Every Thursday", highlights, day-by-day itinerary timeline with timed stops, meals, night stop and travel time, inclusions, exclusions, price, upcoming departures if scheduled)
+- Transport page (listed vehicles) and Hotels page (listed hotels). Every hotel and vehicle card shows a photo carousel (previous and next, dots and a counter such as "2 / 4", swipe on phones, no autoplay) and a "View photos" button that opens a full-screen gallery of that item's photos with their captions; the same hotel card and vehicle card are used on every page that lists them (for example the destination page's hotels; owner, October 25th, 2026). Every hotel and vehicle has a "Get a quote" button that opens a quote-request dialog (a bottom sheet on phones): the item summary, then for hotels the room type (optional, "Let us choose" by default; the hotel card carries its room types), rooms and check-in and check-out dates, for vehicles the number of vehicles, pickup city, start date and days, then adults, children, name, phone, preferred contact and notes. It sends a hotel or transport quote request to the same endpoint as the quote form
+- **Quote request form** (guest allowed): what the visitor needs (trip, hotel or transport, preset from the page they came from), name, phone (Pakistani or international, because Meta ads will also target overseas Pakistanis and foreign visitors; "Other countries" opens a country code input), preferred contact (WhatsApp or call), email, city, destination or chosen trip, travel dates (optional for trips: "not decided yet"; check-in and check-out for hotels), number of days, adults, children, trip category, starting city (trip) or pickup city (transport), optional chosen hotels/vehicles, notes
+- Thank-you message on the same page after submission (no separate thank-you page; owner, October 25th, 2026): the form is replaced by "Thank you, we have your request" with focus on the heading, "We will contact you on WhatsApp or by phone", a summary of what was sent, no price, a WhatsApp action, "Send another request" (clears the form) and "Browse trips". If no hotels and no vehicles were selected, show the API's plain note (`addOnNote`) that these are optional add-ons. The analytics event `quote_request_sent` fires at that moment
 - Duplicate requests (owner, October 25th, 2026): when the API answers 409 (the same phone already has an open request for the same trip or destination, hotel or vehicle on the same start date), the form and the quote-request dialogs show "We already have this request" with WhatsApp and "Change details"; nothing new is saved. Each form fill sends one `submission_key`, so a retry after a dropped connection never creates a second request
+- Too many requests: when the API answers 429 (more than five forms an hour from one connection), the form keeps the visitor's details and asks them to try again later or send the request on WhatsApp
 - SEO: page titles, meta descriptions, Open Graph images, sitemap, robots, structured data for trips
 - Spam protection on forms (honeypot field + Cloudflare Turnstile or similar)
 - Responsive design, accessible forms, fast image loading (next/image)
@@ -251,17 +252,20 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/privacy`, `/terms`
 
 **Notes**
-
 - Until M3, destinations, trips, hotels and vehicles are loaded into the database with a seed script or database studio, by the developer. This is a known trade-off of going public first.
 - Until M2, new leads are read in the database studio. Consider forwarding to a shared inbox as a temporary bridge.
 - Prices on public pages are optional per item (the API sends a flag for trips, hotels and vehicles; the UI shows "From PKR X" or "Price on request").
-- Filters and links use the API's enum values (for example `?category=friends_and_solo`, `visitors_from_abroad`, vehicle type `van`, region `gilgit_baltistan`). The mockups use shorter sample values (`friends`, `abroad`, `hiace`, `gb`); the app follows the API.
+- Filters and links use the API's enum values (for example `?category=friends_and_solo`, `visitors_from_abroad`, vehicle type `van`, region `gilgit_baltistan`). The mockups use shorter sample values (`friends`, `abroad`, `hiace`, `gb`); the app follows the API and needs no mapping, because the mockup values were never live (November 9th, 2026).
 - The landing page testimonials stay sample reviews (marked as such) until customer reviews arrive in M5.
+- Trip categories (owner, October 24th, 2026): students (school, college and university), families, honeymoon, friends and solo, corporate teams, visitors from abroad (overseas Pakistanis and international guests), custom trip. They replace the earlier six (school, college, university, family, honeymoon, corporate) in the landing tiles, the trips filter, the quote form and the M3 trip form. A listed trip can fit more than one category (the weekly Naran departure suits friends, families and visitors from abroad). Decided October 25th, 2026: a trip has a list of categories and a lead has one; "custom trip" is for leads only. The API docs were aligned the same day, together with travel dates, the three quote types (trip, hotel, transport; quick and detailed) and 4x4 vehicles.
+- Departure prefill (API decision, November 8th, 2026): links carry the trip slug and the departure date (`?trip=naran-kaghan-babusar&departure=2026-10-29`). The quote form reads the trip, resolves the date to the matching departure and sends `tripId` and `departureId`; without a match it sends `travelStartDate` and shows a short hint.
+- Mockup details settled on November 9th, 2026 (spec `M0-16`): chip counts on the list filters ("Students 3") are counted on the web from the list, which is small in M1; a destination card's "Every Thursday" badge comes from its trips; the "Group trip / Private trip" label, the map's district line and departure notes ("Last of 2026") are dropped. Date-only values from the API (`2026-05-12`) are shown with `formatCalendarDate`. Descriptions are plain text until M3 decides the rich text format; blank lines separate paragraphs.
+- API `M1-08-public-listing-and-quote-parity` must be built before `M1-03` to `M1-06`: hotel and vehicle `images[]`, destination hotels with the full card, room types, image captions, timed itinerary stops, season months, travel tips as a list, ordered attractions, the `both` type filter and the next-departure sort.
 
 **Acceptance criteria**
-
 - A visitor on a phone can find a destination, open a trip and submit a quote request in under two minutes
 - Submitted requests appear in the database with all fields
+- Sending the same request again (same phone, item and start date) shows "We already have this request" and creates no second lead
 - Lighthouse scores: performance and SEO both 90+ on landing and trip detail pages (mobile)
 - Forms reject bad input with clear messages; bots are blocked
 
@@ -272,23 +276,22 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 **Goal:** Staff can sign in and see incoming leads; customers can create accounts.
 
 **Features covered**
-
 - Login and register pages: Email + password, Google, Facebook (Better Auth)
 - Forgot/reset password, email verification flow
 - Session handling, logout, "remember me"
 - Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page
 - Role-aware admin sidebar (menu items shown per role)
-- Admin dashboard (v1): counts of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
+- Auth runs in the API (owner, November 9th, 2026; decision 23): the web uses the Better Auth client only. Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` calls to the API so the session cookie stays on the web's own domain; `middleware.ts` checks that the cookie exists, layouts read the user and role from `GET /me` (the CaseInvestigation pattern), and Drizzle/SQLite leave the web
+- Admin dashboard (v1): counts from `GET /admin/dashboard` of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
 - **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note)
-- Staff management (super admin only): invite staff by email, assign role, deactivate
+- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role, deactivate
 - Profile page for any logged-in user (name, phone, change password)
 - Optional: when a logged-in customer submits the quote form, the lead is linked to their account
 
 **Routes**
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
 
 **Acceptance criteria**
-
 - Each role sees only its allowed menu items
 - A customer cannot open `/admin` by typing the URL
 - Google and Facebook login work in production (apps configured by the owner)
@@ -303,37 +306,31 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 **Features covered**
 
 _Destinations panel_
-
-- List, create, edit, archive; fields: name, slug, region, short and long description, best season, travel tips, map location, featured, cover and gallery images
-- Attractions list inside a destination (name, description, image)
+- List, create, edit, archive; fields: name, slug, region, short and long description, best season as twelve months each marked best, possible or closed (the "May–Sep" text is built from them), travel tips as a list of lines, map location, featured, cover and gallery images with captions
+- Attractions list inside a destination (name, description, image), in an order staff set
 - Link hotels to a destination
 
 _Trips panel_
-
 - List with filters (category, scheduled/flexible, active)
-- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, start city, schedule label (for example "Every Thursday"), highlights, base price (PKR), show price publicly, featured, description, images
-- Day-by-day itinerary builder (add, reorder, delete days; title, details, meals, night stop and travel time per day)
+- Trip form: title, slug, categories (one or more of students, families, honeymoon, friends and solo, corporate teams, visitors from abroad; custom trip is for leads only, see M1 notes), type (scheduled, flexible, both), destinations, duration, start city, schedule label (for example "Every Thursday"), highlights, best season (for example "May–Sep"), card note (for example "Custom groups of 10 or more"), base price (PKR), show price publicly, featured, description, images with captions
+- Day-by-day itinerary builder (add, reorder, delete days; title, details, timed stops such as "7:00 AM Pickup in Islamabad", meals, night stop and travel time per day)
 - Inclusions and exclusions lists
 - Departures (for scheduled trips): date, seats, price override, status
 
 _Hotels panel_
-
-- Hotel list and form: name, destination, address, star rating, amenities, images, show price publicly, vendor link
-- Room types per hotel with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates)
+- Hotel list and form: name, destination, address, star rating, amenities, images with captions, show price publicly, vendor link
+- Room types per hotel (name, capacity; shown on the public hotel card) with per-room-per-night rate (flat rate now; form has an optional "valid from/to" collapsed section for later seasonal rates). A rate is the customer price; an optional cost price (what the vendor charges) is shown and edited only for the super admin (owner, November 9th, 2026)
 
 _Transport panel_
-
-- Vehicles list and form: name, type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, description, features, show price publicly, vendor, images
-- Rate per day per vehicle (flat now, same optional validity dates)
+- Vehicles list and form: name, type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, description, features, show price publicly, vendor, images with captions
+- Rate per day per vehicle (flat now, same optional validity dates), with the same owner-only cost price
 
 _Vendors directory (internal only)_
-
 - Vendor list and form: name, type (hotel, transporter, other), contact person, phone, city, notes
 - Vendors never log in; this is just the team's address book
 
 _Shared_
-
-- Image uploader with progress, reorder, delete
+- Image uploader with progress, reorder, delete and a caption per image (shown in the public photo viewer and used as alt text)
 - "Public price visible" toggle per item
 - Publish/unpublish toggles
 
@@ -341,7 +338,6 @@ _Shared_
 `/admin/destinations`, `/admin/destinations/new`, `/admin/destinations/[id]`, same pattern for `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`
 
 **Acceptance criteria**
-
 - A staff member with the operations role can publish a new trip with a 5-day itinerary without developer help
 - Changes appear on the public site within a minute
 - Sales role sees these panels read-only
@@ -356,26 +352,25 @@ _Shared_
 **Features covered**
 
 _Leads tracker_
-
 - Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram)
-- Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member
+- Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member (picked from `GET /admin/staff/options`)
 - Status pipeline: new, contacted, quoted, negotiating, won, lost
 - Table view with filters (status, source, assignee, date) and search; optional kanban view
 - Lead detail with notes timeline and activity log
 
 _Quotation builder_
-
 - "Create quotation" button on every lead; opens a form pre-filled from the lead
 - Quotation type: trip, hotel, transport or custom. Line items: trip (trip, departure, travellers, price), hotels (hotel, room type, rooms, nights, rate), transport (vehicle, days, rate), extras (custom description, quantity, unit price), discount
 - Rates auto-fill from M3 and can be overridden per quote
 - Live total calculation as the user edits (the API recalculates and is the source of truth)
+- "Duplicate" on a quotation (`POST /admin/quotations/:id/duplicate`): a detailed quote can start as a copy of the quick one, and a sent quote is changed through a new copy
 - Quote statuses: draft, sent, accepted, rejected, expired; validity date
 - Quick quotes are created by staff from leads (website, WhatsApp, call, walk-in, Facebook, Instagram), shown with a "quick" tag for review; staff send one as it is or build a detailed quote from it
 - Every saved quotation shows its real number (`QT-YYYY-####`)
 - Vendor cost prices are never shown to public visitors or normal staff screens (owner-only)
+- Rollout plan: show customer-facing sell prices first; after API M4-02 locks the final margin formula, use that one rule across builder, preview and displays
 
 _Sharing_
-
 1. **Branded PDF** download (generated by the API; the UI shows a preview and a download button)
 2. **Public link** to quote details (`/q/[token]`, read-only page, no login)
 3. **WhatsApp text**: main highlights as copyable text, English and Urdu tabs, editable before copying, "Open in WhatsApp" button
@@ -384,7 +379,6 @@ _Sharing_
 `/admin/leads`, `/admin/leads/new`, `/admin/leads/[id]`, `/admin/quotations`, `/admin/quotations/new?leadId=`, `/admin/quotations/[id]`, `/q/[token]`
 
 **Acceptance criteria**
-
 - From a new lead to a shared PDF in under five minutes
 - Totals shown in the UI always equal the API's total
 - Changing a hotel rate in M3 does NOT change old quotations
@@ -397,26 +391,24 @@ _Sharing_
 **Goal:** Logged-in customers see their own trip information, can request bookings and can review their trips.
 
 **Features covered**
-
 - Customer dashboard: upcoming trip, latest quote, quick links
 - "My quotes": list and detail (same layout as the public quote page)
 - "My itineraries": day-by-day plan for confirmed trips
 - "My payments": payment history with downloadable PDF receipts
-- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quick quote, sent as a booking request); status shown as pending, confirmed or cancelled
+- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quote-request dialog, sent as a booking request); status shown as pending, confirmed or cancelled
 - Cancel a pending request
 - Reviews: a logged-in customer writes a review (star rating 1 to 5, text, optional trip from the published list) from their account or a trip page; "My reviews" shows pending, published or rejected (with the reason); published reviews appear on the trip page (with the average rating) and in the landing page testimonials, replacing the sample reviews; reviews from a completed trip get a "Travelled with us" badge
-- Notifications area (in-app list; email and WhatsApp automation comes later)
+- In-app notifications moved to after launch (owner, November 9th, 2026; decision 28); customers see the status on their quotes and bookings pages
 
 **Routes**
-`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
+`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/itineraries`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
 
 **Staff side**
-
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
+- `/admin/leads/[id]`: confirm or reject a suggested match between a new customer account and earlier leads with the same phone or email (the API suggests, staff confirm)
 - `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page)
 
 **Acceptance criteria**
-
 - A customer sees only their own data (verified with two test accounts)
 - A booking request created by a customer appears for staff immediately
 - Payment receipts open and download correctly on mobile
@@ -436,13 +428,11 @@ _Sharing_
 **Features covered**
 
 _Trip runs (a trip actually happening)_
-
 - Create a trip run from a quotation, a departure, or from scratch
 - Fields: title, dates, destination(s), customer/group name, number of people, status (planned, ongoing, completed, cancelled)
 - Overview tab: summary cards (total received, total spent, profit/loss)
 
 _Expense tracking (mobile-first, installable PWA)_
-
 - "Add expense" screen optimized for one hand on a phone: amount, category, payment method (cash or transaction), date/time (defaults to now), note, optional receipt photo (camera or gallery)
 - Categories: accommodation, fuel, meals, toll, parking, entry tickets, activities, vehicle rent, tips, miscellaneous (custom categories allowed)
 - Expense list per trip with filters and daily subtotals; edit and delete rules by role
@@ -450,13 +440,11 @@ _Expense tracking (mobile-first, installable PWA)_
 - Receipt photo viewer
 
 _Customer payments ledger (offline payments recorded by staff)_
-
 - Record payment: amount, date, method (cash, bank transfer, mobile wallet, cheque, other), reference, note
-- Advance and installments shown as a schedule with remaining balance
+- Advance and installments shown as the list of payments with a running balance against the expected amount (the quotation total) and the balance due; there is no plan of future due dates
 - **PDF receipt** generated when a payment is recorded; download and share via WhatsApp text
 
 _Reports_
-
 - Trip summary: income, expenses by category, profit/loss
 - Simple date-range report across trips (for accounts)
 - Export to CSV
@@ -465,7 +453,6 @@ _Reports_
 `/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]` (tabs: overview, expenses, payments, summary), `/admin/trip-runs/[id]/expenses/new`, `/admin/reports`
 
 **Acceptance criteria**
-
 - Adding an expense on a mid-range phone takes under 20 seconds
 - Profit/loss on the summary equals payments received minus expenses recorded
 - A recorded payment immediately produces a downloadable receipt
@@ -476,7 +463,6 @@ _Reports_
 ### M7 - Hardening and launch polish
 
 **Features covered**
-
 - Accessibility pass (keyboard navigation, labels, contrast, focus states)
 - Performance pass (image sizes, caching, bundle size)
 - Error tracking (Sentry free tier or similar) and basic analytics (privacy-friendly)
@@ -484,10 +470,11 @@ _Reports_
 - Complete the Maestro flows for the critical journeys (quote request, login for each role, create quotation, add expense, record payment); flows are written progressively from M1
 - Cross-browser and real-device testing (Android Chrome, iOS Safari)
 - Content review: legal pages, contact details, social links
+- Audit log page for the super admin (`/admin/audit-log`), reading the API's audit log
+- Error reports carry the API's `x-request-id` (the API exposes the header through CORS in its M7)
 - Documentation: README, deployment guide, how to regenerate the API client
 
 **Acceptance criteria**
-
 - All critical Maestro flows pass in CI
 - Coverage floors from section 13.2 are met
 - No console errors on main pages
@@ -515,12 +502,12 @@ _Reports_
 
 ## 9. Route map (summary)
 
-| Area     | Routes                                                                                                                                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public   | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/q/[token]`                                                               |
-| Auth     | `/login`, `/register`, `/forgot-password`, `/reset-password`                                                                                                                                                         |
-| Customer | `/account`, `/account/quotes`, `/account/bookings`, `/account/payments`, `/account/reviews`, `/account/profile`                                                                                                                          |
-| Admin    | `/admin`, `/admin/leads`, `/admin/quotations`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors`, `/admin/bookings`, `/admin/reviews`, `/admin/trip-runs`, `/admin/reports`, `/admin/staff` |
+| Area | Routes |
+|---|---|
+| Public | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/privacy`, `/terms`, `/q/[token]` |
+| Auth | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/403` |
+| Customer | `/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/itineraries`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`, `/account/profile` |
+| Admin | `/admin`, `/admin/leads`, `/admin/leads/new`, `/admin/leads/[id]`, `/admin/quotations`, `/admin/quotations/new`, `/admin/quotations/[id]`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors` (each with `/new` and `/[id]`), `/admin/bookings`, `/admin/reviews`, `/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]`, `/admin/reports`, `/admin/staff`, `/admin/audit-log` |
 
 ---
 
@@ -575,15 +562,15 @@ Rules for every mockup file:
 
 Mock up each batch just before its milestone.
 
-| Batch | Milestone                   | Screens                                                                                                                                                                                                                                                                                        |
-| ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | M1 (public site)            | Landing page; trips list with category filters; trip detail with day-by-day itinerary; destinations list; destination detail (photos, attractions, hotels, map placeholder, tips); hotels listing and transport listing; request-quote form (two steps) and thank-you state; contact and about |
-| 2     | M2 (auth and admin shell)   | Login and register; admin shell (sidebar, topbar) with dashboard; website leads inbox and lead detail; staff management                                                                                                                                                                        |
-| 3     | M3 (content panels)         | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form                                                                                                      |
-| 4     | M4 (leads and quotations)   | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs)                                                               |
-| 5     | M5 (customer)               | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list                                                                                                                                          |
-| 6     | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports                                                                                                                             |
-| 7     | M7                          | 403, 404 and error pages                                                                                                                                                                                                                                                                       |
+| Batch | Milestone | Screens |
+|---|---|---|
+| 1 | M1 (public site) | Landing page; trips list with category filters; trip detail with day-by-day itinerary; destinations list; destination detail (photos, attractions, hotels, map placeholder, tips); hotels listing and transport listing; request-quote form (two steps) and thank-you state; contact and about |
+| 2 | M2 (auth and admin shell) | Login and register; admin shell (sidebar, topbar) with dashboard; website leads inbox and lead detail; staff management |
+| 3 | M3 (content panels) | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form |
+| 4 | M4 (leads and quotations) | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs) |
+| 5 | M5 (customer) | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list |
+| 6 | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports |
+| 7 | M7 | 403, 404 and error pages |
 
 **Tone:** friendly, trustworthy, family-oriented, adventurous. Northern Pakistan landscapes are the likely hero imagery.
 
@@ -625,7 +612,7 @@ Mock up each batch just before its milestone.
 - **Image/receipt storage:** choose one (Supabase Storage, Cloudflare R2 or similar) and confirm free limits.
 - **WhatsApp automation:** the WhatsApp Cloud API could auto-capture leads later; needs Meta business verification. Not in scope for the milestones above.
 - **Rich text editor:** decide between Tiptap and plain markdown in M3.
-- **Maestro for web:** confirm in the M0 spike that web flows run reliably in CI (runtime requirements, selectors, file upload, PWA). Maestro's own documentation says it supports Android, iOS and web, but web support is newer than mobile support.
+- **Maestro for web:** decided in M0-06 (November 2nd, 2026): Maestro stays. Java 17+, CLI 2.12.0, web selectors and the start-up guard are in `.maestro/README.md`. Still to try: file upload (M3, M6) and the PWA (M6).
 - **Tool versions:** confirm current setup steps for Husky, lint-staged, commitlint, Vitest with Next.js, `@date-fns/tz` and the Tailwind aria variants before copying the snippets in section 13.
 
 ---
@@ -1091,7 +1078,7 @@ Mockups are exempt from test-first; the spec says "Tests: n/a (mockup)".
 
 ## 13. Engineering standards (mandatory)
 
-Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the short version; this is the full version. Where a rule can be checked by a tool, it is (ESLint, Prettier, hooks, CI); everything else is checked in code review against section 13.9.
+This file is the full set of engineering standards. `AGENTS.md` holds the short version. Where a rule can be checked by a tool, it is (ESLint, Prettier, hooks, CI); everything else is checked in code review against section 13.9.
 
 ### 13.1 Package manager: npm
 
@@ -1102,29 +1089,29 @@ Copy this section to `docs/STANDARDS.md` in the repo. `AGENTS.md` holds the shor
 - Add dependencies only with the owner's approval, and say why in the spec.
 - Scripts every repo must have:
 
-| Script                    | Command (idea)                              | Used by                             |
-| ------------------------- | ------------------------------------------- | ----------------------------------- |
-| `dev`                     | `next dev`                                  | developer                           |
-| `build` / `start`         | `next build` / `next start`                 | CI, hosting                         |
-| `lint`                    | `eslint . --max-warnings=0`                 | hook, CI                            |
-| `format` / `format:check` | `prettier --write .` / `prettier --check .` | hook, CI                            |
-| `typecheck`               | `tsc --noEmit`                              | hook, CI                            |
-| `test` / `test:watch`     | `vitest run` / `vitest`                     | hook (related), CI                  |
-| `test:coverage`           | `vitest run --coverage`                     | CI                                  |
-| `test:e2e`                | `maestro test e2e/maestro`                  | CI, milestone end                   |
-| `generate:type`           | generate the client from `openapi.json`     | after API changes                   |
-| `prepare`                 | `husky`                                     | installs git hooks on `npm install` |
+| Script | Command (idea) | Used by |
+|---|---|---|
+| `dev` | `next dev` | developer |
+| `build` / `start` | `next build` / `next start` | CI, hosting |
+| `lint` | `eslint . --max-warnings=0` | hook, CI |
+| `format` / `format:check` | `prettier --write .` / `prettier --check .` | hook, CI |
+| `typecheck` | `tsc --noEmit` | hook, CI |
+| `test` / `test:watch` | `vitest run` / `vitest` | hook (related), CI |
+| `test:coverage` | `vitest run --coverage` | CI |
+| `test:e2e` | `maestro test .maestro` (env values from `.maestro/env/env`) | CI, milestone end |
+| `generate:type` | generate the client from `openapi.json` (`generate:local`: from the running local API) | after API changes |
+| `prepare` | `husky` | installs git hooks on `npm install` |
 
 ### 13.2 Strict test-driven development
 
 **The rule:** no production code exists unless a failing test demanded it. Every task follows red, green, refactor (skill `tdd-cycle`), and every task starts from an approved spec (section 14).
 
-| Level      | Tool                               | What it covers                                    | Mocks allowed                         |
-| ---------- | ---------------------------------- | ------------------------------------------------- | ------------------------------------- |
-| Pure logic | Vitest                             | `logic/`, `lib/format`, schemas                   | none                                  |
-| Hooks      | Vitest + `renderHook` + MSW        | `hooks/` (queries, mutations, form state)         | network (MSW) and time                |
-| Views      | React Testing Library + user-event | `views/` and `components/shared` with plain props | none                                  |
-| Journeys   | Maestro                            | The critical user flows end to end                | none (real API in a test environment) |
+| Level | Tool | What it covers | Mocks allowed |
+|---|---|---|---|
+| Pure logic | Vitest | `logic/`, `lib/format`, schemas | none |
+| Hooks | Vitest + `renderHook` + MSW | `src/hooks` (queries, mutations, form state) | network (MSW) and time |
+| Components | React Testing Library + user-event | `src/app/_components` and route `_components`; shared ones with plain props, others with MSW | network (MSW) and time |
+| Journeys | Maestro | The critical user flows end to end | none (real API in a test environment) |
 
 How to apply it without waste:
 
@@ -1145,11 +1132,11 @@ Trade-off to know: strict TDD costs more tokens per slice. It pays back by remov
 
 Your suggestion (Husky + lint-staged + Prettier) is the right base. I recommend adding four things: ESLint with zero warnings, a whole-project typecheck, related tests, and commit-message linting. Setup:
 
-| Hook         | What runs                                                                                 | Why                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Hook | What runs | Why |
+|---|---|---|
 | `pre-commit` | `lint-staged` (Prettier, ESLint, related tests on staged files), then `npm run typecheck` | Fast feedback; typecheck must see the whole project, so it is not inside lint-staged |
-| `commit-msg` | `commitlint` with the conventional config                                                 | Readable history (`feat(hotels): add list view`), easier changelogs and reviews      |
-| `pre-push`   | `npm test` (full run)                                                                     | Catches what related-tests missed before it reaches CI                               |
+| `commit-msg` | `commitlint` with the conventional config | Readable history (`feat(hotels): add list view`), easier changelogs and reviews |
+| `pre-push` | `npm test` (full run) | Catches what related-tests missed before it reaches CI |
 
 Files (ideas; verify current Husky and lint-staged docs when setting up):
 
@@ -1182,7 +1169,9 @@ Rules:
 - **Never bypass with `--no-verify`.** Agents are told this in `AGENTS.md`. A failing hook is fixed, not skipped.
 - Keep `pre-commit` under about 30 to 60 seconds. If it grows slower, move the slow part to `pre-push`, not out of the pipeline.
 - **CI repeats every check** (lint, format check, typecheck, tests, build). Hooks can be bypassed on a laptop; CI is the source of truth. Set `HUSKY=0` in CI so hooks do not run twice.
-- `prettier-plugin-tailwindcss` sorts class names so diffs stay small.
+- Prettier settings live in `.prettierrc.json`: no semicolons, single quotes, trailing commas, line width 120 (spec M0-14).
+- `prettier-plugin-tailwindcss` sorts class names so diffs stay small. It reads `src/app/globals.css` (`tailwindStylesheet`, required for Tailwind 4 tokens) and also sorts classes inside `cn()` and `cva()`.
+- `.vscode/settings.json` formats with Prettier and applies ESLint fixes on save, with a ruler at column 120.
 - Never put secrets or `.env` files in a commit; add `.env*` (except `.env.example`) to `.gitignore`.
 
 ### 13.4 Date and money formatting
@@ -1208,7 +1197,7 @@ Rules:
 
 - Enforced by ESLint (`react/forbid-dom-props` and `react/forbid-component-props` with `style`).
 - For values that change at runtime, use a native element or a class lookup: `<progress>` and `<meter>` for percentages, `cva` variants for fixed sets, Tailwind arbitrary variants on `data-*` attributes.
-- Exemption: generated shadcn primitives in `src/components/ui/` (some set inline transforms internally). Only that folder is exempt; no hand-written file is.
+- Exemption: generated shadcn primitives in `src/app/_components/ui/` (some set inline transforms internally). Only that folder is exempt; no hand-written file is.
 
 **No ternaries inside `className`. Use `aria-*` (or `data-*`) attributes with Tailwind variants.**
 
@@ -1223,18 +1212,18 @@ Rules:
 />
 ```
 
-| UI state                                   | Attribute                     | Tailwind variant               |
-| ------------------------------------------ | ----------------------------- | ------------------------------ |
-| Selected tab or option                     | `aria-selected`               | `aria-selected:`               |
-| Current page in navigation                 | `aria-current="page"`         | `aria-[current=page]:`         |
-| Toggle button on                           | `aria-pressed`                | `aria-pressed:`                |
-| Expanded menu or accordion                 | `aria-expanded`               | `aria-expanded:`               |
-| Checked                                    | `aria-checked`                | `aria-checked:`                |
-| Invalid field                              | `aria-invalid`                | `aria-invalid:`                |
-| Busy or loading                            | `aria-busy`                   | `aria-busy:`                   |
-| Disabled                                   | `disabled` or `aria-disabled` | `disabled:` / `aria-disabled:` |
-| Open or closed (shadcn and Radix)          | `data-state`                  | `data-[state=open]:`           |
-| Business status (lead, quotation, booking) | `data-status`                 | `data-[status=won]:`           |
+| UI state | Attribute | Tailwind variant |
+|---|---|---|
+| Selected tab or option | `aria-selected` | `aria-selected:` |
+| Current page in navigation | `aria-current="page"` | `aria-[current=page]:` |
+| Toggle button on | `aria-pressed` | `aria-pressed:` |
+| Expanded menu or accordion | `aria-expanded` | `aria-expanded:` |
+| Checked | `aria-checked` | `aria-checked:` |
+| Invalid field | `aria-invalid` | `aria-invalid:` |
+| Busy or loading | `aria-busy` | `aria-busy:` |
+| Disabled | `disabled` or `aria-disabled` | `disabled:` / `aria-disabled:` |
+| Open or closed (shadcn and Radix) | `data-state` | `data-[state=open]:` |
+| Business status (lead, quotation, booking) | `data-status` | `data-[status=won]:` |
 
 Important limit of the aria approach: ARIA attributes are only valid on certain roles (for example `aria-selected` belongs on tabs, options and grid cells). Using them on the wrong element harms accessibility. When no ARIA attribute truly fits (business statuses like "won" or "draft"), use a `data-*` attribute or `cva` variants. Both keep the rule: no ternary in `className`.
 
@@ -1250,7 +1239,7 @@ ESLint excerpt (ideas; test that each rule triggers on a deliberately bad file):
 // eslint.config.mjs (excerpt)
 {
   files: ['src/**/*.{ts,tsx}'],
-  ignores: ['src/components/ui/**', 'src/lib/api/generated/**'],
+  ignores: ['src/app/_components/ui/**', 'src/lib/api/generated/**'],
   rules: {
     'no-nested-ternary': 'error',
     'react/forbid-dom-props': ['error', { forbid: ['style'] }],
@@ -1271,62 +1260,55 @@ Also apply the same `className` rule to `cn(...)` calls and template strings use
 
 ### 13.6 Component size: 200 lines maximum
 
-- Limit: **200 lines per component file** (blank lines and comments not counted), enforced by `max-lines`. Applies to everything in `src/app`, `src/features` and `src/components/shared`.
+- Limit: **200 lines per component file** (blank lines and comments not counted), enforced by `max-lines`. Applies to everything in `src/app` (including `_components`) and `src/hooks`.
 - Suggested limit for hooks and logic files: 150 lines (warning).
-- Exempt: `src/components/ui/` (shadcn primitives), `src/lib/api/generated/`, test files and Maestro flows.
-- When a file grows past about 150 lines, split by responsibility, not by arbitrary pieces: extract a subcomponent, a hook, a constants file (`*.data.ts`) or a pure function. Do not create `Part2.tsx`.
+- Exempt: `src/app/_components/ui/` (shadcn primitives), `src/lib/api/generated/`, test files and Maestro flows.
+- When a file grows past about 150 lines, split by responsibility, not by arbitrary pieces: extract a subcomponent or a hook (`src/hooks`); constants go in `src/lib/constants.ts`. Do not create `Part2.tsx`, and do not create files for 2 or 3 lines of code.
 
-### 13.7 Separate UI and logic layers
+### 13.7 Folder structure and layers
 
-| Layer      | Folder                                                       | Contains                                                                                       | Must not contain                                                                               |
-| ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| UI (views) | `features/*/views`, `components/shared`                      | JSX, Tailwind classes, props, local UI state (open or closed), formatting through `lib/format` | Data fetching, mutations, TanStack Query, router hooks, `lib/api`, business rules, zod parsing |
-| Logic      | `features/*/hooks`, `features/*/logic`, `features/*/schemas` | Queries, mutations, form state, rules, mappers, calculations, zod schemas                      | JSX, Tailwind classes                                                                          |
-| Glue       | `features/*/containers`, `app/**/page.tsx`                   | One hook call, one view render, passing props (about 40 lines at most)                         | Styling, rules                                                                                 |
+The web app follows the structure of the sibling project CaseInvestigation (owner, November 1st, 2026), so code is easy to find and there are few tiny files.
 
-Flow: `page.tsx` renders `HotelsListContainer`; the container calls `useHotelsList()`; the hook returns a view-model; the container passes it to `HotelsListView`. For server-rendered public pages, `page.tsx` may load data on the server and pass it straight to a view.
+| Kind | Folder | Contains | Must not contain |
+|---|---|---|---|
+| Route | `src/app/**/page.tsx`, `layout.tsx` | Metadata, server data loading, one or a few components | Styling details, rules |
+| Route components | `src/app/<route>/_components/` | Components only that route uses; may call hooks | Code shared by other routes |
+| Layout | `src/app/_components/layout/` | Header, footer, sidebar; may call hooks (`usePathname`, theme) | Data for one page |
+| Shared | `src/app/_components/shared/` | Presentational components: props in, JSX out (PageHeader, DataTable, MoneyText, form fields) | Fetching, TanStack Query, router, `lib/api`, tRPC, server code |
+| Primitives | `src/app/_components/ui/` | shadcn components, restyled to the design tokens | App logic |
+| Hooks | `src/hooks/` (`use-*.ts`) | Queries, mutations, form state, browser state | JSX |
+| Constants and helpers | `src/lib/constants.ts`, `src/lib/utils.ts`, `src/lib/format/` | App name, contact details, page links, nav lists; small helpers; date and money | Components |
 
 ```tsx
-// hooks/useHotelsList.ts (logic: no JSX)
-export function useHotelsList(filters: HotelFilters) {
-  const query = useHotelsQuery(filters);
-  return {
-    hotels: query.data?.data ?? [],
-    isLoading: query.isLoading,
-    hasError: query.isError,
-    retry: query.refetch,
-  };
+// src/hooks/use-hotels.ts
+export function useHotels(filters: HotelFilters) {
+  const query = useQuery({ queryKey: ['hotels', filters], queryFn: () => apiRequest(() => apiClient.GET('/api/v1/hotels')) })
+  return { hotels: query.data?.data ?? [], isLoading: query.isPending, errorMessage: query.error?.message ?? null, retry: query.refetch }
 }
 
-// views/HotelsListView.tsx (UI: props in, JSX out)
-export function HotelsListView({
-  hotels,
-  isLoading,
-  hasError,
-  onRetry,
-}: Props) {
-  if (isLoading) return <HotelsListSkeleton />;
-  if (hasError) return <ErrorState onRetry={onRetry} />;
-  if (hotels.length === 0) return <EmptyState title="No hotels yet" />;
-  return <HotelsTable hotels={hotels} />;
+// src/app/admin/hotels/_components/HotelsList.tsx
+const HotelsList = () => {
+  const { hotels, isLoading, errorMessage, retry } = useHotels(useHotelFilters())
+  if (isLoading) return <HotelsListSkeleton />
+  if (errorMessage) return <ErrorState message={errorMessage} onRetry={retry} />
+  if (hotels.length === 0) return <EmptyState title="No hotels yet" description="Add the first hotel." />
+  return <DataTable caption="Hotels" columns={HOTEL_COLUMNS} rows={hotels} getRowId={(hotel) => hotel.id} empty={...} />
 }
 
-// containers/HotelsListContainer.tsx (glue)
-export function HotelsListContainer() {
-  const vm = useHotelsList(useHotelFilters());
-  return <HotelsListView {...vm} onRetry={vm.retry} />;
-}
+export default HotelsList
 ```
 
-Enforcement: ESLint `no-restricted-imports` overrides for `features/*/views/**` and `components/shared/**` forbid `@tanstack/react-query`, `next/navigation`, `@/lib/api/**` and `**/hooks/**`.
+Components are arrow functions (`const Name = () => ...`) with `export default Name` at the end of the file, and are imported by the `@/` alias (`import EmptyState from '@/app/_components/shared/EmptyState'`). Types, constants and helpers stay named exports. ESLint `react/function-component-definition` enforces the arrow functions; shadcn primitives in `_components/ui` keep the CLI's output.
 
-Why it matters: views are tested with plain props (no mocks); hooks are tested with MSW; each approved mockup maps to one view; the same hooks can be reused by the Expo mobile app later.
+Enforcement: ESLint `no-restricted-imports` for `src/app/_components/shared/**` forbids `@tanstack/react-query`, `next/navigation`, `@/lib/api`, tRPC, server code and hooks folders.
+
+Rules of thumb: do not create a file for 2 or 3 lines of code; keep small helpers, types and constants in the component that uses them, or in `constants.ts` and `utils.ts`. One test file per component or hook, not per helper. Split a component only when it nears 200 lines.
 
 ### 13.8 End-to-end tests with Maestro
 
 - **Why Maestro:** flows are readable YAML, and Maestro's own description says it covers Android, iOS and web, so the same style of flow can serve the web app now and the Expo apps later. Maestro CLI is installed with its own script or Homebrew, not through npm; `npm run test:e2e` only wraps the CLI. Document the install in the README and CI.
 - **Verify first (M0 spike):** web support is newer than mobile support. In M0, get one flow (the quote request) running locally and in CI against a built app and a test API. Check what Maestro needs (for example a Java runtime), how it selects elements on web (text, accessibility labels or ids), and how it handles file upload and the PWA. If the spike fails, decide on a fallback before building more.
-- **Folder:** `e2e/maestro/flows/*.yaml`, shared pieces in `e2e/maestro/subflows/` (for example `login.yaml`), config in `e2e/maestro/config.yaml`.
+- **Folder:** `.maestro/` with one numbered folder per feature (`01_home/hm01_home_smoke.yaml`), shared pieces in `.maestro/utils/` (for example `login.yaml`), values in `.maestro/env/env` (gitignored, from `env.example`), config in `.maestro/config.yaml` (lists the folders, excludes `pending`).
 - **Selectors:** prefer visible text and accessible labels, which also keeps the UI accessible. Agree on an id convention during the spike if text is not enough.
 - **Test data:** the API's test environment is seeded with known users (one per role) and known content. Flows never depend on production data.
 - **Critical flows:** quote request, login (each role), create quotation, add expense, record payment. Write each flow file before the screens it covers are finished; run the flows at the end of a slice and at milestone end, because they are slower than unit tests.
@@ -1342,7 +1324,7 @@ Why it matters: views are tested with plain props (no mocks); hooks are tested w
 - [ ] No nested ternaries; at most one ternary per component JSX
 - [ ] Dates only through `formatDate` / `formatCalendarDate` (`May 12th, 2026`); money only through `formatPKR`
 - [ ] Every component file is 200 lines or fewer
-- [ ] Views contain no fetching, router or business logic; logic files contain no JSX
+- [ ] Shared components contain no fetching or router calls; no files for 2 or 3 lines of code
 - [ ] Loading, empty and error states exist and are tested
 - [ ] Lint, typecheck and tests pass; hooks were not bypassed
 - [ ] `docs/PROGRESS.md` updated and spec set to `implemented`
@@ -1382,17 +1364,17 @@ Why it matters: views are tested with plain props (no mocks); hooks are tested w
 
 **What each required section means in this repo**
 
-| Required section              | What goes in (web repo)                                                                                                                                                                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Goal                          | One or two sentences: what the slice delivers and for whom                                                                                                                                                                         |
-| Non-goals                     | What this slice deliberately does not build (stops scope creep)                                                                                                                                                                    |
-| Acceptance criteria           | Numbered `AC-n`, Given / When / Then, each testable                                                                                                                                                                                |
-| Affected modules              | Routes, `features/<name>` folders (views, containers, hooks, logic, schemas), shared components, the approved mockup file, `lib` files                                                                                             |
-| API contract                  | The generated client methods used (operation names, request and response types), query and path parameters, and the API spec this depends on. No hand-written types                                                                |
+| Required section | What goes in (web repo) |
+|---|---|
+| Goal | One or two sentences: what the slice delivers and for whom |
+| Non-goals | What this slice deliberately does not build (stops scope creep) |
+| Acceptance criteria | Numbered `AC-n`, Given / When / Then, each testable |
+| Affected modules | Routes and their `_components`, `src/app/_components` (layout, shared, ui), `src/hooks`, `src/lib/constants.ts` and other `lib` files, the approved mockup file |
+| API contract | The generated client methods used (operation names, request and response types), query and path parameters, and the API spec this depends on. No hand-written types |
 | Data and transaction behavior | Query keys and cache invalidation, pagination and filters kept in the URL, form submit behavior, double-submit protection, optimistic updates (only where safe), what is shown versus recomputed (totals always come from the API) |
-| Authorization behavior        | Which roles see the route, menu item and buttons; redirect and 403 behavior; a reminder that the API is the real gatekeeper                                                                                                        |
-| Error behavior                | Loading, empty and error states; mapping API field errors to form fields; toast messages; handling of 401, 403, 404, 409 and 429; network failure and retry                                                                        |
-| Observability behavior        | Error-tracking events, privacy-friendly analytics events, no personal data in logs, no console errors                                                                                                                              |
-| Test evidence                 | Planned tests mapped to acceptance criteria, then the red and green results (see above)                                                                                                                                            |
+| Authorization behavior | Which roles see the route, menu item and buttons; redirect and 403 behavior; a reminder that the API is the real gatekeeper |
+| Error behavior | Loading, empty and error states; mapping API field errors to form fields; toast messages; handling of 401, 403, 404, 409 and 429; network failure and retry |
+| Observability behavior | Error-tracking events, privacy-friendly analytics events, no personal data in logs, no console errors |
+| Test evidence | Planned tests mapped to acceptance criteria, then the red and green results (see above) |
 
 Suggested extra sections for web specs: `Open questions`, `Assumptions`, `Mockup reference` (the approved HTML file), `UI states`, `Dependencies` (the API spec this one needs).

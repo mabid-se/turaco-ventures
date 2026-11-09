@@ -34,16 +34,17 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - "My quotes": list and detail (same layout as the public quote page)
 - "My itineraries": day-by-day plan for confirmed trips
 - "My payments": payment history with downloadable PDF receipts
-- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quick quote, sent as a booking request); status shown as pending, confirmed or cancelled
+- Booking request flow: from a trip, hotel or vehicle page, a logged-in customer fills a short request (travel dates, people, notes; the same dialog as the M1 quote-request dialog, sent as a booking request); status shown as pending, confirmed or cancelled
 - Cancel a pending request
 - Reviews: a logged-in customer writes a review (star rating 1 to 5, text, optional trip from the published list) from their account or a trip page; "My reviews" shows pending, published or rejected (with the reason); published reviews appear on the trip page (with the average rating) and in the landing page testimonials, replacing the sample reviews; reviews from a completed trip get a "Travelled with us" badge
-- Notifications area (in-app list; email and WhatsApp automation comes later)
+- In-app notifications moved to after launch (owner, November 9th, 2026; decision 28); customers see the status on their quotes and bookings pages
 
 **Routes**
-`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
+`/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/itineraries`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
 
 **Staff side**
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
+- `/admin/leads/[id]`: confirm or reject a suggested match between a new customer account and earlier leads with the same phone or email (the API suggests, staff confirm)
 - `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page)
 
 **Acceptance criteria**
