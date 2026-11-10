@@ -28,12 +28,13 @@ tags:
     id: 'Chat with us on WhatsApp, \+92 305 3554532'
 # Landing page (spec M1-01): static sections only, so the flow does not depend on API data.
 - assertVisible: 'The mountains are calling you'
+# A 1280x800 headless window has a 705 px tall page area, and the slideshow controls sit at the bottom of the
+# 736 px hero (y 668 to 712), so they are cut off until the page scrolls a little.
+- scrollUntilVisible:
+    element:
+      id: 'Show photo 1: Hunza Valley'
 - assertVisible:
-    id: 'Show photo 1: Hunza Valley'
-# Either label: Embla autoplay waits while the page is hidden (Maestro web swaps the window at start-up), so the
-# button can still read "Play slideshow". Autoplay itself is covered by the HeroSlideshow and use-slideshow tests.
-- assertVisible:
-    id: '(Pause|Play) slideshow'
+    id: 'Pause slideshow'
 # The landing page is long, so the flow scrolls down in steps (section by section) and gives the footer more time
 # than the 20 second default. One scroll from the top to the footer timed out in CI.
 - scrollUntilVisible:
