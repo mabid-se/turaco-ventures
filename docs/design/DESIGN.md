@@ -134,6 +134,7 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | `tracking-eyebrow` | 0.14em | Section eyebrows, footer headings |
 | `tracking-tagline` | 0.16em | Logo tagline |
 | `px-gutter`, `max-w-page` | `--space-gutter`, `--container-max` plus two gutters | Page container in the app: `mx-auto w-full max-w-page px-gutter` (the mockups' `ui-container`) |
+| `py-section` | `--space-section` | Section padding in the app (the mockups' `ui-section`; spec M1-01) |
 | `h-header`, `top-header-offset` | `--header-height`, plus 1.5rem | Header height; sticky side columns below the header |
 | `max-h-viewport-sm`, `-md`, `-lg`, `-xl` | 62dvh, 68dvh, 90dvh, 92dvh | A viewport-height scale; today: photo viewer image (`sm`, `md` from 640 px), dialogs (`lg`) and bottom sheets on phones (`xl`) |
 | `xs:` | 23.75rem (380 px) | Small-phone breakpoint (logo tagline) |
@@ -143,6 +144,7 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | `grid-cols-footer` | 1.4fr 1fr 1fr 1.2fr | Footer columns |
 | `grid-cols-feature` | 1.1fr and 1fr | Photo and text side by side |
 | `scrollbar-none` | `scrollbar-width: none` | Scrolling tab rows |
+| `bg-topo` | `public/patterns/topo.svg`, cover, centred | Contour lines on navy bands in the app (the mockups' `ui-topo`; spec M1-01). Only in `globals.css`: the mockups keep `ui-topo` with their relative path |
 | `details-marker:` | `::-webkit-details-marker` | Hide the native disclosure marker |
 
 ## Radius
@@ -183,7 +185,7 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 | `ui-alert` | Alert | `data-variant="destructive"` for errors |
 | Empty state block | EmptyState (shared) | Icon, title, one sentence, one action |
 | Mobile menu | Sheet | `data-state="open|closed"`, Escape closes |
-| Hero slideshow | Carousel (shadcn, Embla) with fade | 4 photos, 7 s cross-fade, location caption, slide buttons (`aria-current`), pause button (`aria-pressed`), no autoplay with reduced motion. Only the first photo loads eagerly. A background video is a later option, once there is company drone footage (short, muted, poster image, desktop only) |
+| Hero slideshow | Carousel (shadcn, Embla) with the `embla-carousel-fade` and `embla-carousel-autoplay` plugins (spec M1-01) | 4 photos, 7 s cross-fade, location caption, slide buttons (`aria-current`), pause button (`aria-pressed`), no autoplay with reduced motion. Only the first photo loads eagerly. A background video is a later option, once there is company drone footage (short, muted, poster image, desktop only) |
 | Audience tile | Card (shared `PhotoTile`) | Photo, navy scrim, amber icon chip, title, one line; links to trips or the quote form. A `wide` variant spans two columns and adds a call to action (custom trip) |
 | Service card | Card | Photo, icon chip, title, three facts, "View" (outline) and "Get a quote" (link) |
 | `ui-container`, `ui-section` | Layout primitives in `components/shared` | Gutter and section rhythm |

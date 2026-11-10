@@ -3,6 +3,32 @@ import { afterAll, afterEach, beforeAll } from 'vitest'
 
 import { server } from './msw/server'
 
+// jsdom has no layout observers and no matchMedia; Embla (the Carousel primitive) needs them (spec M1-01).
+// Tests that need a media query to match stub matchMedia themselves with vi.stubGlobal.
+if (typeof window !== 'undefined') {
+  class NoopObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return []
+    }
+  }
+  globalThis.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver
+  globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver
+  window.matchMedia ??= (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList
+}
+
 // Any request without a handler fails the test, so no test reaches a real API.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => server.resetHandlers())

@@ -21,6 +21,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check that the API process is up (no database query; for uptime pings) */
+        get: operations["HealthController_live"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published destinations (search, region, featured, paginated) */
+        get: operations["listPublicDestinations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/destinations/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published destination with images, attractions and linked hotels */
+        get: operations["getPublicDestinationBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published trips (category, type, destination, featured, paginated) */
+        get: operations["listPublicTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/trips/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published trip with images, itinerary, inclusions and future departures */
+        get: operations["getPublicTripBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/hotels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published hotels (destination filter, paginated) */
+        get: operations["listPublicHotels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published vehicles (type filter, paginated) */
+        get: operations["listPublicVehicles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/quote-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a website lead from a trip, hotel or transport quote request */
+        post: operations["createPublicQuoteRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a website lead from the contact form */
+        post: operations["createPublicContactLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -41,6 +194,618 @@ export interface components {
              * @example 2026-10-21T09:30:00.000Z
              */
             timestamp: string;
+        };
+        LivenessResponseDto: {
+            /**
+             * @description API process status
+             * @example ok
+             */
+            status: string;
+        };
+        PublicDestinationListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug: string;
+            /**
+             * @example gilgit_baltistan
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            /** @example Karimabad, forts and the pass to China. */
+            summary: string;
+            /** @example true */
+            isFeatured: boolean;
+            /**
+             * @description Card image, or null when the destination has no photos yet
+             * @example https://cdn.example.com/hunza.jpg
+             */
+            coverImageUrl?: string | null;
+            /**
+             * @description Best travel season built from the best months, for example Apr–Sep
+             * @example Apr–Sep
+             */
+            bestSeason: string | null;
+            /**
+             * @description How many published, non-archived trips include this destination
+             * @example 3
+             */
+            tripCount: number;
+        };
+        PaginationMetaDto: {
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            pageSize: number;
+            /** @example 134 */
+            total: number;
+        };
+        PublicDestinationListResponseDto: {
+            data: components["schemas"]["PublicDestinationListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        PublicDestinationImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://cdn.example.com/hunza.jpg */
+            url: string;
+            /** @example 0 */
+            sortOrder: number;
+            /**
+             * @description Optional gallery caption
+             * @example Baltit Fort above Karimabad
+             */
+            caption?: string | null;
+        };
+        PublicAttractionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Baltit Fort */
+            name: string;
+            /** @example A restored fort above Karimabad. */
+            description: string;
+            /** @example https://cdn.example.com/baltit.jpg */
+            imageUrl?: string | null;
+        };
+        PublicHotelDestinationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug: string;
+        };
+        PublicHotelImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://cdn.example.com/eagle.jpg */
+            url: string;
+            /** @example 0 */
+            sortOrder: number;
+            /**
+             * @description Optional gallery caption
+             * @example Sunset from the terrace
+             */
+            caption?: string | null;
+        };
+        PublicHotelRoomTypeDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Deluxe */
+            name: string;
+            /** @example 2 */
+            capacity: number;
+        };
+        PublicHotelListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Eagle Nest */
+            name: string;
+            destination: components["schemas"]["PublicHotelDestinationDto"];
+            /** @example Duikar, Hunza */
+            address: string;
+            /** @example 4 */
+            starRating?: number | null;
+            /**
+             * @example [
+             *       "Wi-Fi",
+             *       "Breakfast"
+             *     ]
+             */
+            amenities: string[];
+            /** @example https://cdn.example.com/eagle.jpg */
+            coverImageUrl?: string | null;
+            /**
+             * @description The lowest room price per night that is valid today; null when prices are hidden on the website
+             * @example 12500
+             */
+            startingPrice: number | null;
+            /** @description Gallery images in display order, with optional captions */
+            images: components["schemas"]["PublicHotelImageDto"][];
+            /** @description Bookable room types, ordered by name; archived room types are hidden */
+            roomTypes: components["schemas"]["PublicHotelRoomTypeDto"][];
+        };
+        PublicDestinationDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug: string;
+            /**
+             * @example gilgit_baltistan
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            /** @example Karimabad, forts and the pass to China. */
+            summary: string;
+            /** @example The long description shown on the destination page. */
+            description: string;
+            /** @example Apr–Sep */
+            bestSeason?: string | null;
+            /**
+             * @description Twelve month states from January
+             * @example [
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "best",
+             *       "best",
+             *       "best"
+             *     ]
+             */
+            seasonMonths: ("best" | "possible" | "closed")[];
+            /**
+             * @description Practical tips shown as a list
+             * @example [
+             *       "Carry cash; ATMs are rare."
+             *     ]
+             */
+            travelTips: string[];
+            /** @example 36.3167 */
+            latitude?: number | null;
+            /** @example 74.65 */
+            longitude?: number | null;
+            /** @example true */
+            isFeatured: boolean;
+            images: components["schemas"]["PublicDestinationImageDto"][];
+            attractions: components["schemas"]["PublicAttractionDto"][];
+            hotels: components["schemas"]["PublicHotelListItemDto"][];
+        };
+        PublicDestinationDetailResponseDto: {
+            data: components["schemas"]["PublicDestinationDetailDto"];
+        };
+        PublicTripCardDestinationDto: {
+            /** @example Kaghan Valley */
+            name: string;
+            /** @example kaghan-valley */
+            slug: string;
+            /**
+             * @example khyber_pakhtunkhwa
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+        };
+        PublicTripNextDepartureDto: {
+            /**
+             * @description Calendar date (YYYY-MM-DD)
+             * @example 2026-12-03
+             */
+            startDate: string;
+            /**
+             * @description The departure price; null when the trip price is hidden
+             * @example 16500
+             */
+            price: number | null;
+        };
+        PublicTripListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran Weekend */
+            title: string;
+            /** @example naran-weekend */
+            slug: string;
+            /**
+             * @example [
+             *       "families"
+             *     ]
+             */
+            categories: ("students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom")[];
+            /**
+             * @example scheduled
+             * @enum {string}
+             */
+            type: "scheduled" | "flexible" | "both";
+            /** @example 3 */
+            durationDays: number;
+            /** @example Islamabad */
+            startCity: string;
+            /** @example Every Thursday */
+            scheduleLabel: string | null;
+            /**
+             * @example [
+             *       "Saif-ul-Malook",
+             *       "Babusar views"
+             *     ]
+             */
+            highlights: string[];
+            /** @example true */
+            isFeatured: boolean;
+            /** @example https://cdn.example.com/naran.jpg */
+            coverImageUrl: string | null;
+            /**
+             * @description The trip's default package price; null when the price is hidden
+             * @example 50000
+             */
+            defaultPrice: number | null;
+            /**
+             * @description The lowest public starting price; null when the price is hidden
+             * @example 45000
+             */
+            startingPrice: number | null;
+            /**
+             * @description The first published destination on the trip, or null when none is linked
+             * @example {
+             *       "name": "Kaghan Valley",
+             *       "slug": "kaghan-valley",
+             *       "region": "khyber_pakhtunkhwa"
+             *     }
+             */
+            primaryDestination: components["schemas"]["PublicTripCardDestinationDto"] | null;
+            /**
+             * @description Best travel season for the trip, for example May–Sep
+             * @example May–Sep
+             */
+            bestSeason: string | null;
+            /**
+             * @description The earliest future scheduled departure, or null when none is scheduled
+             * @example {
+             *       "startDate": "2026-12-03",
+             *       "price": 16500
+             *     }
+             */
+            nextDeparture: components["schemas"]["PublicTripNextDepartureDto"] | null;
+            /**
+             * @description defaultPrice minus startingPrice, or null when there is no saving to show
+             * @example 500
+             */
+            savings: number | null;
+            /**
+             * @description A short note shown on the trip card, for example a group-size hint
+             * @example Custom groups of 10 or more
+             */
+            cardNote: string | null;
+        };
+        PublicTripListResponseDto: {
+            data: components["schemas"]["PublicTripListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        PublicTripDestinationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug: string;
+            /**
+             * @example gilgit_baltistan
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            /** @example Forts and views */
+            summary: string;
+        };
+        PublicTripImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://cdn.example.com/hunza.jpg */
+            url: string;
+            /** @example 0 */
+            sortOrder: number;
+            /**
+             * @description Optional gallery caption
+             * @example Karimabad bazaar
+             */
+            caption?: string | null;
+        };
+        PublicTripDayStopDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Pakistan local time in HH:mm
+             * @example 09:00
+             */
+            time: string;
+            /** @example Boat ride on Attabad Lake */
+            label: string;
+        };
+        PublicTripDayDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            dayNumber: number;
+            /** @example Arrival in Hunza */
+            title: string;
+            /** @example Drive from Islamabad and check in. */
+            details: string;
+            /**
+             * @example [
+             *       "breakfast"
+             *     ]
+             */
+            meals: ("breakfast" | "lunch" | "dinner")[];
+            /** @example Karimabad */
+            overnightPlace: string | null;
+            /** @example About 7 hours on the road */
+            travelTime: string | null;
+            /** @description Timed stops for the day, ordered by sort order then time */
+            stops: components["schemas"]["PublicTripDayStopDto"][];
+        };
+        PublicTripInclusionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Transport from Islamabad */
+            text: string;
+            /**
+             * @example included
+             * @enum {string}
+             */
+            kind: "included" | "excluded";
+        };
+        PublicTripDepartureDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Calendar date (YYYY-MM-DD)
+             * @example 2027-03-15
+             */
+            startDate: string;
+            /** @example 20 */
+            seatsTotal: number;
+            /** @example 4 */
+            seatsTaken: number;
+            /**
+             * @example scheduled
+             * @enum {string}
+             */
+            status: "scheduled" | "cancelled" | "completed";
+            /**
+             * @description The departure price; null when the trip price is hidden
+             * @example 45000
+             */
+            departurePrice: number | null;
+        };
+        PublicTripDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Five Days */
+            title: string;
+            /** @example hunza-five-days */
+            slug: string;
+            /** @example The full Hunza package. */
+            description: string;
+            /**
+             * @example [
+             *       "families"
+             *     ]
+             */
+            categories: ("students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom")[];
+            /**
+             * @example both
+             * @enum {string}
+             */
+            type: "scheduled" | "flexible" | "both";
+            /** @example 5 */
+            durationDays: number;
+            /** @example Islamabad */
+            startCity: string;
+            /** @example Every Thursday */
+            scheduleLabel: string | null;
+            /**
+             * @example [
+             *       "Baltit Fort",
+             *       "Attabad Lake"
+             *     ]
+             */
+            highlights: string[];
+            /**
+             * @description Best travel season for the trip, for example May–Sep
+             * @example May–Sep
+             */
+            bestSeason: string | null;
+            /**
+             * @description A short note shown on the trip card, for example a group-size hint
+             * @example Custom groups of 10 or more
+             */
+            cardNote: string | null;
+            /** @example true */
+            isFeatured: boolean;
+            /** @example 80000 */
+            defaultPrice: number | null;
+            /** @example 75000 */
+            startingPrice: number | null;
+            destinations: components["schemas"]["PublicTripDestinationDto"][];
+            images: components["schemas"]["PublicTripImageDto"][];
+            itineraryDays: components["schemas"]["PublicTripDayDto"][];
+            inclusions: components["schemas"]["PublicTripInclusionDto"][];
+            departures: components["schemas"]["PublicTripDepartureDto"][];
+        };
+        PublicTripDetailResponseDto: {
+            data: components["schemas"]["PublicTripDetailDto"];
+        };
+        PublicHotelListResponseDto: {
+            data: components["schemas"]["PublicHotelListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        PublicVehicleImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://cdn.example.com/hiace.jpg */
+            url: string;
+            /** @example 0 */
+            sortOrder: number;
+            /**
+             * @description Optional gallery caption
+             * @example Front view
+             */
+            caption?: string | null;
+        };
+        PublicVehicleListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Toyota Hiace */
+            name: string;
+            /**
+             * @example van
+             * @enum {string}
+             */
+            type: "car" | "van" | "jeep" | "coaster" | "bus";
+            /** @example 12 */
+            capacity: number;
+            /** @example Comfortable van for mountain roads. */
+            description: string;
+            /**
+             * @example [
+             *       "Driver included",
+             *       "Air-conditioned"
+             *     ]
+             */
+            features: string[];
+            /** @example https://cdn.example.com/hiace.jpg */
+            coverImageUrl?: string | null;
+            /**
+             * @description The lowest day rate that is valid today; null when prices are hidden on the website
+             * @example 22000
+             */
+            startingPrice: number | null;
+            /** @description Gallery images in display order, with optional captions */
+            images: components["schemas"]["PublicVehicleImageDto"][];
+        };
+        PublicVehicleListResponseDto: {
+            data: components["schemas"]["PublicVehicleListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        QuoteHotelItemDto: {
+            /** @example 2f8b1d7e-6a1c-4f4d-9a55-3c8f2e1b7a10 */
+            hotelId: string;
+            /** @example 7b2e4c1a-3d5f-4a8b-9c6d-1e2f3a4b5c6d */
+            roomTypeId?: string;
+            /** @example 2 */
+            rooms?: number;
+        };
+        QuoteVehicleItemDto: {
+            /** @example 5c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d */
+            vehicleId: string;
+            /** @example 1 */
+            vehicles?: number;
+        };
+        CreateQuoteRequestDto: {
+            /** @description Cloudflare Turnstile token from the form. */
+            turnstileToken: string;
+            /**
+             * @description Honeypot field. Must stay empty; a filled value is rejected.
+             * @example
+             */
+            website?: string;
+            /**
+             * @description UUID made once per form fill, so retries return the first response.
+             * @example 3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c
+             */
+            submissionKey: string;
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            requestType: "trip" | "hotel" | "transport";
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example +92 */
+            countryCode: string;
+            /** @example 0300 1234567 */
+            phoneNumber: string;
+            /** @example 2 */
+            adults: number;
+            /** @example 0 */
+            children?: number;
+            /** @example ayesha@example.com */
+            email?: string;
+            /** @example Islamabad */
+            city?: string;
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            preferredContact?: "whatsapp" | "call";
+            /**
+             * @example families
+             * @enum {string}
+             */
+            category?: "students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom";
+            /** @example Please arrange a family-friendly hotel. */
+            notes?: string;
+            /** @example 2f8b1d7e-6a1c-4f4d-9a55-3c8f2e1b7a10 */
+            tripId?: string;
+            /** @example 7b2e4c1a-3d5f-4a8b-9c6d-1e2f3a4b5c6d */
+            departureId?: string;
+            /** @example 5c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d */
+            destinationId?: string;
+            /** @example Hunza Valley */
+            destinationText?: string;
+            /** @example Islamabad */
+            startCity?: string;
+            /** @example 2026-05-12 */
+            travelStartDate?: string;
+            /** @example 2026-05-17 */
+            travelEndDate?: string;
+            /** @example 5 */
+            days?: number;
+            hotels?: components["schemas"]["QuoteHotelItemDto"][];
+            vehicles?: components["schemas"]["QuoteVehicleItemDto"][];
+        };
+        LeadCreatedDto: {
+            /** @example 3f2a1b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c */
+            leadId: string;
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            requestType: "trip" | "hotel" | "transport" | "general";
+            /**
+             * @description Present when a quote request chose no hotels and no vehicles; they are optional add-ons.
+             * @example This request does not include hotels or vehicles; they are optional add-ons.
+             */
+            addOnNote?: string;
+        };
+        LeadCreatedResponseDto: {
+            data: components["schemas"]["LeadCreatedDto"];
+        };
+        CreateContactRequestDto: {
+            /** @description Cloudflare Turnstile token from the form. */
+            turnstileToken: string;
+            /**
+             * @description Honeypot field. Must stay empty; a filled value is rejected.
+             * @example
+             */
+            website?: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example +92 */
+            countryCode: string;
+            /** @example 0300 1234567 */
+            phoneNumber: string;
+            /** @example ayesha@example.com */
+            email?: string;
+            /** @example Islamabad */
+            city?: string;
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            preferredContact?: "whatsapp" | "call";
+            /** @example Please call me back about a Hunza trip. */
+            message?: string;
         };
     };
     responses: never;
@@ -84,6 +849,315 @@ export interface operations {
                         errors?: Record<string, never>[];
                     };
                 };
+            };
+        };
+    };
+    HealthController_live: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API process is up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivenessResponseDto"];
+                };
+            };
+        };
+    };
+    listPublicDestinations: {
+        parameters: {
+            query?: {
+                /** @description Search text matched against the destination name and summary */
+                q?: string;
+                /** @description Only destinations in this region */
+                region?: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+                /** @description Only featured destinations (landing page) */
+                featured?: boolean;
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published destinations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicDestinationListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicDestinationBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Destination detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicDestinationDetailResponseDto"];
+                };
+            };
+            /** @description Destination not found (standard error shape) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicTrips: {
+        parameters: {
+            query?: {
+                /** @description Only trips that include this category */
+                category?: "students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom";
+                /** @description Only trips of this type */
+                type?: "scheduled" | "flexible" | "both";
+                /** @description Sort order for the list */
+                sort?: "next_departure";
+                /** @description Only trips linked to this destination slug */
+                destinationSlug?: string;
+                /** @description Only featured trips (landing page) */
+                featured?: boolean;
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published trips */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTripListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicTripBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trip detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTripDetailResponseDto"];
+                };
+            };
+            /** @description Trip not found (standard error shape) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicHotels: {
+        parameters: {
+            query?: {
+                /** @description Only hotels in the destination with this slug */
+                destinationSlug?: string;
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published hotels */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHotelListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicVehicles: {
+        parameters: {
+            query?: {
+                /** @description Only vehicles of this type */
+                type?: "car" | "van" | "jeep" | "coaster" | "bus";
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published vehicles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVehicleListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createPublicQuoteRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuoteRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Lead created (or the first response retried) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadCreatedResponseDto"];
+                };
+            };
+            /** @description Invalid request or failed Turnstile check */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An open duplicate quote request already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than five submissions per hour from this IP */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createPublicContactLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateContactRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Contact lead created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadCreatedResponseDto"];
+                };
+            };
+            /** @description Invalid request or failed Turnstile check */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than five submissions per hour from this IP */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

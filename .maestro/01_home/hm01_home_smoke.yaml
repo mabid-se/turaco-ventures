@@ -1,4 +1,4 @@
-# HM-01 — the home page shows the public site frame (spec M0-06 AC-3).
+# HM-01 — the home page shows the public site frame (spec M0-06 AC-3) and the landing page (spec M1-01 AC-12).
 # On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ).
 url: ${APP_URL}
 tags:
@@ -26,9 +26,33 @@ tags:
 - assertVisible: 'Request a quote'
 - assertVisible:
     id: 'Chat with us on WhatsApp, \+92 305 3554532'
+# Landing page (spec M1-01): static sections only, so the flow does not depend on API data.
+- assertVisible: 'The mountains are calling you'
+# A 1280x800 headless window has a 705 px tall page area, and the slideshow controls sit at the bottom of the
+# 736 px hero (y 668 to 712), so they are cut off until the page scrolls a little.
 - scrollUntilVisible:
     element:
-      text: 'Explore'
+      id: 'Show photo 1: Hunza Valley'
+- assertVisible:
+    id: 'Pause slideshow'
+# The landing page is long, so the flow scrolls down in steps (section by section) and gives the footer more time
+# than the 20 second default. One scroll from the top to the footer timed out in CI.
+- scrollUntilVisible:
+    element:
+      text: 'Trips for every kind of traveller'
+- scrollUntilVisible:
+    element:
+      text: 'Plan your trip with a real person'
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      text: '.*All prices in PKR\.'
+    timeout: 20000
+# The header logo leads home. Scrolling up finds the hero whether or not the click scrolled the page to the top.
 - tapOn:
     id: 'Turaco Ventures, home'
-- assertVisible: 'Domestic tourism in Pakistan.'
+- scrollUntilVisible:
+    element:
+      text: 'The mountains are calling you'
+    direction: UP
+    timeout: 40000

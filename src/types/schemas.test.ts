@@ -22,11 +22,19 @@ describe('generated schemas', () => {
   })
 
   it('lists every operation with its response and error schemas', () => {
-    const operations = Object.entries(openapi.paths).flatMap(([path, methods]) =>
-      Object.values(methods).map((operation) => ({ path, alias: operation.operationId })),
-    )
+    // The generator writes path parameters as :slug (openapi.json has {slug}) and sorts the list by path (spec M1-01
+    // sync), so both sides are compared in one format and order.
+    const byAlias = (a: { alias: string }, b: { alias: string }) => a.alias.localeCompare(b.alias)
+    const operations = Object.entries(openapi.paths)
+      .flatMap(([path, methods]) =>
+        Object.values(methods).map((operation) => ({
+          path: path.replace(/\{(\w+)\}/g, ':$1'),
+          alias: operation.operationId,
+        })),
+      )
+      .sort(byAlias)
 
-    expect(endpoints.map(({ path, alias }) => ({ path, alias }))).toEqual(operations)
+    expect(endpoints.map(({ path, alias }) => ({ path, alias })).sort(byAlias)).toEqual(operations)
 
     const health = endpoints.find((endpoint) => endpoint.alias === 'HealthController_check')
     expect(health?.method).toBe('get')

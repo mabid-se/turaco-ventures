@@ -31,7 +31,9 @@
     '--spacing-viewport-sm: 62dvh; --spacing-viewport-md: 68dvh; --spacing-viewport-lg: 90dvh; --spacing-viewport-xl: 92dvh;' +
     '--breakpoint-xs: 23.75rem;' +
     // Page container (spec M0-04): px-gutter and max-w-page, the same as the ui-container class.
-    '--spacing-gutter: var(--space-gutter); --container-page: calc(var(--container-max) + 2 * var(--space-gutter));';
+    '--spacing-gutter: var(--space-gutter); --container-page: calc(var(--container-max) + 2 * var(--space-gutter));' +
+    // Section padding (spec M1-01): py-section, the same as the ui-section class.
+    '--spacing-section: var(--space-section);';
   // Named utilities and the details-marker variant (spec M0-13), the same as in src/app/globals.css.
   var utilities = '@custom-variant details-marker (&::-webkit-details-marker);' +
     '@utility grid-cols-start-* { grid-template-columns: --spacing(--value(integer)) minmax(0, 1fr); }' +

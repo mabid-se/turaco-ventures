@@ -6,9 +6,322 @@ const HealthResponseDto = z
   .object({ status: z.string(), database: z.string(), timestamp: z.string() })
   .strict()
   .passthrough()
+const LivenessResponseDto = z.object({ status: z.string() }).strict().passthrough()
+const PublicDestinationListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    slug: z.string(),
+    region: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']),
+    summary: z.string(),
+    isFeatured: z.boolean(),
+    coverImageUrl: z.string().nullish(),
+    bestSeason: z.string().nullable(),
+    tripCount: z.number(),
+  })
+  .strict()
+  .passthrough()
+const PaginationMetaDto = z.object({ page: z.number(), pageSize: z.number(), total: z.number() }).strict().passthrough()
+const PublicDestinationListResponseDto = z
+  .object({ data: z.array(PublicDestinationListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const PublicDestinationImageDto = z
+  .object({ id: z.string().uuid(), url: z.string(), sortOrder: z.number(), caption: z.string().nullish() })
+  .strict()
+  .passthrough()
+const PublicAttractionDto = z
+  .object({ id: z.string().uuid(), name: z.string(), description: z.string(), imageUrl: z.string().nullish() })
+  .strict()
+  .passthrough()
+const PublicHotelDestinationDto = z
+  .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
+  .strict()
+  .passthrough()
+const PublicHotelImageDto = z
+  .object({ id: z.string().uuid(), url: z.string(), sortOrder: z.number(), caption: z.string().nullish() })
+  .strict()
+  .passthrough()
+const PublicHotelRoomTypeDto = z
+  .object({ id: z.string().uuid(), name: z.string(), capacity: z.number() })
+  .strict()
+  .passthrough()
+const PublicHotelListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    destination: PublicHotelDestinationDto,
+    address: z.string(),
+    starRating: z.number().nullish(),
+    amenities: z.array(z.string()),
+    coverImageUrl: z.string().nullish(),
+    startingPrice: z.number().nullable(),
+    images: z.array(PublicHotelImageDto),
+    roomTypes: z.array(PublicHotelRoomTypeDto),
+  })
+  .strict()
+  .passthrough()
+const PublicDestinationDetailDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    slug: z.string(),
+    region: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']),
+    summary: z.string(),
+    description: z.string(),
+    bestSeason: z.string().nullish(),
+    seasonMonths: z.array(z.enum(['best', 'possible', 'closed'])),
+    travelTips: z.array(z.string()),
+    latitude: z.number().nullish(),
+    longitude: z.number().nullish(),
+    isFeatured: z.boolean(),
+    images: z.array(PublicDestinationImageDto),
+    attractions: z.array(PublicAttractionDto),
+    hotels: z.array(PublicHotelListItemDto),
+  })
+  .strict()
+  .passthrough()
+const PublicDestinationDetailResponseDto = z.object({ data: PublicDestinationDetailDto }).strict().passthrough()
+const PublicTripCardDestinationDto = z
+  .object({
+    name: z.string(),
+    slug: z.string(),
+    region: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']),
+  })
+  .strict()
+  .passthrough()
+const PublicTripNextDepartureDto = z
+  .object({ startDate: z.string(), price: z.number().nullable() })
+  .strict()
+  .passthrough()
+const PublicTripListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    slug: z.string(),
+    categories: z.array(
+      z.enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom']),
+    ),
+    type: z.enum(['scheduled', 'flexible', 'both']),
+    durationDays: z.number(),
+    startCity: z.string(),
+    scheduleLabel: z.string().nullable(),
+    highlights: z.array(z.string()),
+    isFeatured: z.boolean(),
+    coverImageUrl: z.string().nullable(),
+    defaultPrice: z.number().nullable(),
+    startingPrice: z.number().nullable(),
+    primaryDestination: PublicTripCardDestinationDto.nullable(),
+    bestSeason: z.string().nullable(),
+    nextDeparture: PublicTripNextDepartureDto.nullable(),
+    savings: z.number().nullable(),
+    cardNote: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const PublicTripListResponseDto = z
+  .object({ data: z.array(PublicTripListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const PublicTripDestinationDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    slug: z.string(),
+    region: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']),
+    summary: z.string(),
+  })
+  .strict()
+  .passthrough()
+const PublicTripImageDto = z
+  .object({ id: z.string().uuid(), url: z.string(), sortOrder: z.number(), caption: z.string().nullish() })
+  .strict()
+  .passthrough()
+const PublicTripDayStopDto = z
+  .object({ id: z.string().uuid(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), label: z.string() })
+  .strict()
+  .passthrough()
+const PublicTripDayDto = z
+  .object({
+    id: z.string().uuid(),
+    dayNumber: z.number(),
+    title: z.string(),
+    details: z.string(),
+    meals: z.array(z.enum(['breakfast', 'lunch', 'dinner'])),
+    overnightPlace: z.string().nullable(),
+    travelTime: z.string().nullable(),
+    stops: z.array(PublicTripDayStopDto),
+  })
+  .strict()
+  .passthrough()
+const PublicTripInclusionDto = z
+  .object({ id: z.string().uuid(), text: z.string(), kind: z.enum(['included', 'excluded']) })
+  .strict()
+  .passthrough()
+const PublicTripDepartureDto = z
+  .object({
+    id: z.string().uuid(),
+    startDate: z.string(),
+    seatsTotal: z.number(),
+    seatsTaken: z.number(),
+    status: z.enum(['scheduled', 'cancelled', 'completed']),
+    departurePrice: z.number().nullable(),
+  })
+  .strict()
+  .passthrough()
+const PublicTripDetailDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    slug: z.string(),
+    description: z.string(),
+    categories: z.array(
+      z.enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom']),
+    ),
+    type: z.enum(['scheduled', 'flexible', 'both']),
+    durationDays: z.number(),
+    startCity: z.string(),
+    scheduleLabel: z.string().nullable(),
+    highlights: z.array(z.string()),
+    bestSeason: z.string().nullable(),
+    cardNote: z.string().nullable(),
+    isFeatured: z.boolean(),
+    defaultPrice: z.number().nullable(),
+    startingPrice: z.number().nullable(),
+    destinations: z.array(PublicTripDestinationDto),
+    images: z.array(PublicTripImageDto),
+    itineraryDays: z.array(PublicTripDayDto),
+    inclusions: z.array(PublicTripInclusionDto),
+    departures: z.array(PublicTripDepartureDto),
+  })
+  .strict()
+  .passthrough()
+const PublicTripDetailResponseDto = z.object({ data: PublicTripDetailDto }).strict().passthrough()
+const PublicHotelListResponseDto = z
+  .object({ data: z.array(PublicHotelListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const PublicVehicleImageDto = z
+  .object({ id: z.string().uuid(), url: z.string(), sortOrder: z.number(), caption: z.string().nullish() })
+  .strict()
+  .passthrough()
+const PublicVehicleListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    type: z.enum(['car', 'van', 'jeep', 'coaster', 'bus']),
+    capacity: z.number(),
+    description: z.string(),
+    features: z.array(z.string()),
+    coverImageUrl: z.string().nullish(),
+    startingPrice: z.number().nullable(),
+    images: z.array(PublicVehicleImageDto),
+  })
+  .strict()
+  .passthrough()
+const PublicVehicleListResponseDto = z
+  .object({ data: z.array(PublicVehicleListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const QuoteHotelItemDto = z
+  .object({ hotelId: z.string(), roomTypeId: z.string().optional(), rooms: z.number().gte(1).optional() })
+  .strict()
+  .passthrough()
+const QuoteVehicleItemDto = z
+  .object({ vehicleId: z.string(), vehicles: z.number().gte(1).optional() })
+  .strict()
+  .passthrough()
+const CreateQuoteRequestDto = z
+  .object({
+    turnstileToken: z.string(),
+    website: z.string().optional(),
+    submissionKey: z.string(),
+    requestType: z.enum(['trip', 'hotel', 'transport']),
+    name: z.string(),
+    countryCode: z.string(),
+    phoneNumber: z.string(),
+    adults: z.number().gte(1),
+    children: z.number().gte(0).optional(),
+    email: z.string().optional(),
+    city: z.string().optional(),
+    preferredContact: z.enum(['whatsapp', 'call']).optional(),
+    category: z
+      .enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom'])
+      .optional(),
+    notes: z.string().optional(),
+    tripId: z.string().optional(),
+    departureId: z.string().optional(),
+    destinationId: z.string().optional(),
+    destinationText: z.string().optional(),
+    startCity: z.string().optional(),
+    travelStartDate: z.string().optional(),
+    travelEndDate: z.string().optional(),
+    days: z.number().gte(0).optional(),
+    hotels: z.array(QuoteHotelItemDto).optional(),
+    vehicles: z.array(QuoteVehicleItemDto).optional(),
+  })
+  .strict()
+  .passthrough()
+const LeadCreatedDto = z
+  .object({
+    leadId: z.string(),
+    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
+    addOnNote: z.string().optional(),
+  })
+  .strict()
+  .passthrough()
+const LeadCreatedResponseDto = z.object({ data: LeadCreatedDto }).strict().passthrough()
+const CreateContactRequestDto = z
+  .object({
+    turnstileToken: z.string(),
+    website: z.string().optional(),
+    name: z.string(),
+    countryCode: z.string(),
+    phoneNumber: z.string(),
+    email: z.string().optional(),
+    city: z.string().optional(),
+    preferredContact: z.enum(['whatsapp', 'call']).optional(),
+    message: z.string().optional(),
+  })
+  .strict()
+  .passthrough()
 
 export const schemas = {
   HealthResponseDto,
+  LivenessResponseDto,
+  PublicDestinationListItemDto,
+  PaginationMetaDto,
+  PublicDestinationListResponseDto,
+  PublicDestinationImageDto,
+  PublicAttractionDto,
+  PublicHotelDestinationDto,
+  PublicHotelImageDto,
+  PublicHotelRoomTypeDto,
+  PublicHotelListItemDto,
+  PublicDestinationDetailDto,
+  PublicDestinationDetailResponseDto,
+  PublicTripCardDestinationDto,
+  PublicTripNextDepartureDto,
+  PublicTripListItemDto,
+  PublicTripListResponseDto,
+  PublicTripDestinationDto,
+  PublicTripImageDto,
+  PublicTripDayStopDto,
+  PublicTripDayDto,
+  PublicTripInclusionDto,
+  PublicTripDepartureDto,
+  PublicTripDetailDto,
+  PublicTripDetailResponseDto,
+  PublicHotelListResponseDto,
+  PublicVehicleImageDto,
+  PublicVehicleListItemDto,
+  PublicVehicleListResponseDto,
+  QuoteHotelItemDto,
+  QuoteVehicleItemDto,
+  CreateQuoteRequestDto,
+  LeadCreatedDto,
+  LeadCreatedResponseDto,
+  CreateContactRequestDto,
 }
 
 // Same endpoint list as the default template, without the Zodios client:
@@ -34,6 +347,276 @@ export const endpoints = [
           .partial()
           .strict()
           .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/health/live',
+    alias: 'HealthController_live',
+    requestFormat: 'json',
+    response: z.object({ status: z.string() }).strict().passthrough(),
+  },
+  {
+    method: 'post',
+    path: '/api/v1/public/contact',
+    alias: 'createPublicContactLead',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateContactRequestDto,
+      },
+    ],
+    response: LeadCreatedResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid request or failed Turnstile check`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `More than five submissions per hour from this IP`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/destinations',
+    alias: 'listPublicDestinations',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'region',
+        type: 'Query',
+        schema: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']).optional(),
+      },
+      {
+        name: 'featured',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional().default(1),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional().default(20),
+      },
+    ],
+    response: PublicDestinationListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/destinations/:slug',
+    alias: 'getPublicDestinationBySlug',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'slug',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PublicDestinationDetailResponseDto,
+    errors: [
+      {
+        status: 404,
+        description: `Destination not found (standard error shape)`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/hotels',
+    alias: 'listPublicHotels',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'destinationSlug',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional().default(1),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional().default(20),
+      },
+    ],
+    response: PublicHotelListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/public/quote-requests',
+    alias: 'createPublicQuoteRequest',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateQuoteRequestDto,
+      },
+    ],
+    response: LeadCreatedResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid request or failed Turnstile check`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `An open duplicate quote request already exists`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `More than five submissions per hour from this IP`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/trips',
+    alias: 'listPublicTrips',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'category',
+        type: 'Query',
+        schema: z
+          .enum([
+            'students',
+            'families',
+            'honeymoon',
+            'friends_and_solo',
+            'corporate',
+            'visitors_from_abroad',
+            'custom',
+          ])
+          .optional(),
+      },
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.enum(['scheduled', 'flexible', 'both']).optional(),
+      },
+      {
+        name: 'sort',
+        type: 'Query',
+        schema: z.literal('next_departure').optional(),
+      },
+      {
+        name: 'destinationSlug',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'featured',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional().default(1),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional().default(20),
+      },
+    ],
+    response: PublicTripListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/trips/:slug',
+    alias: 'getPublicTripBySlug',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'slug',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PublicTripDetailResponseDto,
+    errors: [
+      {
+        status: 404,
+        description: `Trip not found (standard error shape)`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/vehicles',
+    alias: 'listPublicVehicles',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.enum(['car', 'van', 'jeep', 'coaster', 'bus']).optional(),
+      },
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional().default(1),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional().default(20),
+      },
+    ],
+    response: PublicVehicleListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
       },
     ],
   },
