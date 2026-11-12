@@ -19,7 +19,8 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_API_URL: z.string().url().default('http://localhost:4000'),
     NEXT_PUBLIC_SITE_URL: z.string().url().default('http://localhost:3000'),
-    // Cloudflare Turnstile site key (public). Optional until the forms read it (M1-06); the secret
+    // Cloudflare Turnstile site key (public). Optional: without it the contact form (M1-02 Decision 3) skips the
+    // check outside production and is unavailable in a production build; the secret
     // pair TURNSTILE_SECRET_KEY lives only in the API. Spec M0-15.
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
   },

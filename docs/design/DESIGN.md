@@ -183,6 +183,7 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 | `ui-tabs-list`, `ui-tabs-trigger` | Tabs / ToggleGroup | `aria-selected` (tabs) or `aria-pressed` (segmented control) |
 | `ui-skeleton` | Skeleton | Loading states |
 | `ui-alert` | Alert | `data-variant="destructive"` for errors |
+| Toast (mockup `m1-10` failed state) | Sonner (`src/app/_components/ui/sonner.tsx`, spec M1-02) | Card colours and radius, bottom right, 6rem above the bottom so it clears the floating WhatsApp button; form failures use `toast.error` with a WhatsApp action |
 | Empty state block | EmptyState (shared) | Icon, title, one sentence, one action |
 | Mobile menu | Sheet | `data-state="open|closed"`, Escape closes |
 | Hero slideshow | Carousel (shadcn, Embla) with the `embla-carousel-fade` and `embla-carousel-autoplay` plugins (spec M1-01) | 4 photos, 7 s cross-fade, location caption, slide buttons (`aria-current`), pause button (`aria-pressed`), no autoplay with reduced motion. Only the first photo loads eagerly. A background video is a later option, once there is company drone footage (short, muted, poster image, desktop only) |

@@ -4,6 +4,8 @@
 
 flows:
   - '01_home/**'
+  - '02_about/**'
+  - '03_contact/**'
 
 excludeTags:
   - pending

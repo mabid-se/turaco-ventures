@@ -72,6 +72,7 @@ Not applicable: nothing new is logged. The site key may appear in page source; t
 - CI: the Maestro `e2e` job gets `NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA` in M1-06, together with the first form flow; M0-15 leaves CI unchanged.
 - Vercel: the real site key, copied from the Cloudflare widget, is set for Production only. Preview has no key, so forms on preview deployments do not submit (preview origins are also not in the API's `CORS_ORIGINS`, and a preview submission would create a real lead); forms are tested against a local API. Revisit when a staging API exists.
 - Guarding against a test or missing site key on the live site (fail the Vercel Production build, a smoke submission after go-live, alerting on Turnstile failures) moves to M1-06 and M7, when the forms read the key. M0-15 adds no guard.
+- Note (owner, November 12th, 2026; spec M1-02 Decision 3): the contact form of M1-02 is the first form flow, so the `e2e` job's test site key comes with M1-02 instead of M1-06. M1-02 also sets the form's behavior without a key: outside a production build it sends the dummy token `XXXX.DUMMY.TOKEN.XXXX`; a production build without the key (a Vercel preview) shows the form as unavailable with the WhatsApp link, which keeps the preview rule above. The build check and the go-live guards stay in M1-06 and M7.
 
 ## Test evidence
 

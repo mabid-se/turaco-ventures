@@ -1,0 +1,32 @@
+# AB-01 — the about page shows its hero, offers and call to action (spec M1-02 AC-10). Static page: no API data.
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ).
+url: ${APP_URL}/about
+tags:
+  - smoke
+  - about
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+- assertVisible: 'About Turaco Ventures'
+- assertVisible: 'Mountains are calling you\. We plan the way there\.'
+- scrollUntilVisible:
+    element:
+      text: 'Everything for a trip in Pakistan, in one place'
+- scrollUntilVisible:
+    element:
+      text: 'Plan a custom trip'
+- scrollUntilVisible:
+    element:
+      text: 'Tell us where you want to go'
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      text: 'WhatsApp us'

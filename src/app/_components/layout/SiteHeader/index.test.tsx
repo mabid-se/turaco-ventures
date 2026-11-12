@@ -9,7 +9,7 @@ import SiteHeader from '.'
 vi.mock('next/navigation', () => ({ usePathname: vi.fn() }))
 
 beforeEach(() => {
-  vi.mocked(usePathname).mockReturnValue('/about')
+  vi.mocked(usePathname).mockReturnValue('/trips')
 })
 
 afterEach(() => {
@@ -55,6 +55,15 @@ describe('SiteHeader', () => {
       window.dispatchEvent(new Event('scroll'))
     })
     expect(header).toHaveAttribute('data-solid', 'true')
+  })
+
+  // Spec M1-02 AC-2: the about photo hero and the contact title band sit under the transparent header too.
+  it.each(['/about', '/contact'])('uses the overlay header on %s', (path) => {
+    vi.mocked(usePathname).mockReturnValue(path)
+    render(<SiteHeader />)
+
+    expect(screen.getByRole('banner')).toHaveAttribute('data-overlay', 'true')
+    expect(screen.getByRole('banner')).toHaveAttribute('data-solid', 'false')
   })
 
   it('keeps the solid header on other routes', () => {

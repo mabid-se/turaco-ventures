@@ -1,6 +1,7 @@
 import SiteFooter from '@/app/_components/layout/SiteFooter'
 import SiteHeader from '@/app/_components/layout/SiteHeader'
 import WhatsAppButton from '@/app/_components/layout/WhatsAppButton'
+import { Toaster } from '@/app/_components/ui/sonner'
 import Link from 'next/link'
 import React from 'react'
 
@@ -17,6 +18,8 @@ const PublicLayout = ({ children }: { children: React.ReactNode }) => (
     <main id="main">{children}</main>
     <SiteFooter />
     <WhatsAppButton />
+    {/* Form failures show a toast (spec M1-02 Decision 1). */}
+    <Toaster />
   </>
 )
 
