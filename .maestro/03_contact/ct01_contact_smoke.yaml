@@ -1,0 +1,35 @@
+# CT-01 — the contact page shows the contact details and the form checks its fields (spec M1-02 AC-10).
+# The flow sends nothing: CI has no API, so it stops at the form's own validation.
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ).
+url: ${APP_URL}/contact
+tags:
+  - smoke
+  - contact
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+- assertVisible: 'Contact us'
+- assertVisible: 'Send us a message'
+- assertVisible: 'Talk to us'
+- scrollUntilVisible:
+    element:
+      id: 'Call \+92 330 5978097'
+# Send on the empty form: the inline errors show and nothing is sent.
+# The button's own text ends with a space before its arrow icon, hence the `.*`.
+- scrollUntilVisible:
+    element:
+      text: 'Send message.*'
+- tapOn: 'Send message.*'
+- scrollUntilVisible:
+    element:
+      text: 'Enter your name'
+    direction: UP
+- assertVisible: 'Please check the marked fields\.'

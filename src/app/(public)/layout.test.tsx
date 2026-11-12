@@ -29,4 +29,15 @@ describe('Public layout', () => {
       expect(order[index]?.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
   })
+
+  // Spec M1-02 Decision 1: form failures show a Sonner toast, so every public page has the toast area.
+  it('has the notifications area for toasts', () => {
+    render(
+      <PublicLayout>
+        <h1>Page</h1>
+      </PublicLayout>,
+    )
+
+    expect(screen.getByRole('region', { name: /Notifications/ })).toBeInTheDocument()
+  })
 })
