@@ -1,0 +1,172 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { TripSummary } from '@/lib/utils'
+import { destinationList } from '@/test/handlers/destinations'
+
+import DestinationFilter from './DestinationFilter'
+
+// jsdom lacks the pointer-capture and scrolling APIs Radix Select calls.
+beforeAll(() => {
+  Element.prototype.hasPointerCapture = vi.fn(() => false)
+  Element.prototype.releasePointerCapture = vi.fn()
+  Element.prototype.scrollIntoView = vi.fn()
+})
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/destinations')
+})
+
+const summaries: Record<string, TripSummary> = {
+  'naran-kaghan-valley': { scheduleLabel: 'Every Thursday', lowestPrice: 16500, nextDeparture: '2026-11-19' },
+  'swat-valley': { scheduleLabel: null, lowestPrice: 12000, nextDeparture: '2026-12-01' },
+}
+
+function showFilter(initial?: { q?: string; region?: string; sort?: string }) {
+  render(<DestinationFilter destinations={destinationList} summaries={summaries} initial={initial} />)
+  return userEvent.setup()
+}
+
+const cardNames = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+const search = () => screen.getByRole('searchbox', { name: 'Search destinations' })
+const chip = (name: string) => screen.getByRole('button', { name })
+
+async function chooseSort(user: ReturnType<typeof userEvent.setup>, label: string) {
+  screen.getByRole('combobox', { name: 'Sort by' }).focus()
+  await user.keyboard('{Enter}')
+  await user.click(await screen.findByRole('option', { name: label }))
+}
+
+describe('DestinationFilter (spec M1-03 AC-3, AC-4)', () => {
+  it('shows every destination in the API order inside a search form', () => {
+    showFilter()
+
+    expect(screen.getByRole('search')).toContainElement(search())
+    expect(cardNames()).toEqual(['Hunza Valley', 'Naran & Kaghan Valley', 'Skardu', 'Swat Valley'])
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Popularity')
+  })
+
+  it('filters by name, summary and region as the visitor types', async () => {
+    const user = showFilter()
+
+    await user.type(search(), 'swat')
+    expect(cardNames()).toEqual(['Swat Valley'])
+
+    await user.clear(search())
+    await user.type(search(), 'GILGIT')
+    expect(cardNames()).toEqual(['Hunza Valley', 'Skardu'])
+
+    await user.clear(search())
+    await user.type(search(), 'naran & kaghan valley summary')
+    expect(cardNames()).toEqual(['Naran & Kaghan Valley'])
+  })
+
+  it('counts each region from the whole list and lists only regions with destinations', () => {
+    showFilter()
+
+    const region = screen.getByRole('group', { name: 'Region' })
+    expect(
+      within(region)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['All 4', 'Gilgit-Baltistan 2', 'Khyber Pakhtunkhwa 2'])
+  })
+
+  it('presses one chip at a time', async () => {
+    const user = showFilter()
+    expect(chip('All 4')).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(chip('Khyber Pakhtunkhwa 2'))
+
+    expect(chip('Khyber Pakhtunkhwa 2')).toHaveAttribute('aria-pressed', 'true')
+    expect(chip('All 4')).toHaveAttribute('aria-pressed', 'false')
+    expect(cardNames()).toEqual(['Naran & Kaghan Valley', 'Swat Valley'])
+  })
+
+  it('sorts by price and by next departure', async () => {
+    const user = showFilter()
+
+    await chooseSort(user, 'Price: low to high')
+    expect(cardNames()).toEqual(['Swat Valley', 'Naran & Kaghan Valley', 'Hunza Valley', 'Skardu'])
+
+    await chooseSort(user, 'Next departure')
+    expect(cardNames()).toEqual(['Naran & Kaghan Valley', 'Swat Valley', 'Hunza Valley', 'Skardu'])
+  })
+
+  it('writes q, region and sort to the URL', async () => {
+    const user = showFilter()
+
+    await user.type(search(), 'valley')
+    await user.click(chip('Khyber Pakhtunkhwa 2'))
+    await chooseSort(user, 'Price: low to high')
+
+    expect(window.location.pathname).toBe('/destinations')
+    expect(window.location.search).toBe('?q=valley&region=khyber_pakhtunkhwa&sort=price')
+
+    await user.clear(search())
+    await user.click(chip('All 4'))
+    await chooseSort(user, 'Popularity')
+    expect(window.location.search).toBe('')
+  })
+
+  it('opens with the filter and sort from the URL', () => {
+    showFilter({ q: 'valley', region: 'gilgit_baltistan', sort: 'price' })
+
+    expect(search()).toHaveValue('valley')
+    expect(chip('Gilgit-Baltistan 2')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Price: low to high')
+    expect(cardNames()).toEqual(['Hunza Valley'])
+  })
+
+  it('treats an unknown region as All and an unknown sort as Popularity', () => {
+    showFilter({ region: 'azad_kashmir', sort: 'cheapest' })
+
+    expect(chip('All 4')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Popularity')
+    expect(cardNames()).toHaveLength(4)
+  })
+
+  it('announces the number shown', async () => {
+    const user = showFilter()
+    expect(screen.getByRole('status')).toHaveTextContent('4 destinations')
+
+    await user.type(search(), 'swat')
+    expect(screen.getByRole('status')).toHaveTextContent('1 destination')
+  })
+
+  it('shows no match with Clear filters, which resets and focuses the search', async () => {
+    const user = showFilter({ sort: 'price' })
+
+    await user.click(chip('Gilgit-Baltistan 2'))
+    await user.type(search(), 'swat')
+
+    expect(cardNames()).toEqual([])
+    expect(screen.getByRole('heading', { name: 'No destinations match your search' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Try another name or region. If the place you have in mind is not listed, we can still plan a custom trip there.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Plan a custom trip' })).toHaveAttribute(
+      'href',
+      '/request-quote?need=trip&category=custom',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(search()).toHaveValue('')
+    expect(search()).toHaveFocus()
+    expect(chip('All 4')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Popularity')
+    expect(cardNames()).toHaveLength(4)
+    expect(window.location.search).toBe('')
+  })
+
+  it('passes each destination its trip summary', () => {
+    showFilter()
+
+    const naran = screen.getAllByRole('article')[1]!
+    expect(within(naran).getByText('Every Thursday')).toBeInTheDocument()
+  })
+})
