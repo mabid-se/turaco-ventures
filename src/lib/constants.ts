@@ -1,6 +1,7 @@
 import { TZDate } from '@date-fns/tz'
 import type { z } from 'zod'
 
+import type { TripDates, TripSort } from '@/lib/trips'
 import type { DestinationSort } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
 
@@ -116,6 +117,26 @@ export const DESTINATION_SORT_OPTIONS: { value: DestinationSort; label: string }
   { value: 'departure', label: 'Next departure' },
 ]
 
+/** The trips list's "Sort by" choices (spec M1-04 Decision Q2); the API cannot sort by price (Decision Q1). */
+export const TRIP_SORT_OPTIONS: { value: TripSort; label: string }[] = [
+  { value: 'departure', label: 'Next departure' },
+  { value: 'price', label: 'Price: low to high' },
+  { value: 'popularity', label: 'Popularity' },
+]
+
+/** The trips list's "Dates" choices (spec M1-04 AC-3); a `both` trip shows under fixed and flexible dates. */
+export const TRIP_DATE_OPTIONS: { value: TripDates | null; label: string }[] = [
+  { value: null, label: 'All' },
+  { value: 'scheduled', label: 'Fixed dates' },
+  { value: 'flexible', label: 'Flexible dates' },
+]
+
+/** From this many trips the API filters and sorts the list; below it the page does (spec M1-04 Decision Q1). */
+export const TRIPS_API_MODE_FROM = 100
+/** Cards added per step of the infinite scroll when the page filters, and the API page size when the API does. */
+export const TRIPS_SHOWN_PER_STEP = 12
+export const TRIPS_API_PAGE_SIZE = 20
+
 export type NavItem = { name: string; link: string }
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
@@ -184,9 +205,10 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
   ABOUT_PAGE_LINK,
   CONTACT_PAGE_LINK,
   DESTINATIONS_PAGE_LINK,
+  TRIPS_PAGE_LINK,
 ]
-/** Route prefixes with a photo band on every page: each destination page (spec M1-03 AC-10). */
-export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`]
+/** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
+export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]
 
 /**
  * Hosts whose photos may go through next/image (spec M1-01 Decision 2). The live site serves the placeholder photos

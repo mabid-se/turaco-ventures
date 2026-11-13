@@ -11,9 +11,16 @@ import {
   tripsNetworkErrorHandler,
 } from '@/test/handlers/destinations'
 import { page } from '@/test/handlers/public'
+import {
+  naranTrip,
+  pagedTripsHandler,
+  tripDetailErrorHandler,
+  tripListErrorHandler,
+  tripRequests,
+} from '@/test/handlers/trips'
 import { server } from '@/test/msw/server'
 
-import { getDestination, getDestinations, getDestinationTrips, getTripSummaries } from './public'
+import { getDestination, getDestinations, getDestinationTrips, getTrip, getTrips, getTripSummaries } from './public'
 
 // The loaders log one line per failure (operation and status); keep test output clean and check the line.
 beforeEach(() => {
@@ -115,5 +122,59 @@ describe('getDestination (spec M1-03 AC-10)', () => {
 
     await expect(getDestination('naran-kaghan-valley')).rejects.toMatchObject({ status: 503 })
     expect(console.error).toHaveBeenCalledWith('[api] getPublicDestinationBySlug failed (status 503)')
+  })
+})
+
+describe('getTrips (spec M1-04 Decision Q1)', () => {
+  beforeEach(() => {
+    tripRequests.length = 0
+  })
+
+  it('loads every page in the API order when there are fewer than 100 trips', async () => {
+    server.use(pagedTripsHandler(99))
+
+    const result = await getTrips()
+
+    expect(result?.mode).toBe('page')
+    expect(result?.mode === 'page' && result.trips).toHaveLength(99)
+    expect(tripRequests.map((query) => query.toString())).toEqual(['page=1&pageSize=50', 'page=2&pageSize=50'])
+  })
+
+  it('reads only the first page of 20 by next departure from 100 trips, for the API to filter', async () => {
+    server.use(pagedTripsHandler(100))
+
+    const result = await getTrips()
+
+    expect(result?.mode).toBe('api')
+    expect(result?.mode === 'api' && result.firstPage.data).toHaveLength(20)
+    expect(result?.mode === 'api' && result.firstPage.meta.total).toBe(100)
+    expect(tripRequests.map((query) => query.toString())).toEqual([
+      'page=1&pageSize=50',
+      'sort=next_departure&page=1&pageSize=20',
+    ])
+  })
+
+  it('returns null and logs once when the list cannot be loaded', async () => {
+    server.use(tripListErrorHandler)
+
+    expect(await getTrips()).toBeNull()
+    expect(console.error).toHaveBeenCalledWith('[api] listPublicTrips failed (status 503)')
+  })
+})
+
+describe('getTrip (spec M1-04 AC-9)', () => {
+  it('returns the trip by its slug', async () => {
+    expect((await getTrip(naranTrip.slug))?.title).toBe('Naran, Kaghan & Babusar Top')
+  })
+
+  it('returns null on 404', async () => {
+    expect(await getTrip('atlantis')).toBeNull()
+  })
+
+  it('throws other failures and logs once', async () => {
+    server.use(tripDetailErrorHandler)
+
+    await expect(getTrip(naranTrip.slug)).rejects.toMatchObject({ status: 503 })
+    expect(console.error).toHaveBeenCalledWith('[api] getPublicTripBySlug failed (status 503)')
   })
 })

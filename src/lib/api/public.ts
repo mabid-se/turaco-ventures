@@ -1,10 +1,11 @@
 import { cache } from 'react'
 
+import { TRIPS_API_MODE_FROM, TRIPS_API_PAGE_SIZE } from '@/lib/constants'
+import { summarizeTripsByDestination } from '@/lib/utils'
 import { apiClient } from './client'
 import { ApiError } from './errors'
-import { apiRequest } from './request'
 import type { components } from './generated/schema'
-import { summarizeTripsByDestination } from '@/lib/utils'
+import { apiRequest } from './request'
 
 /**
  * Server-side loaders for the public pages (spec M1-01). A failed call returns null, so the section shows its error
@@ -43,6 +44,8 @@ export const getFeaturedDestinations = cache(() =>
 type DestinationListItem = components['schemas']['PublicDestinationListItemDto']
 type DestinationDetail = components['schemas']['PublicDestinationDetailDto']
 type TripListItem = components['schemas']['PublicTripListItemDto']
+type TripListPage = components['schemas']['PublicTripListResponseDto']
+type TripDetail = components['schemas']['PublicTripDetailDto']
 
 /** The API's largest page; M1 lists are small, so a few pages hold everything (spec M1-03). */
 const PAGE_SIZE = 50
@@ -112,6 +115,48 @@ export const getDestination = cache(async (slug: string): Promise<DestinationDet
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null
     logFailure('getPublicDestinationBySlug', error)
+    throw error
+  }
+})
+
+/** The trips list (spec M1-04 Decision Q1): every trip when the page filters, or the first page when the API does. */
+export type TripListResult = { mode: 'page'; trips: TripListItem[] } | { mode: 'api'; firstPage: TripListPage }
+
+const getTripsPage = (query: { page: number; pageSize: number; sort?: 'next_departure' }) =>
+  apiRequest(() => apiClient.GET('/api/v1/public/trips', { params: { query } }))
+
+/**
+ * Under TRIPS_API_MODE_FROM trips every page is read in the API's (staff) order and the page filters and sorts them;
+ * from there on only the first page by next departure is read, and the browser asks the API for each filter.
+ */
+export const getTrips = cache(async (): Promise<TripListResult | null> => {
+  try {
+    const first = await getTripsPage({ page: 1, pageSize: PAGE_SIZE })
+    if (first.meta.total >= TRIPS_API_MODE_FROM) {
+      const firstPage = await getTripsPage({ sort: 'next_departure', page: 1, pageSize: TRIPS_API_PAGE_SIZE })
+      return { mode: 'api', firstPage }
+    }
+    const trips = [...first.data]
+    for (let page = 2; trips.length < first.meta.total && page <= MAX_PAGES; page += 1) {
+      const next = await getTripsPage({ page, pageSize: PAGE_SIZE })
+      if (next.data.length === 0) break
+      trips.push(...next.data)
+    }
+    return { mode: 'page', trips }
+  } catch (error) {
+    logFailure('listPublicTrips', error)
+    return null
+  }
+})
+
+/** One trip for its page and metadata (one call per render). Null on 404; other failures are thrown (AC-9). */
+export const getTrip = cache(async (slug: string): Promise<TripDetail | null> => {
+  try {
+    const result = await apiRequest(() => apiClient.GET('/api/v1/public/trips/{slug}', { params: { path: { slug } } }))
+    return result.data
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    logFailure('getPublicTripBySlug', error)
     throw error
   }
 })

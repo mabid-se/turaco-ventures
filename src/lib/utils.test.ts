@@ -13,9 +13,9 @@ import {
   type SeasonMonth,
   sortDestinations,
   splitParagraphs,
-  type SummaryTrip,
   summarizeTrips,
   summarizeTripsByDestination,
+  type SummaryTrip,
   type TripSummary,
 } from './utils'
 
@@ -131,13 +131,15 @@ describe('countLabel', () => {
 
 // Spec M1-03 AC-1 and AC-10: overlay header on the list and on every destination page.
 describe('isOverlayRoute', () => {
-  it('matches the overlay routes and destination pages only', () => {
+  it('matches the overlay routes and the destination and trip pages only', () => {
     expect(isOverlayRoute('/')).toBe(true)
     expect(isOverlayRoute('/about')).toBe(true)
     expect(isOverlayRoute('/destinations')).toBe(true)
     expect(isOverlayRoute('/destinations/naran-kaghan-valley')).toBe(true)
     expect(isOverlayRoute('/destinations-old')).toBe(false)
-    expect(isOverlayRoute('/trips')).toBe(false)
+    expect(isOverlayRoute('/trips')).toBe(true)
+    expect(isOverlayRoute('/trips/naran-kaghan-babusar')).toBe(true)
+    expect(isOverlayRoute('/status')).toBe(false)
   })
 })
 

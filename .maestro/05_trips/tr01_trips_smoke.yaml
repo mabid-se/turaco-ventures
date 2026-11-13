@@ -1,0 +1,39 @@
+# TR-01 — the trips list shows its band, then the filter and trip cards, the empty state or the error (spec M1-04
+# AC-10). CI has no API, so the page shows "We could not load trips"; with no published trips it shows "No trips listed
+# right now"; with the local API and its starter content the filter and the cards show.
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
+url: ${APP_URL}/trips
+tags:
+  - smoke
+  - trips
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+- assertVisible: 'Pack your bags'
+- assertVisible: 'Trips across Pakistan'
+- extendedWaitUntil:
+    visible: '(Who is travelling|We could not load trips|No trips listed right now)'
+    timeout: 15000
+- runFlow:
+    when:
+      visible: 'Who is travelling'
+    commands:
+      - assertVisible: 'Dates'
+      - assertVisible: 'Sort by'
+      - scrollUntilVisible:
+          element:
+            text: 'Days'
+          timeout: 20000
+- runFlow:
+    when:
+      notVisible: 'Who is travelling'
+    commands:
+      - assertVisible: '(We could not load trips|No trips listed right now)'

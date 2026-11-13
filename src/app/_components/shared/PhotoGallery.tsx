@@ -1,14 +1,15 @@
 'use client'
 
-import type { Destination } from '@/app/(public)/destinations/[slug]/_components/DestinationHero'
 import PhotoViewer, { type ViewerPhoto } from '@/app/_components/shared/PhotoViewer'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
-type PhotoGalleryProps = { name: string; images: Destination['images'] }
+export type GalleryImage = { url: string; caption?: string | null }
 
-/** Tiles that show: three on phones, four from sm (mockup m1-03); the last one of each layout carries "+N". */
+type PhotoGalleryProps = { name: string; images: readonly GalleryImage[] }
+
+/** Tiles that show: three on phones, four from sm (mockups m1-03 and m1-05); the last one of each layout carries "+N". */
 const PHONE_TILES = 3
 const WIDE_TILES = 4
 const TILE_LAYOUT = ['col-span-2 row-span-2', '', '', 'hidden sm:col-span-2 sm:block']
@@ -23,7 +24,7 @@ const RestCount = ({ rest, className }: { rest: number; className?: string }) =>
   </span>
 )
 
-/** The destination's photos (spec M1-03 AC-5): every tile opens the photo viewer at its photo. */
+/** A destination's or a trip's photos (spec M1-03 AC-5, M1-04 AC-5): every tile opens the viewer at its photo. */
 const PhotoGallery = ({ name, images }: PhotoGalleryProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   if (images.length === 0) return null

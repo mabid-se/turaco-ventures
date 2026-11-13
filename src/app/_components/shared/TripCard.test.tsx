@@ -79,3 +79,19 @@ describe('TripCard (spec M1-01 AC-6)', () => {
     expect(screen.queryByText(/^Next:/)).not.toBeInTheDocument()
   })
 })
+
+describe('TripCard category chips (spec M1-04 AC-2)', () => {
+  it('shows who the trip suits only with showCategories', () => {
+    const { rerender } = render(<TripCard trip={naran} />)
+    expect(screen.queryByRole('list', { name: 'Suits' })).not.toBeInTheDocument()
+
+    rerender(<TripCard trip={naran} showCategories />)
+
+    const suits = screen.getByRole('list', { name: 'Suits' })
+    expect(
+      within(suits)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Friends and solo', 'Families'])
+  })
+})
