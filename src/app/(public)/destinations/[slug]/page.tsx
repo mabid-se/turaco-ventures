@@ -57,7 +57,13 @@ const DestinationPage = async ({ params }: DestinationPageProps) => {
         />
       </div>
       <DestinationTrips name={destination.name} slug={destination.slug} trips={trips} />
-      <DestinationHotels name={destination.name} slug={destination.slug} hotels={destination.hotels} />
+      <DestinationHotels
+        name={destination.name}
+        slug={destination.slug}
+        hotels={destination.hotels}
+        siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+        isProduction={process.env.NODE_ENV === 'production'}
+      />
       <DestinationCta name={destination.name} slug={destination.slug} />
     </>
   )

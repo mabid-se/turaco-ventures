@@ -65,6 +65,9 @@ describe('SiteHeader', () => {
     '/destinations/naran-kaghan-valley',
     '/trips',
     '/trips/naran-kaghan-babusar',
+    // Spec M1-05 AC-1, AC-3: the hotels and transport photo bands.
+    '/hotels',
+    '/transport',
   ])('uses the overlay header on %s', (path) => {
     vi.mocked(usePathname).mockReturnValue(path)
     render(<SiteHeader />)

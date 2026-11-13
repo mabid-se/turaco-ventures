@@ -110,6 +110,36 @@ export const REGION_NAMES: Record<Region, string> = {
   punjab: 'Punjab',
 }
 
+export type VehicleType = z.infer<typeof schemas.PublicVehicleListItemDto>['type']
+
+/**
+ * Vehicle types in the transport filter's order (spec M1-05 AC-4, Decision Q3): the chip name and the name on the card
+ * badge and in the quote dialog. A `van` is a "Hiace", as the mockup and most visitors call it.
+ */
+export const VEHICLE_TYPE_ITEMS: { value: VehicleType; chip: string; name: string }[] = [
+  { value: 'car', chip: 'Cars', name: 'Car' },
+  { value: 'jeep', chip: '4x4', name: '4x4' },
+  { value: 'van', chip: 'Hiace', name: 'Hiace' },
+  { value: 'coaster', chip: 'Coaster', name: 'Coaster' },
+  { value: 'bus', chip: 'Bus', name: 'Bus' },
+]
+
+/** The room type value for "Let us choose": no room type is sent (spec M1-05 AC-7; API M1-08). */
+export const ROOM_TYPE_ANY = 'any'
+
+/** The transport dialog's pickup cities (spec M1-05 AC-8, mockup m1-07); "other" sends no city, it goes in the notes. */
+export const PICKUP_CITIES: { value: string; label: string }[] = [
+  { value: 'Islamabad', label: 'Islamabad' },
+  { value: 'Rawalpindi', label: 'Rawalpindi' },
+  { value: 'Lahore', label: 'Lahore' },
+  { value: 'Peshawar', label: 'Peshawar' },
+  { value: 'other', label: 'Other (say in notes)' },
+]
+
+/** "Hiace" for `van` (spec M1-05 AC-4). */
+export const vehicleTypeName = (type: VehicleType) =>
+  VEHICLE_TYPE_ITEMS.find((item) => item.value === type)?.name ?? type
+
 /** The destinations list's "Sort by" choices (spec M1-03 Decision 3); `popularity` is the API's (staff) order. */
 export const DESTINATION_SORT_OPTIONS: { value: DestinationSort; label: string }[] = [
   { value: 'popularity', label: 'Popularity' },
@@ -206,6 +236,8 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
   CONTACT_PAGE_LINK,
   DESTINATIONS_PAGE_LINK,
   TRIPS_PAGE_LINK,
+  HOTELS_PAGE_LINK,
+  TRANSPORT_PAGE_LINK,
 ]
 /** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
 export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]

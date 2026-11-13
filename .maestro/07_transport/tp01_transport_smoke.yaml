@@ -1,0 +1,47 @@
+# TP-01 — the transport page shows its band, then the vehicle type chips and vehicle cards, the empty state or the error
+# (spec M1-05 AC-11). With vehicles, the first card's "Get a quote" opens the quote dialog and Close shuts it. CI has no
+# API, so the page shows "We could not load vehicles"; with the local API and its starter content the cards show.
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
+url: ${APP_URL}/transport
+tags:
+  - smoke
+  - transport
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+- assertVisible: 'On the road'
+- assertVisible: 'Vehicles with drivers'
+# The list state sits below the band; scroll to it (the empty state can be under the 800 px fold).
+- scrollUntilVisible:
+    element:
+      text: '(Vehicle type|We could not load vehicles|No vehicles listed yet)'
+    timeout: 20000
+# No data first: its check does not scroll, while the data branch scrolls the legend out of view.
+- runFlow:
+    when:
+      visible: '(We could not load vehicles|No vehicles listed yet)'
+    commands:
+      - assertVisible: '(We could not load vehicles|No vehicles listed yet)'
+- runFlow:
+    when:
+      visible: 'Vehicle type'
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: 'Get a quote'
+          timeout: 20000
+      - tapOn: 'Get a quote'
+      - assertVisible: 'Tell us your dates and group\. We reply with availability and the price\.'
+      # The button's own text ends with a space before its arrow icon.
+      - assertVisible: 'Send request\s*'
+      - tapOn:
+          id: 'Close'
+      - assertNotVisible: 'Tell us your dates and group\. We reply with availability and the price\.'

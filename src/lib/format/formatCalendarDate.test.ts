@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { addCalendarDays, formatCalendarDate, formatCalendarWeekday } from './formatCalendarDate'
+import {
+  addCalendarDays,
+  calendarDateFromDate,
+  dateFromCalendarDate,
+  formatCalendarDate,
+  formatCalendarWeekday,
+  pakistanToday,
+} from './formatCalendarDate'
 
 describe('formatCalendarDate', () => {
   it('formats a YYYY-MM-DD value without shifting the calendar date', () => {
@@ -45,5 +52,28 @@ describe('formatCalendarWeekday (spec M1-04 AC-6, AC-7)', () => {
 
   it('returns N/A for a malformed value', () => {
     expect(formatCalendarWeekday('29/10/2026')).toBe('N/A')
+  })
+})
+
+describe('pakistanToday (spec M1-05 AC-7, AC-8)', () => {
+  it('is the calendar date in Pakistan, a day ahead of UTC late in the evening', () => {
+    expect(pakistanToday(new Date('2026-11-14T20:30:00Z'))).toBe('2026-11-15')
+    expect(pakistanToday(new Date('2026-11-14T18:59:00Z'))).toBe('2026-11-14')
+  })
+})
+
+describe('dateFromCalendarDate and calendarDateFromDate (spec M1-05 AC-7, the date picker)', () => {
+  it('round-trips a calendar date through the local Date the calendar uses', () => {
+    const date = dateFromCalendarDate('2026-11-20')
+    expect(date?.getFullYear()).toBe(2026)
+    expect(date?.getMonth()).toBe(10)
+    expect(date?.getDate()).toBe(20)
+    expect(calendarDateFromDate(new Date(2026, 10, 20))).toBe('2026-11-20')
+    expect(calendarDateFromDate(new Date(2027, 0, 1, 23, 59))).toBe('2027-01-01')
+  })
+
+  it('returns null for an empty or impossible value', () => {
+    expect(dateFromCalendarDate('')).toBeNull()
+    expect(dateFromCalendarDate('2026-02-30')).toBeNull()
   })
 })

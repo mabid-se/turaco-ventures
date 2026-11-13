@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { naranHotels } from '@/test/handlers/destinations'
 
@@ -8,10 +8,9 @@ import HotelCard from './HotelCard'
 
 const riverside = naranHotels[0]!
 const batakundi = naranHotels[1]!
-const QUOTE = '/request-quote?need=hotel&destination=naran-kaghan-valley&hotel=3e4f5a6b'
 
-function showCard(hotel = riverside) {
-  render(<HotelCard hotel={hotel} quoteHref={QUOTE} />)
+function showCard(hotel = riverside, onQuote = vi.fn()) {
+  render(<HotelCard hotel={hotel} onQuote={onQuote} />)
   return userEvent.setup()
 }
 
@@ -65,7 +64,7 @@ describe('HotelCard (spec M1-03 AC-9)', () => {
   })
 
   it('shows the price or Price on request', () => {
-    const { unmount } = render(<HotelCard hotel={riverside} quoteHref={QUOTE} />)
+    const { unmount } = render(<HotelCard hotel={riverside} onQuote={vi.fn()} />)
     expect(screen.getByText('From, per night')).toBeInTheDocument()
     expect(screen.getByText('PKR 9,500')).toBeInTheDocument()
     unmount()
@@ -75,10 +74,14 @@ describe('HotelCard (spec M1-03 AC-9)', () => {
     expect(screen.getByText('Price on request')).toBeInTheDocument()
   })
 
-  it('names Get a quote after the hotel and links it to the quote form', () => {
-    showCard()
+  it('names Get a quote after the hotel and opens the quote dialog through onQuote (spec M1-05 AC-6)', async () => {
+    const onQuote = vi.fn()
+    const user = showCard(riverside, onQuote)
 
-    expect(screen.getByRole('link', { name: 'Get a quote for Riverside Hotel' })).toHaveAttribute('href', QUOTE)
+    await user.click(screen.getByRole('button', { name: 'Get a quote for Riverside Hotel' }))
+
+    expect(onQuote).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('link', { name: /Get a quote/ })).not.toBeInTheDocument()
   })
 
   it('opens all photos in the viewer at the current photo', async () => {
