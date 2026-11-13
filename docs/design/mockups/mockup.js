@@ -61,11 +61,33 @@
     if (target) target.setAttribute('data-state', open ? 'open' : 'closed');
   }
 
+  // Date Picker (spec M0-17 AC-7; shadcn Popover + Calendar in the app). The trigger is a [data-disclosure] with
+  // data-date-trigger; a [data-date-day] button marks itself (data-selected, aria-selected on its cell), writes its
+  // date into the trigger, closes the calendar and returns focus. Escape or a click outside closes it too.
+  function openDateTrigger() { return document.querySelector('[data-date-trigger][aria-expanded="true"]'); }
+  function pickDate(day) {
+    var calendar = day.closest('[data-date-calendar]');
+    calendar.querySelectorAll('[data-date-day]').forEach(function (d) {
+      d.setAttribute('data-selected', String(d === day));
+      d.parentNode.setAttribute('aria-selected', String(d === day));
+    });
+    var trigger = document.querySelector('[aria-controls="' + calendar.id + '"]');
+    trigger.querySelector('[data-date-value]').textContent = day.getAttribute('aria-label').replace(/^\w+, /, '');
+    trigger.setAttribute('data-empty', 'false');
+    setOpen(trigger, false);
+    trigger.focus();
+  }
+
   document.addEventListener('click', function (event) {
+    var openDate = openDateTrigger();
+    if (openDate && !openDate.contains(event.target) &&
+      !document.getElementById(openDate.getAttribute('aria-controls')).contains(event.target)) setOpen(openDate, false);
     if (viewer && event.target.hasAttribute('data-viewer-backdrop')) { closeViewer(); return; }
-    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [role="tab"]');
+    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [data-date-day], [role="tab"]');
     if (!el) return;
-    if (el.hasAttribute('data-carousel-step')) {
+    if (el.hasAttribute('data-date-day')) {
+      pickDate(el);
+    } else if (el.hasAttribute('data-carousel-step')) {
       stepCarousel(el.closest('[data-carousel]'), Number(el.getAttribute('data-carousel-step')));
     } else if (el.hasAttribute('data-carousel-slide')) {
       // A click (not a swipe) on a card photo opens the viewer, like the "View photos" button.
@@ -166,6 +188,9 @@
   }
 
   document.addEventListener('keydown', function (event) {
+    // Escape closes an open calendar first, even inside the quote dialog.
+    var openDate = openDateTrigger();
+    if (openDate && event.key === 'Escape') { setOpen(openDate, false); openDate.focus(); return; }
     if (viewer) {
       if (event.key === 'Escape') closeViewer();
       // Arrow keys move between photos only, so they keep working inside form fields.
@@ -223,6 +248,13 @@
     results.setAttribute('data-results', shown ? 'some' : 'none');
     form.setAttribute('data-active', String(tags.length > 0 || query !== ''));
   }
+
+  // Phone field (spec M0-17 AC-3): select[data-other-code] flips data-other="true|false" on its [data-phone]
+  // wrapper; the country code input shows with group-data-[other=true]/phone: when "Other countries" is chosen.
+  document.addEventListener('change', function (event) {
+    var select = event.target.closest && event.target.closest('select[data-other-code]');
+    if (select) select.closest('[data-phone]').setAttribute('data-other', String(select.value === 'other'));
+  });
 
   document.addEventListener('input', function (event) {
     var form = event.target.closest && event.target.closest('[data-filter]');

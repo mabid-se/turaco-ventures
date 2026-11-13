@@ -5,7 +5,7 @@
   Audience:  visitor (public, indexed, guests allowed)
   API:       POST /public/quote-requests (request_type trip, hotel or transport; travel dates; chosen trip,
              departure, hotels and vehicles; preferred_contact; Turnstile token and honeypot)
-  States:    "Mockup only" switch: step 1, step 1 errors, step 2, step 2 errors, sending, failed (toast), sent,
+  States:    "Mockup only" switch: step 1, step 1 errors, step 2, step 2 errors, sending, failed (toast), too many (429), sent,
              duplicate (already requested). Continue and Back move between the steps and move focus to the step heading.
              Send request shows the thank-you message in place of the form (there is no separate thank-you page);
              the app fires the quote_request_sent analytics event at that moment.
@@ -15,7 +15,12 @@
   Prefill:   links from other screens fill the form through the URL, for example
              ?need=trip&trip=naran-kaghan-babusar&departure=2026-10-29, ?need=trip&destination=naran-kaghan,
              ?need=hotel, ?need=transport, ?need=trip&category=custom. The app reads the same values.
-  Notes:     dates use native date inputs here; the app uses the shadcn Date Picker and shows "May 12th, 2026".
+  Notes:     M0-17 (November 14th, 2026): every date is a Date Picker button ("Choose a date" or "May 12th, 2026"; the
+             open calendar sample is in the hotels dialog); "Other countries" shows the country code input; the switch
+             has a "Too many" state (429: the details stay, the visitor can try later or use WhatsApp); "Sent" shows
+             the API's add-on note, because the sample request chose no hotels and no vehicles.
+             Contact numbers (spec M0-17): +92 305 3554532 is WhatsApp only (a wa.me link, never tel:); +92 330 5978097
+             takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows the full office address.
              The "Trip" and "Departure date" lists come from the API; the sample shows the Naran trip's dates.
 -->
 <!doctype html>
@@ -122,6 +127,12 @@
         <circle cx="12" cy="12" r="10" />
         <path d="M12 8v4" />
         <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
       </symbol>
       <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round">
@@ -365,6 +376,8 @@
               aria-pressed="false">Sending</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
               aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="toomany"
+              aria-pressed="false">Too many</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent"
               aria-pressed="false">Sent</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicate"
@@ -379,9 +392,9 @@
             aria-label="Steps">
             <li class="flex items-center gap-3">
               <span
-                class="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground group-data-[state=2]/q:bg-success group-data-[state=2-errors]/q:bg-success group-data-[state=sending]/q:bg-success group-data-[state=failed]/q:bg-success group-data-[state=2]/q:text-success-foreground group-data-[state=2-errors]/q:text-success-foreground group-data-[state=sending]/q:text-success-foreground group-data-[state=failed]/q:text-success-foreground"><span
-                  class="group-data-[state=2]/q:hidden group-data-[state=2-errors]/q:hidden group-data-[state=sending]/q:hidden group-data-[state=failed]/q:hidden">1</span><svg
-                  class="hidden size-5 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block"
+                class="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground group-data-[state=2]/q:bg-success group-data-[state=2-errors]/q:bg-success group-data-[state=sending]/q:bg-success group-data-[state=failed]/q:bg-success group-data-[state=toomany]/q:bg-success group-data-[state=2]/q:text-success-foreground group-data-[state=2-errors]/q:text-success-foreground group-data-[state=sending]/q:text-success-foreground group-data-[state=failed]/q:text-success-foreground group-data-[state=toomany]/q:text-success-foreground"><span
+                  class="group-data-[state=2]/q:hidden group-data-[state=2-errors]/q:hidden group-data-[state=sending]/q:hidden group-data-[state=failed]/q:hidden group-data-[state=toomany]/q:hidden">1</span><svg
+                  class="hidden size-5 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block group-data-[state=toomany]/q:block"
                   aria-hidden="true">
                   <use href="#i-check" />
                 </svg></span>
@@ -389,16 +402,16 @@
             </li>
             <li class="flex items-center gap-3">
               <span
-                class="grid size-9 shrink-0 place-items-center rounded-full border-2 border-input font-semibold text-muted-foreground group-data-[state=2]/q:border-primary group-data-[state=2-errors]/q:border-primary group-data-[state=sending]/q:border-primary group-data-[state=failed]/q:border-primary group-data-[state=2]/q:bg-primary group-data-[state=2-errors]/q:bg-primary group-data-[state=sending]/q:bg-primary group-data-[state=failed]/q:bg-primary group-data-[state=2]/q:text-primary-foreground group-data-[state=2-errors]/q:text-primary-foreground group-data-[state=sending]/q:text-primary-foreground group-data-[state=failed]/q:text-primary-foreground">2</span>
+                class="grid size-9 shrink-0 place-items-center rounded-full border-2 border-input font-semibold text-muted-foreground group-data-[state=2]/q:border-primary group-data-[state=2-errors]/q:border-primary group-data-[state=sending]/q:border-primary group-data-[state=failed]/q:border-primary group-data-[state=toomany]/q:border-primary group-data-[state=2]/q:bg-primary group-data-[state=2-errors]/q:bg-primary group-data-[state=sending]/q:bg-primary group-data-[state=failed]/q:bg-primary group-data-[state=toomany]/q:bg-primary group-data-[state=2]/q:text-primary-foreground group-data-[state=2-errors]/q:text-primary-foreground group-data-[state=sending]/q:text-primary-foreground group-data-[state=failed]/q:text-primary-foreground group-data-[state=toomany]/q:text-primary-foreground">2</span>
               <span
-                class="text-sm font-semibold text-muted-foreground group-data-[state=2]/q:text-foreground group-data-[state=2-errors]/q:text-foreground group-data-[state=sending]/q:text-foreground group-data-[state=failed]/q:text-foreground">Your
+                class="text-sm font-semibold text-muted-foreground group-data-[state=2]/q:text-foreground group-data-[state=2-errors]/q:text-foreground group-data-[state=sending]/q:text-foreground group-data-[state=failed]/q:text-foreground group-data-[state=toomany]/q:text-foreground">Your
                 details</span>
             </li>
           </ol>
           <p class="sr-only" aria-live="polite"><span
               class="hidden group-data-[state=1]/q:inline group-data-[state=1-errors]/q:inline">Step 1 of 2: what you
               need.</span><span
-              class="hidden group-data-[state=2]/q:inline group-data-[state=2-errors]/q:inline group-data-[state=sending]/q:inline group-data-[state=failed]/q:inline">Step
+              class="hidden group-data-[state=2]/q:inline group-data-[state=2-errors]/q:inline group-data-[state=sending]/q:inline group-data-[state=failed]/q:inline group-data-[state=toomany]/q:inline">Step
               2 of 2: your details.</span></p>
 
           <form id="quote-form" data-mock-form novalidate class="group/form">
@@ -526,8 +539,11 @@
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                   <label for="rq-start" class="ui-label">Start date</label>
-                  <div class="mt-2"><input id="rq-start" type="date" min="2026-10-25"
-                      class="ui-input group-has-[#rq-undecided:checked]/form:pointer-events-none group-has-[#rq-undecided:checked]/form:opacity-50" />
+                  <div class="mt-2"><button type="button" id="rq-start" aria-haspopup="dialog" data-empty="true"
+                      class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground group-has-[#rq-undecided:checked]/form:pointer-events-none group-has-[#rq-undecided:checked]/form:opacity-50"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button>
                   </div>
                   <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input id="rq-undecided"
                       type="checkbox" class="size-4 accent-primary" />Not decided yet</label>
@@ -702,17 +718,23 @@
                   <div class="mt-2"><input id="rq-rooms" type="number" inputmode="numeric" min="1" value="1" required
                       aria-required="true" class="ui-input" /></div>
                 </div>
-                <div>
+                <div class="col-span-2 sm:col-span-1">
                   <label for="rq-checkin" class="ui-label">Check-in <span class="text-destructive"
                       aria-hidden="true">*</span></label>
-                  <div class="mt-2"><input id="rq-checkin" type="date" min="2026-10-25" required aria-required="true"
-                      class="ui-input" /></div>
+                  <div class="mt-2"><button type="button" id="rq-checkin" aria-haspopup="dialog" data-empty="true"
+                      class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button></div>
                 </div>
-                <div>
+                <div class="col-span-2 sm:col-span-1">
                   <label for="rq-checkout" class="ui-label">Check-out <span class="text-destructive"
                       aria-hidden="true">*</span></label>
-                  <div class="mt-2"><input id="rq-checkout" type="date" min="2026-10-25" required aria-required="true"
-                      class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
+                  <div class="mt-2"><button type="button" id="rq-checkout" aria-haspopup="dialog" data-empty="true"
+                      class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground group-data-[state=1-errors]/q:border-destructive"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button></div>
                   <p
                     class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex">
                     <svg class="size-4 shrink-0" aria-hidden="true">
@@ -779,11 +801,14 @@
                       </svg></div>
                   </div>
                 </div>
-                <div>
+                <div class="col-span-2 sm:col-span-1">
                   <label for="rq-tstart" class="ui-label">Start date <span class="text-destructive"
                       aria-hidden="true">*</span></label>
-                  <div class="mt-2"><input id="rq-tstart" type="date" min="2026-10-25" required aria-required="true"
-                      class="ui-input group-data-[state=1-errors]/q:border-destructive" /></div>
+                  <div class="mt-2"><button type="button" id="rq-tstart" aria-haspopup="dialog" data-empty="true"
+                      class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground group-data-[state=1-errors]/q:border-destructive"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-calendar" />
+                      </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button></div>
                   <p
                     class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=1-errors]/q:flex">
                     <svg class="size-4 shrink-0" aria-hidden="true">
@@ -791,7 +816,7 @@
                     </svg>Choose a date from today on
                   </p>
                 </div>
-                <div>
+                <div class="col-span-2 sm:col-span-1">
                   <label for="rq-tdays" class="ui-label">Days <span class="text-destructive"
                       aria-hidden="true">*</span></label>
                   <div class="mt-2"><input id="rq-tdays" type="number" inputmode="numeric" min="1" value="3" required
@@ -822,13 +847,21 @@
 
             <!-- Step 2 -->
             <div
-              class="hidden p-4 sm:p-6 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block">
+              class="hidden p-4 sm:p-6 group-data-[state=2]/q:block group-data-[state=2-errors]/q:block group-data-[state=sending]/q:block group-data-[state=failed]/q:block group-data-[state=toomany]/q:block">
               <h3 id="step2-title" tabindex="-1" class="text-h3 outline-none">Your details</h3>
               <p class="mt-1 text-sm text-muted-foreground">So we can send your quote. We never share your number.</p>
               <p class="mt-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=2-errors]/q:flex"
                 role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
                   <use href="#i-alert" />
                 </svg>Please check the marked fields.</p>
+              <!-- Too many requests: the API answers 429 (more than five forms an hour from one connection). The details stay
+                   and the send button stays available (spec M0-17 AC-5). -->
+              <p class="mt-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/q:flex"
+                role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+                  <use href="#i-alert" />
+                </svg><span>You have sent several requests in the last hour. Please try again later, or send your
+                  request on <a class="font-semibold underline underline-offset-4"
+                    href="https://wa.me/923053554532">WhatsApp</a>.</span></p>
               <div class="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
                 <div class="col-span-2 sm:col-span-1">
                   <label for="rq-name" class="ui-label">Your name <span class="text-destructive"
@@ -842,22 +875,22 @@
                     </svg>Enter your name
                   </p>
                 </div>
-                <div class="col-span-2 sm:col-span-1">
+                <div class="col-span-2 sm:col-span-1 group/phone" data-phone data-other="false">
                   <label for="rq-phone" class="ui-label">Phone <span class="text-destructive"
                       aria-hidden="true">*</span></label>
                   <div class="mt-2 flex gap-2">
                     <label for="rq-country" class="sr-only">Country code</label>
-                    <div class="relative w-36 shrink-0"><select id="rq-country"
+                    <div class="relative w-36 shrink-0"><select id="rq-country" data-other-code
                         class="ui-input cursor-pointer appearance-none pr-9">
-                        <option>Pakistan +92</option>
-                        <option>UAE +971</option>
-                        <option>Saudi Arabia +966</option>
-                        <option>Qatar +974</option>
-                        <option>Oman +968</option>
-                        <option>UK +44</option>
-                        <option>USA +1</option>
-                        <option>Canada +1</option>
-                        <option>Other countries</option>
+                        <option value="pk">Pakistan +92</option>
+                        <option value="ae">UAE +971</option>
+                        <option value="sa">Saudi Arabia +966</option>
+                        <option value="qa">Qatar +974</option>
+                        <option value="om">Oman +968</option>
+                        <option value="uk">UK +44</option>
+                        <option value="us">USA +1</option>
+                        <option value="ca">Canada +1</option>
+                        <option value="other">Other countries</option>
                       </select><svg
                         class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                         aria-hidden="true">
@@ -875,6 +908,18 @@
                       <use href="#i-alert" />
                     </svg>Enter a phone number, for example 300 1234567
                   </p>
+                  <!-- "Other countries" shows the country code input (spec M0-17 AC-3; PhoneField in the app) -->
+                  <div class="mt-4 hidden group-data-[other=true]/phone:block">
+                    <label for="rq-code" class="ui-label">Country code</label>
+                    <div class="mt-2"><input id="rq-code" type="text" inputmode="tel" autocomplete="tel-country-code"
+                        placeholder="+49" class="ui-input group-data-[state=2-errors]/q:border-destructive" /></div>
+                    <p
+                      class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=2-errors]/q:flex">
+                      <svg class="size-4 shrink-0" aria-hidden="true">
+                        <use href="#i-alert" />
+                      </svg>Enter a country code, for example +49
+                    </p>
+                  </div>
                 </div>
                 <fieldset class="col-span-2">
                   <legend class="ui-label">How should we contact you?</legend>
@@ -1000,6 +1045,12 @@
                   <dd class="font-semibold">WhatsApp, +92 300 1234567</dd>
                 </div>
               </dl>
+              <!-- Add-on note: shown only when the API sends addOnNote (API M1-05), that is when the request chose no
+                   hotels and no vehicles. The sample request is a trip without either, so the note shows here. -->
+              <p class="mt-4 flex items-start gap-2 rounded-md border bg-card p-3 text-sm text-muted-foreground"><svg
+                  class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+                  <use href="#i-info" />
+                </svg>This request does not include hotels or vehicles; they are optional add-ons.</p>
               <p class="mt-4 text-sm text-muted-foreground">Spotted a mistake? Tell us on WhatsApp and we will correct
                 it.</p>
             </div>
@@ -1115,17 +1166,19 @@
         <div class="col-span-2 sm:col-span-1">
           <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
+            <!-- +92 305 3554532 takes WhatsApp only, so it is never a tel: link; +92 330 5978097 takes calls and WhatsApp -->
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-phone" />
+                href="https://wa.me/923053554532" aria-label="WhatsApp +92 305 3554532"><svg class="size-4"
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
                 </svg>+92 305 3554532</a></li>
-            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"
+                aria-label="Call or WhatsApp +92 330 5978097"><svg class="size-4" aria-hidden="true">
                   <use href="#i-phone" />
                 </svg>+92 330 5978097</a></li>
-            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+            <li class="flex min-h-11 items-start gap-2 py-3"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                 <use href="#i-map-pin" />
-              </svg>Islamabad, Pakistan</li>
+              </svg><span>D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan</span></li>
           </ul>
           <div class="mt-3 flex gap-2">
             <a class="ui-button" data-variant="outline-inverse" data-size="icon"

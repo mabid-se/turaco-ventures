@@ -13,8 +13,13 @@
              and bus until the owner adds real photos and videos through the API).
   Notes:     there is no vehicle detail page in M1. Every "Get a quote" opens the quick-quote dialog with that
              vehicle (owner decision, October 25th, 2026): vehicles, pickup city, start date, days, people, contact
-             details; it sends a transport quote request (request_type = transport) and the API makes a quick quote.
-             Dates use native date inputs here; the app uses the shadcn Date Picker ("May 12th, 2026"). Vehicle list, seats, rates and facts are
+             details; it sends a transport quote request (request_type = transport), which the API saves as a lead;
+             staff prepare the quote (quote-flow decision, November 7th, 2026).
+             M0-17 (November 14th, 2026): cards and the dialog say "Up to <n> passengers" ("Coaster, up to 22
+             passengers"); "Other countries" shows the country code input; the dialog preview has a "Too many" state
+             (429: the details stay); the start date is a Date Picker (the open calendar sample is on the hotels page).
+             Contact numbers (spec M0-17): +92 305 3554532 is WhatsApp only (a wa.me link, never tel:); +92 330 5978097
+             takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows the full office address. Vehicle list, seats, rates and facts are
              sample data; photos are placeholders (assets/images/web/CREDITS.md). Links to screens not mocked up
              yet go to index.html#planned.
 -->
@@ -758,7 +763,7 @@
                     <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
                         class="size-4 text-muted-foreground" aria-hidden="true">
                         <use href="#i-users" />
-                      </svg>22 seats</p>
+                      </svg>Up to 22 passengers</p>
                     <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
                       <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
                       <li class="ui-badge" data-variant="secondary">Reclining seats</li>
@@ -843,7 +848,7 @@
                     <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
                         class="size-4 text-muted-foreground" aria-hidden="true">
                         <use href="#i-users" />
-                      </svg>29 seats</p>
+                      </svg>Up to 29 passengers</p>
                     <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
                       <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
                       <li class="ui-badge" data-variant="secondary">Luggage space</li>
@@ -939,7 +944,7 @@
                     <p class="mt-3 flex items-center gap-2 text-sm font-semibold"><svg
                         class="size-4 text-muted-foreground" aria-hidden="true">
                         <use href="#i-users" />
-                      </svg>45 seats</p>
+                      </svg>Up to 45 passengers</p>
                     <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Facts">
                       <li class="ui-badge" data-variant="secondary">Air-conditioned</li>
                       <li class="ui-badge" data-variant="secondary">Reclining seats</li>
@@ -1091,17 +1096,19 @@
         <div class="col-span-2 sm:col-span-1">
           <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
+            <!-- +92 305 3554532 takes WhatsApp only, so it is never a tel: link; +92 330 5978097 takes calls and WhatsApp -->
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-phone" />
+                href="https://wa.me/923053554532" aria-label="WhatsApp +92 305 3554532"><svg class="size-4"
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
                 </svg>+92 305 3554532</a></li>
-            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"
+                aria-label="Call or WhatsApp +92 330 5978097"><svg class="size-4" aria-hidden="true">
                   <use href="#i-phone" />
                 </svg>+92 330 5978097</a></li>
-            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+            <li class="flex min-h-11 items-start gap-2 py-3"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                 <use href="#i-map-pin" />
-              </svg>Islamabad, Pakistan</li>
+              </svg><span>D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan</span></li>
           </ul>
           <div class="mt-3 flex gap-2">
             <a class="ui-button" data-variant="outline-inverse" data-size="icon"
@@ -1181,7 +1188,7 @@
               loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Toyota Coaster, 22 seats</p>
-              <p class="truncate text-sm text-muted-foreground">Coaster, 22 seats</p>
+              <p class="truncate text-sm text-muted-foreground">Coaster, up to 22 passengers</p>
               <p class="text-sm font-semibold tabular-nums">From PKR 28,000 per day</p>
             </div>
           </div>
@@ -1190,7 +1197,7 @@
               class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Toyota Coaster 4C, 29 seats</p>
-              <p class="truncate text-sm text-muted-foreground">Coaster, 29 seats</p>
+              <p class="truncate text-sm text-muted-foreground">Coaster, up to 29 passengers</p>
               <p class="text-sm font-semibold tabular-nums">From PKR 32,000 per day</p>
             </div>
           </div>
@@ -1199,7 +1206,7 @@
               loading="lazy" />
             <div class="min-w-0">
               <p class="truncate font-heading text-lg font-semibold">Luxury bus, 45 seats</p>
-              <p class="truncate text-sm text-muted-foreground">Bus, 45 seats</p>
+              <p class="truncate text-sm text-muted-foreground">Bus, up to 45 passengers</p>
               <p class="text-sm font-semibold tabular-nums">Price on request</p>
             </div>
           </div>
@@ -1217,6 +1224,8 @@
               aria-pressed="false">Sent</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
               aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="toomany"
+              aria-pressed="false">Too many</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicate"
               aria-pressed="false">Duplicate</button>
           </div>
@@ -1241,6 +1250,14 @@
             role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>Please check the marked fields.</p>
+          <!-- Too many requests: the API answers 429 (more than five forms an hour from one connection). The details stay
+               and the send button stays available (spec M0-17 AC-5). -->
+          <p class="mb-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/qq:flex"
+            role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg><span>You have sent several requests in the last hour. Please try again later, or send your request on
+              <a class="font-semibold underline underline-offset-4"
+                href="https://wa.me/923053554532">WhatsApp</a>.</span></p>
           <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
             <legend class="mb-3 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Your transport
               booking</legend>
@@ -1265,17 +1282,20 @@
                   </svg></div>
               </div>
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label for="qq-start" class="ui-label">Start date</label>
-              <div class="mt-2"><input id="qq-start" type="date" min="2026-10-25"
-                  class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+              <div class="mt-2"><button type="button" id="qq-start" aria-haspopup="dialog" data-empty="true"
+                  class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground group-data-[state=errors]/qq:border-destructive"><svg
+                    class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                    <use href="#i-calendar" />
+                  </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button></div>
               <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
                 <svg class="size-4 shrink-0" aria-hidden="true">
                   <use href="#i-alert" />
                 </svg>Choose a date from today on
               </p>
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label for="qq-days" class="ui-label">Days</label>
               <div class="mt-2"><input id="qq-days" type="number" inputmode="numeric" min="1" value="3"
                   class="ui-input" /></div>
@@ -1307,19 +1327,21 @@
                   </svg>Enter your name
                 </p>
               </div>
-              <div>
+              <div class="group/phone" data-phone data-other="false">
                 <label for="qq-phone" class="ui-label">Phone</label>
                 <div class="mt-2 flex gap-2">
                   <label for="qq-country" class="sr-only">Country code</label>
-                  <div class="relative w-36 shrink-0"><select id="qq-country"
+                  <div class="relative w-36 shrink-0"><select id="qq-country" data-other-code
                       class="ui-input cursor-pointer appearance-none pr-9">
-                      <option>Pakistan +92</option>
-                      <option>UAE +971</option>
-                      <option>Saudi Arabia +966</option>
-                      <option>Qatar +974</option>
-                      <option>UK +44</option>
-                      <option>USA +1</option>
-                      <option>Canada +1</option>
+                      <option value="pk">Pakistan +92</option>
+                      <option value="ae">UAE +971</option>
+                      <option value="sa">Saudi Arabia +966</option>
+                      <option value="qa">Qatar +974</option>
+                      <option value="om">Oman +968</option>
+                      <option value="uk">UK +44</option>
+                      <option value="us">USA +1</option>
+                      <option value="ca">Canada +1</option>
+                      <option value="other">Other countries</option>
                     </select><svg
                       class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                       aria-hidden="true">
@@ -1335,6 +1357,18 @@
                     <use href="#i-alert" />
                   </svg>Enter a phone number, for example 300 1234567
                 </p>
+                <!-- "Other countries" shows the country code input (spec M0-17 AC-3; PhoneField in the app) -->
+                <div class="mt-4 hidden group-data-[other=true]/phone:block">
+                  <label for="qq-code" class="ui-label">Country code</label>
+                  <div class="mt-2"><input id="qq-code" type="text" inputmode="tel" autocomplete="tel-country-code"
+                      placeholder="+49" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Enter a country code, for example +49
+                  </p>
+                </div>
               </div>
               <fieldset class="sm:col-span-2">
                 <legend class="ui-label">How should we contact you?</legend>

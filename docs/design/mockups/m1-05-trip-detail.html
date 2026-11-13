@@ -13,6 +13,10 @@
              (plus &departure=2026-10-29) once round 4 exists. Itinerary, inclusions and dates are sample data.
              Photos are placeholders (assets/images/web/CREDITS.md). Links to screens that are not mocked up yet
              go to index.html#planned.
+             M0-17 (November 14th, 2026): the band has no "Group trip" fact and the departure rows no notes such as
+             "Last of 2026" (M0-16).
+             Contact numbers (spec M0-17): +92 305 3554532 is WhatsApp only (a wa.me link, never tel:); +92 330 5978097
+             takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows the full office address.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -343,9 +347,6 @@
           <li class="flex min-h-11 items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true">
               <use href="#i-bus" />
             </svg>Departs from Islamabad</li>
-          <li class="flex min-h-11 items-center gap-2"><svg class="size-4 text-primary" aria-hidden="true">
-              <use href="#i-users" />
-            </svg>Group trip</li>
         </ul>
       </div>
     </section>
@@ -611,8 +612,7 @@
                   <div>
                     <p class="font-semibold"><time datetime="2026-10-29">October 29th, 2026</time> to <time
                         datetime="2026-10-31">October 31st, 2026</time></p>
-                    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">Thursday to
-                      Saturday <span class="ui-badge" data-variant="warning">Last of 2026</span></p>
+                    <p class="mt-1 text-sm text-muted-foreground">Thursday to Saturday</p>
                   </div>
                 </div>
                 <a class="ui-button shrink-0" data-variant="outline"
@@ -629,8 +629,7 @@
                   <div>
                     <p class="font-semibold"><time datetime="2027-05-06">May 6th, 2027</time> to <time
                         datetime="2027-05-08">May 8th, 2027</time></p>
-                    <p class="mt-1 text-sm text-muted-foreground">Thursday to Saturday, first trip of the 2027 season
-                    </p>
+                    <p class="mt-1 text-sm text-muted-foreground">Thursday to Saturday</p>
                   </div>
                 </div>
                 <a class="ui-button shrink-0" data-variant="outline"
@@ -855,17 +854,19 @@
         <div class="col-span-2 sm:col-span-1">
           <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
+            <!-- +92 305 3554532 takes WhatsApp only, so it is never a tel: link; +92 330 5978097 takes calls and WhatsApp -->
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-phone" />
+                href="https://wa.me/923053554532" aria-label="WhatsApp +92 305 3554532"><svg class="size-4"
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
                 </svg>+92 305 3554532</a></li>
-            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"
+                aria-label="Call or WhatsApp +92 330 5978097"><svg class="size-4" aria-hidden="true">
                   <use href="#i-phone" />
                 </svg>+92 330 5978097</a></li>
-            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+            <li class="flex min-h-11 items-start gap-2 py-3"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                 <use href="#i-map-pin" />
-              </svg>Islamabad, Pakistan</li>
+              </svg><span>D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan</span></li>
           </ul>
           <div class="mt-3 flex gap-2">
             <a class="ui-button" data-variant="outline-inverse" data-size="icon"
