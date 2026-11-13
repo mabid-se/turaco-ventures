@@ -13,6 +13,9 @@
              Every trip card opens the one sample detail (Naran, m1-05). The custom trip tile shows for every
              category and for flexible dates. Photos are placeholders (assets/images/web/CREDITS.md).
              Links to screens that are not mocked up yet go to index.html#planned.
+             Contact numbers (spec M0-17, November 14th, 2026): +92 305 3554532 is WhatsApp only (a wa.me link, never
+             tel:); +92 330 5978097 takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows
+             the full office address.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -892,17 +895,19 @@
         <div class="col-span-2 sm:col-span-1">
           <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
+            <!-- +92 305 3554532 takes WhatsApp only, so it is never a tel: link; +92 330 5978097 takes calls and WhatsApp -->
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-phone" />
+                href="https://wa.me/923053554532" aria-label="WhatsApp +92 305 3554532"><svg class="size-4"
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
                 </svg>+92 305 3554532</a></li>
-            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"
+                aria-label="Call or WhatsApp +92 330 5978097"><svg class="size-4" aria-hidden="true">
                   <use href="#i-phone" />
                 </svg>+92 330 5978097</a></li>
-            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+            <li class="flex min-h-11 items-start gap-2 py-3"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                 <use href="#i-map-pin" />
-              </svg>Islamabad, Pakistan</li>
+              </svg><span>D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan</span></li>
           </ul>
           <div class="mt-3 flex gap-2">
             <a class="ui-button" data-variant="outline-inverse" data-size="icon"

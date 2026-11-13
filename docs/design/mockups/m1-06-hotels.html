@@ -12,8 +12,14 @@
              shows "Photos coming soon"; every sample hotel has photos.
   Notes:     there is no hotel detail page in M1. Every "Get a quote" opens the quick-quote dialog with that hotel
              (owner decision, October 25th, 2026): room type, rooms, check-in and check-out, people, contact details;
-             it sends a hotel quote request (request_type = hotel) and the API makes a quick quote. Dates use native
-             date inputs here; the app uses the shadcn Date Picker and shows dates like "May 12th, 2026". ?destination=naran preselects the filter
+             it sends a hotel quote request (request_type = hotel), which the API saves as a lead; staff prepare the quote
+             (quote-flow decision, November 7th, 2026).
+             M0-17 (November 14th, 2026): "Room type" starts with "Let us choose" (optional, API M1-08), then
+             "<name> (<capacity> people)"; "Other countries" shows the country code input; the dialog preview has a
+             "Too many" state (429: the details stay); check-in and check-out are Date Pickers ("Check-in" shows the
+             open calendar sample, November 2026 with sample "today" November 14th, 2026).
+             Contact numbers (spec M0-17): +92 305 3554532 is WhatsApp only (a wa.me link, never tel:); +92 330 5978097
+             takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows the full office address. ?destination=naran preselects the filter
              (used by the destination page). Hotel names, rates and facts are sample data; photos are
              placeholders (assets/images/web/CREDITS.md). Links to screens not mocked up yet go to index.html#planned.
 -->
@@ -1256,17 +1262,19 @@
         <div class="col-span-2 sm:col-span-1">
           <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
           <ul class="mt-4 grid gap-1 text-sm">
+            <!-- +92 305 3554532 takes WhatsApp only, so it is never a tel: link; +92 330 5978097 takes calls and WhatsApp -->
             <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923053554532"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-phone" />
+                href="https://wa.me/923053554532" aria-label="WhatsApp +92 305 3554532"><svg class="size-4"
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
                 </svg>+92 305 3554532</a></li>
-            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
-                href="tel:+923305978097"><svg class="size-4" aria-hidden="true">
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"
+                aria-label="Call or WhatsApp +92 330 5978097"><svg class="size-4" aria-hidden="true">
                   <use href="#i-phone" />
                 </svg>+92 330 5978097</a></li>
-            <li class="flex min-h-11 items-center gap-2"><svg class="size-4" aria-hidden="true">
+            <li class="flex min-h-11 items-start gap-2 py-3"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                 <use href="#i-map-pin" />
-              </svg>Islamabad, Pakistan</li>
+              </svg><span>D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan</span></li>
           </ul>
           <div class="mt-3 flex gap-2">
             <a class="ui-button" data-variant="outline-inverse" data-size="icon"
@@ -1400,6 +1408,8 @@
               aria-pressed="false">Sent</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
               aria-pressed="false">Failed</button>
+            <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="toomany"
+              aria-pressed="false">Too many</button>
             <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicate"
               aria-pressed="false">Duplicate</button>
           </div>
@@ -1424,6 +1434,14 @@
             role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>Please check the marked fields.</p>
+          <!-- Too many requests: the API answers 429 (more than five forms an hour from one connection). The details stay
+               and the send button stays available (spec M0-17 AC-5). -->
+          <p class="mb-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/qq:flex"
+            role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+              <use href="#i-alert" />
+            </svg><span>You have sent several requests in the last hour. Please try again later, or send your request on
+              <a class="font-semibold underline underline-offset-4"
+                href="https://wa.me/923053554532">WhatsApp</a>.</span></p>
           <fieldset class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
             <legend class="mb-3 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Your hotel
               booking</legend>
@@ -1431,9 +1449,12 @@
               <label for="qq-room" class="ui-label">Room type</label>
               <div class="mt-2">
                 <div class="relative"><select id="qq-room" class="ui-input cursor-pointer appearance-none pr-10">
-                    <option>Standard double</option>
+                    <!-- "Let us choose" first and chosen: the room type is optional (API M1-08); then the hotel's room
+                         types as "<name> (<capacity> people)" -->
+                    <option value="" selected>Let us choose</option>
+                    <option>Standard double (2 people)</option>
                     <option>Family room (4 people)</option>
-                    <option>Deluxe double</option>
+                    <option>Deluxe double (2 people)</option>
                   </select><svg
                     class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                     aria-hidden="true">
@@ -1441,19 +1462,219 @@
                   </svg></div>
               </div>
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label for="qq-rooms" class="ui-label">Rooms</label>
               <div class="mt-2"><input id="qq-rooms" type="number" inputmode="numeric" min="1" value="1"
                   class="ui-input" /></div>
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label for="qq-checkin" class="ui-label">Check-in</label>
-              <div class="mt-2"><input id="qq-checkin" type="date" min="2026-10-25" class="ui-input" /></div>
+              <div class="mt-2">
+                <div class="relative"><button type="button" id="qq-checkin" aria-haspopup="dialog" aria-expanded="false"
+                    aria-controls="qq-checkin-calendar" data-disclosure data-date-trigger data-empty="false"
+                    class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
+                      class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                      <use href="#i-calendar" />
+                    </svg><span data-date-value class="min-w-0 truncate">November 20th, 2026</span></button>
+                  <!-- Date Picker (shadcn Popover + Calendar on react-day-picker in the app; spec M0-17 AC-7). The button opens
+                     the calendar; a day or Escape closes it. Sample "today" is November 14th, 2026: earlier days are disabled. -->
+                  <div id="qq-checkin-calendar" role="dialog" aria-label="Choose the check-in date" data-state="closed"
+                    data-date-calendar
+                    class="absolute left-0 top-full z-20 mt-2 hidden w-max rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg data-[state=open]:block">
+                    <div class="flex items-center justify-between gap-2">
+                      <button type="button" class="ui-button" data-variant="ghost" data-size="icon"
+                        aria-label="Previous month"><svg aria-hidden="true">
+                          <use href="#i-chevron-left" />
+                        </svg></button>
+                      <p class="font-semibold" aria-live="polite">November 2026</p>
+                      <button type="button" class="ui-button" data-variant="ghost" data-size="icon"
+                        aria-label="Next month"><svg aria-hidden="true">
+                          <use href="#i-chevron-right" />
+                        </svg></button>
+                    </div>
+                    <table class="mt-2 border-collapse" role="grid" aria-label="November 2026">
+                      <thead>
+                        <tr>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr title="Sunday"
+                              class="no-underline">Su</abbr></th>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr title="Monday"
+                              class="no-underline">Mo</abbr></th>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr
+                              title="Tuesday" class="no-underline">Tu</abbr></th>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr
+                              title="Wednesday" class="no-underline">We</abbr></th>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr
+                              title="Thursday" class="no-underline">Th</abbr></th>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr title="Friday"
+                              class="no-underline">Fr</abbr></th>
+                          <th scope="col" class="size-11 text-xs font-normal text-muted-foreground"><abbr
+                              title="Saturday" class="no-underline">Sa</abbr></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Sunday, November 1st, 2026" data-date-day data-selected="false"
+                              disabled>1</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Monday, November 2nd, 2026" data-date-day data-selected="false"
+                              disabled>2</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Tuesday, November 3rd, 2026" data-date-day data-selected="false"
+                              disabled>3</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Wednesday, November 4th, 2026" data-date-day data-selected="false"
+                              disabled>4</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Thursday, November 5th, 2026" data-date-day data-selected="false"
+                              disabled>5</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Friday, November 6th, 2026" data-date-day data-selected="false"
+                              disabled>6</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Saturday, November 7th, 2026" data-date-day data-selected="false"
+                              disabled>7</button></td>
+                        </tr>
+                        <tr>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Sunday, November 8th, 2026" data-date-day data-selected="false"
+                              disabled>8</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Monday, November 9th, 2026" data-date-day data-selected="false"
+                              disabled>9</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Tuesday, November 10th, 2026" data-date-day data-selected="false"
+                              disabled>10</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Wednesday, November 11th, 2026" data-date-day data-selected="false"
+                              disabled>11</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Thursday, November 12th, 2026" data-date-day data-selected="false"
+                              disabled>12</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Friday, November 13th, 2026" data-date-day data-selected="false"
+                              disabled>13</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Saturday, November 14th, 2026" data-date-day data-selected="false"
+                              aria-current="date">14</button></td>
+                        </tr>
+                        <tr>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Sunday, November 15th, 2026" data-date-day data-selected="false">15</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Monday, November 16th, 2026" data-date-day data-selected="false">16</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Tuesday, November 17th, 2026" data-date-day data-selected="false">17</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Wednesday, November 18th, 2026" data-date-day
+                              data-selected="false">18</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Thursday, November 19th, 2026" data-date-day data-selected="false">19</button>
+                          </td>
+                          <td class="p-0" aria-selected="true"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Friday, November 20th, 2026" data-date-day data-selected="true">20</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Saturday, November 21st, 2026" data-date-day data-selected="false">21</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Sunday, November 22nd, 2026" data-date-day data-selected="false">22</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Monday, November 23rd, 2026" data-date-day data-selected="false">23</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Tuesday, November 24th, 2026" data-date-day data-selected="false">24</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Wednesday, November 25th, 2026" data-date-day
+                              data-selected="false">25</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Thursday, November 26th, 2026" data-date-day data-selected="false">26</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Friday, November 27th, 2026" data-date-day data-selected="false">27</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Saturday, November 28th, 2026" data-date-day data-selected="false">28</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Sunday, November 29th, 2026" data-date-day data-selected="false">29</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Monday, November 30th, 2026" data-date-day data-selected="false">30</button>
+                          </td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Tuesday, December 1st, 2026" data-date-day data-selected="false"
+                              data-outside="true">1</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Wednesday, December 2nd, 2026" data-date-day data-selected="false"
+                              data-outside="true">2</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Thursday, December 3rd, 2026" data-date-day data-selected="false"
+                              data-outside="true">3</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Friday, December 4th, 2026" data-date-day data-selected="false"
+                              data-outside="true">4</button></td>
+                          <td class="p-0" aria-selected="false"><button type="button"
+                              class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums hover:bg-accent disabled:pointer-events-none disabled:opacity-40 aria-[current=date]:bg-accent aria-[current=date]:font-bold data-[outside=true]:text-muted-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
+                              aria-label="Saturday, December 5th, 2026" data-date-day data-selected="false"
+                              data-outside="true">5</button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label for="qq-checkout" class="ui-label">Check-out</label>
-              <div class="mt-2"><input id="qq-checkout" type="date" min="2026-10-25"
-                  class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+              <div class="mt-2"><button type="button" id="qq-checkout" aria-haspopup="dialog" data-empty="true"
+                  class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground group-data-[state=errors]/qq:border-destructive"><svg
+                    class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                    <use href="#i-calendar" />
+                  </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button></div>
               <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
                 <svg class="size-4 shrink-0" aria-hidden="true">
                   <use href="#i-alert" />
@@ -1487,19 +1708,21 @@
                   </svg>Enter your name
                 </p>
               </div>
-              <div>
+              <div class="group/phone" data-phone data-other="false">
                 <label for="qq-phone" class="ui-label">Phone</label>
                 <div class="mt-2 flex gap-2">
                   <label for="qq-country" class="sr-only">Country code</label>
-                  <div class="relative w-36 shrink-0"><select id="qq-country"
+                  <div class="relative w-36 shrink-0"><select id="qq-country" data-other-code
                       class="ui-input cursor-pointer appearance-none pr-9">
-                      <option>Pakistan +92</option>
-                      <option>UAE +971</option>
-                      <option>Saudi Arabia +966</option>
-                      <option>Qatar +974</option>
-                      <option>UK +44</option>
-                      <option>USA +1</option>
-                      <option>Canada +1</option>
+                      <option value="pk">Pakistan +92</option>
+                      <option value="ae">UAE +971</option>
+                      <option value="sa">Saudi Arabia +966</option>
+                      <option value="qa">Qatar +974</option>
+                      <option value="om">Oman +968</option>
+                      <option value="uk">UK +44</option>
+                      <option value="us">USA +1</option>
+                      <option value="ca">Canada +1</option>
+                      <option value="other">Other countries</option>
                     </select><svg
                       class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                       aria-hidden="true">
@@ -1515,6 +1738,18 @@
                     <use href="#i-alert" />
                   </svg>Enter a phone number, for example 300 1234567
                 </p>
+                <!-- "Other countries" shows the country code input (spec M0-17 AC-3; PhoneField in the app) -->
+                <div class="mt-4 hidden group-data-[other=true]/phone:block">
+                  <label for="qq-code" class="ui-label">Country code</label>
+                  <div class="mt-2"><input id="qq-code" type="text" inputmode="tel" autocomplete="tel-country-code"
+                      placeholder="+49" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
+                  <p
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                    <svg class="size-4 shrink-0" aria-hidden="true">
+                      <use href="#i-alert" />
+                    </svg>Enter a country code, for example +49
+                  </p>
+                </div>
               </div>
               <fieldset class="sm:col-span-2">
                 <legend class="ui-label">How should we contact you?</legend>
