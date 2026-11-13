@@ -58,13 +58,16 @@ describe('SiteHeader', () => {
   })
 
   // Spec M1-02 AC-2: the about photo hero and the contact title band sit under the transparent header too.
-  it.each(['/about', '/contact'])('uses the overlay header on %s', (path) => {
-    vi.mocked(usePathname).mockReturnValue(path)
-    render(<SiteHeader />)
+  it.each(['/about', '/contact', '/destinations', '/destinations/naran-kaghan-valley'])(
+    'uses the overlay header on %s',
+    (path) => {
+      vi.mocked(usePathname).mockReturnValue(path)
+      render(<SiteHeader />)
 
-    expect(screen.getByRole('banner')).toHaveAttribute('data-overlay', 'true')
-    expect(screen.getByRole('banner')).toHaveAttribute('data-solid', 'false')
-  })
+      expect(screen.getByRole('banner')).toHaveAttribute('data-overlay', 'true')
+      expect(screen.getByRole('banner')).toHaveAttribute('data-solid', 'false')
+    },
+  )
 
   it('keeps the solid header on other routes', () => {
     vi.mocked(usePathname).mockReturnValue('/trips')

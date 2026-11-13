@@ -1,6 +1,7 @@
 import { TZDate } from '@date-fns/tz'
 import type { z } from 'zod'
 
+import type { DestinationSort } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
 
 // App-wide constants: company details, page links and navigation lists (one place, as in the sibling project).
@@ -50,6 +51,15 @@ export const TERMS_PAGE_LINK = '/terms'
 export const tripDetailLink = (slug: string) => `${TRIPS_PAGE_LINK}/${slug}`
 export const destinationDetailLink = (slug: string) => `${DESTINATIONS_PAGE_LINK}/${slug}`
 
+/** A quote form link with prefill values, for example `need=trip&destination=<slug>` (spec M1-03; M1-06 reads them). */
+export const quoteLink = (prefill: Record<string, string>) =>
+  `${REQUEST_QUOTE_PAGE_LINK}?${new URLSearchParams(prefill).toString()}`
+/** The hotels page filtered to one destination (spec M1-03 AC-9; M1-05 reads `destination`). */
+export const hotelsForDestinationLink = (slug: string) => `${HOTELS_PAGE_LINK}?destination=${slug}`
+/** Google Maps at a point (spec M1-03 AC-7); no map tiles or embeds in M1. */
+export const googleMapsLink = (latitude: number, longitude: number) =>
+  `https://www.google.com/maps/search/?api=1&query=${latitude}%2C${longitude}`
+
 export type TripCategory = z.infer<typeof schemas.PublicTripListItemDto>['categories'][number]
 
 export type TripCategoryItem = { value: TripCategory; name: string; line: string; link: string }
@@ -90,6 +100,21 @@ export const REGION_LABELS: Record<Region, string> = {
   azad_kashmir: 'Azad Kashmir',
   punjab: 'Punjab',
 }
+
+/** Full region names for the destinations list, its filter and the destination page (spec M1-03 AC-2). */
+export const REGION_NAMES: Record<Region, string> = {
+  gilgit_baltistan: 'Gilgit-Baltistan',
+  khyber_pakhtunkhwa: 'Khyber Pakhtunkhwa',
+  azad_kashmir: 'Azad Kashmir',
+  punjab: 'Punjab',
+}
+
+/** The destinations list's "Sort by" choices (spec M1-03 Decision 3); `popularity` is the API's (staff) order. */
+export const DESTINATION_SORT_OPTIONS: { value: DestinationSort; label: string }[] = [
+  { value: 'popularity', label: 'Popularity' },
+  { value: 'price', label: 'Price: low to high' },
+  { value: 'departure', label: 'Next departure' },
+]
 
 export type NavItem = { name: string; link: string }
 
@@ -154,7 +179,14 @@ export const HERO_SLIDES: HeroSlide[] = [
 ]
 
 /** Routes whose page starts with a photo hero: the header sits transparent over it until the visitor scrolls. */
-export const OVERLAY_HEADER_ROUTES: string[] = [HOME_PAGE_LINK, ABOUT_PAGE_LINK, CONTACT_PAGE_LINK]
+export const OVERLAY_HEADER_ROUTES: string[] = [
+  HOME_PAGE_LINK,
+  ABOUT_PAGE_LINK,
+  CONTACT_PAGE_LINK,
+  DESTINATIONS_PAGE_LINK,
+]
+/** Route prefixes with a photo band on every page: each destination page (spec M1-03 AC-10). */
+export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`]
 
 /**
  * Hosts whose photos may go through next/image (spec M1-01 Decision 2). The live site serves the placeholder photos

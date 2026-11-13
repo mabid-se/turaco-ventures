@@ -9,11 +9,11 @@ import {
   HOME_PAGE_LINK,
   LOGO_LIGHT,
   LOGO_ON_DARK,
-  OVERLAY_HEADER_ROUTES,
   REQUEST_QUOTE_PAGE_LINK,
   SITE_NAME,
   SITE_TAGLINE,
 } from '@/lib/constants'
+import { isOverlayRoute } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -28,7 +28,7 @@ const SiteHeader = () => {
   const currentPath = usePathname() ?? HOME_PAGE_LINK
   const isScrolled = useScrolled(8)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const isOverlay = OVERLAY_HEADER_ROUTES.includes(currentPath)
+  const isOverlay = isOverlayRoute(currentPath)
   const isSolid = !isOverlay || isScrolled || isMenuOpen
 
   return (

@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatDuration, isActiveLink, isAllowedImageUrl } from './utils'
+import {
+  countLabel,
+  describeSeason,
+  formatCoordinates,
+  formatDuration,
+  isActiveLink,
+  isAllowedImageUrl,
+  isOverlayRoute,
+  matchesDestination,
+  parseDestinationSort,
+  type SeasonMonth,
+  sortDestinations,
+  splitParagraphs,
+  type SummaryTrip,
+  summarizeTrips,
+  summarizeTripsByDestination,
+  type TripSummary,
+} from './utils'
 
 describe('isActiveLink', () => {
   it('marks the section for exact and nested paths and nothing on the home page', () => {
@@ -35,5 +52,179 @@ describe('isAllowedImageUrl', () => {
   it('rejects null and values that are not URLs', () => {
     expect(isAllowedImageUrl(null)).toBe(false)
     expect(isAllowedImageUrl('not a url')).toBe(false)
+  })
+})
+
+// Spec M1-03 AC-7: the "Best time to go" sentence and the hero's best months, from the twelve API month states.
+describe('describeSeason', () => {
+  const STATES: Record<string, SeasonMonth> = { b: 'best', p: 'possible', c: 'closed' }
+  const months = (spec: string): SeasonMonth[] => [...spec].map((letter) => STATES[letter] ?? 'closed')
+
+  it('reads ranges, single months and a closed range over the new year', () => {
+    expect(describeSeason(months('cccpbbbbbpcc'))).toEqual({
+      bestMonths: 'May to September',
+      sentence:
+        'Best from May to September. Possible in April and October. Most hotels are closed from November to March.',
+    })
+  })
+
+  it('reads a best range that runs over the new year', () => {
+    expect(describeSeason(months('bbpccccccppb'))?.sentence).toBe(
+      'Best from December to February. Possible in March and October to November. Most hotels are closed from April to September.',
+    )
+  })
+
+  it('leaves out a state with no months', () => {
+    expect(describeSeason(months('ppbbbbbbbbpp'))).toEqual({
+      bestMonths: 'March to October',
+      sentence: 'Best from March to October. Possible from November to February.',
+    })
+  })
+
+  it('reads three groups with commas', () => {
+    expect(describeSeason(months('bcbcbccccccc'))?.sentence).toBe(
+      'Best in January, March and May. Most hotels are closed in February, April and June to December.',
+    )
+  })
+
+  it('says all year when every month has the same state', () => {
+    expect(describeSeason(months('bbbbbbbbbbbb'))).toEqual({ bestMonths: 'all year', sentence: 'Best all year.' })
+  })
+
+  it('has no best months when none is best', () => {
+    expect(describeSeason(months('ppppppcccccc'))?.bestMonths).toBeNull()
+  })
+
+  it('returns null unless there are exactly twelve months', () => {
+    expect(describeSeason([])).toBeNull()
+    expect(describeSeason(months('bbbbbb'))).toBeNull()
+  })
+})
+
+// Spec M1-03 AC-7: the map card's coordinates.
+describe('formatCoordinates', () => {
+  it('formats coordinates with N, S, E and W and two decimals', () => {
+    expect(formatCoordinates(34.9097, 73.6508)).toBe('34.91° N, 73.65° E')
+    expect(formatCoordinates(-33.8688, -70.6693)).toBe('33.87° S, 70.67° W')
+  })
+})
+
+// Spec M1-03 AC-6: descriptions are plain text; blank lines separate paragraphs (M1 note).
+describe('splitParagraphs', () => {
+  it('splits at blank lines and drops empty paragraphs', () => {
+    expect(splitParagraphs('First line.\nSame paragraph.\n\n  Second.  \n \n\nThird.\n')).toEqual([
+      'First line.\nSame paragraph.',
+      'Second.',
+      'Third.',
+    ])
+    expect(splitParagraphs('   ')).toEqual([])
+  })
+})
+
+describe('countLabel', () => {
+  it('uses the singular for one', () => {
+    expect(countLabel(1, 'trip')).toBe('1 trip')
+    expect(countLabel(3, 'trip')).toBe('3 trips')
+    expect(countLabel(0, 'partner')).toBe('0 partners')
+  })
+})
+
+// Spec M1-03 AC-1 and AC-10: overlay header on the list and on every destination page.
+describe('isOverlayRoute', () => {
+  it('matches the overlay routes and destination pages only', () => {
+    expect(isOverlayRoute('/')).toBe(true)
+    expect(isOverlayRoute('/about')).toBe(true)
+    expect(isOverlayRoute('/destinations')).toBe(true)
+    expect(isOverlayRoute('/destinations/naran-kaghan-valley')).toBe(true)
+    expect(isOverlayRoute('/destinations-old')).toBe(false)
+    expect(isOverlayRoute('/trips')).toBe(false)
+  })
+})
+
+// Spec M1-03 AC-3: the search matches the name, the summary and the region name.
+describe('matchesDestination', () => {
+  const hunza = { name: 'Hunza Valley', summary: 'Baltit Fort and Attabad Lake.', region: 'gilgit_baltistan' as const }
+
+  it('ignores case and outer spaces and matches name, summary and region name', () => {
+    expect(matchesDestination(hunza, '  HUNZA ')).toBe(true)
+    expect(matchesDestination(hunza, 'attabad')).toBe(true)
+    expect(matchesDestination(hunza, 'gilgit-baltistan')).toBe(true)
+    expect(matchesDestination(hunza, '')).toBe(true)
+    expect(matchesDestination(hunza, 'swat')).toBe(false)
+  })
+})
+
+const trip = (
+  slug: string | null,
+  scheduleLabel: string | null,
+  startingPrice: number | null,
+  startDate: string | null,
+): SummaryTrip => ({
+  scheduleLabel,
+  startingPrice,
+  nextDeparture: startDate ? { startDate, price: startingPrice } : null,
+  primaryDestination: slug ? { name: slug, slug, region: 'khyber_pakhtunkhwa' } : null,
+})
+
+// Spec M1-03 Decision 4: badge, lowest price and earliest departure come from the trips (display only).
+describe('summarizeTrips', () => {
+  it('takes the first schedule, the lowest price and the earliest departure', () => {
+    expect(
+      summarizeTrips([
+        trip('naran', null, 38000, '2026-12-10'),
+        trip('naran', 'Every Thursday', 16500, '2026-11-19'),
+        trip('naran', 'Every Friday', null, null),
+      ]),
+    ).toEqual({ scheduleLabel: 'Every Thursday', lowestPrice: 16500, nextDeparture: '2026-11-19' })
+  })
+
+  it('has empty values without trips', () => {
+    expect(summarizeTrips([])).toEqual({ scheduleLabel: null, lowestPrice: null, nextDeparture: null })
+  })
+
+  it('groups the trips by their first destination and skips trips without one', () => {
+    const summaries = summarizeTripsByDestination([
+      trip('naran', 'Every Thursday', 16500, '2026-11-19'),
+      trip('swat', null, 22000, null),
+      trip(null, 'Every Monday', 1000, '2026-11-14'),
+    ])
+    expect(Object.keys(summaries)).toEqual(['naran', 'swat'])
+    expect(summaries.swat).toEqual({ scheduleLabel: null, lowestPrice: 22000, nextDeparture: null })
+  })
+})
+
+// Spec M1-03 AC-3 and Decision 3: Popularity (the API's order), Price and Next departure.
+describe('sortDestinations', () => {
+  const list = ['hunza', 'naran', 'swat', 'neelum'].map((slug) => ({ slug }))
+  const summaries: Record<string, TripSummary> = {
+    hunza: { scheduleLabel: null, lowestPrice: null, nextDeparture: '2026-12-01' },
+    naran: { scheduleLabel: null, lowestPrice: 16500, nextDeparture: '2026-11-19' },
+    swat: { scheduleLabel: null, lowestPrice: 12000, nextDeparture: null },
+    neelum: { scheduleLabel: null, lowestPrice: 16500, nextDeparture: '2026-11-19' },
+  }
+  const slugs = (items: { slug: string }[]) => items.map((item) => item.slug)
+
+  it('keeps the API order for Popularity', () => {
+    expect(slugs(sortDestinations(list, summaries, 'popularity'))).toEqual(['hunza', 'naran', 'swat', 'neelum'])
+  })
+
+  it('sorts by price low to high, unpriced last, ties in the API order', () => {
+    expect(slugs(sortDestinations(list, summaries, 'price'))).toEqual(['swat', 'naran', 'neelum', 'hunza'])
+  })
+
+  it('sorts by next departure, undated last', () => {
+    expect(slugs(sortDestinations(list, summaries, 'departure'))).toEqual(['naran', 'neelum', 'hunza', 'swat'])
+  })
+
+  it('falls back to the API order without trip summaries and does not change the input', () => {
+    expect(slugs(sortDestinations(list, null, 'price'))).toEqual(['hunza', 'naran', 'swat', 'neelum'])
+    expect(slugs(list)).toEqual(['hunza', 'naran', 'swat', 'neelum'])
+  })
+
+  it('reads the sort from the URL, unknown values as Popularity', () => {
+    expect(parseDestinationSort('price')).toBe('price')
+    expect(parseDestinationSort('departure')).toBe('departure')
+    expect(parseDestinationSort('cheapest')).toBe('popularity')
+    expect(parseDestinationSort(null)).toBe('popularity')
   })
 })
