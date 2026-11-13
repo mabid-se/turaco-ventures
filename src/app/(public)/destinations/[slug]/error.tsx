@@ -1,6 +1,6 @@
 'use client'
 
-import DestinationMessage from '@/app/(public)/destinations/[slug]/_components/DestinationMessage'
+import MessageBand from '@/app/(public)/_components/MessageBand'
 import { Button } from '@/app/_components/ui/button'
 import { RotateCw } from 'lucide-react'
 
@@ -11,7 +11,7 @@ type DestinationErrorProps = { error: unknown; retry: () => void }
  * operation and status, so nothing is logged here. `retry` loads the segment again (Next 16 error.js).
  */
 const DestinationError = ({ retry }: DestinationErrorProps) => (
-  <DestinationMessage
+  <MessageBand
     title="We could not load this destination"
     message="Check your connection and try again. You can also ask us on WhatsApp about this place."
     action={

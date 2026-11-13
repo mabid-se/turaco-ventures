@@ -8,7 +8,7 @@ import PhotoGallery from './PhotoGallery'
 
 const NAME = 'Naran & Kaghan Valley'
 
-describe('PhotoGallery (spec M1-03 AC-5)', () => {
+describe('PhotoGallery (spec M1-03 AC-5, M1-04 AC-5)', () => {
   it('names each tile and shows four tiles at most', () => {
     render(<PhotoGallery name={NAME} images={naranDetail.images} />)
 

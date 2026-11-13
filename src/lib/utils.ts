@@ -157,7 +157,8 @@ export function parseDestinationSort(value: string | null): DestinationSort {
   return 'popularity'
 }
 
-function compareNullsLast<Value extends number | string>(a: Value | null, b: Value | null): number {
+/** Ascending, with null values last; ties keep their order (Array.sort is stable). */
+export function compareNullsLast<Value extends number | string>(a: Value | null, b: Value | null): number {
   if (a === null || b === null) return Number(a === null) - Number(b === null)
   if (a === b) return 0
   return a < b ? -1 : 1

@@ -4,6 +4,7 @@ import { Badge } from '@/app/_components/ui/badge'
 import { REGION_LABELS, tripDetailLink } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
+import { tripCategoryName } from '@/lib/trips'
 import type { schemas } from '@/types/schemas'
 import { CalendarDays, Clock } from 'lucide-react'
 import Link from 'next/link'
@@ -13,8 +14,14 @@ export type TripCardTrip = z.infer<typeof schemas.PublicTripListItemDto>
 
 const NOTE = 'mt-auto pt-4 text-sm text-muted-foreground'
 
+type TripCardProps = {
+  trip: TripCardTrip
+  /** Who the trip suits, as chips: the trips list shows them (spec M1-04 AC-2); the landing and destination pages do not. */
+  showCategories?: boolean
+}
+
 /** One trip card (spec M1-01 AC-6), from the m1-01 and m1-04 mockups. Prices are shown as the API sends them. */
-const TripCard = ({ trip }: { trip: TripCardTrip }) => {
+const TripCard = ({ trip, showCategories = false }: TripCardProps) => {
   const flexibleLabel = trip.type === 'flexible' ? 'Flexible dates' : null
   const badge = trip.scheduleLabel ?? flexibleLabel
   const BadgeIcon = trip.durationDays === 1 ? Clock : CalendarDays
@@ -55,6 +62,15 @@ const TripCard = ({ trip }: { trip: TripCardTrip }) => {
             {trip.title}
           </Link>
         </h3>
+        {showCategories && (
+          <ul aria-label="Suits" className="mt-3 flex flex-wrap gap-1.5">
+            {trip.categories.map((category) => (
+              <li key={category}>
+                <Badge variant="secondary">{tripCategoryName(category)}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
         <dl className="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
           <TripFact term="Days" value={String(trip.durationDays)} />
           <TripFact term="From" value={trip.startCity} />
