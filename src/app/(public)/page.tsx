@@ -9,25 +9,24 @@ import HowItWorks from '@/app/(public)/_components/HowItWorks'
 import NextDepartureCard from '@/app/(public)/_components/NextDepartureCard'
 import SampleReviews from '@/app/(public)/_components/SampleReviews'
 import ServicesSection from '@/app/(public)/_components/ServicesSection'
+import JsonLd from '@/app/_components/shared/JsonLd'
 import { env } from '@/env'
-import { HOME_PAGE_LINK } from '@/lib/constants'
+import { travelAgencyJsonLd } from '@/lib/json-ld'
+import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 // Featured trips and destinations come from the API; the prerendered page refreshes every five minutes (Decision 1).
 export const revalidate = 300
 
-export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: 'Turaco Ventures | Group and custom trips across Pakistan',
-  description:
-    'Weekly group departures from Islamabad to Naran, Neelum, Swat and Galyat, plus custom trips for schools, universities, families and companies. Get a quote on WhatsApp.',
-  alternates: { canonical: HOME_PAGE_LINK },
-}
+// Spec M1-07 AC-1, AC-11: the search title and description, canonical URL and sharing card.
+export const metadata: Metadata = pageMetadata(PAGE_SEO.home)
 
 /** The landing page (spec M1-01), from the approved m1-01 mockup. */
 const HomePage = () => (
   <>
+    {/* The company for search engines (spec M1-07 AC-8). */}
+    <JsonLd data={travelAgencyJsonLd(env.NEXT_PUBLIC_SITE_URL)} />
     <Hero>
       <Suspense fallback={null}>
         <NextDepartureCard />

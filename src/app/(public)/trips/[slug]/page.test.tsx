@@ -2,8 +2,13 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { http, HttpResponse } from 'msw'
+
+import { DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { apiUrl } from '@/test/handlers/api-url'
 import { naranTrip, tripDetailErrorHandler } from '@/test/handlers/trips'
 import { server } from '@/test/msw/server'
+import { getAllJsonLd } from '@/test/render'
 
 import TripError from './error'
 import TripLoading from './loading'
@@ -19,6 +24,10 @@ afterEach(() => {
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) })
 
+/** The Naran trip with some fields changed. */
+const tripWith = (change: Partial<typeof naranTrip>) =>
+  http.get(apiUrl('/api/v1/public/trips/:slug'), () => HttpResponse.json({ data: { ...naranTrip, ...change } }))
+
 describe('Trip page (spec M1-04 AC-5 to AC-9)', () => {
   it('renders on first visit and refreshes every five minutes', async () => {
     expect(await generateStaticParams()).toEqual([])
@@ -28,12 +37,51 @@ describe('Trip page (spec M1-04 AC-5 to AC-9)', () => {
   it('exports the title, the built description and the canonical URL', async () => {
     const metadata = await generateMetadata(params(naranTrip.slug))
 
-    expect(metadata.title).toBe('Naran, Kaghan & Babusar Top | Turaco Ventures')
+    // Spec M1-07 AC-11: the search title and description built from the trip.
+    expect(metadata.title).toBe('Naran, Kaghan & Babusar Top Tour, 3 Days from Lahore | Turaco Ventures')
     expect(metadata.description).toBe(
-      'A 3-day trip from Lahore, every Thursday. Day-by-day plan, what is included and the next departures. From PKR 16,500 per person.',
+      '3-day Naran, Kaghan & Babusar Top tour from Lahore, every Thursday. From PKR 16,500 per person. Day-by-day plan, inclusions and next departures.',
     )
     expect(metadata.alternates?.canonical).toBe('/trips/naran-kaghan-babusar')
     expect(metadata.robots).toBeUndefined()
+  })
+
+  // Spec M1-07 AC-3: the trip's own photo on WhatsApp, Facebook and search results.
+  it('shares the first photo with its caption', async () => {
+    const metadata = await generateMetadata(params(naranTrip.slug))
+
+    const image = { url: naranTrip.images[0]!.url, alt: 'Lake' }
+    expect(metadata.openGraph).toMatchObject({ url: '/trips/naran-kaghan-babusar', images: [image] })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [image] })
+  })
+
+  it('uses the name when the photo has no caption', async () => {
+    server.use(tripWith({ images: [naranTrip.images[1]!] }))
+
+    const metadata = await generateMetadata(params(naranTrip.slug))
+
+    expect(metadata.openGraph?.images).toEqual([{ url: naranTrip.images[1]!.url, alt: naranTrip.title }])
+  })
+
+  it('falls back to the default image without photos', async () => {
+    server.use(tripWith({ images: [] }))
+
+    const metadata = await generateMetadata(params(naranTrip.slug))
+
+    expect(metadata.openGraph?.images).toEqual([DEFAULT_OG_IMAGE])
+  })
+
+  it('returns no metadata for an unknown slug', async () => {
+    expect(await generateMetadata(params('atlantis'))).toEqual({})
+  })
+
+  // Spec M1-07 AC-7.
+  it('renders one ld+json script on the trip page', async () => {
+    render(await TripPage(params(naranTrip.slug)))
+
+    const blocks = getAllJsonLd()
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]).toMatchObject({ '@type': 'TouristTrip', name: naranTrip.title, offers: { price: 16500 } })
   })
 
   it('renders the sections in order, with weekdays from the departures', async () => {

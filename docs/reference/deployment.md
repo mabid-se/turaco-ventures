@@ -25,6 +25,11 @@ behind a green `ci` run.
    | `NEXT_PUBLIC_SITE_URL`        | `https://<project>.vercel.app`            | change when the domain is added               |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | real site key from the Turnstile widget | public; see "Cloudflare Turnstile" below      |
 
+   `NEXT_PUBLIC_SITE_URL` must be the real public address: the canonical links,
+   `sitemap.xml`, `robots.txt` and the WhatsApp and Facebook sharing images are
+   built from it (spec M1-07). Only a Production build (`VERCEL_ENV=production`)
+   lets search engines in; previews answer `robots.txt` with `Disallow: /`.
+
    `BETTER_AUTH_*` and `DATABASE_URL` are not needed until M2.
    `NEXT_PUBLIC_*` values are baked in at build time: after changing one,
    redeploy (Deployments → … → Redeploy).

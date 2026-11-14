@@ -1,15 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_OG_IMAGE } from '@/lib/seo'
+
 import AboutPage, { metadata } from './page'
 
 describe('About page (spec M1-02 AC-1, AC-2)', () => {
   it('exports the title, description and canonical URL', () => {
-    expect(metadata.title).toBe('About us | Turaco Ventures')
+    // Spec M1-07 AC-11: the search title and description; AC-1, AC-2: the sharing card with the default image.
+    expect(metadata.title).toBe('About Turaco Ventures: Tour Operator in Islamabad, Pakistan')
     expect(metadata.description).toBe(
-      'Turaco Ventures is a domestic tour company from Islamabad: group trips to the northern valleys, custom trips, hotels and transport across Pakistan.',
+      'Turaco Ventures is a tour operator in Islamabad that plans group tours, custom trips, hotels and transport across Pakistan for travellers from every city.',
     )
     expect(metadata.alternates?.canonical).toBe('/about')
+    expect(metadata.openGraph).toMatchObject({ type: 'website', url: '/about', images: [DEFAULT_OG_IMAGE] })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [DEFAULT_OG_IMAGE] })
     expect(metadata.robots).toBeUndefined()
   })
 

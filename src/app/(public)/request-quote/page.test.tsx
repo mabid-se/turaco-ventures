@@ -1,17 +1,22 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_OG_IMAGE } from '@/lib/seo'
+
 import QuoteHeader from './_components/QuoteHeader'
 import QuoteHelp from './_components/QuoteHelp'
 import { metadata, revalidate } from './page'
 
 describe('Request a quote page (spec M1-06 AC-1)', () => {
   it('exports the title, description and canonical URL, is indexable and refreshes every five minutes', () => {
-    expect(metadata.title).toBe('Request a quote | Turaco Ventures')
+    // Spec M1-07 AC-11: the search title and description; AC-1, AC-2: the sharing card with the default image.
+    expect(metadata.title).toBe('Get a Free Tour Quote in PKR | Turaco Ventures')
     expect(metadata.description).toBe(
-      'Tell us your trip, hotel or transport plans and get a quote in PKR on WhatsApp or by phone. Two minutes, no account, no payment.',
+      'Tell us your trip, hotel or transport plans and get a free quote in PKR on WhatsApp or by phone. Two minutes, no account, no payment.',
     )
     expect(metadata.alternates?.canonical).toBe('/request-quote')
+    expect(metadata.openGraph).toMatchObject({ type: 'website', url: '/request-quote', images: [DEFAULT_OG_IMAGE] })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [DEFAULT_OG_IMAGE] })
     expect(metadata.robots).toBeUndefined()
     expect(revalidate).toBe(300)
   })

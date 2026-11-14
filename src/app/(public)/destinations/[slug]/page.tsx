@@ -4,10 +4,13 @@ import DestinationHero from '@/app/(public)/destinations/[slug]/_components/Dest
 import DestinationHotels from '@/app/(public)/destinations/[slug]/_components/DestinationHotels'
 import DestinationTrips from '@/app/(public)/destinations/[slug]/_components/DestinationTrips'
 import PlanningCard from '@/app/(public)/destinations/[slug]/_components/PlanningCard'
+import JsonLd from '@/app/_components/shared/JsonLd'
 import PhotoGallery from '@/app/_components/shared/PhotoGallery'
 import { env } from '@/env'
 import { getDestination, getDestinationTrips } from '@/lib/api/public'
 import { destinationDetailLink } from '@/lib/constants'
+import { destinationJsonLd } from '@/lib/json-ld'
+import { destinationDescription, destinationTitle, pageMetadata, shareImage } from '@/lib/seo'
 import { describeSeason, summarizeTrips } from '@/lib/utils'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -23,12 +26,13 @@ export async function generateMetadata({ params }: DestinationPageProps): Promis
   const { slug } = await params
   const destination = await getDestination(slug)
   if (!destination) return {}
-  return {
-    metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-    title: `${destination.name} | Turaco Ventures`,
-    description: destination.summary,
-    alternates: { canonical: destinationDetailLink(destination.slug) },
-  }
+  // Spec M1-07 AC-3, AC-11: the built title and description, and the first photo as the sharing card.
+  return pageMetadata({
+    title: destinationTitle(destination),
+    description: destinationDescription(destination),
+    path: destinationDetailLink(destination.slug),
+    image: shareImage(destination.images, destination.name),
+  })
 }
 
 /** One destination (spec M1-03 AC-5 to AC-10), from the approved m1-03 mockup. */
@@ -42,6 +46,7 @@ const DestinationPage = async ({ params }: DestinationPageProps) => {
 
   return (
     <>
+      <JsonLd data={destinationJsonLd(destination, env.NEXT_PUBLIC_SITE_URL)} />
       <DestinationHero
         destination={destination}
         departureLabel={tripSummary?.scheduleLabel ?? null}

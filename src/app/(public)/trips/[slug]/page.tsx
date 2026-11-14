@@ -5,10 +5,13 @@ import TripHero from '@/app/(public)/trips/[slug]/_components/TripHero'
 import TripInclusions from '@/app/(public)/trips/[slug]/_components/TripInclusions'
 import TripItinerary from '@/app/(public)/trips/[slug]/_components/TripItinerary'
 import TripOverview from '@/app/(public)/trips/[slug]/_components/TripOverview'
+import JsonLd from '@/app/_components/shared/JsonLd'
 import PhotoGallery from '@/app/_components/shared/PhotoGallery'
 import { env } from '@/env'
 import { getTrip } from '@/lib/api/public'
 import { tripDetailLink } from '@/lib/constants'
+import { tripJsonLd } from '@/lib/json-ld'
+import { pageMetadata, shareImage, tripTitle } from '@/lib/seo'
 import { buildTripDescription, dayWeekdays } from '@/lib/trips'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -24,12 +27,13 @@ export async function generateMetadata({ params }: TripPageProps): Promise<Metad
   const { slug } = await params
   const trip = await getTrip(slug)
   if (!trip) return {}
-  return {
-    metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-    title: `${trip.title} | Turaco Ventures`,
+  // Spec M1-07 AC-3, AC-11: the built title and description, and the trip's first photo as the sharing card.
+  return pageMetadata({
+    title: tripTitle(trip),
     description: buildTripDescription(trip),
-    alternates: { canonical: tripDetailLink(trip.slug) },
-  }
+    path: tripDetailLink(trip.slug),
+    image: shareImage(trip.images, trip.title),
+  })
 }
 
 /** One trip (spec M1-04 AC-5 to AC-9), from the approved m1-05 mockup. */
@@ -43,6 +47,7 @@ const TripPage = async ({ params }: TripPageProps) => {
 
   return (
     <>
+      <JsonLd data={tripJsonLd(trip, env.NEXT_PUBLIC_SITE_URL)} />
       <TripHero trip={trip} />
       <PhotoGallery name={trip.title} images={trip.images} />
       <div className="mx-auto grid w-full max-w-page gap-12 px-gutter py-section lg:grid-cols-end-88 lg:gap-14">

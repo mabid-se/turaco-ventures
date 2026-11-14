@@ -4,17 +4,11 @@ import AboutHero from '@/app/(public)/about/_components/AboutHero'
 import OurStory from '@/app/(public)/about/_components/OurStory'
 import WhatWeOffer from '@/app/(public)/about/_components/WhatWeOffer'
 import WhyTravelWithUs from '@/app/(public)/about/_components/WhyTravelWithUs'
-import { env } from '@/env'
-import { ABOUT_PAGE_LINK } from '@/lib/constants'
+import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: 'About us | Turaco Ventures',
-  description:
-    'Turaco Ventures is a domestic tour company from Islamabad: group trips to the northern valleys, custom trips, hotels and transport across Pakistan.',
-  alternates: { canonical: ABOUT_PAGE_LINK },
-}
+// Spec M1-07 AC-1, AC-11: the search title and description, canonical URL and sharing card.
+export const metadata: Metadata = pageMetadata(PAGE_SEO.about)
 
 /**
  * The about page (spec M1-02 AC-1), from the approved m1-11 mockup. Static: no API call. The mockup's figures section

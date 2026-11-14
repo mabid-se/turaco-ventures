@@ -10,8 +10,9 @@ import type { schemas } from '@/types/schemas'
 
 export const SITE_NAME = 'Turaco Ventures'
 export const SITE_TAGLINE = 'Mountains are calling you'
+/** The site-wide description (footer, root metadata, company JSON-LD); "Pakistan" until international trips list (spec M1-07 A8). */
 export const SITE_DESCRIPTION =
-  'Domestic tours across Pakistan: weekly group departures, custom trips, hotels and transport.'
+  'Tours, hotels and transport across Pakistan: weekly group departures and custom trips for travellers from every city.'
 
 /** The year in Pakistan time (Asia/Karachi), for the footer. Static pages take it at build time. */
 export const CURRENT_YEAR = new TZDate(new Date(), 'Asia/Karachi').getFullYear()
@@ -29,7 +30,11 @@ export const CONTACT_NUMBERS: ContactNumber[] = [
   { label: 'WhatsApp', display: WHATSAPP_NUMBER, link: WHATSAPP_LINK, kind: 'whatsapp' },
   { label: 'Call or WhatsApp', display: CALL_NUMBER, link: CALL_LINK, kind: 'call' },
 ]
-export const OFFICE_ADDRESS = 'D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan'
+/** The office street on its own, for the company's structured data (spec M1-07 AC-8). */
+export const OFFICE_STREET_ADDRESS = 'D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II'
+export const OFFICE_ADDRESS = `${OFFICE_STREET_ADDRESS}, Islamabad, Pakistan`
+/** The company email for now (spec M1-07 Decision Q3); the domain email replaces it here only. */
+export const CONTACT_EMAIL = 'turacoventures@gmail.com'
 export const FACEBOOK_LINK = 'https://www.facebook.com/turacoventures.pk'
 export const INSTAGRAM_LINK = 'https://www.instagram.com/turacoventures.pk'
 
@@ -253,6 +258,8 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
   HOTELS_PAGE_LINK,
   TRANSPORT_PAGE_LINK,
   REQUEST_QUOTE_PAGE_LINK,
+  PRIVACY_PAGE_LINK,
+  TERMS_PAGE_LINK,
 ]
 /** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
 export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]

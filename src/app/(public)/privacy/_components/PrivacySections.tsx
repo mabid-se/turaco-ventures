@@ -1,0 +1,144 @@
+import { LEGAL_LINK, LEGAL_LIST, type LegalSection } from '@/app/(public)/_components/LegalPage'
+import { CONTACT_EMAIL, OFFICE_ADDRESS, TERMS_PAGE_LINK } from '@/lib/constants'
+import Link from 'next/link'
+
+/**
+ * The privacy policy text (spec M1-07 AC-9, privacy outline; Decisions Q1 and Q3), drafted in plain English for the
+ * owner to approve. Change LEGAL_UPDATED_ON in LegalPage.tsx whenever this text changes.
+ */
+export const PRIVACY_SECTIONS: LegalSection[] = [
+  {
+    id: 'who-we-are',
+    heading: 'Who we are',
+    content: (
+      <p>
+        Turaco Ventures is a tour company based at {OFFICE_ADDRESS}. We plan group tours, custom trips, hotels and
+        transport across Pakistan. In this policy &quot;we&quot; and &quot;us&quot; means Turaco Ventures.
+      </p>
+    ),
+  },
+  {
+    id: 'what-we-collect',
+    heading: 'What we collect',
+    content: (
+      <>
+        <p>On this website we only collect what you type into our forms:</p>
+        <ul className={LEGAL_LIST}>
+          <li>
+            the quote request form and the hotel and vehicle quote forms: your name, phone number, how you prefer to be
+            contacted, email (optional), city, travel dates, number of travellers, what you need and your notes;
+          </li>
+          <li>the contact form: your name, phone number, how you prefer to be contacted, email, city and message.</li>
+        </ul>
+        <p>We never ask for and do not keep any payment information on this website: no card or bank details.</p>
+        <p>
+          When you travel with us, you sign an undertaking form at the start of the trip with your thumb impression and
+          a copy of your CNIC (or B-form or passport), as our{' '}
+          <Link className={LEGAL_LINK} href={TERMS_PAGE_LINK}>
+            terms and conditions
+          </Link>{' '}
+          require.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'how-we-use',
+    heading: 'How we use your details',
+    content: (
+      <>
+        <ul className={LEGAL_LIST}>
+          <li>to reply to you on WhatsApp or by phone, as you chose;</li>
+          <li>to prepare your quote and arrange your trip, hotel or transport;</li>
+          <li>to know who is travelling and to keep the group safe (the copy of your ID);</li>
+          <li>to stop spam and repeated requests on our forms.</li>
+        </ul>
+        <p>We never sell or rent your details to anyone.</p>
+        <p>
+          We may send you news of new trips on WhatsApp after you have asked us for a quote. Reply STOP at any time and
+          we will not message you about offers again.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'who-sees',
+    heading: 'Who sees your details',
+    content: (
+      <ul className={LEGAL_LIST}>
+        <li>our own team, to answer you and run your trip;</li>
+        <li>
+          the hotel or transport company of a booking you confirm, and only what they need, for example the names of the
+          guests for a hotel check-in;
+        </li>
+        <li>the police or other authorities, when the law requires it;</li>
+        <li>
+          the services that run this website: Vercel (the website), Render (our server), Neon (our database) and
+          Cloudflare Turnstile (the spam check on our forms);
+        </li>
+        <li>WhatsApp (Meta) and Gmail (Google), when you message or email us.</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'cookies',
+    heading: 'Cookies and spam protection',
+    content: (
+      <>
+        <p>This website uses no analytics or advertising trackers. We will update this page before we add any.</p>
+        <p>
+          Our forms use Cloudflare Turnstile, which checks your browser to tell people from bots. If you choose the
+          light or dark look, that choice is kept in your own browser only.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'how-long',
+    heading: 'How long we keep your details',
+    content: (
+      <ul className={LEGAL_LIST}>
+        <li>a request that does not become a booking: up to 2 years, then we delete it;</li>
+        <li>
+          a booking, its payments and the signed undertaking form with the ID copy: as long as our accounts and the law
+          need them;
+        </li>
+        <li>sooner if you ask us, where the law allows.</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'your-choices',
+    heading: 'Your choices',
+    content: (
+      <p>
+        You can ask us to show, correct or delete the details we hold about you, or to stop sending you offers. Message
+        us on WhatsApp, call us or email{' '}
+        <a className={LEGAL_LINK} href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>
+        . We reply within a few working days.
+      </p>
+    ),
+  },
+  {
+    id: 'children',
+    heading: 'Children',
+    content: (
+      <p>
+        Bookings for children are made by a parent, a guardian, or their school or college. We do not knowingly take
+        requests from children on their own.
+      </p>
+    ),
+  },
+  {
+    id: 'changes',
+    heading: 'Changes to this policy',
+    content: (
+      <p>
+        When we change this policy, we change the &quot;Last updated&quot; date at the top of this page. The newest
+        version always applies.
+      </p>
+    ),
+  },
+]

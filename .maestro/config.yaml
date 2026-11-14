@@ -11,6 +11,7 @@ flows:
   - '06_hotels/**'
   - '07_transport/**'
   - '08_request_quote/**'
+  - '09_legal/**'
 
 excludeTags:
   - pending

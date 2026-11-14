@@ -2,16 +2,12 @@ import ContactDetails from '@/app/(public)/contact/_components/ContactDetails'
 import ContactForm from '@/app/(public)/contact/_components/ContactForm'
 import Breadcrumb from '@/app/_components/shared/Breadcrumb'
 import { env } from '@/env'
-import { CONTACT_PAGE_LINK, HOME_PAGE_LINK } from '@/lib/constants'
+import { HOME_PAGE_LINK } from '@/lib/constants'
+import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: 'Contact us | Turaco Ventures',
-  description:
-    'Contact Turaco Ventures on WhatsApp, by phone or with the contact form. Office in DHA Phase II, Islamabad, Pakistan.',
-  alternates: { canonical: CONTACT_PAGE_LINK },
-}
+// Spec M1-07 AC-1, AC-11: the search title and description, canonical URL and sharing card.
+export const metadata: Metadata = pageMetadata(PAGE_SEO.contact)
 
 /**
  * The contact page (spec M1-02 AC-3), from the approved m1-10 mockup: the navy title band, the contact form and the
