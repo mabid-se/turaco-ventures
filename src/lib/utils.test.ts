@@ -141,6 +141,10 @@ describe('isOverlayRoute', () => {
     expect(isOverlayRoute('/trips/naran-kaghan-babusar')).toBe(true)
     expect(isOverlayRoute('/status')).toBe(false)
   })
+
+  it('uses the overlay header on /request-quote (spec M1-06 AC-1)', () => {
+    expect(isOverlayRoute('/request-quote')).toBe(true)
+  })
 })
 
 // Spec M1-03 AC-3: the search matches the name, the summary and the region name.

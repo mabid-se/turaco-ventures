@@ -174,6 +174,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/staff/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List outstanding staff invites (pending and expired, newest first) */
+        get: operations["listStaffInvites"];
+        put?: never;
+        /** Invite a staff member by email and role */
+        post: operations["createStaffInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/invites/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an outstanding invite (the row is kept, the link stops working) */
+        delete: operations["cancelStaffInvite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List staff members (paginated, filterable by role, active flag and search) */
+        get: operations["listStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a staff member's role and/or active flag */
+        patch: operations["updateStaff"];
+        trace?: never;
+    };
+    "/api/v1/public/staff-invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check a staff invite link before the person sets a password */
+        get: operations["getPublicStaffInvite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/staff-invites/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a staff invite: set a name and password; the invited role is granted */
+        post: operations["acceptStaffInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List leads with filters, search and pagination */
+        get: operations["listLeads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One lead with items, account and notes */
+        get: operations["getLead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a lead status and/or assignee (one history note per change) */
+        patch: operations["updateLead"];
+        trace?: never;
+    };
+    "/api/v1/admin/leads/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a staff note to a lead */
+        post: operations["createLeadNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the signed-in user's own profile */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the signed-in user's own name and/or phone */
+        patch: operations["updateMe"];
+        trace?: never;
+    };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts for the admin dashboard: new leads, open quotations, upcoming trip runs */
+        get: operations["getAdminDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -761,6 +951,11 @@ export interface components {
             travelEndDate?: string;
             /** @example 5 */
             days?: number;
+            /**
+             * @description Rooms for a hotel request that names no hotel ("Let us choose a hotel"). Send rooms inside hotels[] when a hotel is chosen.
+             * @example 2
+             */
+            rooms?: number;
             hotels?: components["schemas"]["QuoteHotelItemDto"][];
             vehicles?: components["schemas"]["QuoteVehicleItemDto"][];
         };
@@ -806,6 +1001,436 @@ export interface components {
             preferredContact?: "whatsapp" | "call";
             /** @example Please call me back about a Hunza trip. */
             message?: string;
+        };
+        StaffInviteInviterDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Owner */
+            name: string;
+        };
+        StaffInviteResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example ayesha@example.com */
+            email: string;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts";
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "expired";
+            /** @example 2026-11-18T09:30:00.000Z */
+            expiresAt: string;
+            /** @example 2026-11-11T09:30:00.000Z */
+            createdAt: string;
+            /**
+             * @description The super admin who sent the invite, or null if that user is gone
+             * @example {
+             *       "id": "uuid",
+             *       "name": "Owner"
+             *     }
+             */
+            invitedBy: components["schemas"]["StaffInviteInviterDto"] | null;
+        };
+        StaffPaginationMetaDto: {
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            pageSize: number;
+            /** @example 3 */
+            total: number;
+        };
+        StaffInviteListResponseDto: {
+            data: components["schemas"]["StaffInviteResponseDto"][];
+            meta: components["schemas"]["StaffPaginationMetaDto"];
+        };
+        CreateStaffInviteDto: {
+            /** @example ayesha@example.com */
+            email: string;
+            /**
+             * @description A staff role; `customer` and unknown values are refused
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts";
+        };
+        CreatedStaffInviteResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example ayesha@example.com */
+            email: string;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts";
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending";
+            /** @example 2026-11-18T09:30:00.000Z */
+            expiresAt: string;
+            /** @example 2026-11-11T09:30:00.000Z */
+            createdAt: string;
+            invitedBy: components["schemas"]["StaffInviteInviterDto"];
+            /**
+             * @description Shown once, so the super admin can share it if the email does not arrive. Only a hash is stored, so it cannot be shown again.
+             * @example https://turacoventures.vercel.app/accept-invite?token=<token>
+             */
+            inviteUrl: string;
+        };
+        StaffMemberResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example ayesha@example.com */
+            email: string;
+            /** @example +923001234567 */
+            phone: string | null;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts";
+            /** @example true */
+            isActive: boolean;
+            /** @example 2026-11-11T09:30:00.000Z */
+            createdAt: string;
+        };
+        StaffListResponseDto: {
+            data: components["schemas"]["StaffMemberResponseDto"][];
+            meta: components["schemas"]["StaffPaginationMetaDto"];
+        };
+        UpdateStaffDto: {
+            /**
+             * @description A staff role. `customer` is refused; only invites grant that.
+             * @example operations
+             * @enum {string}
+             */
+            role?: "super_admin" | "sales" | "operations" | "accounts";
+            /**
+             * @description `false` deactivates the account and deletes every session
+             * @example false
+             */
+            isActive?: boolean;
+        };
+        PublicStaffInviteResponseDto: {
+            /** @example ayesha@example.com */
+            email: string;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts";
+            /** @example 2026-11-18T09:30:00.000Z */
+            expiresAt: string;
+            /** @example false */
+            expired: boolean;
+        };
+        AcceptStaffInviteDto: {
+            /** @example Ayesha Khan */
+            name: string;
+            /**
+             * @description Better Auth's password length limits
+             * @example Password123!
+             */
+            password: string;
+        };
+        AcceptStaffInviteResponseDto: {
+            /** @example ayesha@example.com */
+            email: string;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts";
+        };
+        LeadTripRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran Kaghan 5 Days */
+            title: string;
+            /** @example naran-kaghan-5-days */
+            slug: string;
+        };
+        LeadDestinationRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran */
+            name: string;
+            /** @example naran */
+            slug: string;
+        };
+        LeadPersonRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Bilal (Sales) */
+            name: string;
+        };
+        LeadListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example +923001234567 */
+            phone: string;
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            preferredContact: "whatsapp" | "call";
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            requestType: "trip" | "hotel" | "transport" | "general";
+            /**
+             * @example website
+             * @enum {string}
+             */
+            source: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+            /**
+             * @example new
+             * @enum {string}
+             */
+            status: "new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid";
+            /** @example Lahore */
+            city: string | null;
+            trip: components["schemas"]["LeadTripRefDto"] | null;
+            destination: components["schemas"]["LeadDestinationRefDto"] | null;
+            /** @example Naran and Kaghan */
+            destinationText: string | null;
+            /** @example 2026-12-04 */
+            travelStartDate: string | null;
+            /** @example 2 */
+            adults: number;
+            /** @example 1 */
+            children: number;
+            assignedTo: components["schemas"]["LeadPersonRefDto"] | null;
+            /** @example 2026-11-12T09:30:00.000Z */
+            createdAt: string;
+        };
+        LeadListResponseDto: {
+            data: components["schemas"]["LeadListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        LeadDepartureRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2026-12-04 */
+            startDate: string;
+        };
+        LeadHotelRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Pine Park Shogran */
+            name: string;
+        };
+        LeadRoomTypeRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Deluxe Double */
+            name: string;
+        };
+        LeadVehicleRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Toyota Hiace */
+            name: string;
+        };
+        LeadItemDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @example hotel
+             * @enum {string}
+             */
+            kind: "hotel" | "vehicle";
+            hotel: components["schemas"]["LeadHotelRefDto"] | null;
+            roomType: components["schemas"]["LeadRoomTypeRefDto"] | null;
+            /** @example 2 */
+            rooms: number | null;
+            vehicle: components["schemas"]["LeadVehicleRefDto"] | null;
+            /** @example 1 */
+            vehicles: number | null;
+        };
+        LeadAccountRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example ayesha@example.com */
+            email: string;
+        };
+        LeadNoteDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Called the customer. */
+            text: string;
+            /** @description Null for a system note */
+            author: components["schemas"]["LeadPersonRefDto"] | null;
+            /** @example 2026-11-12T10:00:00.000Z */
+            createdAt: string;
+        };
+        LeadDetailResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example +923001234567 */
+            phone: string;
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            preferredContact: "whatsapp" | "call";
+            /** @example ayesha@example.com */
+            email: string | null;
+            /** @example Lahore */
+            city: string | null;
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            requestType: "trip" | "hotel" | "transport" | "general";
+            /**
+             * @example website
+             * @enum {string}
+             */
+            source: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+            /**
+             * @example in_discussion
+             * @enum {string}
+             */
+            status: "new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid";
+            /**
+             * @example families
+             * @enum {string|null}
+             */
+            category: "students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom" | null;
+            trip: components["schemas"]["LeadTripRefDto"] | null;
+            departure: components["schemas"]["LeadDepartureRefDto"] | null;
+            destination: components["schemas"]["LeadDestinationRefDto"] | null;
+            /** @example Naran and Kaghan */
+            destinationText: string | null;
+            /** @example Lahore */
+            startCity: string | null;
+            /** @example 2026-12-04 */
+            travelStartDate: string | null;
+            /** @example 2026-12-08 */
+            travelEndDate: string | null;
+            /** @example 5 */
+            days: number | null;
+            /** @example 2 */
+            adults: number;
+            /** @example 1 */
+            children: number;
+            /**
+             * @description The visitor's own message from the form
+             * @example We need a vegetarian meal option.
+             */
+            message: string | null;
+            items: components["schemas"]["LeadItemDto"][];
+            account: components["schemas"]["LeadAccountRefDto"] | null;
+            assignedTo: components["schemas"]["LeadPersonRefDto"] | null;
+            /** @description Oldest first */
+            notes: components["schemas"]["LeadNoteDto"][];
+            /** @example 2026-11-12T09:30:00.000Z */
+            createdAt: string;
+            /** @example 2026-11-12T10:05:00.000Z */
+            updatedAt: string;
+        };
+        UpdateLeadDto: {
+            /**
+             * @example in_discussion
+             * @enum {string}
+             */
+            status?: "new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid";
+            /**
+             * Format: uuid
+             * @description A user id to assign, or `null` to unassign
+             * @example 6f1c2f7e-3b7a-4b2c-9f3e-1d2c3b4a5e6f
+             */
+            assignedToId?: Record<string, never> | null;
+        };
+        CreateLeadNoteDto: {
+            /**
+             * @description 1 to 2000 characters after trimming
+             * @example Called, will confirm dates tomorrow.
+             */
+            text: string;
+        };
+        LeadNoteResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Called, will confirm dates tomorrow. */
+            text: string;
+            author: components["schemas"]["LeadPersonRefDto"];
+            /** @example 2026-11-12T10:05:00.000Z */
+            createdAt: string;
+        };
+        MeResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example ayesha@example.com */
+            email: string;
+            /** @example true */
+            emailVerified: boolean;
+            /** @example null */
+            image: string | null;
+            /** @example +923001234567 */
+            phone: string | null;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "sales" | "operations" | "accounts" | "customer";
+            /** @example true */
+            isActive: boolean;
+            /** @example 2026-11-11T09:30:00.000Z */
+            createdAt: string;
+        };
+        UpdateMeDto: {
+            /**
+             * @description Trimmed first, then 1 to 100 characters
+             * @example Ayesha Khan
+             */
+            name?: string;
+            /**
+             * @description Country code, for example +92. Required when phoneNumber is a string.
+             * @example +92
+             */
+            countryCode?: string;
+            /**
+             * @description Local number, for example 0300 1234567. `null` removes the phone.
+             * @example 0300 1234567
+             */
+            phoneNumber?: string | null;
+        };
+        AdminDashboardResponseDto: {
+            /**
+             * @description Leads still in status new (not soft deleted), from every source and assignee
+             * @example 12
+             */
+            newLeads: number;
+            /**
+             * @description Always 0 until quotations arrive in M4
+             * @example 0
+             */
+            openQuotations: number;
+            /**
+             * @description Always 0 until trip runs arrive in M6
+             * @example 0
+             */
+            upcomingTripRuns: number;
         };
     };
     responses: never;
@@ -1158,6 +1783,1024 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listStaffInvites: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description Omit for both pending and expired invites */
+                status?: "pending" | "expired";
+                /** @description Matches the invited email, case-insensitively */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Outstanding invites; the token and link are never returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInviteListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createStaffInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStaffInviteDto"];
+            };
+        };
+        responses: {
+            /** @description Invite created and email sent; `inviteUrl` is shown only here */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedStaffInviteResponseDto"];
+                };
+            };
+            /** @description Invalid email, or a role that is not a staff role */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description An account with this email already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelStaffInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invite cancelled (or already cancelled) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invite not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This invite was already accepted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listStaff: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                role?: "super_admin" | "sales" | "operations" | "accounts";
+                /** @description Only active or only deactivated staff */
+                isActive?: boolean;
+                /** @description Matches the name or the email, case-insensitively */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff members (customers are never listed) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    updateStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStaffDto"];
+            };
+        };
+        responses: {
+            /** @description The updated staff member */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberResponseDto"];
+                };
+            };
+            /** @description Empty body, unknown role or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Staff member not found (unknown id or a customer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The change would lock the owner out */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicStaffInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The invite; `expired` is true once the link stopped working */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicStaffInviteResponseDto"];
+                };
+            };
+            /** @description This invite link is not valid */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acceptStaffInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptStaffInviteDto"];
+            };
+        };
+        responses: {
+            /** @description Account created. The person signs in on the website afterwards. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptStaffInviteResponseDto"];
+                };
+            };
+            /** @description Invalid name or password (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This invite link is not valid */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than five attempts per hour from this IP */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listLeads: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description One or more statuses; any of them matches */
+                status?: ("new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid")[];
+                source?: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+                requestType?: "trip" | "hotel" | "transport" | "general";
+                /** @description `me`, `none` or a user id */
+                assignee?: string;
+                /** @description Matches the lead name or email, case-insensitively, or the phone digits */
+                q?: string;
+                /** @description The lead's own city (where the customer lives), contains, any case */
+                city?: string;
+                /** @description Where the customer wants to go: destination, trip destinations, a chosen hotel destination or the typed text */
+                destination?: string;
+                /** @description Lead received on or after this Pakistan day */
+                createdFrom?: string;
+                /** @description Lead received on or before this Pakistan day */
+                createdTo?: string;
+                /** @description Travel start date on or after this day */
+                travelFrom?: string;
+                /** @description Travel start date on or before this day */
+                travelTo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Leads, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameter (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lead */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponseDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLeadDto"];
+            };
+        };
+        responses: {
+            /** @description The updated lead */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponseDto"];
+                };
+            };
+            /** @description Empty body, unknown status, ineligible assignee or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createLeadNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeadNoteDto"];
+            };
+        };
+        responses: {
+            /** @description The new note */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadNoteResponseDto"];
+                };
+            };
+            /** @description Empty or too long text, or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The session user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeDto"];
+            };
+        };
+        responses: {
+            /** @description The updated session user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+            /** @description Empty body, bad name, half a phone pair or a refused phone number */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getAdminDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dashboard counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboardResponseDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
             };
         };
     };

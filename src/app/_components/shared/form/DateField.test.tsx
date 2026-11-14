@@ -90,4 +90,13 @@ describe('DateField (spec M1-05 AC-7, Decision Q1)', () => {
     expect(button).toHaveAttribute('aria-invalid', 'true')
     expect(button).toHaveAccessibleDescription('Choose a check-in date')
   })
+
+  it('can be disabled: the button cannot open the calendar (spec M1-06 AC-3, "Not decided yet")', async () => {
+    render(<DateField label="Start date" value="" onChange={() => {}} disabled />)
+
+    const button = screen.getByRole('button', { name: 'Start date' })
+    expect(button).toBeDisabled()
+    await userEvent.click(button)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
 })

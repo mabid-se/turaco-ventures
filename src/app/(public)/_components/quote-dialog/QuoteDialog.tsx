@@ -1,5 +1,6 @@
 'use client'
 
+import FormAlert from '@/app/(public)/_components/FormAlert'
 import QuoteDetailsFields from '@/app/(public)/_components/quote-dialog/QuoteDetailsFields'
 import QuoteItemFields, { firstFieldId } from '@/app/(public)/_components/quote-dialog/QuoteItemFields'
 import QuoteSent from '@/app/(public)/_components/quote-dialog/QuoteSent'
@@ -7,10 +8,11 @@ import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
 import type { QuoteDialogState, QuoteItem } from '@/hooks/use-quote-dialog'
-import { vehicleTypeName, WHATSAPP_LINK } from '@/lib/constants'
+import { vehicleTypeName } from '@/lib/constants'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { ArrowRight, CircleAlert, LoaderCircle, X } from 'lucide-react'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useWatch } from 'react-hook-form'
 
 /** What the header says about the item (mockups m1-06, m1-07). */
 function summaryOf(item: QuoteItem) {
@@ -36,27 +38,6 @@ function summaryOf(item: QuoteItem) {
   }
 }
 
-const FormAlert = ({ children, withWhatsApp = false }: { children: ReactNode; withWhatsApp?: boolean }) => (
-  <div
-    role="alert"
-    className="mb-5 flex items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive"
-  >
-    <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-    <p>
-      <span>{children}</span>
-      {withWhatsApp && (
-        <>
-          {' '}
-          <a href={WHATSAPP_LINK} className="font-semibold underline underline-offset-4">
-            WhatsApp
-          </a>
-          .
-        </>
-      )}
-    </p>
-  </div>
-)
-
 const SendButton = ({ quote }: { quote: QuoteDialogState }) => {
   if (quote.isSending) {
     return (
@@ -76,6 +57,7 @@ const SendButton = ({ quote }: { quote: QuoteDialogState }) => {
 /** The form with its notices (spec M1-05 AC-9, AC-10): the failure and 429 alerts stay inside the dialog. */
 const QuoteForm = ({ quote, item }: { quote: QuoteDialogState; item: QuoteItem }) => {
   const hasErrors = Object.keys(quote.form.formState.errors).length > 0
+  const country = useWatch({ control: quote.form.control, name: 'country' })
   return (
     <form
       id="quote-form"
@@ -85,7 +67,9 @@ const QuoteForm = ({ quote, item }: { quote: QuoteDialogState; item: QuoteItem }
       className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5"
     >
       {quote.turnstile.mode === 'unavailable' && (
-        <FormAlert withWhatsApp>The form is not available right now. Send your request on</FormAlert>
+        <FormAlert withWhatsApp className="mb-5">
+          The form is not available right now. Send your request on
+        </FormAlert>
       )}
       {quote.notice === 'failed' && (
         <div
@@ -102,13 +86,33 @@ const QuoteForm = ({ quote, item }: { quote: QuoteDialogState; item: QuoteItem }
         </div>
       )}
       {quote.notice === 'rate-limited' && (
-        <FormAlert withWhatsApp>
+        <FormAlert withWhatsApp className="mb-5">
           You have sent several requests in the last hour. Please try again later, or send your request on
         </FormAlert>
       )}
-      {hasErrors && <FormAlert>Please check the marked fields.</FormAlert>}
-      <QuoteItemFields quote={quote} item={item} />
-      <QuoteDetailsFields quote={quote} />
+      {hasErrors && <FormAlert className="mb-5">Please check the marked fields.</FormAlert>}
+      <QuoteItemFields
+        form={quote.form}
+        today={quote.today}
+        kind={item.kind}
+        roomTypes={item.kind === 'hotel' ? item.hotel.roomTypes : undefined}
+      />
+      {/* The divider is on a wrapper: a fieldset draws its legend into its own top border. */}
+      <div className="mt-6 border-t pt-6">
+        <fieldset className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+          <legend className="col-span-2 mb-3 text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">
+            Your details
+          </legend>
+          <QuoteDetailsFields
+            register={(name) => quote.form.register(name)}
+            errors={quote.form.formState.errors}
+            country={country}
+            turnstile={quote.turnstile}
+            phoneHint="We reply on this number."
+            notesPlaceholder="Anything we should know"
+          />
+        </fieldset>
+      </div>
     </form>
   )
 }

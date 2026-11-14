@@ -1,0 +1,61 @@
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import QuoteHeader from './_components/QuoteHeader'
+import QuoteHelp from './_components/QuoteHelp'
+import { metadata, revalidate } from './page'
+
+describe('Request a quote page (spec M1-06 AC-1)', () => {
+  it('exports the title, description and canonical URL, is indexable and refreshes every five minutes', () => {
+    expect(metadata.title).toBe('Request a quote | Turaco Ventures')
+    expect(metadata.description).toBe(
+      'Tell us your trip, hotel or transport plans and get a quote in PKR on WhatsApp or by phone. Two minutes, no account, no payment.',
+    )
+    expect(metadata.alternates?.canonical).toBe('/request-quote')
+    expect(metadata.robots).toBeUndefined()
+    expect(revalidate).toBe(300)
+  })
+
+  it('shows the band with breadcrumb, h1 and intro', () => {
+    render(<QuoteHeader />)
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
+    expect(within(breadcrumb).getByText('Request a quote')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { level: 1, name: 'Request a quote' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Tell us what you need. It takes about two minutes, needs no account and costs nothing. We reply on WhatsApp or by phone.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the help column with WhatsApp and the call link', () => {
+    render(<QuoteHelp />)
+
+    const help = screen.getByRole('complementary', { name: 'Help' })
+    expect(within(help).getByRole('heading', { name: 'What happens next' })).toBeInTheDocument()
+    expect(
+      within(help)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      '1We read your requestA real person, not a bot.',
+      '2We check hotels and transportFor your dates and group size.',
+      '3You get a quote in PKROn WhatsApp or by phone. No payment until you confirm.',
+    ])
+    expect(within(help).getByRole('heading', { name: 'Prefer to talk?' })).toBeInTheDocument()
+    expect(within(help).getByRole('link', { name: 'WhatsApp +92 305 3554532' })).toHaveAttribute(
+      'href',
+      'https://wa.me/923053554532',
+    )
+    expect(within(help).getByRole('link', { name: 'Call +92 330 5978097' })).toHaveAttribute(
+      'href',
+      'tel:+923305978097',
+    )
+    const telLinks = within(help)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('tel:'))
+    expect(telLinks).toHaveLength(1)
+  })
+})

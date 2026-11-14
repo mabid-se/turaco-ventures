@@ -127,13 +127,27 @@ export const VEHICLE_TYPE_ITEMS: { value: VehicleType; chip: string; name: strin
 /** The room type value for "Let us choose": no room type is sent (spec M1-05 AC-7; API M1-08). */
 export const ROOM_TYPE_ANY = 'any'
 
-/** The transport dialog's pickup cities (spec M1-05 AC-8, mockup m1-07); "other" sends no city, it goes in the notes. */
+/** "What do you need?" on the quote form (spec M1-06 AC-3, mockup m1-08), as radio cards with a second line. */
+export const QUOTE_NEED_ITEMS: { value: 'trip' | 'hotel' | 'transport'; name: string; line: string }[] = [
+  { value: 'trip', name: 'A trip', line: 'Group or custom trip' },
+  { value: 'hotel', name: 'A hotel', line: 'Rooms only' },
+  { value: 'transport', name: 'Transport', line: 'A vehicle with a driver' },
+]
+
+/** The city value for "Other city": the visitor types it in "Which city?" (spec M1-06 Decision Q5). */
+export const OTHER_CITY = 'other'
+
+/**
+ * The shared start and pickup cities (spec M1-06 Decision Q5): the quote form's "Starting from" and the transport
+ * dialog's "Pickup city". Trips start from any city in Pakistan, so "Other city" asks for the name. Karachi has no
+ * airport note: guests come by air, train or road.
+ */
 export const PICKUP_CITIES: { value: string; label: string }[] = [
-  { value: 'Islamabad', label: 'Islamabad' },
-  { value: 'Rawalpindi', label: 'Rawalpindi' },
-  { value: 'Lahore', label: 'Lahore' },
-  { value: 'Peshawar', label: 'Peshawar' },
-  { value: 'other', label: 'Other (say in notes)' },
+  ...['Islamabad', 'Rawalpindi', 'Lahore', 'Karachi', 'Peshawar', 'Faisalabad', 'Multan', 'Quetta'].map((city) => ({
+    value: city,
+    label: city,
+  })),
+  { value: OTHER_CITY, label: 'Other city' },
 ]
 
 /** "Hiace" for `van` (spec M1-05 AC-4). */
@@ -238,6 +252,7 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
   TRIPS_PAGE_LINK,
   HOTELS_PAGE_LINK,
   TRANSPORT_PAGE_LINK,
+  REQUEST_QUOTE_PAGE_LINK,
 ]
 /** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
 export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]

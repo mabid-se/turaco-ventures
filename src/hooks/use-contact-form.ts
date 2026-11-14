@@ -5,6 +5,7 @@ import { apiClient, ApiError, apiRequest } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { PHONE_COUNTRY_CODES, TURNSTILE_DUMMY_TOKEN, WHATSAPP_LINK } from '@/lib/constants'
 import {
+  cityRule,
   contactDetailsShape,
   hasOtherCode,
   optionalText,
@@ -25,7 +26,7 @@ type ContactRequest = components['schemas']['CreateContactRequestDto']
 export const contactFormSchema = z
   .object({
     ...contactDetailsShape,
-    city: optionalText(120, 'Use at most 120 characters'),
+    city: cityRule,
     message: optionalText(2000, 'Use at most 2,000 characters'),
   })
   .refine(hasOtherCode, OTHER_CODE_ISSUE)

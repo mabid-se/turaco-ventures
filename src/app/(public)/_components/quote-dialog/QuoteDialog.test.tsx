@@ -200,7 +200,18 @@ describe('QuoteDialog vehicle fields (spec M1-05 AC-8)', () => {
       within(pickup)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['Islamabad', 'Rawalpindi', 'Lahore', 'Peshawar', 'Other (say in notes)'])
+    ).toEqual([
+      'Islamabad',
+      'Rawalpindi',
+      'Lahore',
+      'Karachi',
+      'Peshawar',
+      'Faisalabad',
+      'Multan',
+      'Quetta',
+      'Other city',
+    ])
+    expect(within(dialog).queryByRole('textbox', { name: 'Which city?' })).not.toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Start date' })).toHaveTextContent('Choose a date')
     expect(within(dialog).getByRole('spinbutton', { name: 'Days' })).toHaveValue(3)
   })
@@ -216,6 +227,25 @@ describe('QuoteDialog vehicle fields (spec M1-05 AC-8)', () => {
 
     expect(await within(dialog).findByText('Enter 1 to 365 days')).toBeInTheDocument()
     expect(within(dialog).getByText('Choose a start date')).toBeInTheDocument()
+  })
+
+  it('asks "Which city?" for Other city and sends the typed city (spec M1-06 Decision Q5)', async () => {
+    const bodies: QuoteRequest[] = []
+    server.use(quoteCreatedHandler((body) => bodies.push(body)))
+    const user = showPage()
+    const dialog = await openFor(user, 'Quote Corolla')
+
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Pickup city' }), 'Other city')
+    await pickDate(user, 'Start date', /November 20th, 2026/)
+    await fillDetails(user)
+    await send(user)
+    expect(await within(dialog).findByText('Enter your city')).toBeInTheDocument()
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Which city?' }), 'Sukkur')
+    await send(user)
+
+    await screen.findByRole('heading', { name: 'Request sent' })
+    expect(bodies[0]).toMatchObject({ requestType: 'transport', startCity: 'Sukkur' })
   })
 })
 
@@ -421,7 +451,7 @@ describe('QuoteDialog send outcomes (spec M1-05 AC-10)', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: 'Pickup city' })).toHaveAccessibleDescription(
-        'Use at most 120 characters',
+        'We can start from any city in Pakistan. Use at most 120 characters',
       ),
     )
     expect(screen.getByRole('combobox', { name: 'Pickup city' })).toHaveAttribute('aria-invalid', 'true')

@@ -1,16 +1,22 @@
 'use client'
 
+import CityField from '@/app/_components/shared/form/CityField'
 import DateField from '@/app/_components/shared/form/DateField'
-import FieldFrame from '@/app/_components/shared/form/FieldFrame'
+import NativeSelectField from '@/app/_components/shared/form/NativeSelectField'
 import TextField from '@/app/_components/shared/form/TextField'
-import type { QuoteDialogState, QuoteFormInput, QuoteItem } from '@/hooks/use-quote-dialog'
-import { PICKUP_CITIES, ROOM_TYPE_ANY } from '@/lib/constants'
-import { ChevronDown } from 'lucide-react'
-import type { ComponentProps } from 'react'
-import { Controller, type FieldPath, useWatch } from 'react-hook-form'
+import type { QuoteFormInput, QuoteItem } from '@/hooks/use-quote-dialog'
+import { OTHER_CITY, ROOM_TYPE_ANY } from '@/lib/constants'
+import { Controller, type FieldErrors, type Path, type UseFormReturn, useWatch } from 'react-hook-form'
 
-type Form = QuoteDialogState['form']
-type FieldName = FieldPath<QuoteFormInput>
+/** The fields this component reads; the dialog's form and the M1-06 quote form both have them. */
+export type ItemFieldValues = Pick<
+  QuoteFormInput,
+  'roomTypeId' | 'rooms' | 'checkIn' | 'checkOut' | 'vehicles' | 'pickup' | 'otherCity' | 'startDate' | 'days'
+> &
+  Pick<QuoteFormInput, 'adults' | 'childCount'>
+
+type ItemName = keyof ItemFieldValues
+type RoomType = { id: string; name: string; capacity: number }
 
 /** The id of the field that gets focus when the dialog opens (spec M1-05 AC-6) or after "Change details". */
 export const firstFieldId = (item: QuoteItem) => {
@@ -18,148 +24,118 @@ export const firstFieldId = (item: QuoteItem) => {
   return item.hotel.roomTypes.length > 0 ? 'quote-room-type' : 'quote-rooms'
 }
 
-const LEGEND = 'col-span-2 mb-3 text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase'
+const LEGEND =
+  'col-span-2 mb-3 text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase data-[hidden=true]:sr-only'
 const CELL = 'col-span-2 sm:col-span-1'
 
-type SelectProps = {
-  id: string
-  label: string
-  options: { value: string; label: string }[]
-  error?: string
-  registration: Omit<ComponentProps<'select'>, 'id'>
+type ItemFieldsProps<Values extends ItemFieldValues, Output> = {
+  form: UseFormReturn<Values, unknown, Output>
+  today: string
+  kind: QuoteItem['kind']
+  /** The chosen hotel's room types; none hides "Room type" ("Let us choose a hotel" has none). */
+  roomTypes?: readonly RoomType[]
+  /** The quote form names the group by its step heading, so its legend is for screen readers only. */
+  hideLegend?: boolean
 }
 
-/** A native select, as the mockup and PhoneField use: phones show their own picker. */
-const NativeSelectField = ({ id, label, options, error, registration }: SelectProps) => (
-  <FieldFrame label={label} id={id} error={error}>
-    {(control) => (
-      <div className="relative">
-        <select
-          {...registration}
-          {...control}
-          className="h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-card pr-9 pl-3.5 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 aria-invalid:border-destructive"
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </div>
-    )}
-  </FieldFrame>
-)
-
-/** A whole-number field ("Rooms", "Adults"); the form checks the range. */
-const CountField = ({ form, name, label, id }: { form: Form; name: FieldName; label: string; id?: string }) => (
-  <TextField
-    id={id}
-    label={label}
-    type="number"
-    inputMode="numeric"
-    error={form.formState.errors[name]?.message}
-    {...form.register(name)}
-  />
-)
-
-const DateInput = (props: { form: Form; name: FieldName; label: string; min: string; month?: string }) => (
-  <Controller
-    control={props.form.control}
-    name={props.name}
-    render={({ field, fieldState }) => (
-      <DateField
-        label={props.label}
-        value={field.value}
-        onChange={field.onChange}
-        ref={field.ref}
-        min={props.min}
-        month={props.month}
-        error={fieldState.error?.message}
-      />
-    )}
-  />
-)
-
-const People = ({ form }: { form: Form }) => (
-  <>
-    <div>
-      <CountField form={form} name="adults" label="Adults" />
-    </div>
-    <div>
-      <CountField form={form} name="childCount" label="Children (under 12)" />
-    </div>
-  </>
-)
-
-type ItemFieldsProps = { quote: QuoteDialogState; item: QuoteItem }
-
 /**
- * "Your hotel booking" or "Your transport" (spec M1-05 AC-7, AC-8, mockups m1-06 and m1-07): one column on phones, two
- * from sm. The hotel's room type is optional ("Let us choose") and hidden when the hotel lists none.
+ * "Your hotel booking" or "Your transport" (spec M1-05 AC-7, AC-8, mockups m1-06 and m1-07; reused by the M1-06 quote
+ * form): one column on phones, two from sm. The room type is optional ("Let us choose") and hidden when the hotel lists
+ * none. The pickup city is the shared city field (M1-06 Decision Q5).
  */
-const QuoteItemFields = ({ quote, item }: ItemFieldsProps) => {
-  const { form, today } = quote
-  const checkIn = useWatch({ control: form.control, name: 'checkIn' })
+const QuoteItemFields = <Values extends ItemFieldValues, Output>(props: ItemFieldsProps<Values, Output>) => {
+  const { form, today, kind, roomTypes = [], hideLegend = false } = props
+  // The names exist on every form this takes (ItemFieldValues); react-hook-form types them per form.
+  const name = (field: ItemName) => field as Path<Values>
+  const errors = form.formState.errors as FieldErrors<ItemFieldValues>
+  const checkIn = String(useWatch({ control: form.control, name: name('checkIn') }) ?? '')
+  const pickup = useWatch({ control: form.control, name: name('pickup') })
 
-  if (item.kind === 'vehicle') {
+  const count = (field: ItemName, label: string, id?: string) => (
+    <TextField
+      id={id}
+      label={label}
+      type="number"
+      inputMode="numeric"
+      error={errors[field]?.message}
+      {...form.register(name(field))}
+    />
+  )
+  const date = (field: ItemName, label: string, month?: string) => (
+    <Controller
+      control={form.control}
+      name={name(field)}
+      render={({ field: control, fieldState }) => (
+        <DateField
+          label={label}
+          value={String(control.value ?? '')}
+          onChange={control.onChange}
+          ref={control.ref}
+          min={today}
+          month={month}
+          error={fieldState.error?.message}
+        />
+      )}
+    />
+  )
+  const people = (
+    <>
+      <div>{count('adults', 'Adults')}</div>
+      <div>{count('childCount', 'Children (under 12)')}</div>
+    </>
+  )
+
+  if (kind === 'vehicle') {
+    const otherCity =
+      pickup === OTHER_CITY
+        ? { error: errors.otherCity?.message, inputProps: form.register(name('otherCity')) }
+        : undefined
     return (
       <fieldset className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
-        <legend className={LEGEND}>Your transport</legend>
-        <div>
-          <CountField form={form} name="vehicles" label="Vehicles" id="quote-vehicles" />
-        </div>
-        <div>
-          <NativeSelectField
+        <legend data-hidden={hideLegend} className={LEGEND}>
+          Your transport
+        </legend>
+        <div>{count('vehicles', 'Vehicles', 'quote-vehicles')}</div>
+        <div className="col-span-2 sm:col-span-1">
+          <CityField
             id="quote-pickup"
             label="Pickup city"
-            options={PICKUP_CITIES}
-            error={form.formState.errors.pickup?.message}
-            registration={form.register('pickup')}
+            error={errors.pickup?.message}
+            selectProps={form.register(name('pickup'))}
+            otherCity={otherCity}
           />
         </div>
-        <div className={CELL}>
-          <DateInput form={form} name="startDate" label="Start date" min={today} />
-        </div>
-        <div className={CELL}>
-          <CountField form={form} name="days" label="Days" />
-        </div>
-        <People form={form} />
+        <div className={CELL}>{date('startDate', 'Start date')}</div>
+        <div className={CELL}>{count('days', 'Days')}</div>
+        {people}
       </fieldset>
     )
   }
 
-  const roomTypes = [
+  const roomTypeOptions = [
     { value: ROOM_TYPE_ANY, label: 'Let us choose' },
-    ...item.hotel.roomTypes.map((room) => ({ value: room.id, label: `${room.name} (${room.capacity} people)` })),
+    ...roomTypes.map((room) => ({ value: room.id, label: `${room.name} (${room.capacity} people)` })),
   ]
   return (
     <fieldset className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
-      <legend className={LEGEND}>Your hotel booking</legend>
-      {item.hotel.roomTypes.length > 0 && (
+      <legend data-hidden={hideLegend} className={LEGEND}>
+        Your hotel booking
+      </legend>
+      {roomTypes.length > 0 && (
         <div className={CELL}>
           <NativeSelectField
             id="quote-room-type"
             label="Room type"
-            options={roomTypes}
-            error={form.formState.errors.roomTypeId?.message}
-            registration={form.register('roomTypeId')}
+            options={roomTypeOptions}
+            error={errors.roomTypeId?.message}
+            selectProps={form.register(name('roomTypeId'))}
           />
         </div>
       )}
-      <div className={CELL}>
-        <CountField form={form} name="rooms" label="Rooms" id="quote-rooms" />
-      </div>
-      <div className={CELL}>
-        <DateInput form={form} name="checkIn" label="Check-in" min={today} />
-      </div>
-      <div className={CELL}>
-        <DateInput form={form} name="checkOut" label="Check-out" min={today} month={checkIn || undefined} />
-      </div>
-      <People form={form} />
+      <div className={CELL}>{count('rooms', 'Rooms', 'quote-rooms')}</div>
+      <div className={CELL}>{date('checkIn', 'Check-in')}</div>
+      <div className={CELL}>{date('checkOut', 'Check-out', checkIn || undefined)}</div>
+      {people}
     </fieldset>
   )
 }

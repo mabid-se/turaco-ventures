@@ -5,6 +5,7 @@ import { apiUrl } from '@/test/handlers/api-url'
 import {
   destinationDetailErrorHandler,
   destinationList,
+  destinationListHandler,
   destinationsErrorHandler,
   listTrips,
   naranDetail,
@@ -33,6 +34,7 @@ import {
   getDestinations,
   getDestinationTrips,
   getHotels,
+  getQuoteOptions,
   getTrip,
   getTrips,
   getTripSummaries,
@@ -226,6 +228,37 @@ describe('getHotels and getVehicles (spec M1-05 Data and transaction behavior)',
     expect(await getHotels()).toBeNull()
     expect(await getVehicles()).toBeNull()
     expect(console.error).toHaveBeenCalledWith('[api] listPublicHotels failed (status 500)')
+    expect(console.error).toHaveBeenCalledWith('[api] listPublicVehicles failed (status 500)')
+  })
+})
+
+describe('getQuoteOptions (spec M1-06 Data and transaction behavior)', () => {
+  beforeEach(() => {
+    tripRequests.length = 0
+  })
+
+  it('loads every destination, trip, hotel and vehicle, 50 a page', async () => {
+    server.use(destinationListHandler, pagedTripsHandler(60), hotelsHandler(), vehiclesHandler())
+
+    const options = await getQuoteOptions()
+
+    expect(options.destinations?.map((destination) => destination.slug)).toEqual(
+      destinationList.map((destination) => destination.slug),
+    )
+    expect(options.trips).toHaveLength(60)
+    expect(tripRequests.map((query) => query.toString())).toEqual(['page=1&pageSize=50', 'page=2&pageSize=50'])
+    expect(options.hotels).toHaveLength(hotels.length)
+    expect(options.vehicles).toHaveLength(vehicles.length)
+  })
+
+  it('returns null for a list that failed, and the others still load', async () => {
+    server.use(destinationListHandler, pagedTripsHandler(5), hotelsHandler(), vehiclesFailureHandler)
+
+    const options = await getQuoteOptions()
+
+    expect(options.vehicles).toBeNull()
+    expect(options.hotels).toHaveLength(hotels.length)
+    expect(options.trips).toHaveLength(5)
     expect(console.error).toHaveBeenCalledWith('[api] listPublicVehicles failed (status 500)')
   })
 })

@@ -79,6 +79,17 @@ dummy tokens and a real secret only real tokens, so never ship a test site key t
 production: every form would answer `400`. In production an empty API secret
 fails closed (every form `400`).
 
+### The build stops on a missing or test site key (spec M1-06 AC-11)
+
+A Vercel **Production** build (`VERCEL_ENV=production`) now fails when
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` is missing or is one of Cloudflare's test keys
+(`1x…`, `2x…`, `3x…`). The check lives in `src/env.js` (`turnstileKeyProblem`)
+and its message names this file. Local builds, CI (the `e2e` job uses the test
+key) and Vercel previews (no key) build as before; `SKIP_ENV_VALIDATION` still
+skips every environment check. If a production deploy stops with the message,
+copy the real site key from Cloudflare into Vercel → Settings → Environment
+Variables (Production) and redeploy.
+
 The site key is set in Vercel for **Production only** (owner, November 6th, 2026).
 Previews have no key, so their forms do not submit: previews call the production
 API, their origins are not in `CORS_ORIGINS`, and a submission would create a
