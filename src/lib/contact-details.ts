@@ -12,6 +12,9 @@ const COUNTRY_CODE_PATTERN = /^\+?\d{1,3}$/
 
 export const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
 
+/** "Your city (optional)" of the contact form (M1-02) and the quote form (M1-06), as the API's `city`. */
+export const cityRule = optionalText(120, 'Use at most 120 characters')
+
 /** Name, phone (country code or a typed code for "Other countries"), contact choice, email, honeypot and token. */
 export const contactDetailsShape = {
   name: z.string().trim().min(2, 'Enter your name').max(120, 'Use at most 120 characters'),

@@ -29,6 +29,7 @@ const hotelForm: QuoteFormInput = {
   checkOut: '2026-11-22',
   vehicles: '1',
   pickup: 'Islamabad',
+  otherCity: '',
   startDate: '',
   days: '3',
   adults: '2',
@@ -105,6 +106,14 @@ describe('quoteFormSchema: vehicle (spec M1-05 AC-8)', () => {
     expect(errorsOf({ ...vehicleForm, days: '365' })).toEqual({})
   })
 
+  it('asks "Which city?" for Other city, up to 120 characters (spec M1-06 Decision Q5)', () => {
+    expect(errorsOf({ ...vehicleForm, pickup: 'other' })).toEqual({ otherCity: 'Enter your city' })
+    expect(errorsOf({ ...vehicleForm, pickup: 'other', otherCity: 'x'.repeat(121) })).toEqual({
+      otherCity: 'Use at most 120 characters',
+    })
+    expect(errorsOf({ ...vehicleForm, pickup: 'Karachi', otherCity: '' })).toEqual({})
+  })
+
   it('asks for the code of Other countries', () => {
     expect(errorsOf({ ...vehicleForm, country: 'other', otherCode: '' })).toEqual({
       otherCode: 'Enter a country code, for example +49',
@@ -170,9 +179,9 @@ describe('toQuoteRequest (spec M1-05 AC-9)', () => {
     })
   })
 
-  it('sends no pickup city for Other (say in notes)', () => {
-    const body = toQuoteRequest(parse({ ...vehicleForm, pickup: 'other' }), { kind: 'vehicle', vehicle: corolla })
+  it('sends the typed city for Other city (spec M1-06 Decision Q5)', () => {
+    const values = parse({ ...vehicleForm, pickup: 'other', otherCity: '  Sukkur ' })
 
-    expect(body).not.toHaveProperty('startCity')
+    expect(toQuoteRequest(values, { kind: 'vehicle', vehicle: corolla })).toMatchObject({ startCity: 'Sukkur' })
   })
 })

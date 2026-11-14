@@ -17,10 +17,12 @@ type DateFieldProps = FieldFrameProps & {
   month?: string
   /** The button, so react-hook-form can focus the field on an error (Controller's field.ref). */
   ref?: Ref<HTMLButtonElement>
+  /** A disabled field cannot be opened (M1-06 "Not decided yet"). */
+  disabled?: boolean
 }
 
 const TRIGGER =
-  'flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3.5 text-left text-base text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 aria-expanded:border-ring aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[empty=true]:text-muted-foreground dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40'
+  'flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3.5 text-left text-base text-foreground transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 aria-expanded:border-ring aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[empty=true]:text-muted-foreground dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40'
 
 /** "Check-in" → "Choose the check-in date"; "Start date" → "Choose the start date". */
 const pickerLabel = (label: string) => {
@@ -33,7 +35,8 @@ const pickerLabel = (label: string) => {
  * as "November 20th, 2026", and opens the shadcn Calendar in a Popover. Never a native date input (STANDARDS 13.4),
  * whose text follows the browser. Days before `min` cannot be picked; picking a day closes the calendar.
  */
-const DateField = ({ label, description, error, required, id, value, onChange, min, month, ref }: DateFieldProps) => {
+const DateField = (props: DateFieldProps) => {
+  const { label, description, error, required, id, value, onChange, min, month, ref, disabled } = props
   const [isOpen, setOpen] = useState(false)
   const selected = dateFromCalendarDate(value) ?? undefined
   const earliest = dateFromCalendarDate(min ?? '') ?? undefined
@@ -53,6 +56,7 @@ const DateField = ({ label, description, error, required, id, value, onChange, m
             <button
               ref={ref}
               type="button"
+              disabled={disabled}
               aria-haspopup="dialog"
               data-empty={!selected}
               className={TRIGGER}

@@ -31,7 +31,15 @@ const FIELD_FOR = (kind: QuoteItem['kind']): Record<string, FieldPath<QuoteFormI
 
 const ITEM_DEFAULTS = {
   ...{ roomTypeId: ROOM_TYPE_ANY, rooms: '1', checkIn: '', checkOut: '' },
-  ...{ vehicles: '1', pickup: PICKUP_CITIES[0]!.value, startDate: '', days: '3', adults: '2', childCount: '0' },
+  ...{
+    vehicles: '1',
+    pickup: PICKUP_CITIES[0]!.value,
+    otherCity: '',
+    startDate: '',
+    days: '3',
+    adults: '2',
+    childCount: '0',
+  },
   notes: '',
 }
 

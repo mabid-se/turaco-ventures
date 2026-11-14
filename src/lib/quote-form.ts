@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
-import { ROOM_TYPE_ANY } from '@/lib/constants'
+import { OTHER_CITY, ROOM_TYPE_ANY } from '@/lib/constants'
 import { contactDetailsShape, hasOtherCode, optionalText, OTHER_CODE_ISSUE, phoneOf } from '@/lib/contact-details'
 import type { schemas } from '@/types/schemas'
 
@@ -17,13 +17,26 @@ export type QuoteItem =
   | { kind: 'hotel'; hotel: z.infer<typeof schemas.PublicHotelListItemDto> }
   | { kind: 'vehicle'; vehicle: z.infer<typeof schemas.PublicVehicleListItemDto> }
 
-const isCount = (value: string, min: number, max = Number.POSITIVE_INFINITY) =>
+export const isCount = (value: string, min: number, max = Number.POSITIVE_INFINITY) =>
   /^\d+$/.test(value.trim()) && Number(value) >= min && Number(value) <= max
 
-type ItemFields = Record<'kind' | 'rooms' | 'checkIn' | 'checkOut' | 'vehicles' | 'startDate' | 'days', string>
+type ItemFields = Record<
+  'kind' | 'rooms' | 'checkIn' | 'checkOut' | 'vehicles' | 'pickup' | 'otherCity' | 'startDate' | 'days',
+  string
+>
+
+/** "Which city?" for "Other city" (spec M1-06 Decision Q5), as [field, message] for the given field name. */
+export function otherCityIssues(city: string, typed: string, field: string): [string, string][] {
+  if (city !== OTHER_CITY) return []
+  if (!typed.trim()) return [[field, 'Enter your city']]
+  return typed.trim().length > 120 ? [[field, 'Use at most 120 characters']] : []
+}
 
 /** The rules that depend on the item (spec M1-05 AC-7, AC-8), as [field, message]; dates are `YYYY-MM-DD`. */
-function itemIssues(values: ItemFields & { adults: string; childCount: string }, today: string): [string, string][] {
+export function itemIssues(
+  values: ItemFields & { adults: string; childCount: string },
+  today: string,
+): [string, string][] {
   const issues: [string, string][] = []
   const add = (isBad: boolean, field: string, message: string) => isBad && issues.push([field, message])
   if (values.kind === 'hotel') {
@@ -38,6 +51,7 @@ function itemIssues(values: ItemFields & { adults: string; childCount: string },
     )
   } else {
     add(!isCount(values.vehicles, 1), 'vehicles', 'Enter 1 or more vehicles')
+    issues.push(...otherCityIssues(values.pickup, values.otherCity, 'otherCity'))
     add(!values.startDate, 'startDate', 'Choose a start date')
     add(Boolean(values.startDate) && values.startDate < today, 'startDate', 'Choose a date from today on')
     add(!isCount(values.days, 1, 365), 'days', 'Enter 1 to 365 days')
@@ -53,7 +67,7 @@ export const quoteFormSchema = (today: string) =>
     .object({
       kind: z.enum(['hotel', 'vehicle']),
       ...{ roomTypeId: z.string(), rooms: z.string(), checkIn: z.string(), checkOut: z.string() },
-      ...{ vehicles: z.string(), pickup: z.string(), startDate: z.string(), days: z.string() },
+      ...{ vehicles: z.string(), pickup: z.string(), otherCity: z.string(), startDate: z.string(), days: z.string() },
       // `childCount`, not `children`: a control named `children` replaces form.children in the browser (M1-05).
       ...{ adults: z.string(), childCount: z.string() },
       notes: optionalText(2000, 'Use at most 2,000 characters'),
@@ -70,6 +84,9 @@ export const quoteFormSchema = (today: string) =>
 
 export type QuoteFormInput = z.input<ReturnType<typeof quoteFormSchema>>
 export type QuoteFormValues = z.output<ReturnType<typeof quoteFormSchema>>
+
+/** The listed city, or the typed one for "Other city" (spec M1-06 Decision Q5). */
+export const cityOf = (city: string, typed: string) => (city === OTHER_CITY ? typed.trim() : city)
 
 /** The request body (spec M1-05 AC-9); optional fields only when filled, no room type for "Let us choose". */
 export function toQuoteRequest(values: QuoteFormValues, item: QuoteItem): QuoteRequestBody {
@@ -99,7 +116,7 @@ export function toQuoteRequest(values: QuoteFormValues, item: QuoteItem): QuoteR
   return {
     requestType: 'transport',
     vehicles: [{ vehicleId: item.vehicle.id, vehicles: Number(values.vehicles) }],
-    ...(values.pickup !== 'other' && { startCity: values.pickup }),
+    startCity: cityOf(values.pickup, values.otherCity),
     travelStartDate: values.startDate,
     days: Number(values.days),
     ...visitor,

@@ -1,0 +1,57 @@
+# RQ-01 — the request-a-quote form goes from step 1 to step 2 and sends one request (spec M1-06 AC-12).
+# "Somewhere else, or not sure yet" works without the API's lists, so the flow runs in CI (no API, the send fails and
+# the toast shows) and locally (the API answers with the thank-you message).
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
+url: ${APP_URL}/request-quote?need=trip
+tags:
+  - smoke
+  - request-quote
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+- assertVisible: 'Request a quote'
+- assertVisible: 'What do you need\?'
+# A native select's options are not on the page: focus the select and type the option's first letters.
+- scrollUntilVisible:
+    element:
+      id: 'quote-destination'
+- tapOn:
+    id: 'quote-destination'
+- inputText: 'Some'
+- pressKey: Enter
+- assertVisible: 'Where would you like to go\? \(optional\)'
+- scrollUntilVisible:
+    element:
+      id: 'quote-tripDays'
+- tapOn:
+    id: 'quote-tripDays'
+- inputText: '3'
+- scrollUntilVisible:
+    element:
+      text: 'Continue.*'
+# The button's own text ends with a space before its arrow icon, hence the `.*`.
+- tapOn: 'Continue.*'
+- assertVisible: 'Your details'
+- assertVisible: 'Step 2 of 2: your details\.'
+# Tapping a label focuses its input. A random phone keeps local reruns from being duplicates.
+- tapOn: 'Your name'
+- inputText: 'Maestro Smoke'
+- tapOn: 'Phone'
+- inputRandomNumber:
+    length: 10
+- scrollUntilVisible:
+    element:
+      text: 'Send request.*'
+- tapOn: 'Send request.*'
+# CI has no API, so the send fails and the toast shows; with the local API the thank-you message replaces the form.
+- extendedWaitUntil:
+    visible: '(Thank you, we have your request|We could not send your request|We already have this request)'
+    timeout: 20000

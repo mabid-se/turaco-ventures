@@ -257,6 +257,7 @@ const CreateQuoteRequestDto = z
     travelStartDate: z.string().optional(),
     travelEndDate: z.string().optional(),
     days: z.number().gte(0).optional(),
+    rooms: z.number().int().gte(1).optional(),
     hotels: z.array(QuoteHotelItemDto).optional(),
     vehicles: z.array(QuoteVehicleItemDto).optional(),
   })
@@ -282,6 +283,244 @@ const CreateContactRequestDto = z
     city: z.string().optional(),
     preferredContact: z.enum(['whatsapp', 'call']).optional(),
     message: z.string().optional(),
+  })
+  .strict()
+  .passthrough()
+const StaffInviteInviterDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const StaffInviteResponseDto = z
+  .object({
+    id: z.string().uuid(),
+    email: z.string(),
+    role: z.enum(['super_admin', 'sales', 'operations', 'accounts']),
+    status: z.enum(['pending', 'expired']),
+    expiresAt: z.string(),
+    createdAt: z.string(),
+    invitedBy: StaffInviteInviterDto.nullable(),
+  })
+  .strict()
+  .passthrough()
+const StaffPaginationMetaDto = z
+  .object({ page: z.number(), pageSize: z.number(), total: z.number() })
+  .strict()
+  .passthrough()
+const StaffInviteListResponseDto = z
+  .object({ data: z.array(StaffInviteResponseDto), meta: StaffPaginationMetaDto })
+  .strict()
+  .passthrough()
+const CreateStaffInviteDto = z
+  .object({ email: z.string().max(254), role: z.enum(['super_admin', 'sales', 'operations', 'accounts']) })
+  .strict()
+  .passthrough()
+const CreatedStaffInviteResponseDto = z
+  .object({
+    id: z.string().uuid(),
+    email: z.string(),
+    role: z.enum(['super_admin', 'sales', 'operations', 'accounts']),
+    status: z.literal('pending'),
+    expiresAt: z.string(),
+    createdAt: z.string(),
+    invitedBy: StaffInviteInviterDto,
+    inviteUrl: z.string(),
+  })
+  .strict()
+  .passthrough()
+const StaffMemberResponseDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    email: z.string(),
+    phone: z.string().nullable(),
+    role: z.enum(['super_admin', 'sales', 'operations', 'accounts']),
+    isActive: z.boolean(),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const StaffListResponseDto = z
+  .object({ data: z.array(StaffMemberResponseDto), meta: StaffPaginationMetaDto })
+  .strict()
+  .passthrough()
+const UpdateStaffDto = z
+  .object({ role: z.enum(['super_admin', 'sales', 'operations', 'accounts']), isActive: z.boolean() })
+  .partial()
+  .strict()
+  .passthrough()
+const PublicStaffInviteResponseDto = z
+  .object({
+    email: z.string(),
+    role: z.enum(['super_admin', 'sales', 'operations', 'accounts']),
+    expiresAt: z.string(),
+    expired: z.boolean(),
+  })
+  .strict()
+  .passthrough()
+const AcceptStaffInviteDto = z
+  .object({ name: z.string().min(1).max(100), password: z.string().min(8).max(128) })
+  .strict()
+  .passthrough()
+const AcceptStaffInviteResponseDto = z
+  .object({ email: z.string(), role: z.enum(['super_admin', 'sales', 'operations', 'accounts']) })
+  .strict()
+  .passthrough()
+const LeadTripRefDto = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }).strict().passthrough()
+const LeadDestinationRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
+  .strict()
+  .passthrough()
+const LeadPersonRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    phone: z.string(),
+    preferredContact: z.enum(['whatsapp', 'call']),
+    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
+    source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+    status: z.enum([
+      'new',
+      'in_discussion',
+      'quoted',
+      'postponed',
+      'confirmed',
+      'no_response',
+      'not_interested',
+      'cancelled',
+      'invalid',
+    ]),
+    city: z.string().nullable(),
+    trip: LeadTripRefDto.nullable(),
+    destination: LeadDestinationRefDto.nullable(),
+    destinationText: z.string().nullable(),
+    travelStartDate: z.string().nullable(),
+    adults: z.number(),
+    children: z.number(),
+    assignedTo: LeadPersonRefDto.nullable(),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const LeadListResponseDto = z
+  .object({ data: z.array(LeadListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const LeadDepartureRefDto = z.object({ id: z.string().uuid(), startDate: z.string() }).strict().passthrough()
+const LeadHotelRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadRoomTypeRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadVehicleRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadItemDto = z
+  .object({
+    id: z.string().uuid(),
+    kind: z.enum(['hotel', 'vehicle']),
+    hotel: LeadHotelRefDto.nullable(),
+    roomType: LeadRoomTypeRefDto.nullable(),
+    rooms: z.number().nullable(),
+    vehicle: LeadVehicleRefDto.nullable(),
+    vehicles: z.number().nullable(),
+  })
+  .strict()
+  .passthrough()
+const LeadAccountRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), email: z.string() })
+  .strict()
+  .passthrough()
+const LeadNoteDto = z
+  .object({ id: z.string().uuid(), text: z.string(), author: LeadPersonRefDto.nullable(), createdAt: z.string() })
+  .strict()
+  .passthrough()
+const LeadDetailResponseDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    phone: z.string(),
+    preferredContact: z.enum(['whatsapp', 'call']),
+    email: z.string().nullable(),
+    city: z.string().nullable(),
+    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
+    source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+    status: z.enum([
+      'new',
+      'in_discussion',
+      'quoted',
+      'postponed',
+      'confirmed',
+      'no_response',
+      'not_interested',
+      'cancelled',
+      'invalid',
+    ]),
+    category: z
+      .enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom'])
+      .nullable(),
+    trip: LeadTripRefDto.nullable(),
+    departure: LeadDepartureRefDto.nullable(),
+    destination: LeadDestinationRefDto.nullable(),
+    destinationText: z.string().nullable(),
+    startCity: z.string().nullable(),
+    travelStartDate: z.string().nullable(),
+    travelEndDate: z.string().nullable(),
+    days: z.number().nullable(),
+    adults: z.number(),
+    children: z.number(),
+    message: z.string().nullable(),
+    items: z.array(LeadItemDto),
+    account: LeadAccountRefDto.nullable(),
+    assignedTo: LeadPersonRefDto.nullable(),
+    notes: z.array(LeadNoteDto),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const UpdateLeadDto = z
+  .object({
+    status: z.enum([
+      'new',
+      'in_discussion',
+      'quoted',
+      'postponed',
+      'confirmed',
+      'no_response',
+      'not_interested',
+      'cancelled',
+      'invalid',
+    ]),
+    assignedToId: z.object({}).partial().strict().passthrough().nullable(),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const CreateLeadNoteDto = z
+  .object({ text: z.string().max(2000) })
+  .strict()
+  .passthrough()
+const LeadNoteResponseDto = z
+  .object({ id: z.string().uuid(), text: z.string(), author: LeadPersonRefDto, createdAt: z.string() })
+  .strict()
+  .passthrough()
+const MeResponseDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    image: z.string().nullable(),
+    phone: z.string().nullable(),
+    role: z.enum(['super_admin', 'sales', 'operations', 'accounts', 'customer']),
+    isActive: z.boolean(),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const UpdateMeDto = z
+  .object({ name: z.string(), countryCode: z.string(), phoneNumber: z.string().nullable() })
+  .partial()
+  .strict()
+  .passthrough()
+const AdminDashboardResponseDto = z
+  .object({
+    newLeads: z.number().int().gte(0),
+    openQuotations: z.number().int().gte(0),
+    upcomingTripRuns: z.number().int().gte(0),
   })
   .strict()
   .passthrough()
@@ -322,12 +561,643 @@ export const schemas = {
   LeadCreatedDto,
   LeadCreatedResponseDto,
   CreateContactRequestDto,
+  StaffInviteInviterDto,
+  StaffInviteResponseDto,
+  StaffPaginationMetaDto,
+  StaffInviteListResponseDto,
+  CreateStaffInviteDto,
+  CreatedStaffInviteResponseDto,
+  StaffMemberResponseDto,
+  StaffListResponseDto,
+  UpdateStaffDto,
+  PublicStaffInviteResponseDto,
+  AcceptStaffInviteDto,
+  AcceptStaffInviteResponseDto,
+  LeadTripRefDto,
+  LeadDestinationRefDto,
+  LeadPersonRefDto,
+  LeadListItemDto,
+  LeadListResponseDto,
+  LeadDepartureRefDto,
+  LeadHotelRefDto,
+  LeadRoomTypeRefDto,
+  LeadVehicleRefDto,
+  LeadItemDto,
+  LeadAccountRefDto,
+  LeadNoteDto,
+  LeadDetailResponseDto,
+  UpdateLeadDto,
+  CreateLeadNoteDto,
+  LeadNoteResponseDto,
+  MeResponseDto,
+  UpdateMeDto,
+  AdminDashboardResponseDto,
 }
 
 // Same endpoint list as the default template, without the Zodios client:
 // @zodios/core needs zod 3 and this app runs zod 4. Requests go through
 // the openapi-fetch client in src/lib/api.
 export const endpoints = [
+  {
+    method: 'get',
+    path: '/api/v1/admin/dashboard',
+    alias: 'getAdminDashboard',
+    requestFormat: 'json',
+    response: AdminDashboardResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/leads',
+    alias: 'listLeads',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z
+          .array(
+            z.enum([
+              'new',
+              'in_discussion',
+              'quoted',
+              'postponed',
+              'confirmed',
+              'no_response',
+              'not_interested',
+              'cancelled',
+              'invalid',
+            ]),
+          )
+          .optional(),
+      },
+      {
+        name: 'source',
+        type: 'Query',
+        schema: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']).optional(),
+      },
+      {
+        name: 'requestType',
+        type: 'Query',
+        schema: z.enum(['trip', 'hotel', 'transport', 'general']).optional(),
+      },
+      {
+        name: 'assignee',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'city',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'destination',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'createdFrom',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'createdTo',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'travelFrom',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'travelTo',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: LeadListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter (standard error shape)`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/leads/:id',
+    alias: 'getLead',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: LeadDetailResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/leads/:id',
+    alias: 'updateLead',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateLeadDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: LeadDetailResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, unknown status, ineligible assignee or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/leads/:id/notes',
+    alias: 'createLeadNote',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: z
+          .object({ text: z.string().max(2000) })
+          .strict()
+          .passthrough(),
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: LeadNoteResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty or too long text, or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/staff',
+    alias: 'listStaff',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'role',
+        type: 'Query',
+        schema: z.enum(['super_admin', 'sales', 'operations', 'accounts']).optional(),
+      },
+      {
+        name: 'isActive',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+    ],
+    response: StaffListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/staff/:id',
+    alias: 'updateStaff',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateStaffDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: StaffMemberResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, unknown role or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Staff member not found (unknown id or a customer)`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `The change would lock the owner out`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/staff/invites',
+    alias: 'listStaffInvites',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.enum(['pending', 'expired']).optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+    ],
+    response: StaffInviteListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/staff/invites',
+    alias: 'createStaffInvite',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateStaffInviteDto,
+      },
+    ],
+    response: CreatedStaffInviteResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid email, or a role that is not a staff role`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 409,
+        description: `An account with this email already exists`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/staff/invites/:id',
+    alias: 'cancelStaffInvite',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Invite not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This invite was already accepted`,
+        schema: z.void(),
+      },
+    ],
+  },
   {
     method: 'get',
     path: '/api/v1/health',
@@ -356,6 +1226,84 @@ export const endpoints = [
     alias: 'HealthController_live',
     requestFormat: 'json',
     response: z.object({ status: z.string() }).strict().passthrough(),
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me',
+    alias: 'getMe',
+    requestFormat: 'json',
+    response: MeResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/me',
+    alias: 'updateMe',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateMeDto,
+      },
+    ],
+    response: MeResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, bad name, half a phone pair or a refused phone number`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
   },
   {
     method: 'post',
@@ -503,6 +1451,68 @@ export const endpoints = [
       {
         status: 429,
         description: `More than five submissions per hour from this IP`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/staff-invites/:token',
+    alias: 'getPublicStaffInvite',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'token',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PublicStaffInviteResponseDto,
+    errors: [
+      {
+        status: 404,
+        description: `This invite link is not valid`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `Too many requests`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/public/staff-invites/:token/accept',
+    alias: 'acceptStaffInvite',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: AcceptStaffInviteDto,
+      },
+      {
+        name: 'token',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AcceptStaffInviteResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid name or password (standard error shape)`,
+        schema: z.void(),
+      },
+      {
+        status: 404,
+        description: `This invite link is not valid`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `More than five attempts per hour from this IP`,
         schema: z.void(),
       },
     ],

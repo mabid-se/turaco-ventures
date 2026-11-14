@@ -176,3 +176,24 @@ export const getVehicles = cache(() =>
     apiRequest(() => apiClient.GET('/api/v1/public/vehicles', { params: { query: { page, pageSize: PAGE_SIZE } } })),
   ),
 )
+
+/** Every published trip, in the API order, for the quote form's "Trip" list (spec M1-06). */
+const getAllTrips = cache(() =>
+  loadAllPages<TripListItem>('listPublicTrips', (page) =>
+    apiRequest(() => apiClient.GET('/api/v1/public/trips', { params: { query: { page, pageSize: PAGE_SIZE } } })),
+  ),
+)
+
+/**
+ * The quote form's lists (spec M1-06 Data and transaction behavior): destinations, trips, hotels and vehicles in
+ * parallel. Each is null when it fails, so one failure does not hide the others (AC-3, AC-5).
+ */
+export const getQuoteOptions = cache(async () => {
+  const [destinations, trips, hotels, vehicles] = await Promise.all([
+    getDestinations(),
+    getAllTrips(),
+    getHotels(),
+    getVehicles(),
+  ])
+  return { destinations, trips, hotels, vehicles }
+})
