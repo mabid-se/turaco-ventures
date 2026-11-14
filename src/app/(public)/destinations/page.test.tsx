@@ -1,17 +1,22 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_OG_IMAGE } from '@/lib/seo'
+
 import CustomTripCta from './_components/CustomTripCta'
 import DestinationsHeader from './_components/DestinationsHeader'
 import { metadata, revalidate } from './page'
 
 describe('Destinations page (spec M1-03 AC-1)', () => {
   it('exports the title, description and canonical URL and refreshes every five minutes', () => {
-    expect(metadata.title).toBe('Destinations | Turaco Ventures')
+    // Spec M1-07 AC-11: the search title and description; AC-1, AC-2: the sharing card with the default image.
+    expect(metadata.title).toBe('Best Places to Visit in Pakistan | Turaco Ventures')
     expect(metadata.description).toBe(
-      'Hunza, Skardu, Naran, Swat, Neelum, Kumrat and more: see the best season, trips and hotels for each destination and get a quote on WhatsApp.',
+      'Hunza, Skardu, Naran, Swat, Neelum, Kumrat and more: best time to visit, tour packages, hotels and transport for each place. Free quote on WhatsApp.',
     )
     expect(metadata.alternates?.canonical).toBe('/destinations')
+    expect(metadata.openGraph).toMatchObject({ type: 'website', url: '/destinations', images: [DEFAULT_OG_IMAGE] })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [DEFAULT_OG_IMAGE] })
     expect(metadata.robots).toBeUndefined()
     expect(revalidate).toBe(300)
   })

@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { CUSTOM_TRIP_ITEM, TRIP_CATEGORY_ITEMS, type TripCategory } from '@/lib/constants'
 import { addCalendarDays, formatCalendarWeekday } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
-import { compareNullsLast } from '@/lib/utils'
+import { clampDescription, compareNullsLast } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
 
 /** Display helpers for the trips list and trip page (spec M1-04). Nothing here is saved. */
@@ -117,11 +117,21 @@ export function dayWeekdays(
   )
 }
 
-/** The trip page's meta description (spec M1-04 AC-9), without the schedule or price when the trip has none. */
+/** The trip title with " Tour" (or " tour") added, unless it already says tour or trip (spec M1-07 AC-11). */
+export function tourName(title: string, word: 'Tour' | 'tour'): string {
+  return /\b(tour|trip)s?\b/i.test(title) ? title : `${title} ${word}`
+}
+
+/**
+ * The trip page's meta description (spec M1-04 AC-9, M1-07 AC-11): "3-day Naran tour from Lahore, every Thursday.
+ * From PKR 16,500 per person. Day-by-day plan, ...", without the schedule or price when the trip has none.
+ */
 export function buildTripDescription(
-  trip: Pick<TripDetail, 'durationDays' | 'startCity' | 'scheduleLabel' | 'startingPrice'>,
+  trip: Pick<TripDetail, 'title' | 'durationDays' | 'startCity' | 'scheduleLabel' | 'startingPrice'>,
 ): string {
   const schedule = trip.scheduleLabel && `, ${trip.scheduleLabel.charAt(0).toLowerCase()}${trip.scheduleLabel.slice(1)}`
   const price = trip.startingPrice === null ? '' : ` From ${formatPKR(trip.startingPrice)} per person.`
-  return `A ${trip.durationDays}-day trip from ${trip.startCity}${schedule || ''}. Day-by-day plan, what is included and the next departures.${price}`
+  return clampDescription(
+    `${trip.durationDays}-day ${tourName(trip.title, 'tour')} from ${trip.startCity}${schedule || ''}.${price} Day-by-day plan, inclusions and next departures.`,
+  )
 }

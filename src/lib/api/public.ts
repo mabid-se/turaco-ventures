@@ -177,8 +177,8 @@ export const getVehicles = cache(() =>
   ),
 )
 
-/** Every published trip, in the API order, for the quote form's "Trip" list (spec M1-06). */
-const getAllTrips = cache(() =>
+/** Every published trip, in the API order, for the quote form's "Trip" list (spec M1-06) and the sitemap (M1-07). */
+export const getAllTrips = cache(() =>
   loadAllPages<TripListItem>('listPublicTrips', (page) =>
     apiRequest(() => apiClient.GET('/api/v1/public/trips', { params: { query: { page, pageSize: PAGE_SIZE } } })),
   ),

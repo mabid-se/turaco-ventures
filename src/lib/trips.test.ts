@@ -149,16 +149,27 @@ describe('dayWeekdays (spec M1-04 AC-6, Decision Q4)', () => {
   })
 })
 
-describe('buildTripDescription (spec M1-04 AC-9)', () => {
-  it('describes the trip with its schedule and price', () => {
+describe('buildTripDescription (spec M1-04 AC-9, M1-07 AC-11)', () => {
+  it('builds the trip description with the schedule and the price', () => {
     expect(buildTripDescription({ ...naranTrip, scheduleLabel: 'Every Thursday' })).toBe(
-      'A 3-day trip from Lahore, every Thursday. Day-by-day plan, what is included and the next departures. From PKR 16,500 per person.',
+      '3-day Naran, Kaghan & Babusar Top tour from Lahore, every Thursday. From PKR 16,500 per person. Day-by-day plan, inclusions and next departures.',
     )
   })
 
-  it('leaves out the schedule and the price when the trip has none', () => {
+  it('builds the trip description without the schedule and the price when the trip has none', () => {
     expect(buildTripDescription({ ...naranTrip, scheduleLabel: null, startingPrice: null })).toBe(
-      'A 3-day trip from Lahore. Day-by-day plan, what is included and the next departures.',
+      '3-day Naran, Kaghan & Babusar Top tour from Lahore. Day-by-day plan, inclusions and next departures.',
     )
+  })
+
+  it('does not add a second tour and keeps the description at 160 characters', () => {
+    const description = buildTripDescription({
+      ...naranTrip,
+      title: 'Skardu, Shigar, Khaplu, Deosai Plains, Basho Valley and Manthokha Waterfall Family Tour',
+      scheduleLabel: 'Every second Friday night',
+    })
+
+    expect(description).toMatch(/^3-day Skardu, Shigar, .* Family Tour from Lahore, every second Friday night\./)
+    expect(description.length).toBeLessThanOrEqual(160)
   })
 })

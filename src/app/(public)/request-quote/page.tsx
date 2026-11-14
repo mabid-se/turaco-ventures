@@ -3,20 +3,15 @@ import QuoteHeader from '@/app/(public)/request-quote/_components/QuoteHeader'
 import QuoteHelp from '@/app/(public)/request-quote/_components/QuoteHelp'
 import { env } from '@/env'
 import { getQuoteOptions } from '@/lib/api/public'
-import { REQUEST_QUOTE_PAGE_LINK } from '@/lib/constants'
+import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 // The lists come from the API; the prerendered page refreshes every five minutes (M1-01 Decision 1).
 export const revalidate = 300
 
-export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: 'Request a quote | Turaco Ventures',
-  description:
-    'Tell us your trip, hotel or transport plans and get a quote in PKR on WhatsApp or by phone. Two minutes, no account, no payment.',
-  alternates: { canonical: REQUEST_QUOTE_PAGE_LINK },
-}
+// Spec M1-07 AC-1, AC-11: the search title and description, canonical URL and sharing card.
+export const metadata: Metadata = pageMetadata(PAGE_SEO.requestQuote)
 
 /**
  * The request-a-quote page (spec M1-06 AC-1), from the approved m1-08 mockup: the navy title band, the two-step form

@@ -157,6 +157,19 @@ export function parseDestinationSort(value: string | null): DestinationSort {
   return 'popularity'
 }
 
+/**
+ * A meta description of at most `max` characters, cut after the last whole word (no "...") and without a trailing
+ * comma or colon (spec M1-07 AC-11). Google shows about 155 to 160 characters.
+ */
+export function clampDescription(text: string, max = 160): string {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max + 1)
+  return cut
+    .slice(0, cut.lastIndexOf(' '))
+    .trimEnd()
+    .replace(/[,;:]$/, '')
+}
+
 /** Ascending, with null values last; ties keep their order (Array.sort is stable). */
 export function compareNullsLast<Value extends number | string>(a: Value | null, b: Value | null): number {
   if (a === null || b === null) return Number(a === null) - Number(b === null)

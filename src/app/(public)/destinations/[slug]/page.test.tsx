@@ -3,9 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { destinationDetailErrorHandler, listTripsHandler, tripsNetworkErrorHandler } from '@/test/handlers/destinations'
+import { http, HttpResponse } from 'msw'
+
+import { DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { apiUrl } from '@/test/handlers/api-url'
+import {
+  destinationDetailErrorHandler,
+  listTripsHandler,
+  naranDetail,
+  tripsNetworkErrorHandler,
+} from '@/test/handlers/destinations'
 import { server } from '@/test/msw/server'
-import { renderWithQuery } from '@/test/render'
+import { getAllJsonLd, renderWithQuery } from '@/test/render'
 
 import DestinationError from './error'
 import DestinationLoading from './loading'
@@ -27,6 +36,12 @@ afterEach(() => {
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) })
 
+/** The Naran destination with some fields changed. */
+const destinationWith = (change: Partial<typeof naranDetail>) =>
+  http.get(apiUrl('/api/v1/public/destinations/:slug'), () =>
+    HttpResponse.json({ data: { ...naranDetail, ...change } }),
+  )
+
 describe('Destination page (spec M1-03 AC-5 to AC-10)', () => {
   it('renders on first visit and refreshes every five minutes', async () => {
     expect(await generateStaticParams()).toEqual([])
@@ -36,10 +51,52 @@ describe('Destination page (spec M1-03 AC-5 to AC-10)', () => {
   it('exports the title, summary and canonical URL', async () => {
     const metadata = await generateMetadata(params('naran-kaghan-valley'))
 
-    expect(metadata.title).toBe('Naran & Kaghan Valley | Turaco Ventures')
-    expect(metadata.description).toBe('Glacier lakes, green meadows and the high road over Babusar Top.')
+    // Spec M1-07 AC-11: the search title and description built from the destination.
+    expect(metadata.title).toBe('Naran & Kaghan Valley Tour Packages and Travel Guide | Turaco Ventures')
+    expect(metadata.description).toBe(
+      'Glacier lakes, green meadows and the high road over Babusar Top. Plan your Naran & Kaghan Valley trip: best time to visit, tour packages, hotels and transport.',
+    )
     expect(metadata.alternates?.canonical).toBe('/destinations/naran-kaghan-valley')
     expect(metadata.robots).toBeUndefined()
+  })
+
+  // Spec M1-07 AC-3.
+  it('shares the first photo with its caption', async () => {
+    const metadata = await generateMetadata(params('naran-kaghan-valley'))
+
+    const image = { url: naranDetail.images[0]!.url, alt: 'Saif-ul-Malook Lake' }
+    expect(metadata.openGraph).toMatchObject({ url: '/destinations/naran-kaghan-valley', images: [image] })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [image] })
+  })
+
+  it('uses the name when the photo has no caption', async () => {
+    server.use(destinationWith({ images: [naranDetail.images[2]!] }))
+
+    const metadata = await generateMetadata(params('naran-kaghan-valley'))
+
+    expect(metadata.openGraph?.images).toEqual([{ url: naranDetail.images[2]!.url, alt: 'Naran & Kaghan Valley' }])
+  })
+
+  it('falls back to the default image without photos', async () => {
+    server.use(destinationWith({ images: [] }))
+
+    const metadata = await generateMetadata(params('naran-kaghan-valley'))
+
+    expect(metadata.openGraph?.images).toEqual([DEFAULT_OG_IMAGE])
+  })
+
+  it('returns no metadata for an unknown slug', async () => {
+    expect(await generateMetadata(params('atlantis'))).toEqual({})
+  })
+
+  // Spec M1-07 AC-8.
+  it('renders one TouristDestination ld+json script', async () => {
+    server.use(listTripsHandler)
+    renderWithQuery(await DestinationPage(params('naran-kaghan-valley')))
+
+    const blocks = getAllJsonLd()
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]).toMatchObject({ '@type': 'TouristDestination', name: 'Naran & Kaghan Valley' })
   })
 
   it('renders the sections in order with the trip facts', async () => {

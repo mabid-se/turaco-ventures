@@ -81,7 +81,7 @@ Then it shows the same frame as AC-9 (breadcrumb Home / Terms, h1 "Terms and con
 AC-11 (Search titles and descriptions)
 Given the public pages,
 When their metadata is built,
-Then each fixed page exports exactly the title and description in the "Search titles and descriptions" table below; every title puts the search words first and ends with "| Turaco Ventures" (the home page starts with the name); every fixed description is 120 to 160 characters, names real places or trip types and ends with what the visitor gets (a price in PKR or a quote on WhatsApp). The trip and destination pages build theirs from API data with the rules under the table, and a built description longer than 160 characters is cut at the last whole word with no "...". `SITE_DESCRIPTION` in `constants.ts` drops "Domestic" (it also feeds the footer and the company JSON-LD).
+Then each fixed page exports exactly the title and description in the "Search titles and descriptions" table below; every title puts the search words first and names the company: it ends with "| Turaco Ventures", or, on the home, about and contact pages, "Turaco Ventures" is part of the search words; every fixed description is 120 to 160 characters, names real places or trip types and ends with what the visitor gets (a price in PKR or a quote on WhatsApp). The trip and destination pages build theirs from API data with the rules under the table, and a built description longer than 160 characters is cut at the last whole word with no "...". `SITE_DESCRIPTION` in `constants.ts` drops "Domestic" (it also feeds the footer and the company JSON-LD).
 
 AC-12 (Checks before the slice is done)
 Given a production build with the local API and its starter content,
@@ -151,8 +151,9 @@ The page keeps every rule of the owner's terms and their meaning; the agent only
 
 ## Affected modules
 
-- `src/lib/seo.ts` (new): `pageMetadata`, `tripTitle`, `destinationTitle`, `destinationDescription`, `DEFAULT_OG_IMAGE`, `tripJsonLd`, `destinationJsonLd`, `travelAgencyJsonLd`, `serializeJsonLd` (pure, unit tested). `src/lib/seo.test.ts`.
-- `src/app/_components/shared/JsonLd.tsx` (new, presentational): renders one `<script type="application/ld+json">` from a serialized string.
+- `src/lib/seo.ts` (new): `PAGE_SEO` (the AC-11 table, in sitemap order), `pageMetadata`, `shareImage`, `DEFAULT_OG_IMAGE`, `tripTitle`, `destinationTitle`, `destinationDescription`, `clampDescription` (from `utils.ts`). `src/lib/seo.test.ts`.
+- `src/lib/json-ld.ts` (new; split from `seo.ts` to stay under 200 lines): `tripJsonLd`, `destinationJsonLd`, `travelAgencyJsonLd`, `serializeJsonLd`. `src/lib/json-ld.test.ts`.
+- `src/app/_components/shared/JsonLd.tsx` (new, presentational): renders one `<script type="application/ld+json">` from a data object, serialized with `serializeJsonLd`.
 - `src/app/layout.tsx`: `metadataBase` once.
 - `src/app/robots.ts`, `src/app/sitemap.ts` (new) and their tests.
 - `src/lib/api/public.ts`: export the existing every-trip loader (`getAllTrips`) for the sitemap; no new call.
@@ -160,9 +161,9 @@ The page keeps every rule of the owner's terms and their meaning; the agent only
 - `src/app/(public)/_components/LegalPage.tsx` (new): title band, "On this page", sections, "Questions?" block (reuses `Breadcrumb` and the contact links in `constants.ts`).
 - `src/app/(public)/privacy/page.tsx`, `src/app/(public)/terms/page.tsx` (new) with route-local `_components/PrivacySections.tsx` and `_components/TermsSections.tsx` (the text, split to stay under 200 lines).
 - `src/lib/trips.ts`: `buildTripDescription` to the AC-11 rule (and its tests).
-- `src/lib/constants.ts`: the new `SITE_DESCRIPTION`, `LEGAL_UPDATED_ON`, `CONTACT_EMAIL` (`turacoventures@gmail.com` for now, Decision Q3), `/privacy` and `/terms` in `OVERLAY_HEADER_ROUTES`, the fixed sitemap page list.
+- `src/lib/constants.ts`: the new `SITE_DESCRIPTION`, `OFFICE_STREET_ADDRESS` (for the company JSON-LD), `CONTACT_EMAIL` (`turacoventures@gmail.com` for now, Decision Q3), `/privacy` and `/terms` in `OVERLAY_HEADER_ROUTES`. `LEGAL_UPDATED_ON` lives in `LegalPage.tsx` and the sitemap reads its fixed pages from `PAGE_SEO` (`constants.ts` is at the 200-line limit).
 - `public/images/og/turaco-default.jpg` (new asset; made once from `hero-hunza.jpg` with the `sharp` that Next already installs; no script is committed).
-- `.maestro/09_legal/lg01_legal_smoke.yaml` (new) and `.maestro/README.md`.
+- `.maestro/09_legal/lg01_legal_smoke.yaml` (new) and `.maestro/config.yaml`.
 - `docs/PROGRESS.md` at the end; `docs/reference/open-items.md`: "replace `CONTACT_EMAIL` with the domain email" (Decision Q3). `docs/reference/deployment.md`: one line that `NEXT_PUBLIC_SITE_URL` must be the production URL, because the sitemap, robots and sharing images use it.
 - Mockup: none for the legal pages (Decision Q4). The frame follows `m1-10-contact.html`'s title band.
 
@@ -242,6 +243,15 @@ Questions, answers and the owner's words: `docs/specs/M1-07-seo-and-legal-pages-
 
 None.
 
+## Implementation notes (November 15th, 2026)
+
+- The JSON-LD builders moved from `seo.ts` to `src/lib/json-ld.ts` (with their tests) to keep both files under 200 lines; `LEGAL_UPDATED_ON` moved to `LegalPage.tsx`, its only reader, and the sitemap takes its ten fixed pages from `PAGE_SEO`, because `constants.ts` reached its 200-line limit. Behaviour is as specified.
+- AC-11's title rule was reworded on implementation day to match the spec's own table: the home, about and contact titles name the company inside the search words instead of ending with "| Turaco Ventures".
+- The trip description follows the trip title rule: when the title already says tour or trip, no second "tour" is added; a built description longer than 160 characters is cut after the last whole word.
+- The legal pages' text styles are plain class constants (`LEGAL_LINK`, `LEGAL_LIST` in `LegalPage.tsx`), because arbitrary selector variants (`[&_a]:`) are not allowed.
+- The default sharing image was made from `hero-hunza.jpg` with `sharp` (`fit: cover`, `position: attention`, mozjpeg quality 80): 1200 x 630, 153 KB.
+- `.maestro/README.md` lists no flows, so it needed no change.
+
 ## Test evidence
 
 Plan:
@@ -254,11 +264,19 @@ Plan:
 | AC-4 | Unit (Vitest, node) | `src/app/robots.test.ts` | `allows the site and lists the sitemap in production`, `disallows everything outside production` |
 | AC-5 | Unit (Vitest + MSW) | `src/app/sitemap.test.ts` | `lists the ten fixed pages as absolute URLs`, `adds every published destination and trip once`, `never lists /status`, `revalidates every five minutes` |
 | AC-6 | Unit (Vitest + MSW) | `src/app/sitemap.test.ts` | `keeps the fixed pages and the trips when destinations fail`, `keeps the fixed pages when both lists fail`, `logs the failure without personal data` |
-| AC-7 | Unit + component (RTL + MSW) | `src/lib/seo.test.ts`, `src/app/_components/shared/JsonLd.test.tsx`, `src/app/(public)/trips/[slug]/page.test.tsx` | `builds a TouristTrip with itinerary and provider`, `adds a PKR offer only when the price shows`, `escapes < in API text`, `renders one ld+json script on the trip page` |
-| AC-8 | Unit + component (RTL + MSW) | `src/lib/seo.test.ts`, `src/app/(public)/destinations/[slug]/page.test.tsx`, `src/app/(public)/page.test.tsx` | `builds a TouristDestination with attractions in order`, `adds geo only with coordinates`, `builds the TravelAgency with the call number, email, address and social links`, `renders the TravelAgency on the home page` |
+| AC-7 | Unit + component (RTL + MSW) | `src/lib/json-ld.test.ts`, `src/app/_components/shared/JsonLd.test.tsx`, `src/app/(public)/trips/[slug]/page.test.tsx` | `builds a TouristTrip with itinerary and provider`, `adds a PKR offer only when the price shows`, `escapes < in API text`, `renders one ld+json script on the trip page` |
+| AC-8 | Unit + component (RTL + MSW) | `src/lib/json-ld.test.ts`, `src/app/(public)/destinations/[slug]/page.test.tsx`, `src/app/(public)/page.test.tsx` | `builds a TouristDestination with attractions in order`, `adds geo only with coordinates`, `builds the TravelAgency with the call number, email, address and social links`, `renders the TravelAgency on the home page` |
 | AC-9 | Component (RTL) | `src/app/(public)/_components/LegalPage.test.tsx`, `src/app/(public)/privacy/page.test.tsx`, `src/app/_components/layout/SiteHeader/*.test.tsx` | `shows the band with breadcrumb, h1 and the last updated date`, `links On this page to every section`, `shows the Questions block with WhatsApp, the only tel: link and the email`, `renders every privacy section heading`, `exports the privacy metadata`, `uses the overlay header on /privacy and /terms` |
 | AC-10 | Component (RTL) | `src/app/(public)/terms/page.test.tsx` | `renders every terms section heading`, `shows the four cancellation rows`, `links to the privacy page and the quote form`, `exports the terms metadata` |
 | AC-11 | Unit (Vitest, node) | `src/lib/seo.test.ts`, `src/lib/trips.test.ts`, the ten public `page.test.tsx` | `exports the AC-11 title and description` (per page), `builds the trip title without a second Tour`, `builds the trip description with and without a price`, `builds the destination title and description`, `cuts a long description at a whole word`, `keeps every fixed description between 120 and 160 characters` |
 | AC-12 | Visual (Playwright MCP), E2E (Maestro), manual, repo checks | `.maestro/09_legal/lg01_legal_smoke.yaml`, skill `visual-check`, validator.schema.org, Lighthouse, WhatsApp / Facebook link preview | 375 and 1280 px in light and dark; flow green locally and in CI; no schema errors on one trip; SEO 90+ on `/` and one trip; lint, format, typecheck, test, build |
 
-Red and green results are added during implementation.
+Red (each new module first as a stub that returns nothing, so every test failed on behaviour, not on an import):
+
+- Batch 1 (`src/lib`): `seo.test.ts` 13 failed, for example `expected {} to deeply equal { …(5) }` (pageMetadata), `expected '' to be 'Naran, Kaghan & Babusar Top Tour, 3 D…'`, `expected '' to contain '</script>'`; `trips.test.ts` 3 failed (`expected 'A 3-day trip from Lahore…' to be '3-day Naran, Kaghan & Babusar Top tour…'`). "adds geo only with coordinates" passed against the stub (an empty object has no `geo`); it guards the builder once written.
+- Batch 2 (routes, pages, components), full run: 60 failed, 627 passed (687), batch 1 included. For example robots `expected { rules: {} } to deeply equal …`, sitemap `expected [] to deeply equal [ 'http://localhost:3000/', … ]`, home `expected [] to deeply equal [ {} ]` (no JSON-LD; the page rendered fine with its async sections suspended), header `data-overlay … "false"` on `/privacy` and `/terms`, layout `metadataBase` undefined, every fixed page's old title (`expected 'Turaco Ventures | Group and custom tr…' to be 'Turaco Ventures: Tours, Hotels and Tr…'`), LegalPage, privacy and terms `Unable to find … role "region"`.
+- Not seen failing: "returns no metadata for an unknown slug" on both detail pages (existing M1-03 / M1-04 behaviour, kept as a guard).
+
+Green (November 15th, 2026): `npm test` 128 files, 687 tests passed (the AC-7 and AC-8 builder tests moved to `json-ld.test.ts` in the refactor); `npm run lint`, `npm run typecheck` and `npm run format:check` clean; `npm run build` passes with `/privacy`, `/terms` and `/robots.txt` static and `/sitemap.xml` refreshed every five minutes. The local build (no `VERCEL_ENV`) serves `Disallow: /` and lists the fixed pages, then the local API's destinations and trips; `/privacy` carries absolute `og:` tags with the 1200 x 630 image, and `/` the `TravelAgency` JSON-LD.
+
+Not yet done (AC-12): the owner's reading of the legal text, the 375 and 1280 px screenshots in light and dark, the Maestro flow locally and in the pull request's `e2e` job, the Schema Markup Validator on one trip, a WhatsApp or Facebook link preview after deploy, and Lighthouse on `/` and one trip. The spec stays `approved` until the owner confirms these.
