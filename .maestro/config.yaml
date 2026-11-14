@@ -8,6 +8,8 @@ flows:
   - '03_contact/**'
   - '04_destinations/**'
   - '05_trips/**'
+  - '06_hotels/**'
+  - '07_transport/**'
 
 excludeTags:
   - pending

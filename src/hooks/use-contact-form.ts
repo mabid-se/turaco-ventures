@@ -4,6 +4,14 @@ import { getTurnstileMode, useTurnstile } from '@/hooks/use-turnstile'
 import { apiClient, ApiError, apiRequest } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { PHONE_COUNTRY_CODES, TURNSTILE_DUMMY_TOKEN, WHATSAPP_LINK } from '@/lib/constants'
+import {
+  contactDetailsShape,
+  hasOtherCode,
+  optionalText,
+  OTHER_CODE_ISSUE,
+  phoneOf,
+  TURNSTILE_FAILED,
+} from '@/lib/contact-details'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { type BaseSyntheticEvent, useRef, useState } from 'react'
@@ -13,48 +21,26 @@ import { z } from 'zod'
 
 type ContactRequest = components['schemas']['CreateContactRequestDto']
 
-// The API DTO's limits (API M1-04); openapi.json does not carry them.
-const PHONE_PATTERN = /^[\d\s\-()]{6,20}$/
-const COUNTRY_CODE_PATTERN = /^\+?\d{1,3}$/
-const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
-
 /** The contact form's rules (spec M1-02 AC-5). The body sent to the API is typed by the generated client. */
 export const contactFormSchema = z
   .object({
-    name: z.string().trim().min(2, 'Enter your name').max(120, 'Use at most 120 characters'),
-    country: z.string(),
-    otherCode: z.string().trim(),
-    phoneNumber: z.string().trim().regex(PHONE_PATTERN, 'Enter a phone number, for example 300 1234567'),
-    preferredContact: z.enum(['whatsapp', 'call']),
-    email: optionalText(254, 'Use at most 254 characters').refine(
-      (email) => email === '' || z.email().safeParse(email).success,
-      'Enter a valid email, for example name@example.com',
-    ),
+    ...contactDetailsShape,
     city: optionalText(120, 'Use at most 120 characters'),
     message: optionalText(2000, 'Use at most 2,000 characters'),
-    website: z.string(),
-    turnstileToken: z.string().min(1, 'Complete the security check'),
   })
-  .refine((values) => values.country !== 'other' || COUNTRY_CODE_PATTERN.test(values.otherCode.trim()), {
-    path: ['otherCode'],
-    message: 'Enter a country code, for example +49',
-    // Run with the other fields' errors too, so the visitor sees every problem at once.
-    when: () => true,
-  })
+  .refine(hasOtherCode, OTHER_CODE_ISSUE)
 
 export type ContactFormInput = z.input<typeof contactFormSchema>
 export type ContactFormValues = z.output<typeof contactFormSchema>
 
 /** The request body (spec M1-02 AC-6): the chosen or typed code, and optional fields only when filled. */
 export function toContactRequest(values: ContactFormValues): ContactRequest {
-  const chosen = PHONE_COUNTRY_CODES.find((option) => option.value === values.country)
   const { email, city, message } = values
   return {
     turnstileToken: values.turnstileToken,
     website: values.website,
     name: values.name,
-    countryCode: chosen?.code ?? values.otherCode,
-    phoneNumber: values.phoneNumber,
+    ...phoneOf(values),
     preferredContact: values.preferredContact,
     ...(email && { email }),
     ...(city && { city }),
@@ -73,7 +59,6 @@ const FIELD_FOR: Record<string, FieldPath<ContactFormInput>> = {
   turnstileToken: 'turnstileToken',
   website: 'turnstileToken',
 }
-const TURNSTILE_FAILED = 'The security check failed. Please try again.'
 
 export type SentTo = { preferredContact: ContactFormValues['preferredContact']; phone: string }
 export type ContactNotice = 'rate-limited' | null

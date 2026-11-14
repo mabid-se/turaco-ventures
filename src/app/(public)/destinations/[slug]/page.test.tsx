@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { destinationDetailErrorHandler, listTripsHandler, tripsNetworkErrorHandler } from '@/test/handlers/destinations'
 import { server } from '@/test/msw/server'
+import { renderWithQuery } from '@/test/render'
 
 import DestinationError from './error'
 import DestinationLoading from './loading'
@@ -43,7 +44,8 @@ describe('Destination page (spec M1-03 AC-5 to AC-10)', () => {
 
   it('renders the sections in order with the trip facts', async () => {
     server.use(listTripsHandler)
-    render(await DestinationPage(params('naran-kaghan-valley')))
+    // The hotels section holds the quote dialog, which sends through TanStack Query (spec M1-05 AC-6).
+    renderWithQuery(await DestinationPage(params('naran-kaghan-valley')))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Naran & Kaghan Valley' })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
@@ -66,7 +68,8 @@ describe('Destination page (spec M1-03 AC-5 to AC-10)', () => {
 
   it('still renders the page when the trips cannot be loaded', async () => {
     server.use(tripsNetworkErrorHandler)
-    render(await DestinationPage(params('naran-kaghan-valley')))
+    // The hotels section holds the quote dialog, which sends through TanStack Query (spec M1-05 AC-6).
+    renderWithQuery(await DestinationPage(params('naran-kaghan-valley')))
 
     const trips = screen.getByRole('region', { name: 'Trips to Naran & Kaghan Valley' })
     expect(within(trips).getByRole('alert')).toHaveTextContent('We could not load trips to Naran & Kaghan Valley')

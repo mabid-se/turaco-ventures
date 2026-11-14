@@ -1,19 +1,12 @@
 'use client'
 
-import ChoiceField from '@/app/_components/shared/form/ChoiceField'
+import PreferredContactField from '@/app/(public)/_components/PreferredContactField'
 import PhoneField from '@/app/_components/shared/form/PhoneField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
-import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import type { ContactFormInput, ContactFormValues } from '@/hooks/use-contact-form'
 import { PHONE_COUNTRY_CODES } from '@/lib/constants'
-import { Phone } from 'lucide-react'
 import { type UseFormReturn, useWatch } from 'react-hook-form'
-
-const PREFERRED_CONTACT_OPTIONS = [
-  { value: 'whatsapp', label: 'WhatsApp', icon: <WhatsAppIcon className="size-4 text-whatsapp" /> },
-  { value: 'call', label: 'Call', icon: <Phone className="size-4" aria-hidden="true" /> },
-]
 
 type ContactFieldsProps = { form: UseFormReturn<ContactFormInput, unknown, ContactFormValues> }
 
@@ -46,11 +39,7 @@ const ContactFields = ({ form }: ContactFieldsProps) => {
         />
       </div>
       <div className="col-span-2">
-        <ChoiceField
-          legend="How should we contact you?"
-          options={PREFERRED_CONTACT_OPTIONS}
-          inputProps={register('preferredContact')}
-        />
+        <PreferredContactField inputProps={register('preferredContact')} />
       </div>
       <div className="col-span-2 sm:col-span-1">
         <TextField

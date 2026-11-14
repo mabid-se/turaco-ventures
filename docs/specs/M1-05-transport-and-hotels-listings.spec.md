@@ -1,9 +1,10 @@
 # M1-05 Transport and hotels listings
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: API `M1-03-public-hotels-and-vehicles`, `M1-04-quote-request-and-contact`, `M1-05-quote-request-response-and-add-ons-note` and `M1-08-public-listing-and-quote-parity` (all done; `GET /api/v1/public/hotels`, `GET /api/v1/public/vehicles`, `POST /api/v1/public/quote-requests`). Builds on web M0-02 (format helpers), M0-03 (API client), M0-04 (layout shells), M0-05 (shared components and form fields), M0-16 (requirements alignment), M1-01 (server loaders, `RemotePhoto`, `RetryErrorState`), M1-02 (`Breadcrumb`, `PhoneField`, `ChoiceField`, `TurnstileWidget`, `use-turnstile`, the contact form's send pattern), M1-03 (`HotelCard`, `PhotoViewer`, `loadAllPages`, the list filter pattern) and M1-04 (`MessageBand`, the filter card), and on the approved mockups `m1-06-hotels.html` and `m1-07-transport.html` (M0-11).
 Drafted: November 13th, 2026. Owner answers: November 14th, 2026 (Q1 to Q4, see Decisions; questions and answers in `docs/specs/M1-05-transport-and-hotels-listings-notes.md`).
+Approved: November 14th, 2026 (owner in chat: "start m1-05", after M0-17 was merged).
 Order of work (Decision Q2): the mockup task `M0-17-m1-mockup-follow-up` is built and approved first; this slice is built after it, against the updated `m1-06` and `m1-07`.
 
 ## Goal
@@ -200,6 +201,24 @@ Not applicable: two public, indexed routes, and a public endpoint that needs no 
 
 None. All answered on November 14th, 2026 (see Decisions).
 
+## Implementation notes (November 14th, 2026)
+
+- Files as built, where they differ from the plan above:
+  - The parts both pages share are in `src/app/(public)/_components/listing/`: `ListingBand.tsx` (photo band), `ListingCta.tsx` (call to action), `ListingChips.tsx` (the filter card with one chip group) and `ListingSection.tsx` (the results section with "Prices are a guide…", `LISTING_GRID` and `ListingSkeleton`). Each route keeps `HotelsHeader.tsx` / `TransportHeader.tsx` (the band and, as a named export, the call to action), `HotelResults.tsx` / `VehicleResults.tsx` (server: load, empty, error) and `HotelFilter.tsx` / `VehicleFilter.tsx` (client: chips, URL, cards, no match, the page's dialog).
+  - The quote dialog is `QuoteDialog.tsx` (dialog, header, summary, alerts, form, footer), `QuoteItemFields.tsx` (hotel and transport fields in one file), `QuoteDetailsFields.tsx` and `QuoteSent.tsx` (sent and duplicate).
+  - The dialog's rules and request body are in `src/lib/quote-form.ts` (`quoteFormSchema`, `toQuoteRequest`, `QuoteItem`, `QuoteRequestBody`), because `src/hooks` keeps hooks and their tests under 150 lines; `use-quote-dialog.ts` holds the state, the field-error mapping and the Turnstile reset. Its tests are `src/lib/quote-form.test.ts` and `QuoteDialog.test.tsx`.
+  - The chip counts are in `src/lib/listings.ts` (`hotelDestinationChips`, `vehicleTypeChips`); `use-listing-filter.ts` is tested through `HotelFilter.test.tsx` and `VehicleFilter.test.tsx`, and `ItemPhotos` through the hotel and vehicle card tests.
+  - The contact form's details rules moved to `src/lib/contact-details.ts` (name, phone, "Other countries" code, email, honeypot, token, `phoneOf`, `TURNSTILE_FAILED`); `use-contact-form.ts` uses them with no change in behaviour (its 30 tests still pass). The WhatsApp / Call choice is the new `src/app/(public)/_components/PreferredContactField.tsx`, used by the contact form and the dialog.
+  - `src/lib/format/formatCalendarDate.ts` gains `pakistanToday`, `dateFromCalendarDate` and `calendarDateFromDate`; `DateField` also takes `month` (check-out opens on the check-in month) and `ref` (react-hook-form focuses it on an error).
+  - `src/lib/constants.ts` gains `VEHICLE_TYPE_ITEMS`, `vehicleTypeName`, `ROOM_TYPE_ANY` and `PICKUP_CITIES`, and `/hotels` and `/transport` join `OVERLAY_HEADER_ROUTES`.
+- Room type and pickup city are native selects, as in the mockups and the phone field (phones show their own picker), not the shadcn Select.
+- shadcn primitives: `npx shadcn add calendar popover` installed `react-day-picker` 10.0.2 (approved, Decision Q1). The CLI's calendar used arbitrary values (`--cell-size`, `size-(--cell-size)`, `text-[0.8rem]`, `[&…]` selectors, RTL rules) and its popover an arbitrary transform origin; both are trimmed to the Tailwind rules (single dates, 44 px days, a plain caption), as `dialog.tsx` was in M1-03. The CLI was told not to overwrite `button.tsx`.
+- Found by the visual check and fixed: the site header is `z-60` and dialogs were `z-50`, so every dialog opened under the header (the M1-03 photo viewer too). Dialogs are now `z-70` and popovers `z-80` (a calendar inside the dialog stays on top).
+- Found by the Maestro flow and fixed (test first): a form control named `children` replaces `form.children` in the browser, which broke Maestro's page reader ("Could not retrieve hierarchy"). The dialog's field is `childCount`; the API field stays `children`. jsdom does not copy this browser behaviour, so the regression test checks that no control is named after a property of the form element (`name` is allowed: it is read through the attribute, and the contact form uses it too).
+- Also fixed during the visual check: the "Your details" legend sat on the divider (a fieldset draws its legend into its own top border), so the divider moved to a wrapper; and the room type and pickup selects now show the API's messages for `hotels.0.roomTypeId` and `startCity` (they were mapped but not shown).
+- The Maestro flows scroll to the list state, because Maestro's headless window has a viewport of about 650 px and the empty state sits below it. The existing `05_trips/tr01_trips_smoke.yaml` (M1-04) does not, and failed locally for that reason on November 14th, 2026 (the trips page itself renders its empty state correctly); it is not changed in this slice.
+- Port 3200 was taken by another process, so the local checks used a production build on port 3300.
+
 ## Test evidence
 
 Plan:
@@ -218,4 +237,23 @@ Plan:
 | AC-10 | Hook (MSW), component (RTL + MSW) | `use-quote-request.test.ts`, `QuoteDialog.test.tsx` | `shows Request sent and focuses the heading`, `shows We already have this request with Change details keeping the values`, `shows the 429 alert and keeps the values`, `maps 400 field errors to their fields`, `shows the failure alert on a network error and a 500`, `resets the Turnstile token after each answer` |
 | AC-11 | Visual (Playwright MCP), E2E (Maestro), repo checks | `.maestro/06_hotels/ht01_hotels_smoke.yaml`, `.maestro/07_transport/tp01_transport_smoke.yaml`, skill `visual-check` | 375 and 1280 px in light and dark for both routes, the destination hotels and the open dialog; the flows green locally and in CI; lint, format, typecheck, test, build |
 
-Red and green results are added during implementation.
+Red (each test seen failing for the missing behaviour; new modules first as stubs that render or return nothing):
+
+- Date helpers (`formatCalendarDate.test.ts`): 3 failed (`pakistanToday is not a function`, `dateFromCalendarDate is not a function`).
+- `DateField.test.tsx`: 5 failed (`Unable to find … role "button" and name "Check-in"`); later 1 more for `month` (`January 2027` grid not found).
+- Cards (`HotelCard.test.tsx`, `VehicleCard.test.tsx`): 13 failed (the vehicle card missing; the hotel card still rendered the removed `quoteHref` link).
+- Loaders (`public.test.ts`): 3 failed, 15 passed.
+- List helpers (`listings.test.ts`): 4 failed.
+- `use-quote-request.test.ts`: 10 failed.
+- Form rules and bodies (`quote-form.test.ts`, first as `use-quote-dialog.test.ts`): 10 failed, 3 passed (cases an empty stub already met).
+- `QuoteDialog.test.tsx`: 19 failed (`Unable to find role="dialog" and name "Get a quote"`); later the `children` regression (`expected [ 'children' ] to deeply equal []`) and the select errors test, 1 failed each.
+- Hotels route (`hotels/**`, header test): 15 failed; transport route (`transport/**`): 12 failed, 1 passed (the shared skeleton).
+- Destination hotels (`DestinationHotels.test.tsx`): 1 failed (no dialog).
+
+Green (November 14th, 2026): `npm test` 110 files, 535 tests passed; `npm run lint`, `npm run typecheck` and `npm run format:check` clean; `npm run build` passes (`/hotels` and `/transport` static, revalidated every 5 minutes).
+
+Maestro (local, production build on port 3300 with the local API): `06_hotels/ht01_hotels_smoke` passes through the data path (the first card's "Get a quote" opens the dialog, Close shuts it); `07_transport/tp01_transport_smoke` passes through the empty-state path (the local API has no published vehicles). `03_contact` and `04_destinations` also pass. The error path (CI, no API) is the same branch as M1-03's flow.
+
+Visual check (AC-11; the Playwright MCP was not available in this session, so the cached Playwright Chromium was driven through the DevTools protocol by a scratch script, no package added): `/hotels`, the hotel dialog, its calendar and the inline errors, `/transport` and `/destinations/naran` with its hotel dialog, at 375 and 1280 px in light and dark. No sideways scroll and no hydration warnings anywhere; the dialog is a bottom sheet on phones, clears the header and fits the viewport; the calendar sits above the dialog with 44 px days; Escape closes the calendar only. The only console errors are Next's prefetch of `/request-quote` (404 until M1-06), as on the other pages. Screenshots: `.playwright-mcp/m1-05/` (gitignored).
+
+Not yet done (AC-11): the vehicle cards and the transport dialog against real data (the local API has no published vehicles; both are covered by the component tests), API photos (the local seed still uses `picsum.photos`, outside `IMAGE_HOSTS`, so cards show the neutral block), and the flows in the pull request's `e2e` job. The spec stays `approved` until the owner confirms these.

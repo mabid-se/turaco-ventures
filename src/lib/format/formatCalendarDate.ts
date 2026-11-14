@@ -1,3 +1,4 @@
+import { tz } from '@date-fns/tz'
 import { addDays, format } from 'date-fns'
 
 const CALENDAR_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -32,4 +33,19 @@ export function addCalendarDays(value: string, days: number): string | null {
 export function formatCalendarWeekday(value: string): string {
   const date = parseCalendarDate(value)
   return date ? format(date, 'EEEE') : 'N/A'
+}
+
+/** Today on the Pakistan calendar, as `YYYY-MM-DD` (spec M1-05 AC-7, AC-8: no travel date before it). */
+export function pakistanToday(now: Date = new Date()): string {
+  return format(now, 'yyyy-MM-dd', { in: tz('Asia/Karachi') })
+}
+
+/** A date-only value as the local midnight Date the date picker works with; null when empty or invalid. */
+export function dateFromCalendarDate(value: string): Date | null {
+  return parseCalendarDate(value)
+}
+
+/** The local calendar date of a Date from the date picker, as `YYYY-MM-DD`. */
+export function calendarDateFromDate(date: Date): string {
+  return format(date, 'yyyy-MM-dd')
 }

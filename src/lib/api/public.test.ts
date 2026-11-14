@@ -10,6 +10,14 @@ import {
   naranDetail,
   tripsNetworkErrorHandler,
 } from '@/test/handlers/destinations'
+import {
+  hotels,
+  hotelsFailureHandler,
+  hotelsHandler,
+  vehicles,
+  vehiclesFailureHandler,
+  vehiclesHandler,
+} from '@/test/handlers/listings'
 import { page } from '@/test/handlers/public'
 import {
   naranTrip,
@@ -20,7 +28,16 @@ import {
 } from '@/test/handlers/trips'
 import { server } from '@/test/msw/server'
 
-import { getDestination, getDestinations, getDestinationTrips, getTrip, getTrips, getTripSummaries } from './public'
+import {
+  getDestination,
+  getDestinations,
+  getDestinationTrips,
+  getHotels,
+  getTrip,
+  getTrips,
+  getTripSummaries,
+  getVehicles,
+} from './public'
 
 // The loaders log one line per failure (operation and status); keep test output clean and check the line.
 beforeEach(() => {
@@ -176,5 +193,39 @@ describe('getTrip (spec M1-04 AC-9)', () => {
 
     await expect(getTrip(naranTrip.slug)).rejects.toMatchObject({ status: 503 })
     expect(console.error).toHaveBeenCalledWith('[api] getPublicTripBySlug failed (status 503)')
+  })
+})
+
+describe('getHotels and getVehicles (spec M1-05 Data and transaction behavior)', () => {
+  it('load every hotel, 50 a page, in the API order', async () => {
+    const many = Array.from({ length: 55 }, (_, index) => ({ ...hotels[0]!, id: `hotel-${index}` }))
+    const queries: string[] = []
+    server.use(
+      http.get(apiUrl('/api/v1/public/hotels'), ({ request }) => {
+        const url = new URL(request.url)
+        queries.push(url.search)
+        const pageNumber = Number(url.searchParams.get('page'))
+        const data = many.slice((pageNumber - 1) * 50, pageNumber * 50)
+        return HttpResponse.json({ data, meta: { page: pageNumber, pageSize: 50, total: many.length } })
+      }),
+    )
+
+    expect((await getHotels())?.map((hotel) => hotel.id)).toEqual(many.map((hotel) => hotel.id))
+    expect(queries).toEqual(['?page=1&pageSize=50', '?page=2&pageSize=50'])
+  })
+
+  it('load every vehicle in the API order', async () => {
+    server.use(hotelsHandler(), vehiclesHandler())
+
+    expect((await getVehicles())?.map((vehicle) => vehicle.name)).toEqual(vehicles.map((vehicle) => vehicle.name))
+  })
+
+  it('return null and log the operation when the API fails', async () => {
+    server.use(hotelsFailureHandler, vehiclesFailureHandler)
+
+    expect(await getHotels()).toBeNull()
+    expect(await getVehicles()).toBeNull()
+    expect(console.error).toHaveBeenCalledWith('[api] listPublicHotels failed (status 500)')
+    expect(console.error).toHaveBeenCalledWith('[api] listPublicVehicles failed (status 500)')
   })
 })

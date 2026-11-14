@@ -46,6 +46,8 @@ type DestinationDetail = components['schemas']['PublicDestinationDetailDto']
 type TripListItem = components['schemas']['PublicTripListItemDto']
 type TripListPage = components['schemas']['PublicTripListResponseDto']
 type TripDetail = components['schemas']['PublicTripDetailDto']
+type HotelListItem = components['schemas']['PublicHotelListItemDto']
+type VehicleListItem = components['schemas']['PublicVehicleListItemDto']
 
 /** The API's largest page; M1 lists are small, so a few pages hold everything (spec M1-03). */
 const PAGE_SIZE = 50
@@ -160,3 +162,17 @@ export const getTrip = cache(async (slug: string): Promise<TripDetail | null> =>
     throw error
   }
 })
+
+/** Every published hotel, in the API order (name ascending), for the hotels page filter (spec M1-05). */
+export const getHotels = cache(() =>
+  loadAllPages<HotelListItem>('listPublicHotels', (page) =>
+    apiRequest(() => apiClient.GET('/api/v1/public/hotels', { params: { query: { page, pageSize: PAGE_SIZE } } })),
+  ),
+)
+
+/** Every published vehicle, in the API order (name ascending), for the transport page filter (spec M1-05). */
+export const getVehicles = cache(() =>
+  loadAllPages<VehicleListItem>('listPublicVehicles', (page) =>
+    apiRequest(() => apiClient.GET('/api/v1/public/vehicles', { params: { query: { page, pageSize: PAGE_SIZE } } })),
+  ),
+)
