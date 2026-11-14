@@ -23,9 +23,10 @@ import {
 import { server } from '@/test/msw/server'
 import { stubTurnstile } from '@/test/turnstile'
 import { renderWithQuery } from '@/test/render'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import QuoteForm, { QuoteFormFromUrl } from './QuoteForm'
@@ -92,6 +93,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  // Sonner keeps its toasts in one module-wide store: clear it, so a test never sees the last test's toast.
+  toast.dismiss()
 })
 
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -572,11 +575,16 @@ describe('QuoteForm other answers (spec M1-06 AC-10)', () => {
     server.use(quoteServerErrorHandler)
     const user = show()
     await sendTrip(user)
-    expect(await screen.findByText('We could not send your request')).toBeInTheDocument()
+    expect(await screen.findAllByText('We could not send your request')).toHaveLength(1)
 
+    // Clear the first toast, so the second send's toast is the only one on the page.
+    act(() => {
+      toast.dismiss()
+    })
+    await waitFor(() => expect(screen.queryByText('We could not send your request')).not.toBeInTheDocument())
     server.use(quoteFieldErrorsHandler([{ field: 'mystery', message: 'Bad' }]))
     await send(user)
-    await waitFor(() => expect(screen.getAllByText('We could not send your request').length).toBeGreaterThan(0))
+    expect(await screen.findAllByText('We could not send your request')).toHaveLength(1)
     expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveValue('Ayesha Khan')
   })
 
