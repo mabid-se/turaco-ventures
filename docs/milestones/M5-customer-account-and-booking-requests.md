@@ -45,7 +45,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Staff side**
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
 - `/admin/leads/[id]`: confirm or reject a suggested match between a new customer account and earlier leads with the same phone or email (the API suggests, staff confirm)
-- `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page)
+- `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page) by the super admin, admins and sales
 
 **Acceptance criteria**
 - A customer sees only their own data (verified with two test accounts)

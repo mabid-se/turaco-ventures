@@ -37,7 +37,7 @@ _Trip runs (a trip actually happening)_
 _Expense tracking (mobile-first, installable PWA)_
 - "Add expense" screen optimized for one hand on a phone: amount, category, payment method (cash or transaction), date/time (defaults to now), note, optional receipt photo (camera or gallery)
 - Categories: accommodation, fuel, meals, toll, parking, entry tickets, activities, vehicle rent, tips, miscellaneous (custom categories allowed)
-- Expense list per trip with filters and daily subtotals; edit and delete rules by role
+- Expense list per trip with filters and daily subtotals; edit and delete rules by role (admins read only)
 - Quick-add chips for common entries (for example "Toll", "Fuel", "Breakfast")
 - Receipt photo viewer
 
@@ -48,7 +48,7 @@ _Customer payments ledger (offline payments recorded by staff)_
 
 _Reports_
 - Trip summary: income, expenses by category, profit/loss
-- Simple date-range report across trips (for accounts)
+- Simple date-range report across trips (for accounts; the super admin and admins read it too)
 - Export to CSV
 
 **Routes**
