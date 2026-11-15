@@ -3,11 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import { appRouter } from '@/server/api/root'
 
-const caller = appRouter.createCaller({
-  db: {} as never,
-  session: null,
-  headers: new Headers(),
-})
+// The context holds only the request headers (spec M2-00 AC-8).
+const caller = appRouter.createCaller({ headers: new Headers() })
 
 describe('health router', () => {
   it('answers a ping through the tRPC caller', async () => {

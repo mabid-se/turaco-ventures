@@ -87,12 +87,16 @@ New:
 Changed:
 
 - `next.config.ts`: `async rewrites()` from `apiRewrites(env.NEXT_PUBLIC_API_URL)`.
-- `src/lib/utils.ts`: `apiRewrites(apiUrl)` (small helper, imported by `next.config.ts` the way `IMAGE_HOSTS` is).
+- `src/lib/api/rewrites.ts` (new, no imports): `apiRewrites(apiUrl)`, loaded by `next.config.ts` (implementation note 1: not `utils.ts`).
 - `src/lib/api/client.ts` and `src/lib/api/index.ts`: `sessionApiClient = createApiClient({ baseUrl: '' })` for logged-in browser calls through the rewrite; `apiClient` stays for public and server calls. (`me.ts` is not exported from the index, so client code cannot import it.)
 - `src/server/api/trpc.ts`: context without Better Auth and the database.
 - `src/env.js`, `src/env.test.ts`, `.env.example`: the three variables leave.
 - `package.json`, `package-lock.json`: `db:generate`, `db:migrate`, `db:push`, `db:studio` and the three packages leave (Q3).
-- `.gitignore`: the four `/db.sqlite*` lines leave (the owner can delete a local `db.sqlite` by hand).
+- `.gitignore`: the four `/db.sqlite*` lines stay until the owner deletes the old local `db.sqlite` (implementation note 2).
+- `vitest.config.mts`: `server-only` resolves to its `empty.js` in tests (implementation note 3).
+- `eslint.config.mjs`: shared components may not import `@/lib/auth-client` either.
+- `src/server/api/routers/health.test.ts`: the caller's context is only the headers.
+- `src/test/handlers/me.ts`: the `GET /me` fixture (`salesUser`) and handlers.
 - Docs: `docs/reference/deployment.md`, `AGENTS.md` (stack line), `docs/PROGRESS.md`, and the "Decisions and known issues" lines about `DATABASE_URL`, `db:push` and `BETTER_AUTH_SECRET`.
 
 Removed: `src/server/better-auth/` (four files), `src/server/db/` (two files), `src/app/api/auth/[...all]/route.ts`, `drizzle.config.ts`.
@@ -164,13 +168,22 @@ Not applicable: no screens in this slice.
 
 None. All answered on November 15th, 2026 (see Decisions).
 
+## Implementation notes (November 15th, 2026)
+
+1. `apiRewrites` lives in its own file `src/lib/api/rewrites.ts` (16 lines, no imports), not `src/lib/utils.ts` as first planned: the first `npm run build` failed with "Failed to load next.config.ts ... Cannot find module './src/lib/constants'" because Next's config loader cannot resolve the `@/` value imports of `utils.ts`. `src/lib/constants.ts` was tried next, but it is at the 200-line limit (`max-lines` reported 208).
+2. `.gitignore` keeps the `/db.sqlite*` lines: an old 57 KB `db.sqlite` from October 22nd, 2026 is still in the working copy, and without the lines it would show as a new file that a `git add .` could commit. The comment now says to delete the file by hand and then drop the lines.
+3. `server-only` throws whenever it is imported outside a React Server build, and Vitest is not one; `vitest.config.mts` points it at the package's own `empty.js`, so the real guard still works in Next.js builds.
+4. Better Auth's client keeps the `fetch` it sees when the module loads, before MSW patches it. Like `createApiClient`, `authClient` looks `fetch` up on every call (`fetchOptions.customFetchImpl`); browser behaviour is unchanged.
+5. `npm uninstall` removed 105 lockfile entries (Drizzle, libsql, esbuild-kit and their platform builds) and changed no other package's version (compared with the committed `package-lock.json`).
+6. React `cache` (one `/me` call per render, AC-4) only caches inside a server render, so it is not unit tested; `loadCurrentUser(headers)` carries all the tested logic.
+
 ## Test evidence
 
 Plan:
 
 | AC    | Level                                | File                                                                  | Test name                                                                                                                                                                                                |
 | ----- | ------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-1  | Unit (Vitest, node)                  | `src/lib/utils.test.ts`                                               | `rewrites /api/auth and /api/v1 to the API origin`, `drops a trailing slash from the API origin`, `does not rewrite /api/trpc`                                                                           |
+| AC-1  | Unit (Vitest, node)                  | `src/lib/api/rewrites.test.ts`                                             | `rewrites /api/auth and /api/v1 to the API origin`, `drops a trailing slash from the API origin`, `does not rewrite /api/trpc`                                                                           |
 | AC-2  | Unit (Vitest, jsdom + MSW)           | `src/lib/auth-client.test.ts`                                         | `reads the session from the page's own origin`, `returns null when signed out`                                                                                                                          |
 | AC-3  | Unit (Vitest, jsdom + MSW)           | `src/lib/api/client.test.ts`                                          | `sessionApiClient calls /api/v1 on the page's own origin`                                                                                                                                                |
 | AC-4  | Unit (Vitest, node + MSW)            | `src/lib/api/me.test.ts`                                              | `returns the user and role from GET /me`, `forwards only the Better Auth cookies`, `accepts the __Secure- cookie name`                                                                                    |
@@ -181,4 +194,72 @@ Plan:
 | AC-9  | Review                               | `docs/reference/deployment.md`, `AGENTS.md`, `docs/PROGRESS.md`       | Owner reads the changes                                                                                                                                                                                  |
 | AC-10 | Manual (curl and browser, local API) | Recorded here                                                         | Sign-in through the rewrite, cookie host, `/me` with role, `/admin` redirect, client IP in the API log; once more in production after the API change                                                    |
 
-Red and green results: to be added during implementation.
+Red (November 15th, 2026; each new module first as a stub, so the tests failed on behaviour, not on an import):
+
+```
+AC-1  src/lib/utils.test.ts (stub returning [])
+ FAIL apiRewrites > rewrites /api/auth and /api/v1 to the API origin   AssertionError: expected [] to deeply equal [ { …(2) }, …(1) ]
+ FAIL apiRewrites > drops a trailing slash from the API origin         AssertionError: expected [] to deeply equal [ …(2) ]
+      Tests  2 failed | 27 passed (29)
+AC-2  src/lib/auth-client.test.ts (stub with baseURL http://stub.invalid)
+ FAIL authClient > reads the session from the page's own origin        TypeError: fetch failed (getaddrinfo ENOTFOUND stub.invalid)
+ FAIL authClient > returns null when signed out                        TypeError: fetch failed (getaddrinfo ENOTFOUND stub.invalid)
+      Tests  2 failed (2)
+AC-3  src/lib/api/client.test.ts (stub on NEXT_PUBLIC_API_URL)
+ FAIL sessionApiClient > calls /api/v1 on the page's own origin ...    AssertionError: expected [ 'http://localhost:4000/api/v1/me' ] to deeply equal [ 'http://localhost:3000/api/v1/me' ]
+      Tests  1 failed | 3 passed (4)
+AC-4 to AC-6  src/lib/api/me.test.ts (stub returning null)
+ FAIL returns the user and role from GET /me                           AssertionError: expected null to deeply equal { …(9) }
+ FAIL forwards only the Better Auth cookies                            AssertionError: expected [] to have a length of 1 but got +0
+ FAIL accepts the __Secure- cookie name                                AssertionError: expected null to deeply equal { …(9) }
+ FAIL throws ApiError on 403 and 500                                   AssertionError: promise resolved "null" instead of rejecting
+ FAIL throws the network error when the API is unreachable             AssertionError: promise resolved "null" instead of rejecting
+ FAIL logs the operation and status without personal data              AssertionError: expected "error" to be called 1 times, but got 0 times
+      Tests  6 failed | 2 passed (8)
+AC-7  src/proxy.test.ts (stub: NextResponse.next(), matcher ['/stub'])
+ FAIL redirects /admin and /account without a cookie to /login with next   AssertionError: expected 200 to be 307
+ FAIL keeps the query in next                                              TypeError: Invalid URL
+ FAIL matches /admin and /account only                                     AssertionError: /admin: expected false to be true
+      Tests  3 failed | 1 passed (4)
+AC-8  src/env.test.ts
+ FAIL auth lives in the API > no longer declares the Better Auth or database variables
+      AssertionError: src/env.js declares BETTER_AUTH_SECRET: expected 'import { createEnv } ...' not to contain 'BETTER_AUTH_SECRET'
+      Tests  1 failed | 4 passed (5)
+```
+
+The tests that passed against a stub are guards: `does not rewrite /api/trpc` (AC-1), the two signed-out cases of AC-5 (the stub returned `null`) and `lets a request with either cookie name through` (AC-7, the stub let everything through).
+
+Green (November 15th, 2026):
+
+```
+src/lib/api/rewrites.test.ts                        Tests  3 passed (3)
+src/lib/auth-client.test.ts                         Tests  2 passed (2)
+src/lib/api/client.test.ts                          Tests  4 passed (4)
+src/lib/api/me.test.ts                              Tests  8 passed (8)
+src/proxy.test.ts                                   Tests  4 passed (4)
+src/env.test.ts                                     Tests  5 passed (5)
+npm test            Test Files  131 passed (131)   Tests  706 passed (706)   (687 before; 19 new)
+npm run lint        clean (eslint . --max-warnings=0)
+npm run typecheck   clean
+npm run format:check  All matched files use Prettier code style!
+npm run build       exit 0; "ƒ Proxy (Middleware)" listed; "default secret" found 0 times in the log
+```
+
+AC-9: `docs/reference/deployment.md` (new section "Sign-in through the website's domain (M2)", the variables note, the custom domain steps, known limits), `AGENTS.MD` (stack line), `docs/PROGRESS.md` (Done entry, the API follow-up under Next, the old SQLite and secret notes). Waiting for the owner to read them.
+
+AC-10, partly run (November 15th, 2026, `npm run dev` against the running local API):
+
+```
+GET  /admin                       307 -> /login?next=%2Fadmin
+GET  /admin/leads?status=new      307 -> /login?next=%2Fadmin%2Fleads%3Fstatus%3Dnew
+GET  /admin (cookie present)      404   (passes the proxy; no page until M2-03)
+GET  /api/auth/ok                 200 {"ok":true}            (rewrite to the API)
+GET  /api/auth/get-session        200 null
+GET  /api/v1/me                   401 {"statusCode":401,"message":"Please sign in to continue","errors":[]}
+GET  /api/v1/health               200 {"status":"ok","database":"up",...}
+POST /api/auth/sign-in/email      401 {"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"}
+     (unknown user, Origin: http://localhost:3000: the origin is trusted, the API refused the credentials)
+GET  /                            200
+```
+
+Still open (owner): a sign-in with a verified account through `http://localhost:3000/api/auth/sign-in/email` (expect 200 and a `Set-Cookie` without a `Domain`), `GET /api/v1/me` with that cookie (200 with the role), the visitor's address in the API log (Q5); then the same once on `https://turacoventures.vercel.app` after the API's Render change.
