@@ -247,7 +247,7 @@ npm run build       exit 0; "ƒ Proxy (Middleware)" listed; "default secret" fou
 
 AC-9: `docs/reference/deployment.md` (new section "Sign-in through the website's domain (M2)", the variables note, the custom domain steps, known limits), `AGENTS.MD` (stack line), `docs/PROGRESS.md` (Done entry, the API follow-up under Next, the old SQLite and secret notes). Waiting for the owner to read them.
 
-AC-10, partly run (November 15th, 2026, `npm run dev` against the running local API):
+AC-10, partly run (November 15th, 2026, `npm run dev`). Correction (November 16th, 2026): the local `.env` had `NEXT_PUBLIC_API_URL` on the Render API, so these requests went through the rewrite to production (`x-render-origin-server: Render` on `/api/v1/health` through port 3000), not to the local API. They prove the rewrite and the proxy, not a local sign-in:
 
 ```
 GET  /admin                       307 -> /login?next=%2Fadmin
@@ -258,8 +258,10 @@ GET  /api/auth/get-session        200 null
 GET  /api/v1/me                   401 {"statusCode":401,"message":"Please sign in to continue","errors":[]}
 GET  /api/v1/health               200 {"status":"ok","database":"up",...}
 POST /api/auth/sign-in/email      401 {"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"}
-     (unknown user, Origin: http://localhost:3000: the origin is trusted, the API refused the credentials)
+     (unknown user, Origin: http://localhost:3000: the production API refused the credentials, not the origin)
 GET  /                            200
 ```
+
+Found on November 16th, 2026: the owner's verified local account signed in on port 4000 (200) but not through port 3000 (401 `INVALID_EMAIL_OR_PASSWORD`), because port 3000 rewrote to Render, whose database does not hold that account. Fix: the owner sets `NEXT_PUBLIC_API_URL=http://localhost:4000` in the local `.env` and restarts `npm run dev`; no code change.
 
 Still open (owner): a sign-in with a verified account through `http://localhost:3000/api/auth/sign-in/email` (expect 200 and a `Set-Cookie` without a `Domain`), `GET /api/v1/me` with that cookie (200 with the role), the visitor's address in the API log (Q5); then the same once on `https://turacoventures.vercel.app` after the API's Render change.
