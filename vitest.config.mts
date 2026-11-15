@@ -7,7 +7,13 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
   plugins: [react()],
-  resolve: { alias: { '@': path.resolve(root, 'src') } },
+  resolve: {
+    alias: {
+      '@': path.resolve(root, 'src'),
+      // server-only throws outside a React Server build; tests load server modules directly (spec M2-00).
+      'server-only': path.resolve(root, 'node_modules/server-only/empty.js'),
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

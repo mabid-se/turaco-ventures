@@ -41,11 +41,5 @@ next-env.d.ts
 
 # maestro: .maestro/ holds the flows; .maestro/.gitignore ignores env/env and run output
 
-# local SQLite database (Better Auth sessions only)
-/db.sqlite
-/db.sqlite-journal
-/db.sqlite-wal
-/db.sqlite-shm
-
 # Playwright MCP screenshots and traces
 /.playwright-mcp/

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { turnstileKeyProblem } from './env.js'
@@ -32,5 +33,16 @@ describe('turnstileKeyProblem (spec M1-06 AC-11)', () => {
     expect(turnstileKeyProblem({ vercelEnv: 'preview', siteKey: undefined })).toBeNull()
     expect(turnstileKeyProblem({ vercelEnv: undefined, siteKey: '1x00000000000000000000AA' })).toBeNull()
     expect(turnstileKeyProblem({ vercelEnv: 'development', siteKey: REAL_KEY })).toBeNull()
+  })
+})
+
+describe('auth lives in the API (spec M2-00 AC-8)', () => {
+  it('no longer declares the Better Auth or database variables', () => {
+    for (const file of ['src/env.js', '.env.example']) {
+      const source = readFileSync(file, 'utf8')
+      for (const name of ['BETTER_AUTH_SECRET', 'BETTER_AUTH_URL', 'DATABASE_URL']) {
+        expect(source, `${file} declares ${name}`).not.toContain(name)
+      }
+    }
   })
 })

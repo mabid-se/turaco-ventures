@@ -30,7 +30,10 @@ behind a green `ci` run.
    built from it (spec M1-07). Only a Production build (`VERCEL_ENV=production`)
    lets search engines in; previews answer `robots.txt` with `Disallow: /`.
 
-   `BETTER_AUTH_*` and `DATABASE_URL` are not needed until M2.
+   There are no auth variables on Vercel: Better Auth and its secret run in
+   the API (spec M2-00). `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and
+   `DATABASE_URL` were removed from the web; delete them from Vercel if they
+   were ever set.
    `NEXT_PUBLIC_*` values are baked in at build time: after changing one,
    redeploy (Deployments → … → Redeploy).
 3. Deploy. Open `https://<project>.vercel.app/status`; it should show
@@ -110,12 +113,50 @@ real lead. Test forms against a local API. Revisit when a staging API exists.
 | Browser blocks the request (CORS)          | The site's origin is missing from the API's `CORS_ORIGINS`          |
 | Every visitor gets `429`                   | API `trust proxy` setting or the proxy chain changed (API guide §6) |
 
+## Sign-in through the website's domain (M2)
+
+Better Auth runs in the API (decision 23). The browser never calls Render for
+sign-in or logged-in data; `next.config.ts` rewrites two paths to
+`NEXT_PUBLIC_API_URL` (spec M2-00):
+
+| On the website  | Goes to                               |
+| --------------- | ------------------------------------- |
+| `/api/auth/*`   | `<NEXT_PUBLIC_API_URL>/api/auth/*`    |
+| `/api/v1/*`     | `<NEXT_PUBLIC_API_URL>/api/v1/*`      |
+
+A direct call from `vercel.app` to `onrender.com` is cross-site, and the
+`SameSite=Lax` session cookie would not go with it. Through the rewrite the API's
+`Set-Cookie` lands on the website's own domain. Server code reads the signed-in
+user with `getCurrentUser()` (`GET /me`, server to server, cookie forwarded).
+`src/proxy.ts` sends a visit to `/admin` or `/account` without a session cookie to
+`/login?next=<path>`.
+
+API settings that must match (Render, owner decision November 15th, 2026):
+
+| API variable      | Production                           | Local                   |
+| ----------------- | ------------------------------------ | ----------------------- |
+| `BETTER_AUTH_URL` | `https://turacoventures.vercel.app`  | `http://localhost:3000` |
+| `CORS_ORIGINS`    | includes `https://turacoventures.vercel.app` | includes `http://localhost:3000` |
+
+The Google and Facebook redirect URIs follow `BETTER_AUTH_URL`:
+`https://turacoventures.vercel.app/api/auth/callback/google` and
+`.../callback/facebook`. Email verification and password reset links open on
+the website's domain too. Steps: API repo `docs/reference/oauth-setup.md` and
+`docs/reference/auth-email-setup.md`.
+
+Vercel previews (owner decision November 15th, 2026, option A): previews are for
+looking at screens. Email and password sign-in works on a preview only if that
+preview's URL is added to the API's `CORS_ORIGINS` by hand; Google, Facebook and
+email links always return to the production site. Test sign-in on `localhost`
+and in production.
+
 ## Custom domain (later)
 
 Vercel project → **Settings → Domains** → add `www.<your-domain>` and follow the
-DNS steps. Put the API on `api.<your-domain>` (Render custom domain) so login
-cookies work in M2. Then update `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`,
-the API's `CORS_ORIGINS` and the Turnstile widget's hostname list.
+DNS steps. Sign-in needs no API subdomain: it goes through the website's own
+domain (above). Then update `NEXT_PUBLIC_SITE_URL`, the API's `BETTER_AUTH_URL`
+and `CORS_ORIGINS`, the Google and Facebook redirect URIs, and the Turnstile
+widget's hostname list.
 
 ## Rollback
 
@@ -124,10 +165,10 @@ Production** (instant, no rebuild).
 
 ## Known limits
 
-- Better Auth currently keeps sessions in a local SQLite file. Vercel functions
-  cannot keep files; M2 moves auth into the API (decision 23) and removes it.
-  The web then rewrites `/api/auth/*` and logged-in `/api/v1/*` to the API, so
-  the session cookie stays on the web's domain.
+- Sign-in through a rewrite means the API sees requests from Vercel's servers.
+  Its rate limits must read the visitor's address from `x-forwarded-for`, or
+  every visitor counts as one (spec M2-00 Q5; checked in AC-10).
+- The first sign-in after the Render API has slept waits for it to wake up.
 - The free API on Render sleeps after 15 minutes idle; its uptime ping keeps it
   awake. Public pages should be pre-rendered so visitors do not wait on the API.
 

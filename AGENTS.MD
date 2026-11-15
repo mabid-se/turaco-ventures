@@ -47,8 +47,8 @@ The current milestone and next task are in docs/PROGRESS.md. Prompts the owner u
 
 Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, TanStack Query,
 TanStack Table, react-hook-form + zod, Better Auth client (the auth server is
-the API; until M2 removes it, Drizzle/SQLite still holds T3's local auth tables),
-tRPC for web-local procedures, date-fns,
+the API, reached through the `/api/auth` and `/api/v1` rewrites; the web has no
+database), tRPC for web-local procedures, date-fns,
 Vitest + React Testing Library + MSW, Maestro for E2E. English only. PKR only.
 
 ## Code rules (ESLint enforces most of these)

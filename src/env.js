@@ -22,9 +22,7 @@ export const env = createEnv({
    * invalid set, so a missing variable is caught before a page renders.
    */
   server: {
-    BETTER_AUTH_SECRET: z.string().min(32).optional(),
-    BETTER_AUTH_URL: z.string().url().default('http://localhost:3000'),
-    DATABASE_URL: z.string().min(1).default('file:./db.sqlite'),
+    // No auth or database variables: Better Auth and its secret live only in the API (spec M2-00, decision 23).
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   },
 
@@ -45,9 +43,6 @@ export const env = createEnv({
    * variables are listed one by one.
    */
   runtimeEnv: {
-    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
-    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
-    DATABASE_URL: process.env.DATABASE_URL,
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,

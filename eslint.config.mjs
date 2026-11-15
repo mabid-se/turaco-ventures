@@ -26,7 +26,7 @@ const sharedRestrictedImports = {
       message: 'Shared components must not call tRPC. Use a hook in src/hooks.',
     },
     {
-      group: ['@/server', '@/server/*', 'better-auth/react'],
+      group: ['@/server', '@/server/*', '@/lib/auth-client', 'better-auth/react'],
       message: 'Shared components must not import server or auth code.',
     },
     {
