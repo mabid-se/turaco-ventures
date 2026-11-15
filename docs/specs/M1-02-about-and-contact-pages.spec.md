@@ -209,3 +209,14 @@ Green (November 12th, 2026): `npm test` 71 files, 243 tests passed; `npm run lin
 Maestro (local, CLI 2.12.0, headless 1280x800, production build on port 3100): `ab01_about_smoke` and `ct01_contact_smoke` pass. `hm01_home_smoke` (M1-01) times out locally at "Plan your trip with a real person" (40 s scroll); it fails the same way in a build without this slice's only home page change (the Toaster), so it is a local timing issue of that flow, not caused by M1-02. CI has run it green.
 
 Not yet done (AC-10): the 375 and 1280 px screenshots in light and dark (the Playwright MCP is not available in this session), the manual send to the local API with the lead check, and the flows in the pull request's `e2e` job. The spec stays `approved` until the owner confirms these.
+
+AC-10 visual check, November 15th, 2026 (`main` at `9693e5b`, `npm run dev` against the local API): Playwright (`playwright-core` 1.64 alpha, the build the pinned `@playwright/mcp@0.0.83` uses, headless Chromium 1248, driven by a script) took full-page screenshots of `/about`, `/contact`, `m1-11-about.html` and `m1-10-contact.html` at 375 x 812 and 1280 x 800 in light and dark (under the ignored `.playwright-mcp/m1-02/`).
+
+- Pass: both pages show every section in the mockups' order, in both themes and at both widths; the about page leaves out "Turaco Ventures in numbers" and the "Draft text" badge (Decision 4), the contact page leaves out the mockup's state switcher.
+- Pass: no sideways scroll; no console errors or hydration warnings from the app. The contact page logs 16 messages, all from Cloudflare's Turnstile frame (`challenges.cloudflare.com`: its own content security policy and browser probes), none from the app.
+- Pass: the phone links follow AC-10 and M0-17 (+92 305 3554532 WhatsApp only; +92 330 5978097 "Call" and "WhatsApp"); the "How should we contact you?" choices are 151 x 44.
+- Difference 1: on `/about`, "Trips for every kind of traveller" sits on the page background; the mockup puts it on the muted band (`bg-muted`, `oklch(0.945 0.016 85)`).
+- Difference 2: on `/contact`, "(optional)" in the Email, Your city and Message labels is semibold like the label; the mockup sets it in a muted regular `<span>` (weight 400, `muted-foreground`).
+- Minor: the breadcrumb "Home" link is 36 x 44 (44 tall, under 44 wide); "Skip to content" is 32 x 24 but stays off screen until focused.
+- Manual send not done: the local `.env` holds the real Turnstile site key (`0x4AAA…`, seen in the served JavaScript), whose challenge gives no token on localhost to an automated browser, so "Send message" stayed disabled and nothing was sent. It needs the test key `1x00000000000000000000AA` locally (M0-15 Rollout step 1), or a send by hand.
+

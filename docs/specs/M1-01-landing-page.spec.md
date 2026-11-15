@@ -219,3 +219,21 @@ Red (each test seen failing for the missing behaviour; new components first as s
 Green (November 9th, 2026): `npm test` 55 files, 185 tests passed; `npm run lint`, `npm run typecheck` and `npm run format:check` clean; `npm run build` passes (`/` prerendered, revalidate 5m). Against the local API (no featured trips, five featured destinations with `picsum.photos` seed photos), `/` renders every section, the trips empty state and the destination tiles with the neutral photo block.
 
 Not yet done (AC-12): the 375 and 1280 px screenshots (the Playwright MCP is not available in this session) and the Maestro run (the CLI is not installed on this machine; the pull request's `e2e` job runs the flow).
+
+AC-12 visual check, November 15th, 2026 (`main` at `9693e5b`, `npm run dev` against the local API): Playwright (`playwright-core` 1.64 alpha, the build the pinned `@playwright/mcp@0.0.83` uses, headless Chromium 1248, driven by a script because the MCP tools load only at session start) took the top, scrolled and full-page screenshots of `/` and full-page screenshots of `m1-01-landing.html` at 375 x 812 and 1280 x 800 in light and dark (under the ignored `.playwright-mcp/m1-01/`).
+
+- Pass: every section is there and in the mockup's order (hero, audience tiles, featured trips, featured destinations, transport and hotels, how it works, reviews, contact strip, footer); the layout, spacing, colours and type match at both widths in both themes.
+- Pass: the header is transparent over the hero and turns solid (95 % sand in light, 95 % navy in dark) after scrolling.
+- Pass: no sideways scroll (`scrollWidth` 375 and 1280); no console errors or hydration warnings in any of the four runs; `h1` in Fraunces, body in Barlow.
+- Pass (AC-10): +92 305 3554532 is a WhatsApp link only (`wa.me/923053554532`), +92 330 5978097 is the only call link (`tel:+923305978097`, "Call or WhatsApp").
+- Pass: every visible control is at least 44 px, except the "Skip to content" link (32 x 24), which sits off screen until a keyboard focuses it.
+- Data, not a defect: the local API has no published trips, so the hero has no "Next group departure" card and featured trips shows the empty state ("No group departures right now"), which matches the mockup's Empty state; the loaded trip cards were not compared. Destination tiles show the neutral block because the API seed still uses `picsum.photos` (the open API follow-up). Re-checked the same day with seven published trips (see below).
+- Expected differences: the footer line drops "Domestic" (M1-07), and the round "N" button at the bottom left is the Next.js dev indicator (development only).
+
+AC-12 trip parts, November 15th, 2026 (after the owner reset and re-seeded `turaco_dev`; Playwright (`playwright-core` 1.64 alpha, the build the pinned `@playwright/mcp@0.0.83` uses, headless Chromium 1248, driven by a script), `/` at 375 x 812 and 1280 x 800, light and dark, under `.playwright-mcp/m1-04/`):
+
+- Pass: the hero shows the "Next group departure" card (Naran Kaghan Family Getaway, departs December 3rd, 2026, 4 days, 3 nights, PKR 52,000, "View trip"); "Featured trips" shows three trip cards in the mockup's style (badge, price tag, region line, days, start city, best months, next date or saving); no console errors or hydration warnings.
+- Difference to judge: in the four-column "Featured trips" grid the "Best" months wrap to three lines ("September / to / November"); the mockup's short form "May-Sep" fits on one.
+- Minor: the hero card's "View trip" link is 36 px tall (under 44 px).
+- Data shape: three featured trips and four featured destinations leave one empty slot in each grid; the mockup shows four and five.
+

@@ -1,6 +1,6 @@
 # M0-09 Agent MCP servers and component registries
 
-Status: approved
+Status: implemented (verified November 15th, 2026)
 Repo: web
 Related spec: none
 Approved: October 23rd, 2026
@@ -165,3 +165,5 @@ Verification run on October 23rd, 2026 (Node v24.13.1, npm 11.8.0, Windows 11):
 | AC-7 | Screenshot, then `git status` | Pass, with one rule. With no filename, or a filename under `.playwright-mcp/`, files land in `.playwright-mcp/` (`!! .playwright-mcp/`, ignored). A bare filename (`smoke-375.png`) was written to the repo root, so the rule is recorded in the guide and in skill `ui-prototype` |
 | AC-8 | Docs | Pass. `docs/reference/mcp-servers.md` added. `AGENTS.md` block has three lines |
 | AC-9 | Repo checks | `lint` pass, `typecheck` pass, `test` pass (6 files, 26 tests). `format:check` fails on 42 files this slice did not touch: `core.autocrlf=true` checks them out with CRLF line endings, which Prettier rejects (a known issue, not caused here). The changed files pass Prettier |
+
+Re-check: November 15th, 2026, on `main` at `9693e5b`, before setting the status to implemented. AC-3 now passes: the owner enabled `context7` and `playwright` (both moved to `enabledMcpjsonServers` in `.claude/settings.local.json`), and `claude mcp list` shows `shadcn`, `context7` and `playwright` all `✔ Connected`. AC-1, AC-2 and AC-4 hold: `.mcp.json` keeps the same pins, no key is committed, `components.json` lists `@tailark`, `@magicui`, `@aceternity` and `@reui`. AC-7: `git status --ignored` shows `!! .playwright-mcp/`. AC-9 now passes in full: since M0-10 (`.gitattributes`, LF) `npm run format:check` is clean, and lint, typecheck and `npm test` (128 files, 687 tests) pass.

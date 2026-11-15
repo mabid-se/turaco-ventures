@@ -1,6 +1,6 @@
 # M0-15 Public form environment (Turnstile site key)
 
-Status: draft
+Status: implemented (verified November 15th, 2026; merged in pull request #21)
 Repo: web
 Related spec: API M1-04-quote-request-and-contact (implemented November 6th, 2026; guide `turaco-api/docs/reference/public-form-setup.md`)
 
@@ -76,14 +76,14 @@ Not applicable: nothing new is logged. The site key may appear in page source; t
 
 ## Test evidence
 
-Tests: n/a (environment configuration and docs; test-first exempt per AGENTS.md workflow item 3). Planned checks:
+Tests: n/a (environment configuration and docs; test-first exempt per AGENTS.md workflow item 3). Checked November 15th, 2026, on `main` at `9693e5b`:
 
-| AC   | Check                                                                                | Result |
-| ---- | ------------------------------------------------------------------------------------ | ------ |
-| AC-1 | review `.env.example`                                                                |        |
-| AC-2 | review `src/env.js`; `npm run typecheck`                                             |        |
-| AC-3 | `npm run build` with the variable unset (CI)                                         |        |
-| AC-4 | `git grep -n -E "^\s*(TURNSTILE_SECRET_KEY\|NEXT_PUBLIC_[A-Z_]*SECRET[A-Z_]*)\s*[:=]" -- src .env.example .github` returns nothing |        |
-| AC-5 | docs review of `docs/reference/deployment.md`                                        |        |
-| AC-6 | docs review against `.env.example`                                                   |        |
-| AC-7 | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` |        |
+| AC   | Check | Result |
+| ---- | ----- | ------ |
+| AC-1 | review `.env.example` | Pass: `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` with a comment naming `TURNSTILE_SECRET_KEY` (API only), the real key for Vercel Production and the pairing table in `deployment.md`; the other variables are unchanged. |
+| AC-2 | review `src/env.js`; `npm run typecheck` | Pass: `z.string().min(1).optional()` in `client`, listed in `runtimeEnv`, `emptyStringAsUndefined: true`; typecheck clean. |
+| AC-3 | `npm run build` with the variable unset | Pass: `NEXT_PUBLIC_TURNSTILE_SITE_KEY= npm run build` succeeds, and CI's `npm run build` runs without the key. Since M1-02 and M1-06 the forms read the key; only a Vercel Production build stops without the real key (M1-06 AC-11, `turnstileKeyProblem`), as the Decisions planned. |
+| AC-4 | `git grep -n -E "^\s*(TURNSTILE_SECRET_KEY\|NEXT_PUBLIC_[A-Z_]*SECRET[A-Z_]*)\s*[:=]" -- src .env.example .github` returns nothing | Pass: no match (exit 1). |
+| AC-5 | docs review of `docs/reference/deployment.md` | Pass: the Vercel table lists the key; the "Cloudflare Turnstile (public forms)" section covers the widget and hostnames, site key to Vercel and secret to Render, the local pairing table with the always-fail pair, redeploy, Production only (no Preview key) and `CORS_ORIGINS`. |
+| AC-6 | docs review against `.env.example` | Pass: `docs/SETUP-M0.md` 4.11 lists the same six variables; `docs/requirements-full.md` section 5 and `docs/reference/project-structure.md` name the three `NEXT_PUBLIC_*` variables, sum up the rest as "Better Auth client settings" and point to `.env.example` for the full list. |
+| AC-7 | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` | Pass: all clean; 128 test files, 687 tests. |
