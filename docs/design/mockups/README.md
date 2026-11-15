@@ -24,14 +24,24 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Contact | `m1-10-contact.html` | `/contact` | M1 | approved (October 25th, 2026). M0-17 (approved November 14th, 2026): WhatsApp-only first number, full office address, "Other countries" code input, "Too many" state; footer |
 | About (story and figures are placeholders) | `m1-11-about.html` | `/about` | M1 | approved (October 25th, 2026; story, "why travel with us" and figures are placeholders). M0-17 (approved November 14th, 2026): footer numbers and office address |
 
-Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); their links go to `index.html#planned`.
+| Header "Sign in" and account menu on the ten M1 screens above (header only) | `m1-01` to `m1-08`, `m1-10`, `m1-11` | all public pages | M2 (M2-08 Q2) | needs review (M2-08), November 16th, 2026. "Mockup only" switch at the bottom left: signed out, customer, staff |
+| Sign in (frame options A, B, C) | `m2-01-login.html` | `/login` | M2 (M2-08 round 1) | needs review |
+| Create an account | `m2-02-register.html` | `/register` | M2 (M2-08 round 1) | needs review |
+| Forgot password | `m2-03-forgot-password.html` | `/forgot-password` | M2 (M2-08 round 1) | needs review |
+| Reset password | `m2-04-reset-password.html` | `/reset-password?token=...` | M2 (M2-08 round 1) | needs review |
+| Verify email (designs A, B, C, Q5) | `m2-05-verify-email.html` | `/verify-email` | M2 (M2-08 round 1) | needs review |
+| Accept staff invite | `m2-06-accept-invite.html` | `/accept-invite?token=...` | M2 (M2-08 round 1) | needs review |
+
+Round 1 choices for the owner: the auth page frame (Q1: A split, B glass, C calm; the "Frame" switch on every round 1 screen) and the verify page design (Q5: A status card, B countdown, C steps).
+
+Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); M2-08 rounds 2 to 4 (`m2-07` to `m2-12`: admin shell and dashboard, 403, leads inbox, lead detail, staff, profile). Their links go to `index.html#planned`.
 
 ## Files
 
 | Path | What |
 | --- | --- |
 | `mockup.css` | Design tokens (light and dark), fonts and the `ui-*` base components |
-| `mockup.js` | Theme bridge for Tailwind, disclosures, tabs, preview state switches (with focus moves), list filters (search, toggle buttons, selects), the photo viewer and quick-quote dialog, URL prefill for links and form fields, and mockup forms that never submit; only flips `aria-*` and `data-*` attributes and form values |
+| `mockup.js` | Theme bridge for Tailwind, disclosures, tabs, preview state switches (with focus moves), list filters (search, toggle buttons, selects), the photo viewer and quick-quote dialog, URL prefill for links and form fields, mockup forms that never submit, and (M2-08) password show or hide, `aria-invalid` per preview state (`data-invalid-in`) and menus that close on an outside click (`data-menu`); only flips `aria-*` and `data-*` attributes and form values |
 | `assets/logo/` | Owner logo files (unchanged) and `logo-on-dark.png`, the dark variant generated from `Logo.png` (rules in `../DESIGN.md`) |
 | `assets/fonts/` | Fraunces and Barlow `.woff2` with their OFL licence files |
 | `assets/images/` | Owner photo library (originals, unchanged) |
