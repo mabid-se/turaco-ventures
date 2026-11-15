@@ -92,7 +92,7 @@ Changed:
 - `src/server/api/trpc.ts`: context without Better Auth and the database.
 - `src/env.js`, `src/env.test.ts`, `.env.example`: the three variables leave.
 - `package.json`, `package-lock.json`: `db:generate`, `db:migrate`, `db:push`, `db:studio` and the three packages leave (Q3).
-- `.gitignore`: the four `/db.sqlite*` lines stay until the owner deletes the old local `db.sqlite` (implementation note 2).
+- `.gitignore`: the four `/db.sqlite*` lines leave (implementation note 2).
 - `vitest.config.mts`: `server-only` resolves to its `empty.js` in tests (implementation note 3).
 - `eslint.config.mjs`: shared components may not import `@/lib/auth-client` either.
 - `src/server/api/routers/health.test.ts`: the caller's context is only the headers.
@@ -171,7 +171,7 @@ None. All answered on November 15th, 2026 (see Decisions).
 ## Implementation notes (November 15th, 2026)
 
 1. `apiRewrites` lives in its own file `src/lib/api/rewrites.ts` (16 lines, no imports), not `src/lib/utils.ts` as first planned: the first `npm run build` failed with "Failed to load next.config.ts ... Cannot find module './src/lib/constants'" because Next's config loader cannot resolve the `@/` value imports of `utils.ts`. `src/lib/constants.ts` was tried next, but it is at the 200-line limit (`max-lines` reported 208).
-2. `.gitignore` keeps the `/db.sqlite*` lines: an old 57 KB `db.sqlite` from October 22nd, 2026 is still in the working copy, and without the lines it would show as a new file that a `git add .` could commit. The comment now says to delete the file by hand and then drop the lines.
+2. `.gitignore` keeps the `/db.sqlite*` lines: an old 57 KB `db.sqlite` from October 22nd, 2026 is still in the working copy, and without the lines it would show as a new file that a `git add .` could commit. The owner deleted the file and removed the three variables from the local `.env` on November 16th, 2026; the lines were dropped the same day.
 3. `server-only` throws whenever it is imported outside a React Server build, and Vitest is not one; `vitest.config.mts` points it at the package's own `empty.js`, so the real guard still works in Next.js builds.
 4. Better Auth's client keeps the `fetch` it sees when the module loads, before MSW patches it. Like `createApiClient`, `authClient` looks `fetch` up on every call (`fetchOptions.customFetchImpl`); browser behaviour is unchanged.
 5. `npm uninstall` removed 105 lockfile entries (Drizzle, libsql, esbuild-kit and their platform builds) and changed no other package's version (compared with the committed `package-lock.json`).
@@ -264,4 +264,18 @@ GET  /                            200
 
 Found on November 16th, 2026: the owner's verified local account signed in on port 4000 (200) but not through port 3000 (401 `INVALID_EMAIL_OR_PASSWORD`), because port 3000 rewrote to Render, whose database does not hold that account. Fix: the owner sets `NEXT_PUBLIC_API_URL=http://localhost:4000` in the local `.env` and restarts `npm run dev`; no code change.
 
-Still open (owner): a sign-in with a verified account through `http://localhost:3000/api/auth/sign-in/email` (expect 200 and a `Set-Cookie` without a `Domain`), `GET /api/v1/me` with that cookie (200 with the role), the visitor's address in the API log (Q5); then the same once on `https://turacoventures.vercel.app` after the API's Render change.
+AC-10 local, passed (November 16th, 2026; owner, Windows PowerShell, local `.env` on `http://localhost:4000`, local API running):
+
+```
+POST http://localhost:3000/api/auth/sign-in/email (verified account, Origin http://localhost:3000)   200
+Cookie saved: better-auth.session_token   Domain localhost   Path /   (the web's host, no API Domain)
+Saved value equals the Set-Cookie value                                                            True
+GET  http://localhost:3000/api/v1/me with that session                                              200 {"id":"08a3bd7e-...","emailVerified":true,"role":"customer","isActive":true,...}
+GET  http://localhost:3000/api/v1/me without a session                                              401
+GET  http://localhost:3000/admin without a session                                                  307 Location: /login?next=%2Fadmin
+GET  http://localhost:3000/admin with the session                                                   404 (passes the proxy; no page until M2-03)
+```
+
+PowerShell note: Windows PowerShell's `Invoke-WebRequest` drops a hand-written `Cookie` header (it always uses its own cookie container), so `/me` with `-Headers @{ Cookie = ... }` answered 401 on both ports; with `-WebSession` it answered 200. Not a web or API fault.
+
+Still open (owner): the visitor's address check (Q5, production only: the local Next.js proxy sends no `x-forwarded-for`, so local sessions show a loopback address), and the same sign-in and `/me` once on `https://turacoventures.vercel.app` after the API's Render change (expect `__Secure-better-auth.session_token` on `turacoventures.vercel.app`).

@@ -41,11 +41,5 @@ next-env.d.ts
 
 # maestro: .maestro/ holds the flows; .maestro/.gitignore ignores env/env and run output
 
-# old local SQLite file from the removed web auth (spec M2-00): delete db.sqlite by hand, then these lines can go
-/db.sqlite
-/db.sqlite-journal
-/db.sqlite-wal
-/db.sqlite-shm
-
 # Playwright MCP screenshots and traces
 /.playwright-mcp/
