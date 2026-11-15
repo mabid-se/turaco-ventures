@@ -52,6 +52,7 @@ _Transport panel_
 _Vendors directory (internal only)_
 - Vendor list and form: name, type (hotel, transporter, other), contact person, phone, city, notes
 - Vendors never log in; this is just the team's address book
+- Bank accounts and mobile wallets on the vendor page (bank or wallet name, account title, account number, optional branch and notes; several per vendor, in order; saved as one list): the super admin and accounts edit them, operations reads them to pay on a trip, sales and admins never see them (decision 30; API M3-01b, `GET` and `PUT /admin/vendors/{id}/bank-accounts`)
 
 _Shared_
 - Image uploader with progress, reorder, delete and a caption per image (shown in the public photo viewer and used as alt text)

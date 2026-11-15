@@ -7,10 +7,10 @@
 | Guest | Public site, quote form | Anyone |
 | Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
 | Super admin | Everything, including staff management | Owner |
-| Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decision 29) | Office manager |
-| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors (decision 29) | Sales team |
-| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests and reviews; no leads (decision 29); no payments (decision 26) | Trip managers |
-| Accounts | Payments, expenses, reports; read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
+| Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decisions 29 and 30) | Office manager |
+| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors, without vendor bank accounts (decisions 29 and 30) | Sales team |
+| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests, reviews and vendor bank accounts (decision 30); no leads (decision 29); no payments (decision 26) | Trip managers |
+| Accounts | Payments, expenses, reports, vendor bank accounts (decision 30); read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
 
 The UI hides what a role cannot use, but the API is the real gatekeeper. Never rely on hiding buttons for security.
 

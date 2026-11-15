@@ -74,6 +74,8 @@ Owner checks to close M1:
 
 ## Decisions and known issues
 
+- Vendor bank accounts (owner, November 15th, 2026; decision 30, API decision 33; API M3-01b, built): written into the web requirements on November 16th, 2026 (M2-09 revision 1): roles table, decision table and the M3 vendor page line. The web screen comes with the M3 vendors panel.
+
 - Admin role and lead visibility (owner, November 16th, 2026; decision 29, API decision 32; spec `M2-09-admin-role-requirements-alignment`): a new Admin role (office manager: every lead and quotation, assigns leads, booking requests like sales, review moderation, reads content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts; only the super admin invites or promotes an admin). Sales see and manage only their own leads and those leads' quotations; operations and accounts have no lead access. New leads: from sales, assigned to the creator; from an admin or the super admin, unassigned or picked; from the website, unassigned. Written into `requirements-full.md` sections 2, 4 and 7, `overview-and-decisions.md`, `roles-and-routes.md` and the M2 to M6 milestones.
 
 - API status (checked November 15th, 2026): The API has finished its M1 (M1-01 to M1-09) and M2 (M2-01 to M2-08: Better Auth, roles guard, staff invites, leads inbox, profile, first super admin seed, dashboard counts, lead assignee rule) and is in M3 (content management). The web's `openapi/openapi.json` is identical to the API's export, synced with M1-06, so it holds every public and M2 endpoint. Both repos' requirements were aligned on November 9th, 2026 (spec `M0-16`, API `M0-09`).

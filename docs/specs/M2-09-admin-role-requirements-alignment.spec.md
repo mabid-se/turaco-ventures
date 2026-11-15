@@ -6,6 +6,7 @@ Related spec: API `M2-09-admin-role-requirements-alignment` (same decision, API 
 Drafted: November 16th, 2026
 Approved: November 16th, 2026 (owner)
 Implemented: November 16th, 2026
+Revision 1 (owner, November 16th, 2026): also align vendor bank accounts (decision 33 in the API, web decision 30; built in API M3-01b) and the settled auth production setup (Render `BETTER_AUTH_URL` on the web origin since November 16th, 2026) in the requirements of both repos. See "Revision 1 evidence" under Test evidence.
 Tests: n/a (documentation only; no code, configuration, mockup or generated-client change in this slice)
 
 ## Goal
@@ -139,3 +140,14 @@ Done (November 16th, 2026):
 | AC-6 | `PROGRESS.md`: the API dependency line names this spec and API `M2-10-admin-role-and-lead-visibility`; decision 29 under "Decisions and known issues" |
 
 Changed files: `docs/requirements-full.md`, `docs/reference/overview-and-decisions.md`, `docs/reference/roles-and-routes.md`, `docs/milestones/M2` to `M6`, `docs/PROGRESS.md`. Docs are excluded from Prettier here (`.prettierignore`).
+
+Revision 1 evidence (November 16th, 2026):
+
+| Change | Files |
+| --- | --- |
+| Decision 30 (vendor bank accounts, API decision 33) after 29, identical in both decision tables | `requirements-full.md` section 2, `reference/overview-and-decisions.md` |
+| Roles table: Operations reads vendor bank accounts, Accounts edits them, Sales and Admin never see them; identical in both files | `requirements-full.md` section 4, `reference/roles-and-routes.md` |
+| M3 vendor page line: bank accounts and mobile wallets, who edits and who reads, the API routes | `requirements-full.md` section 7, `milestones/M3-content-panels.md` |
+| Decisions and known issues line | `PROGRESS.md` |
+
+The auth production part needed no web requirement change: `docs/reference/deployment.md` (M2-00) already names the web origin, the Render values and the redirect URIs.

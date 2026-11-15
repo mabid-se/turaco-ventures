@@ -54,6 +54,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 27 | A rate is the customer price; an optional vendor cost price on each rate is seen and edited only by the super admin (owner, November 9th, 2026). | Decided |
 | 28 | The in-app notifications list moves to after launch (owner, November 9th, 2026); customers see statuses on their quotes and bookings pages. | Decided |
 | 29 | Admin role and lead visibility (owner, November 16th, 2026; API decision 32; spec M2-09): a new **Admin** role, a manager without the owner's powers, sees every lead and quotation and assigns leads; manages booking requests like sales and moderates reviews; reads content, vendors, trip runs, payments, expenses, reports and the audit log; has no staff management, cost prices or vendor bank accounts. Only the super admin invites or promotes an admin. Sales see and manage only the leads assigned to them and those leads' quotations, and cannot assign. Operations and accounts have no lead access. A lead added by sales is assigned to its creator; one added by an admin or the super admin starts unassigned or with the assignee they pick; a website lead starts unassigned. | Decided |
+| 30 | Vendor bank accounts (owner, November 15th, 2026; API decision 33, API spec M3-01b): a vendor can have several bank accounts or mobile wallets (JazzCash, Easypaisa), each with bank or wallet name, account title, account number, optional branch and notes, in the order staff set. The super admin and accounts edit the list; operations reads it to pay on a trip; sales and admins never see it. | Decided |
 
 ---
 
@@ -90,10 +91,10 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Guest | Public site, quote form | Anyone |
 | Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
 | Super admin | Everything, including staff management | Owner |
-| Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decision 29) | Office manager |
-| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors (decision 29) | Sales team |
-| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests and reviews; no leads (decision 29); no payments (decision 26) | Trip managers |
-| Accounts | Payments, expenses, reports; read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
+| Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decisions 29 and 30) | Office manager |
+| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors, without vendor bank accounts (decisions 29 and 30) | Sales team |
+| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests, reviews and vendor bank accounts (decision 30); no leads (decision 29); no payments (decision 26) | Trip managers |
+| Accounts | Payments, expenses, reports, vendor bank accounts (decision 30); read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
 
 The UI hides what a role cannot use, but the API is the real gatekeeper. Never rely on hiding buttons for security.
 
@@ -334,6 +335,7 @@ _Transport panel_
 _Vendors directory (internal only)_
 - Vendor list and form: name, type (hotel, transporter, other), contact person, phone, city, notes
 - Vendors never log in; this is just the team's address book
+- Bank accounts and mobile wallets on the vendor page (bank or wallet name, account title, account number, optional branch and notes; several per vendor, in order; saved as one list): the super admin and accounts edit them, operations reads them to pay on a trip, sales and admins never see them (decision 30; API M3-01b, `GET` and `PUT /admin/vendors/{id}/bank-accounts`)
 
 _Shared_
 - Image uploader with progress, reorder, delete and a caption per image (shown in the public photo viewer and used as alt text)
