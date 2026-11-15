@@ -60,6 +60,9 @@ API dependency (owner decision, November 16th, 2026, decision 29; requirements a
 
 M2 acceptance (milestone file): each role sees only its menu items, a customer cannot open `/admin` by URL, Google and Facebook login work in production, and a staff user created by the super admin signs in with the assigned role.
 
+
+
+
 ### M1 owner checks (close M1)
 
 Owner checks to close M1:
