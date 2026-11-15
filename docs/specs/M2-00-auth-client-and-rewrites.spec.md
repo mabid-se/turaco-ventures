@@ -1,10 +1,11 @@
 # M2-00 Auth client and rewrites
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API M2-01 (Better Auth at `/api/auth/*`), API M2-05 (`GET /me`, `PATCH /me`); decision 23 (API decision 26)
 Drafted: November 15th, 2026
 Approved: November 15th, 2026 (owner; Q1 to Q6 answered, Q2 option A)
+Implemented: November 16th, 2026. Carried (owner, November 16th, 2026): the production sign-in and the visitor's address check (AC-10, Q5) move to M2-01, where the login page replaces the PowerShell steps; the Google and Facebook redirect URIs move to M2-02.
 
 ## Goal
 
@@ -278,4 +279,15 @@ GET  http://localhost:3000/admin with the session                               
 
 PowerShell note: Windows PowerShell's `Invoke-WebRequest` drops a hand-written `Cookie` header (it always uses its own cookie container), so `/me` with `-Headers @{ Cookie = ... }` answered 401 on both ports; with `-WebSession` it answered 200. Not a web or API fault.
 
-Still open (owner): the visitor's address check (Q5, production only: the local Next.js proxy sends no `x-forwarded-for`, so local sessions show a loopback address), and the same sign-in and `/me` once on `https://turacoventures.vercel.app` after the API's Render change (expect `__Secure-better-auth.session_token` on `turacoventures.vercel.app`).
+AC-10 production, partly run (November 16th, 2026; after the merge, Vercel deploy and the Render change `BETTER_AUTH_URL=https://turacoventures.vercel.app`; no live account used):
+
+```
+GET https://turacoventures.vercel.app/api/auth/ok            200 {"ok":true}   X-Render-Origin-Server: Render
+GET https://turacoventures.vercel.app/api/auth/get-session   200 null (also in the owner's browser)
+GET https://turacoventures.vercel.app/api/v1/me              401
+GET https://turacoventures.vercel.app/admin                  307 -> https://turacoventures.vercel.app/login?next=%2Fadmin
+```
+
+Vercel had no `DATABASE_URL` to delete (owner).
+
+Carried to M2-01 (owner, November 16th, 2026; signing in from PowerShell is awkward, the login page makes it one step): a production sign-in on `https://turacoventures.vercel.app` (expect `__Secure-better-auth.session_token` on that host and the user with the role from `/api/v1/me`), and the visitor's address check (Q5: the newest `session` row's `ip_address` equals the owner's public address; production only, because the local Next.js proxy sends no `x-forwarded-for`). Carried to M2-02: the Google and Facebook redirect URIs on the web origin.
