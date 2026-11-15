@@ -1,6 +1,6 @@
 # M0-12 App design tokens and fonts
 
-Status: approved
+Status: implemented (verified November 15th, 2026)
 Repo: web
 Related spec: M0-07-design-system-and-landing-mockup
 
@@ -113,3 +113,5 @@ Plan (before coding). All tests are in `src/app/globals.test.ts` (`// @vitest-en
 Red: 2026-10-24, `npm test -- src/app/globals.test.ts` before the implementation: 6 failed, 1 passed. AC-4 already passed (the old shadcn file had no hex, rgb() or hsl() values); the other six failed on the missing mockup tokens, the missing media overrides, missing `@theme inline` mappings, missing font tokens, Geist in `layout.tsx` and the missing base rules.
 
 Green: 2026-10-24, after the implementation: 7 of 7 tests in `src/app/globals.test.ts` pass; full suite 33 of 33. The theme test also asserts the exact colour and radius sets, so an extra or missing mapping fails. `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run build` pass. The build self-hosts Barlow (400, 500, 600, 700) and Fraunces (normal and italic, 100–900); no Geist in the built CSS. AC-7 was checked with headless Chrome over the DevTools protocol (the Playwright MCP was not enabled in this session): at 375 and 1280 px, light is the sand background with ink text, dark is the navy background with cream text, the computed `font-family` of `h1` starts with Fraunces, that of `body` starts with Barlow, and `document.fonts` reports both families loaded.
+
+Re-check: November 15th, 2026, on `main` at `9693e5b`, before setting the status to implemented. `npm test -- src/app/globals.test.ts`: 16 of 16 pass (AC-1 to AC-6; the file grew with M0-13 and M0-14). `src/app/layout.tsx` loads Barlow (400, 500, 600, 700) and Fraunces (normal and italic, `SOFT`, `WONK`, `opsz`) through `next/font/google` as `--font-barlow` and `--font-fraunces` on `<html>`, `--font-body` and `--font-display` point at them, and Geist appears nowhere in `src/` or `package.json` (AC-5). AC-8: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (128 files, 687 tests) and `npm run build` pass. AC-7 rests on the October 24th, 2026 check above; the parity test keeps the tokens from drifting since then.
