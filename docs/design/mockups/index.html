@@ -180,13 +180,89 @@
           </tbody>
         </table>
       </div>
+      <p class="mt-3 text-sm text-muted-foreground">M2-08 round 1 also adds "Sign in" and the account menu to the header
+        of
+        every M1 screen (header only, needs review); the "Mockup only" switch at the bottom left previews signed out,
+        customer and staff.</p>
+
+      <h2 id="batch-2" class="mt-10 text-h3">Batch 2: sign-in and admin (M2, spec M2-08)</h2>
+      <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Round 1, the sign-in pages. Each page has a "Frame" switch
+        with the three Q1 options (A split, B glass, C calm); the verify page also has the three Q5 designs. Choose one
+        of each, and the other pages follow.</p>
+      <div class="ui-card mt-4 overflow-x-auto">
+        <table class="ui-table min-w-xl">
+          <thead>
+            <tr>
+              <th scope="col">Screen</th>
+              <th scope="col">Route</th>
+              <th scope="col">Milestone</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m2-01-login.html">m2-01 Sign in</a></td>
+              <td><code>/login</code></td>
+              <td>M2</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m2-02-register.html">m2-02 Create an
+                  account</a></td>
+              <td><code>/register</code></td>
+              <td>M2</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m2-03-forgot-password.html">m2-03 Forgot
+                  password</a></td>
+              <td><code>/forgot-password</code></td>
+              <td>M2</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m2-04-reset-password.html">m2-04 Reset
+                  password</a></td>
+              <td><code>/reset-password</code></td>
+              <td>M2</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m2-05-verify-email.html">m2-05 Verify
+                  email</a> <span class="text-muted-foreground">(three designs, Q5)</span></td>
+              <td><code>/verify-email</code></td>
+              <td>M2</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m2-06-accept-invite.html">m2-06 Accept
+                  staff invite</a></td>
+              <td><code>/accept-invite</code></td>
+              <td>M2</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="planned" class="mt-10 text-h3">Planned (later)</h2>
-      <p class="mt-1 text-sm text-muted-foreground">Links in the landing mockup that point to these screens land here
-        until they are mocked up.</p>
+      <p class="mt-1 text-sm text-muted-foreground">Links in the mockups that point to these screens land here until
+        they are mocked up.</p>
       <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
         <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Privacy and terms</span><code
             class="text-muted-foreground">/privacy, /terms</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>m2-07 Admin shell and
+            dashboard (round 2)</span><code class="text-muted-foreground">/admin</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>m2-08 No access, 403 (round
+            2)</span><code class="text-muted-foreground">/403</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>m2-09 Leads inbox (round
+            3)</span><code class="text-muted-foreground">/admin/leads</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>m2-10 Lead detail (round
+            3)</span><code class="text-muted-foreground">/admin/leads/[id]</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>m2-11 Staff (round
+            4)</span><code class="text-muted-foreground">/admin/staff</code></li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>m2-12 Profile (round
+            4)</span><code class="text-muted-foreground">/account/profile</code></li>
       </ul>
     </section>
 

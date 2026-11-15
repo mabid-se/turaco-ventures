@@ -82,10 +82,19 @@
     var openDate = openDateTrigger();
     if (openDate && !openDate.contains(event.target) &&
       !document.getElementById(openDate.getAttribute('aria-controls')).contains(event.target)) setOpen(openDate, false);
+    // Menus (spec M2-08; shadcn DropdownMenu in the app): a [data-disclosure][data-menu] closes on a click outside it.
+    document.querySelectorAll('[data-menu][aria-expanded="true"]').forEach(function (b) {
+      if (!b.contains(event.target) && !document.getElementById(b.getAttribute('aria-controls')).contains(event.target)) setOpen(b, false);
+    });
     if (viewer && event.target.hasAttribute('data-viewer-backdrop')) { closeViewer(); return; }
-    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [data-date-day], [role="tab"]');
+    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [data-date-day], [data-password-toggle], [role="tab"]');
     if (!el) return;
-    if (el.hasAttribute('data-date-day')) {
+    if (el.hasAttribute('data-password-toggle')) {
+      // Show or hide password (spec M2-08 AC-1): flips aria-pressed and the type of the input named by aria-controls.
+      var show = el.getAttribute('aria-pressed') !== 'true';
+      el.setAttribute('aria-pressed', String(show));
+      document.getElementById(el.getAttribute('aria-controls')).setAttribute('type', show ? 'text' : 'password');
+    } else if (el.hasAttribute('data-date-day')) {
       pickDate(el);
     } else if (el.hasAttribute('data-carousel-step')) {
       stepCarousel(el.closest('[data-carousel]'), Number(el.getAttribute('data-carousel-step')));
@@ -131,7 +140,12 @@
       group.querySelectorAll('[data-set-state][aria-pressed]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-set-state') === value));
       });
-      document.querySelector(group.getAttribute('data-state-group')).setAttribute('data-state', value);
+      var stateTarget = document.querySelector(group.getAttribute('data-state-group'));
+      stateTarget.setAttribute('data-state', value);
+      // data-invalid-in="errors other" sets aria-invalid on a field while one of those states shows (spec M2-08 AC-11).
+      stateTarget.querySelectorAll('[data-invalid-in]').forEach(function (field) {
+        field.setAttribute('aria-invalid', String(field.getAttribute('data-invalid-in').split(' ').indexOf(value) > -1));
+      });
       // data-focus="#id" moves focus there after the change (for example to the next step's heading).
       if (el.hasAttribute('data-focus')) document.querySelector(el.getAttribute('data-focus')).focus();
     } else {

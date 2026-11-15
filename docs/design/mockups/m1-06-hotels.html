@@ -22,6 +22,9 @@
              takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows the full office address. ?destination=naran preselects the filter
              (used by the destination page). Hotel names, rates and facts are sample data; photos are
              placeholders (assets/images/web/CREDITS.md). Links to screens not mocked up yet go to index.html#planned.
+  M2-08:     round 1 (needs review): "Sign in" in the header (desktop) and the mobile menu while signed out; once signed
+             in an account menu (initials button: Profile, "Admin" for staff, Sign out). A "Mockup only" switch at the
+             bottom left previews signed out, customer and staff. Profile and Admin go to index.html#planned for now.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -236,6 +239,30 @@
         <path d="m3 21 7-7" />
         <path d="M9 21H3v-6" />
       </symbol>
+      <symbol id="i-log-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m10 17 5-5-5-5" />
+        <path d="M15 12H3" />
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      </symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="7" height="9" x="3" y="3" rx="1" />
+        <rect width="7" height="5" x="14" y="3" rx="1" />
+        <rect width="7" height="9" x="14" y="12" rx="1" />
+        <rect width="7" height="5" x="3" y="16" rx="1" />
+      </symbol>
     </defs>
   </svg>
 
@@ -244,7 +271,7 @@
     to content</a>
 
   <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
-  <header data-scroll-header data-scrolled="false"
+  <header id="site-header" data-scroll-header data-scrolled="false" data-state="guest"
     class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
     <div class="ui-container flex h-header items-center gap-3">
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
@@ -293,7 +320,49 @@
             <use href="#i-sun" />
           </svg>
         </button>
+        <!-- M2-08 Q2: "Sign in" while signed out (icon only from 1024 px, with text from 1280 px; in the mobile menu on phones) -->
+        <a class="ui-button hidden lg:inline-flex group-data-[state=customer]/header:hidden group-data-[state=staff]/header:hidden"
+          data-variant="ghost" href="m2-01-login.html"><svg aria-hidden="true">
+            <use href="#i-log-in" />
+          </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
+        <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
+        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+          <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
+            data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
+              class="group-data-[state=staff]/header:hidden">AS</span><span
+              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+          <div id="account-menu" data-state="closed"
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            <div class="px-3 py-2">
+              <div class="group-data-[state=staff]/header:hidden">
+                <p class="font-semibold">Amna Siddiqui</p>
+                <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
+              </div>
+              <div class="hidden group-data-[state=staff]/header:block">
+                <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
+                    data-variant="info">Sales</span></p>
+                <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
+              </div>
+            </div>
+            <ul class="mt-1 grid gap-1 border-t pt-2 text-sm font-semibold">
+              <li><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="index.html#planned"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-user" />
+                  </svg>Profile</a></li>
+              <li class="hidden group-data-[state=staff]/header:block"><a
+                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="index.html#planned"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-layout-dashboard" />
+                  </svg>Admin</a></li>
+              <li><button type="button"
+                  class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                    class="size-4" aria-hidden="true">
+                    <use href="#i-log-out" />
+                  </svg>Sign out</button></li>
+            </ul>
+          </div>
+        </div>
         <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
           aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
           <svg class="group-aria-expanded:hidden" aria-hidden="true">
@@ -328,6 +397,10 @@
         </ul>
         <div class="mt-4 grid gap-2 border-t pt-4">
           <a class="ui-button w-full" data-size="lg" href="m1-08-request-quote.html">Request a quote</a>
+          <a class="ui-button w-full group-data-[state=customer]/header:hidden group-data-[state=staff]/header:hidden"
+            data-variant="outline" data-size="lg" href="m2-01-login.html"><svg aria-hidden="true">
+              <use href="#i-log-in" />
+            </svg>Sign in</a>
           <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
             <svg aria-hidden="true">
               <use href="#i-whatsapp" />
@@ -2233,6 +2306,18 @@
         class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary data-[in-group=false]:hidden sm:size-16"><img
           src="assets/images/web/dest-neelum.jpg" alt="" class="size-full object-cover" loading="lazy" /></button>
     </div>
+  </div>
+
+  <!-- Mockup only (spec M2-08 Q2): preview the header signed out, as a customer or as staff. Not part of the app. -->
+  <div data-state-group="#site-header" class="ui-tabs-list fixed bottom-4 left-4 z-30 items-center border shadow-lg"
+    role="group" aria-label="Mockup only: preview the header signed out, as a customer or as staff">
+    <span class="hidden px-2 text-xs font-semibold text-muted-foreground sm:inline">Mockup: header</span>
+    <button type="button" class="ui-tabs-trigger whitespace-nowrap px-3" data-set-state="guest"
+      aria-pressed="true">Signed out</button>
+    <button type="button" class="ui-tabs-trigger whitespace-nowrap px-3" data-set-state="customer"
+      aria-pressed="false">Customer</button>
+    <button type="button" class="ui-tabs-trigger whitespace-nowrap px-3" data-set-state="staff"
+      aria-pressed="false">Staff</button>
   </div>
 
   <!-- Floating WhatsApp button -->
