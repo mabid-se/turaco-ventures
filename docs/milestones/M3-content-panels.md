@@ -64,5 +64,5 @@ _Shared_
 **Acceptance criteria**
 - A staff member with the operations role can publish a new trip with a 5-day itinerary without developer help
 - Changes appear on the public site within a minute
-- Sales role sees these panels read-only
+- Sales and admin roles see these panels read-only (decision 29)
 - Rates saved here are the ones used by quotations in M4

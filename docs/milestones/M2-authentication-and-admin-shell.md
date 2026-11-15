@@ -33,11 +33,11 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Forgot/reset password, email verification flow
 - Session handling, logout, "remember me"
 - Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page
-- Role-aware admin sidebar (menu items shown per role)
+- Role-aware admin sidebar (menu items shown per role: super admin, admin, sales, operations, accounts; decision 29)
 - Auth runs in the API (owner, November 9th, 2026; decision 23): the web uses the Better Auth client only. Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` calls to the API so the session cookie stays on the web's own domain; `middleware.ts` checks that the cookie exists, layouts read the user and role from `GET /me` (the CaseInvestigation pattern), and Drizzle/SQLite leave the web
-- Admin dashboard (v1): counts from `GET /admin/dashboard` of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
-- **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note)
-- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role, deactivate
+- Admin dashboard (v1): counts from `GET /admin/dashboard` (for sales, only their own leads) of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
+- **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note). Sales see only the leads assigned to them; the super admin and admins see every lead and assign it; operations and accounts have no lead access (decision 29)
+- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role (including admin), deactivate
 - Profile page for any logged-in user (name, phone, change password)
 - Optional: when a logged-in customer submits the quote form, the lead is linked to their account
 
@@ -46,6 +46,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Acceptance criteria**
 - Each role sees only its allowed menu items
+- A sales user cannot open a lead assigned to someone else, and only the super admin and admins can assign a lead
 - A customer cannot open `/admin` by typing the URL
 - Google and Facebook login work in production (apps configured by the owner)
 - Super admin can create a staff user and that user logs in with the assigned role

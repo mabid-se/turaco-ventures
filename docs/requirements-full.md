@@ -50,9 +50,10 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 23 | Auth runs in the API (owner, November 9th, 2026): Better Auth lives in NestJS on Neon (users with roles, sessions, staff invites). The web uses the Better Auth client only; Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` to the API so the session cookie stays on the web domain, and reads the user and role from `GET /me`. Drizzle and SQLite leave the web in M2. | Decided |
 | 24 | Public cards (owner, November 9th, 2026): hotel and vehicle cards carry all their photos; the destination page's hotels use the same card as `/hotels`; hotel cards carry their room types, and the room type is optional in a hotel request ("Let us choose"). | Decided |
 | 25 | Mockup details get content fields (owner, November 9th, 2026): image captions (viewer label and alt text), timed itinerary stops, best-season months (best, possible, closed), travel tips as a list and an attraction order. Staff enter them in M3. | Decided |
-| 26 | Operations staff read leads, quotations, booking requests and reviews, and have no access to payments (owner, November 9th, 2026). | Decided |
+| 26 | Operations staff read leads, quotations, booking requests and reviews, and have no access to payments (owner, November 9th, 2026). Leads changed by decision 29: operations no longer reads leads. | Decided |
 | 27 | A rate is the customer price; an optional vendor cost price on each rate is seen and edited only by the super admin (owner, November 9th, 2026). | Decided |
 | 28 | The in-app notifications list moves to after launch (owner, November 9th, 2026); customers see statuses on their quotes and bookings pages. | Decided |
+| 29 | Admin role and lead visibility (owner, November 16th, 2026; API decision 32; spec M2-09): a new **Admin** role, a manager without the owner's powers, sees every lead and quotation and assigns leads; manages booking requests like sales and moderates reviews; reads content, vendors, trip runs, payments, expenses, reports and the audit log; has no staff management, cost prices or vendor bank accounts. Only the super admin invites or promotes an admin. Sales see and manage only the leads assigned to them and those leads' quotations, and cannot assign. Operations and accounts have no lead access. A lead added by sales is assigned to its creator; one added by an admin or the super admin starts unassigned or with the assignee they pick; a website lead starts unassigned. | Decided |
 
 ---
 
@@ -89,11 +90,14 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Guest | Public site, quote form | Anyone |
 | Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
 | Super admin | Everything, including staff management | Owner |
-| Sales | Leads, quotations; read-only on trips, destinations, vendors | Sales team |
-| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on leads, quotations, booking requests and reviews; no payments (decision 26) | Trip managers |
-| Accounts | Payments, expenses, reports; read-only on content, leads, quotations, booking requests and trip runs; no reviews | Accountant |
+| Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decision 29) | Office manager |
+| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors (decision 29) | Sales team |
+| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests and reviews; no leads (decision 29); no payments (decision 26) | Trip managers |
+| Accounts | Payments, expenses, reports; read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
 
 The UI hides what a role cannot use, but the API is the real gatekeeper. Never rely on hiding buttons for security.
+
+Only the super admin invites staff or changes a role, including making someone an admin; staff accounts come only from invites.
 
 ---
 
@@ -281,11 +285,11 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 - Forgot/reset password, email verification flow
 - Session handling, logout, "remember me"
 - Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page
-- Role-aware admin sidebar (menu items shown per role)
+- Role-aware admin sidebar (menu items shown per role: super admin, admin, sales, operations, accounts; decision 29)
 - Auth runs in the API (owner, November 9th, 2026; decision 23): the web uses the Better Auth client only. Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` calls to the API so the session cookie stays on the web's own domain; `middleware.ts` checks that the cookie exists, layouts read the user and role from `GET /me` (the CaseInvestigation pattern), and Drizzle/SQLite leave the web
-- Admin dashboard (v1): counts from `GET /admin/dashboard` of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
-- **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note)
-- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role, deactivate
+- Admin dashboard (v1): counts from `GET /admin/dashboard` (for sales, only their own leads) of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
+- **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note). Sales see only the leads assigned to them; the super admin and admins see every lead and assign it; operations and accounts have no lead access (decision 29)
+- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role (including admin), deactivate
 - Profile page for any logged-in user (name, phone, change password)
 - Optional: when a logged-in customer submits the quote form, the lead is linked to their account
 
@@ -294,6 +298,7 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 
 **Acceptance criteria**
 - Each role sees only its allowed menu items
+- A sales user cannot open a lead assigned to someone else, and only the super admin and admins can assign a lead
 - A customer cannot open `/admin` by typing the URL
 - Google and Facebook login work in production (apps configured by the owner)
 - Super admin can create a staff user and that user logs in with the assigned role
@@ -341,7 +346,7 @@ _Shared_
 **Acceptance criteria**
 - A staff member with the operations role can publish a new trip with a 5-day itinerary without developer help
 - Changes appear on the public site within a minute
-- Sales role sees these panels read-only
+- Sales and admin roles see these panels read-only (decision 29)
 - Rates saved here are the ones used by quotations in M4
 
 ---
@@ -353,7 +358,8 @@ _Shared_
 **Features covered**
 
 _Leads tracker_
-- Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram)
+- Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram); the phone is required. A lead added by sales is assigned to them; one added by an admin or the super admin starts unassigned or with the assignee they pick (decision 29)
+- Quotations follow their lead: sales see and manage only the quotations of leads assigned to them; the super admin and admins see all (decision 29)
 - Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member (picked from `GET /admin/staff/options`)
 - Status pipeline: new, contacted, quoted, negotiating, won, lost
 - Table view with filters (status, source, assignee, date) and search; optional kanban view
@@ -407,7 +413,7 @@ _Sharing_
 **Staff side**
 - `/admin/bookings`: list of booking requests, change status, link to a lead or quotation
 - `/admin/leads/[id]`: confirm or reject a suggested match between a new customer account and earlier leads with the same phone or email (the API suggests, staff confirm)
-- `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page)
+- `/admin/reviews`: review moderation (publish, reject with a reason, feature on the landing page) by the super admin, admins and sales
 
 **Acceptance criteria**
 - A customer sees only their own data (verified with two test accounts)
@@ -436,7 +442,7 @@ _Trip runs (a trip actually happening)_
 _Expense tracking (mobile-first, installable PWA)_
 - "Add expense" screen optimized for one hand on a phone: amount, category, payment method (cash or transaction), date/time (defaults to now), note, optional receipt photo (camera or gallery)
 - Categories: accommodation, fuel, meals, toll, parking, entry tickets, activities, vehicle rent, tips, miscellaneous (custom categories allowed)
-- Expense list per trip with filters and daily subtotals; edit and delete rules by role
+- Expense list per trip with filters and daily subtotals; edit and delete rules by role (admins read only)
 - Quick-add chips for common entries (for example "Toll", "Fuel", "Breakfast")
 - Receipt photo viewer
 
@@ -447,7 +453,7 @@ _Customer payments ledger (offline payments recorded by staff)_
 
 _Reports_
 - Trip summary: income, expenses by category, profit/loss
-- Simple date-range report across trips (for accounts)
+- Simple date-range report across trips (for accounts; the super admin and admins read it too)
 - Export to CSV
 
 **Routes**

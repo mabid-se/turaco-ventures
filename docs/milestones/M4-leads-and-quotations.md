@@ -30,7 +30,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Features covered**
 
 _Leads tracker_
-- Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram)
+- Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram); the phone is required. A lead added by sales is assigned to them; one added by an admin or the super admin starts unassigned or with the assignee they pick (decision 29)
+- Quotations follow their lead: sales see and manage only the quotations of leads assigned to them; the super admin and admins see all (decision 29)
 - Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member (picked from `GET /admin/staff/options`)
 - Status pipeline: new, contacted, quoted, negotiating, won, lost
 - Table view with filters (status, source, assignee, date) and search; optional kanban view

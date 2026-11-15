@@ -7,11 +7,14 @@
 | Guest | Public site, quote form | Anyone |
 | Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
 | Super admin | Everything, including staff management | Owner |
-| Sales | Leads, quotations; read-only on trips, destinations, vendors | Sales team |
-| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on leads, quotations, booking requests and reviews; no payments (decision 26) | Trip managers |
-| Accounts | Payments, expenses, reports; read-only on content, leads, quotations, booking requests and trip runs; no reviews | Accountant |
+| Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decision 29) | Office manager |
+| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors (decision 29) | Sales team |
+| Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests and reviews; no leads (decision 29); no payments (decision 26) | Trip managers |
+| Accounts | Payments, expenses, reports; read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
 
 The UI hides what a role cannot use, but the API is the real gatekeeper. Never rely on hiding buttons for security.
+
+Only the super admin invites staff or changes a role, including making someone an admin; staff accounts come only from invites.
 
 
 ## 9. Route map (summary)
