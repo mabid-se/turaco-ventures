@@ -32,21 +32,47 @@
 
 ## Next
 
-M1, public website and lead capture, is built: every slice is merged (M1-01 #23, M1-02 #24, M1-03 #25, M1-04 #26, M1-05 #28, M1-06 #29, M1-07 #30; checked November 15th, 2026). M1 closes once the owner's checks below pass.
+Current milestone: **M2, authentication, roles and admin shell** (started November 15th, 2026). M1 is built and merged; its owner checks (below) run alongside M2 and close M1.
+
+### M2, authentication and admin shell
+
+Readiness check (November 15th, 2026, branch `App-Progress`):
+
+- No earlier milestone blocks M2. M0 is closed (all 17 specs `implemented`). Every M1 slice is merged; the open M1 items are owner checks and two small visual fixes on public pages, none of which touch auth, `/admin` or `/account`. Because merging to `main` deploys to production (go-live #1), keep closing the M1 checks alongside M2 rather than after it.
+- The API side is done: API M2-01 to M2-08 are complete and the API has moved to M3. The web's `openapi/openapi.json` is identical to the API's export and already holds every M2 endpoint (`/me`, `/admin/dashboard`, `/admin/leads`, `/admin/leads/{id}`, `/admin/leads/{id}/notes`, `/admin/staff`, `/admin/staff/{id}`, `/admin/staff/invites`, `/admin/staff/invites/{id}`, plus the public staff-invite routes). No endpoint is missing.
+- Gaps on the web side: no M2 spec exists yet, and there are no batch 2 mockups (`docs/reference/mockup-brief.md`: login and register; admin shell with sidebar, topbar and dashboard; leads inbox and lead detail; staff management). The mockups block only the screen slices, not M2-00.
+- Before the first M2 commit: commit the pending M1 visual check results on `App-Progress` (`PROGRESS.md` and the M1-01 to M1-04 specs), so they do not mix with M2 changes.
+
+Tasks, in build order (each needs its own approved spec first, `docs/specs/M2-<nn>-<slug>.spec.md`):
+
+1. `M2-00-auth-client-and-rewrites` (no screens, can start now): Better Auth client against the API, Next.js rewrites for `/api/auth/*` and logged-in `/api/v1/*` so the session cookie stays on the web's domain, `middleware.ts` cookie check, the user and role from `GET /me`, and Drizzle/SQLite removed (`src/server/better-auth`, `src/server/db`, `src/app/api/auth/[...all]`, `DATABASE_URL`, `db:push`; decision 23). It also settles the auth production check the API waits on: production `BETTER_AUTH_URL` most likely becomes the web origin (`https://turacoventures.vercel.app`), and the Google and Facebook redirect URIs follow it; the API then updates `render.yaml` and `docs/reference/auth-email-setup.md`.
+2. Batch 2 mockups (in parallel with M2-00; mockup spec with "Tests: n/a (mockup)", owner approval before any screen slice): login and register, admin shell with dashboard, leads inbox and lead detail, staff management, plus the auth extras (forgot and reset password, verify email, accept invite, profile, 403).
+3. `M2-01-auth-pages`: login, register, forgot and reset password, email verification, accept invite (`GET /public/staff-invites/:token`, `POST .../accept`).
+4. `M2-02-social-login`: Google and Facebook (apps configured by the owner; works in production).
+5. `M2-03-route-protection-and-role-menu`: `/admin` and `/account` guards, the 403 page, the role-aware sidebar; `/admin`, `/account` and `/q` stay noindex.
+6. `M2-04-admin-dashboard-v1`: counts from `GET /admin/dashboard` (`openQuotations` and `upcomingTripRuns` are `0` until M4 and M6).
+7. `M2-05-website-leads-inbox`: list, detail, status, assignee and notes; the nine API M2-04 statuses; when staff pick a status other than New on an unassigned lead, preselect "me" as assignee (API M2-08 refuses a lead past New with nobody assigned).
+8. `M2-06-staff-management`: invite, cancel invite, role change, deactivate (super admin only; self-change and "no active super admin" are `409`).
+9. `M2-07-profile-page`: name and phone through `PATCH /me` (`countryCode` + `phoneNumber`, the shared `PhoneField`), change password through Better Auth.
+
+M2 acceptance (milestone file): each role sees only its menu items, a customer cannot open `/admin` by URL, Google and Facebook login work in production, and a staff user created by the super admin signs in with the assigned role.
+
+### M1 owner checks (close M1)
 
 Owner checks to close M1:
 
-1. M1-01 (AC-12): the 375 and 1280 px visual check in light and dark is not recorded in the spec (the Maestro part passed in the pull request's `e2e` job). Run it (skill `visual-check`) or confirm it, then set the spec to `implemented` with the evidence.
-2. M1-02 (AC-10): the 375 and 1280 px visual check in light and dark, one manual send to the local API, and the flows in the pull request's `e2e` job.
-3. M1-03 (AC-11): the 375 and 1280 px check in light and dark with the local API and its starter content, and the flow in the pull request's `e2e` job.
-4. M1-04 (AC-10): the 375 and 1280 px check in light and dark with trips in the local API (it has none published), and the flow in the pull request's `e2e` job.
+1. M1-01 (AC-12): the visual check is complete (November 15th, 2026, results in the spec), with trips after the dev database reset. For the owner to judge: the featured trip cards wrap "September to November" onto three lines (the mockup uses "May-Sep"), and the hero card's "View trip" is 36 px tall. Then set the spec to `implemented`.
+2. M1-02 (AC-10): the visual check ran on November 15th, 2026 (results in the spec) and found two differences to fix: the muted band behind "Trips for every kind of traveller" on `/about`, and the muted regular "(optional)" in the contact form labels. Still open: one manual send to the local API (needs the Turnstile test site key in the local `.env`; the real key gives no token on localhost), the lead check (`requestType = general`), and the flows in the pull request's `e2e` job.
+3. M1-03 (AC-11): the visual check ran on November 15th, 2026 (results in the spec): both pages match the mockups with the local data. For the owner to judge: the filter card's layout (an empty block left of "Region"; the mockup has search and region in one row) and the two-photo gallery that leaves a third of the row empty. Not compared without data: photos, trip cards, prices and counts. Still open: the flow in the pull request's `e2e` job.
+4. M1-04 (AC-10): the visual check ran on November 15th, 2026 with seven seeded trips and passed (results in the spec); only real photos were not compared. Still open: the flow in the pull request's `e2e` job (and the local scroll fix for `05_trips/tr01_trips_smoke.yaml`, see Decisions and known issues).
 5. M1-05 (AC-11): the vehicles against real data (the local API has none published), and the flows in the pull request's `e2e` job.
 6. M1-06 (AC-12): the 375 and 1280 px visual check in light and dark with the local API, the flow in the pull request's `e2e` job, and the two-minute phone run.
 7. M1-07 (AC-12): the owner reads the privacy and terms text (a lawyer check of the two "not responsible" lines is recommended, `docs/reference/open-items.md`), the 375 and 1280 px check in light and dark, the flow in the pull request's `e2e` job, the Schema Markup Validator on one trip, a WhatsApp or Facebook link preview after deploy, and Lighthouse mobile SEO 90+ on `/` and one trip (performance recorded; a follow-up slice if under 90).
 
 ## Decisions and known issues
 
-- API status (checked November 12th, 2026): The API has finished all of its M1 (M1-01 to M1-08, including `M1-08-public-listing-and-quote-parity`) and is in M2 (M2-01 to M2-03 done). The web's `openapi/openapi.json` already holds every public endpoint and the M1-08 fields (checked November 12th, 2026); the API's newer export only adds the M2 staff endpoints, which M1 does not use. Both repos' requirements were aligned on November 9th, 2026 (spec `M0-16`, API `M0-09`).
+- API status (checked November 15th, 2026): The API has finished its M1 (M1-01 to M1-09) and M2 (M2-01 to M2-08: Better Auth, roles guard, staff invites, leads inbox, profile, first super admin seed, dashboard counts, lead assignee rule) and is in M3 (content management). The web's `openapi/openapi.json` is identical to the API's export, synced with M1-06, so it holds every public and M2 endpoint. Both repos' requirements were aligned on November 9th, 2026 (spec `M0-16`, API `M0-09`).
+- Better Auth secret (M0-01 note below): once M2-00 removes the web's own Better Auth server, `BETTER_AUTH_SECRET` and the "default secret" build log should leave the web with it, and the secret then lives only in the API (confirm in the M2-00 spec).
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file); the about page's real figures (founded, trips run, travellers, destinations; the section returns from the `m1-11` mockup once they arrive), final story and "Why travel with us" text and the about photos (M1-02 Decision 4).
 - API follow-up (M1-01 Decision 2), still open on November 12th, 2026: the API starter seed still uses `picsum.photos`; its photo URLs should point at `https://turacoventures.vercel.app/images/web/...` (deployed with M1-01). Until then API photos show the neutral block.
 - Local Maestro note (November 14th, 2026): `05_trips/tr01_trips_smoke.yaml` fails locally because its list state sits below Maestro's headless viewport (about 650 px tall) and the flow waits without scrolling; the trips page renders correctly. The M1-05 flows scroll to the state (`scrollUntilVisible`); the trips flow can take the same fix in an M1-04 follow-up.
