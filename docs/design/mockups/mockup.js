@@ -133,6 +133,10 @@
       syncThemeButtons();
     } else if (el.hasAttribute('data-disclosure')) {
       setOpen(el, el.getAttribute('aria-expanded') !== 'true');
+      // [data-autofocus] inside the opened panel takes focus (spec M2-08 round 2: the command palette's search box).
+      var opened = document.getElementById(el.getAttribute('aria-controls'));
+      var autofocus = opened && opened.getAttribute('data-state') === 'open' && opened.querySelector('[data-autofocus]');
+      if (autofocus) autofocus.focus();
     } else if (el.hasAttribute('data-set-state')) {
       // Segmented control: <div data-state-group="#target"><button data-set-state="loading" aria-pressed>
       var group = el.closest('[data-state-group]');
@@ -149,9 +153,11 @@
       // data-focus="#id" moves focus there after the change (for example to the next step's heading).
       if (el.hasAttribute('data-focus')) document.querySelector(el.getAttribute('data-focus')).focus();
     } else {
-      // [data-close="menu-id"] closes a disclosure, for example links inside the mobile menu.
+      // [data-close="menu-id"] closes a disclosure, for example links inside the mobile menu. With data-return-focus
+      // (a sheet's close button or backdrop, spec M2-08 AC-5) focus goes back to the button that opened it.
       var opener = document.querySelector('[aria-controls="' + el.getAttribute('data-close') + '"]');
       if (opener) setOpen(opener, false);
+      if (opener && el.hasAttribute('data-return-focus')) opener.focus();
     }
   });
 
@@ -202,6 +208,15 @@
   }
 
   document.addEventListener('keydown', function (event) {
+    // Ctrl+K or Cmd+K opens the command palette (spec M2-08 round 2, admin layout A) when its button is on the page.
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      var command = document.querySelector('[data-command-open]');
+      if (command && command.offsetParent && command.getAttribute('aria-expanded') !== 'true') {
+        event.preventDefault();
+        command.click();
+      }
+      return;
+    }
     // Escape closes an open calendar first, even inside the quote dialog.
     var openDate = openDateTrigger();
     if (openDate && event.key === 'Escape') { setOpen(openDate, false); openDate.focus(); return; }
