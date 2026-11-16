@@ -4,9 +4,10 @@
   Milestone: M2 (authentication, roles and admin shell), spec M2-08 round 2 (AC-6, Q9); built in M2-03
   Audience:  staff whose role cannot open the page (admin shell), and signed-in customers who open /admin (sign-in frame)
   States:    "Mockup only" switches: Who (Staff in the admin shell, Customer in the chosen sign-in frame), and for staff
-             the admin layout (Q16 A, B, C) and the role (the message names it). Staff get "Back to the dashboard";
+             the role (the message names it). Admin layout: Q16 A, chosen November 17th, 2026 (B and C kept in the code,
+             their switch commented out). Staff get "Back to the dashboard";
              customers get "Go to the home page" and "Sign in with another account" (signs out, then opens /login).
-  Notes:     sample data is made up. The admin layout follows the Q16 choice on m2-07.
+  Notes:     sample data is made up.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -215,15 +216,11 @@
   <div class="border-b bg-muted text-sm">
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
       <span class="ui-badge" data-variant="outline">Mockup only</span>
-      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#shell"><span
-          class="shrink-0 font-semibold">Layout (Q16)</span>
-        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
-          aria-label="Preview admin layout (Q16)"><button type="button" class="ui-tabs-trigger whitespace-nowrap"
-            data-set-state="a" aria-pressed="true">A Icon rail</button><button type="button"
-            class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="false">B Floating</button><button
-            type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C Top
-            bar</button></div>
-      </div>
+      <p class="text-muted-foreground"><span class="font-semibold text-foreground">Layout (Q16, chosen):</span> A icon
+        rail</p>
+      <!-- Layout options A, B and C (Q16), kept for reference; uncomment to preview them again.
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#shell"><span class="shrink-0 font-semibold">Layout (Q16)</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview admin layout (Q16)"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="true">A Icon rail</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="false">B Floating</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C Top bar</button></div></div>
+      -->
       <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#role"><span
           class="shrink-0 font-semibold">Role</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
@@ -261,8 +258,8 @@
           <div id="menu" data-state="full" class="group/menu">
             <div class="min-h-dvh lg:flex">
 
-              <!-- Sidebar (shadcn Sidebar in the app). A: icon rail (collapsible="icon"), "Expand menu" pins the labels open;
-         B: floating (variant="floating"); C: none from 1024 px. Below 1024 px every layout opens it as a sheet from the
+              <!-- Sidebar (shadcn Sidebar in the app). A (chosen, Q16): icon rail (collapsible="icon"), "Expand menu" pins the
+         labels open. Kept for reference, not chosen: B floating (variant="floating"), C none from 1024 px. Below 1024 px every layout opens it as a sheet from the
          menu button in the topbar: Escape, the close button or the backdrop closes it and focus returns to the button. -->
               <div id="sidebar" data-state="closed"
                 class="group/sheet lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 group-data-[state=b]/shell:lg:p-3 group-data-[state=c]/shell:lg:hidden">
@@ -458,7 +455,8 @@
                                 <use href="#i-history" />
                               </svg><span
                                 class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Audit
-                                log</span></a></li>
+                                log</span></a>
+                          </li>
                         </ul>
                       </div>
                     </nav>
@@ -496,6 +494,7 @@
                     <p
                       class="hidden text-sm font-semibold text-muted-foreground group-data-[state=a]/shell:lg:block group-data-[state=b]/shell:lg:block">
                       No access</p>
+                    <!-- C (Q16 option, not chosen; kept for reference): top navigation from 1024 px -->
                     <nav aria-label="Admin" class="ml-2 hidden min-w-0 group-data-[state=c]/shell:lg:block">
                       <ul class="flex items-center gap-1">
                         <li class=""><a href="m2-07-admin-dashboard.html"
@@ -600,21 +599,24 @@
                                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
                                     class="size-4 shrink-0" aria-hidden="true">
                                     <use href="#i-star-outline" />
-                                  </svg>Reviews</a></li>
+                                  </svg>Reviews</a>
+                              </li>
                               <li
                                 class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
                                 <a href="index.html#planned"
                                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
                                     class="size-4 shrink-0" aria-hidden="true">
                                     <use href="#i-users" />
-                                  </svg>Staff</a></li>
+                                  </svg>Staff</a>
+                              </li>
                               <li
                                 class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
                                 <a href="index.html#planned"
                                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
                                     class="size-4 shrink-0" aria-hidden="true">
                                     <use href="#i-history" />
-                                  </svg>Audit log</a></li>
+                                  </svg>Audit log</a>
+                              </li>
                             </ul>
                           </div>
                         </li>
@@ -842,7 +844,8 @@
                           class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                           <use href="#i-users" />
                         </svg><span class="flex-1">Staff</span><span
-                          class="text-xs text-muted-foreground">Admin</span></a></li>
+                          class="text-xs text-muted-foreground">Admin</span></a>
+                    </li>
                     <li
                       class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
                       <a href="index.html#planned"
@@ -850,7 +853,8 @@
                           class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                           <use href="#i-history" />
                         </svg><span class="flex-1">Audit log</span><span
-                          class="text-xs text-muted-foreground">Admin</span></a></li>
+                          class="text-xs text-muted-foreground">Admin</span></a>
+                    </li>
                   </ul>
                   <p class="mt-2 px-3 pb-1 pt-2 text-xs uppercase tracking-eyebrow text-muted-foreground">Account</p>
                   <ul class="grid gap-0.5">
