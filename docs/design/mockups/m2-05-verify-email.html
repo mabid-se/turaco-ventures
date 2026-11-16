@@ -6,11 +6,12 @@
   Audience:  new customer who just signed up
   API:       Better Auth through the /api/auth rewrite: GET /verify-email (the link itself), POST /send-verification-email
              (email) for "Send a new link". The link lasts one hour. The API does not sign the person in, so "Sign in" follows.
-  States:    "Mockup only" State switch: verified, link expired with the email field and "Send a new link", sending (busy),
-             sent, server unreachable. Design switch: the three Q5 options: A status card (icon, heading, one button),
-             B the same card that goes on to sign in by itself after a short countdown (with "Sign in now"),
-             C a three-step progress (Create account, Verify email, Sign in) with the current step marked and the expired
-             state on step 2. Frame: Q1 chosen (split from 1024 px, glass below).
+  States:    "Mockup only" State switch: verified (countdown running), countdown stopped ("Stay on this page"), link
+             expired with the email field and "Send a new link", sending (busy), sent, server unreachable.
+             Design (Q5): B chosen by the owner on November 17th, 2026: the status card that goes on to sign in by itself
+             after a 5 second countdown, with "Sign in now" and "Stay on this page" (WCAG 2.2.1); the countdown runs only
+             on the verified state. Options A (status card) and C (three-step progress) stay in the code; their "Design"
+             switch is commented out in the mockup bar. Frame: Q1 chosen (split from 1024 px, glass below).
   Notes:     sample data is made up.
 -->
 <!doctype html>
@@ -214,18 +215,22 @@
         </div>
       </div>
       -->
+      <p class="text-muted-foreground"><span class="font-semibold text-foreground">Design (Q5, chosen):</span> B
+        countdown</p>
+      <!-- Design options A, B and C (Q5), kept for reference; uncomment to preview them again.
       <div class="flex min-w-0 items-center gap-2" data-state-group="#verify-option">
         <span class="shrink-0 font-semibold">Design</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
           aria-label="Preview verify page design (Q5)">
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="true">A
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="false">A
             Status card</button>
-          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="false">B
+          <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="true">B
             Countdown</button>
           <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C
             Steps</button>
         </div>
       </div>
+      -->
     </div>
   </div>
   <div data-state-group="#verify-states">
@@ -235,6 +240,8 @@
         aria-label="Preview verify email state">
         <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="verified"
           aria-pressed="true">Verified</button>
+        <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="stopped"
+          aria-pressed="false">Countdown stopped</button>
         <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="expired"
           aria-pressed="false">Link expired</button>
         <button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sending"
@@ -306,7 +313,7 @@
           <main id="main" class="relative flex flex-1 flex-col items-center justify-center py-10 sm:py-14">
             <div
               class="w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-md sm:p-8 group-data-[state=a]/frame:border-0 group-data-[state=a]/frame:bg-transparent group-data-[state=a]/frame:p-0 group-data-[state=a]/frame:text-foreground group-data-[state=a]/frame:shadow-none group-data-[state=b]/frame:bg-card/85 group-data-[state=b]/frame:shadow-lg group-data-[state=b]/frame:backdrop-blur-xl group-data-[state=split-glass]/frame:max-lg:bg-card/85 group-data-[state=split-glass]/frame:max-lg:shadow-lg group-data-[state=split-glass]/frame:max-lg:backdrop-blur-xl group-data-[state=split-glass]/frame:lg:border-0 group-data-[state=split-glass]/frame:lg:bg-transparent group-data-[state=split-glass]/frame:lg:p-0 group-data-[state=split-glass]/frame:lg:text-foreground group-data-[state=split-glass]/frame:lg:shadow-none">
-              <div id="verify-option" data-state="a" class="group/opt">
+              <div id="verify-option" data-state="b" class="group/opt">
                 <div id="verify-states" data-state="verified" class="group/s">
                   <!-- C: three-step progress, the current step marked (aria-current="step") -->
                   <div class="hidden group-data-[state=verified]/s:block">
@@ -351,7 +358,8 @@
                     </ol>
                   </div>
 
-                  <div class="hidden group-data-[state=verified]/s:block" role="status">
+                  <div class="hidden group-data-[state=verified]/s:block group-data-[state=stopped]/s:block"
+                    role="status">
                     <span class="grid size-12 place-items-center rounded-full bg-success text-success-foreground"><svg
                         class="size-6" aria-hidden="true">
                         <use href="#i-mail-check" />
@@ -359,15 +367,29 @@
                     <h1 class="mt-5 text-h2">Your email is verified</h1>
                     <p class="mt-3 text-muted-foreground">Thank you. Sign in with amna.siddiqui@example.com and your
                       password.</p>
-                    <!-- B: continues to sign in by itself after a short countdown (no countdown with reduced motion) -->
+                    <!-- B (chosen, Q5): continues to sign in by itself after a 5 second countdown. The app announces the
+                         line once (polite), not on every tick; with reduced motion the bar does not animate and the
+                         number does not tick. "Stay on this page" stops the countdown for good (WCAG 2.2.1). -->
                     <div class="mt-5 hidden rounded-xl border p-4 group-data-[state=b]/opt:block">
-                      <p class="flex items-center gap-2 text-sm font-semibold" aria-live="polite"><svg
-                          class="size-4 shrink-0" aria-hidden="true">
-                          <use href="#i-timer" />
-                        </svg>Taking you to sign in in 5 seconds</p>
-                      <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div class="h-full w-2/5 rounded-full bg-primary"></div>
+                      <div class="group-data-[state=stopped]/s:hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                          <p class="flex items-center gap-2 text-sm font-semibold" aria-live="polite"><svg
+                              class="size-4 shrink-0" aria-hidden="true">
+                              <use href="#i-timer" />
+                            </svg>Taking you to sign in in 5 seconds</p>
+                          <button type="button" class="ui-button" data-variant="outline" data-set-state="stopped">Stay
+                            on this page</button>
+                        </div>
+                        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+                          <div class="h-full w-2/5 rounded-full bg-primary"></div>
+                        </div>
                       </div>
+                      <p
+                        class="hidden items-center gap-2 text-sm text-muted-foreground group-data-[state=stopped]/s:flex">
+                        <svg class="size-4 shrink-0" aria-hidden="true">
+                          <use href="#i-clock" />
+                        </svg>Countdown stopped. Sign in when you are ready.
+                      </p>
                     </div>
                     <a class="ui-button mt-6 w-full" data-size="lg" href="m2-01-login.html"><span
                         class="group-data-[state=b]/opt:hidden">Sign in</span><span

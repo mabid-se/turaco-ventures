@@ -54,12 +54,12 @@ Mock up each batch just before its milestone.
 | Batch | Milestone | Screens |
 |---|---|---|
 | 1 | M1 (public site) | Landing page; trips list with category filters; trip detail with day-by-day itinerary; destinations list; destination detail (photos, attractions, hotels, map placeholder, tips); hotels listing and transport listing; request-quote form (two steps) and thank-you state; contact and about |
-| 2 | M2 (auth and admin shell) | Login and register; admin shell (sidebar, topbar) with dashboard; website leads inbox and lead detail; staff management |
+| 2 | M2 (auth and admin shell) | Login and register; forgot and reset password; verify email; accept invite; header "Sign in" and account menu; admin shell (sidebar, topbar) with dashboard; 403 page; website leads inbox and lead detail; staff management; profile (spec M2-08) |
 | 3 | M3 (content panels) | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form |
 | 4 | M4 (leads and quotations) | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs) |
 | 5 | M5 (customer) | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list |
 | 6 | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports |
-| 7 | M7 | 403, 404 and error pages |
+| 7 | M7 | 404 and error pages (the 403 page moved to batch 2, M2-08 Q9) |
 
 **Tone:** friendly, trustworthy, family-oriented, adventurous. Northern Pakistan landscapes are the likely hero imagery.
 

@@ -24,17 +24,19 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Contact | `m1-10-contact.html` | `/contact` | M1 | approved (October 25th, 2026). M0-17 (approved November 14th, 2026): WhatsApp-only first number, full office address, "Other countries" code input, "Too many" state; footer |
 | About (story and figures are placeholders) | `m1-11-about.html` | `/about` | M1 | approved (October 25th, 2026; story, "why travel with us" and figures are placeholders). M0-17 (approved November 14th, 2026): footer numbers and office address |
 
-| Header "Sign in" and account menu on the ten M1 screens above (header only) | `m1-01` to `m1-08`, `m1-10`, `m1-11` | all public pages | M2 (M2-08 Q2) | needs review (M2-08), November 16th, 2026. "Mockup only" switch at the bottom left: signed out, customer, staff |
-| Sign in | `m2-01-login.html` | `/login` | M2 (M2-08 round 1) | needs review |
-| Create an account | `m2-02-register.html` | `/register` | M2 (M2-08 round 1) | needs review |
-| Forgot password | `m2-03-forgot-password.html` | `/forgot-password` | M2 (M2-08 round 1) | needs review |
-| Reset password | `m2-04-reset-password.html` | `/reset-password?token=...` | M2 (M2-08 round 1) | needs review |
-| Verify email (designs A, B, C, Q5) | `m2-05-verify-email.html` | `/verify-email` | M2 (M2-08 round 1) | needs review |
-| Accept staff invite | `m2-06-accept-invite.html` | `/accept-invite?token=...` | M2 (M2-08 round 1) | needs review |
+| Header "Sign in" and account menu on the ten M1 screens above (header only) | `m1-01` to `m1-08`, `m1-10`, `m1-11` | all public pages | M2 (M2-08 Q2) | approved (November 17th, 2026; drafted November 16th, 2026). "Mockup only" switch at the bottom left: signed out, customer, staff |
+| Sign in | `m2-01-login.html` | `/login` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
+| Create an account | `m2-02-register.html` | `/register` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
+| Forgot password | `m2-03-forgot-password.html` | `/forgot-password` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
+| Reset password | `m2-04-reset-password.html` | `/reset-password?token=...` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
+| Verify email (design B, countdown, Q5) | `m2-05-verify-email.html` | `/verify-email` | M2 (M2-08 round 1) | approved (November 17th, 2026; design B) |
+| Accept staff invite | `m2-06-accept-invite.html` | `/accept-invite?token=...` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
 
 Auth page frame (Q1), chosen by the owner on November 17th, 2026, for every round 1 screen: the split screen (A) on desktop, from 1024 px, and the glass card over the photo (B) on phones and tablets. The files open in this frame (`data-state="split-glass"` on `#frame`). Options A, B and C are kept in the code, not removed: their "Frame" switch is commented out in each file's mockup bar; uncomment it to preview them again.
 
-Still open in round 1: the verify page design (Q5: A status card, B countdown, C steps; the "Design" switch on `m2-05`).
+Verify page design (Q5), chosen by the owner on November 17th, 2026: B, the countdown. When the link worked, the page goes on to sign in by itself after 5 seconds, with "Sign in now" and "Stay on this page" (the "Countdown stopped" state). Options A and C stay in the code; their "Design" switch is commented out in the mockup bar of `m2-05`.
+
+Round 1 approved by the owner on November 17th, 2026: the six screens and the header menu. Later changes come as a follow-up.
 
 Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); M2-08 rounds 2 to 4 (`m2-07` to `m2-12`: admin shell and dashboard, 403, leads inbox, lead detail, staff, profile). Their links go to `index.html#planned`.
 

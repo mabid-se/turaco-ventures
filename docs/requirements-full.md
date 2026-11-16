@@ -282,20 +282,21 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 **Goal:** Staff can sign in and see incoming leads; customers can create accounts.
 
 **Features covered**
-- Login and register pages: Email + password, Google, Facebook (Better Auth)
-- Forgot/reset password, email verification flow
-- Session handling, logout, "remember me"
-- Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page
-- Role-aware admin sidebar (menu items shown per role: super admin, admin, sales, operations, accounts; decision 29)
+- Login and register pages: Email + password, Google, Facebook (Better Auth). Register asks for name, email and password only; the phone is added on the profile page (M2-08 Q3)
+- Forgot/reset password, email verification flow: `/verify-email` shows "Your email is verified" and goes on to sign in by itself after a 5 second countdown, with "Sign in now" and "Stay on this page"; an expired link offers "Send a new link" (M2-08 Q5, owner, November 17th, 2026)
+- Session handling, logout, "remember me" ("Keep me signed in", ticked by default; Q4). After sign-in: the `next` page if there is one, otherwise staff go to `/admin` and customers to the home page (Q6)
+- Public header (owner, November 17th, 2026; built in M2-01): a "Sign in" link, and once signed in an account menu with Profile, "Admin" for staff and Sign out (Q2)
+- Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page (one design: in the admin layout for staff, in the sign-in layout for customers; Q9)
+- Role-aware admin sidebar (menu items shown per role: super admin, admin, sales, operations, accounts; decision 29). Only built items show, never greyed-out items (Q7)
 - Auth runs in the API (owner, November 9th, 2026; decision 23): the web uses the Better Auth client only. Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` calls to the API so the session cookie stays on the web's own domain; `middleware.ts` checks that the cookie exists, layouts read the user and role from `GET /me` (the CaseInvestigation pattern), and Drizzle/SQLite leave the web
-- Admin dashboard (v1): counts from `GET /admin/dashboard` (for sales, only their own leads) of new leads, open quotations, upcoming trip runs (numbers can be placeholders until later milestones)
-- **Website leads inbox:** list of leads submitted through the public form, with status and search (read, change status, add note). Sales see only the leads assigned to them; the super admin and admins see every lead and assign it; operations and accounts have no lead access (decision 29)
-- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`), assign role (including admin), deactivate
-- Profile page for any logged-in user (name, phone, change password)
-- Optional: when a logged-in customer submits the quote form, the lead is linked to their account
+- Admin dashboard (v1): the "New leads" count from `GET /admin/dashboard` (for sales, only their own leads) and a "Newest leads" list of five (from the leads endpoint) with "View all leads". "Open quotations" and "Upcoming trip runs" stay hidden until M4 and M6 make them real, never cards showing 0 (M2-08 Q8)
+- **Website leads inbox:** list of leads submitted through the public form, with filters and search, opening on the open statuses (New, In discussion, Quoted, Postponed); lead detail with contact, request, status, assignee and notes (read, change status and assignee, add note). The nine statuses: New, In discussion, Quoted, Postponed, Confirmed, No response, Not interested, Cancelled, Invalid. Status and assignee are saved only with "Save", in one request with only the changed fields (Q13). A lead past New needs an assignee (API M2-08), so admins and the super admin get "Me" preselected when they move an unassigned lead past New. Sales see only the leads assigned to them; the super admin and admins see every lead and assign it; operations and accounts have no lead access (decision 29)
+- Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`); the invite link is shown once after sending, with "Copy link" and "Share on WhatsApp" (Q15); cancel an invite; change the role (including admin; only the super admin invites or promotes an admin); deactivate and reactivate. Nobody changes their own role or deactivates themselves, and there must always be one active super admin (both answer 409)
+- Profile page for any logged-in user (name, phone, change password) at `/account/profile`, in the public site layout, with "Back to admin" for staff (Q14)
+- Linking a signed-in customer's quote request to their account moved to M5 (owner, November 17th, 2026)
 
 **Routes**
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/accept-invite`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
 
 **Acceptance criteria**
 - Each role sees only its allowed menu items
@@ -408,6 +409,7 @@ _Sharing_
 - Cancel a pending request
 - Reviews: a logged-in customer writes a review (star rating 1 to 5, text, optional trip from the published list) from their account or a trip page; "My reviews" shows pending, published or rejected (with the reason); published reviews appear on the trip page (with the average rating) and in the landing page testimonials, replacing the sample reviews; reviews from a completed trip get a "Travelled with us" badge
 - In-app notifications moved to after launch (owner, November 9th, 2026; decision 28); customers see the status on their quotes and bookings pages
+- A quote request sent while signed in is linked to the customer's account, so it shows in "My quotes" (moved from M2, owner, November 17th, 2026). Needs an API change first: `POST /public/quote-requests` does not read the session yet, and the API's `M5-06-link-earlier-leads-to-account` covers only staff-confirmed links of earlier leads
 
 **Routes**
 `/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/itineraries`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
@@ -514,7 +516,7 @@ _Reports_
 | Area | Routes |
 |---|---|
 | Public | `/`, `/about`, `/contact`, `/destinations`, `/destinations/[slug]`, `/trips`, `/trips/[slug]`, `/transport`, `/hotels`, `/request-quote`, `/privacy`, `/terms`, `/q/[token]` |
-| Auth | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/403` |
+| Auth | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/accept-invite`, `/403` |
 | Customer | `/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/itineraries`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`, `/account/profile` |
 | Admin | `/admin`, `/admin/leads`, `/admin/leads/new`, `/admin/leads/[id]`, `/admin/quotations`, `/admin/quotations/new`, `/admin/quotations/[id]`, `/admin/destinations`, `/admin/trips`, `/admin/hotels`, `/admin/transport`, `/admin/vendors` (each with `/new` and `/[id]`), `/admin/bookings`, `/admin/reviews`, `/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]`, `/admin/reports`, `/admin/staff`, `/admin/audit-log` |
 
@@ -574,12 +576,12 @@ Mock up each batch just before its milestone.
 | Batch | Milestone | Screens |
 |---|---|---|
 | 1 | M1 (public site) | Landing page; trips list with category filters; trip detail with day-by-day itinerary; destinations list; destination detail (photos, attractions, hotels, map placeholder, tips); hotels listing and transport listing; request-quote form (two steps) and thank-you state; contact and about |
-| 2 | M2 (auth and admin shell) | Login and register; admin shell (sidebar, topbar) with dashboard; website leads inbox and lead detail; staff management |
+| 2 | M2 (auth and admin shell) | Login and register; forgot and reset password; verify email; accept invite; header "Sign in" and account menu; admin shell (sidebar, topbar) with dashboard; 403 page; website leads inbox and lead detail; staff management; profile (spec M2-08) |
 | 3 | M3 (content panels) | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form |
 | 4 | M4 (leads and quotations) | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs) |
 | 5 | M5 (customer) | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list |
 | 6 | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports |
-| 7 | M7 | 403, 404 and error pages |
+| 7 | M7 | 404 and error pages (the 403 page moved to batch 2, M2-08 Q9) |
 
 **Tone:** friendly, trustworthy, family-oriented, adventurous. Northern Pakistan landscapes are the likely hero imagery.
 
