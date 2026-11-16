@@ -159,6 +159,8 @@ Not applicable: mockups send nothing and log nothing. Every screen must open wit
 
 Order follows the web build order in `docs/PROGRESS.md`, so each round is approved just before its slices start. Each round ends with screenshots and an owner review; feedback for a screen comes in one message (mockup brief 10.1). Round 2 starts only after round 1 is approved, and so on.
 
+Round 1 approved by the owner on November 17th, 2026 (`m2-01` to `m2-06` and the header menu on the M1 mockups; frame Q1 split and glass, verify design Q5 B). The owner may still send changes for round 1 later; they come as a follow-up.
+
 | Round | Screens | Files | Unblocks | Questions it needs |
 | --- | --- | --- | --- | --- |
 | 1 | Login, register, forgot password, reset password, verify email, accept invite | `m2-01` to `m2-06` | M2-01 (and leaves room for the M2-02 Google and Facebook buttons) | none (Q1 and Q5 as three options each, chosen on the drafts) |
