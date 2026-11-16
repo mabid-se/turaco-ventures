@@ -193,7 +193,7 @@ Questions for later rounds can be answered when that round comes up.
 - The lead detail's contact buttons use the lead's phone (`https://wa.me/<digits>` and `tel:`); the inbox rows only open the detail.
 - Notes stay oldest first, as the API sends them, with the add-note box under the last note.
 - Received times use the date-and-time format ("November 15th, 2026, 9:42 PM"); travel dates are calendar dates.
-- The sidebar's form (fixed, icon rail or floating) follows the round 2 choice (Q16).
+- The sidebar's form follows the round 2 choice (Q16): the icon rail (A, chosen November 17th, 2026).
 - Sample staff: Ayesha Khan (super admin), Bilal Ahmed and Sara Malik (sales), Usman Tariq (operations), Hina Raza (accounts); leads use made-up names and `+92 3xx` numbers, and the M1 destinations and trips.
 
 ## Decisions (owner, November 16th, 2026)
@@ -216,6 +216,7 @@ Questions for later rounds can be answered when that round comes up.
 - Q14 Accepted: one `/account/profile` page in the public frame, "Back to admin" for staff.
 - Q15 Accepted: the invite link in the sent state of the invite dialog, with "Copy link", "Share on WhatsApp" and "This link is shown only once".
 - Q16 Accepted: round 2 shows three options for the admin shell and dashboard (A: icon rail sidebar with a command palette, B: a floating sidebar with bento dashboard cards, C: a top navigation bar without a sidebar); the owner chooses, and the 403 page and rounds 3 and 4 follow the chosen shell.
+  Chosen (owner, November 17th, 2026): A, the icon rail sidebar (icons only; "Expand menu" pins the labels open) with the command palette (Ctrl K or the search button in the topbar); below 1024 px the menu opens as a sheet from the topbar's menu button. In the mockups this is shell state `a` (the default) in `m2-07` and `m2-08`. The B and C option code stays in the files (the `group-data-[state=b|c]/shell` classes and the C top navigation, marked with comments), and the "Layout" switch is commented out in the mockup bar, so the options can be previewed again by uncommenting it. M2-03 builds only A (shadcn Sidebar with `collapsible="icon"`, and Command in a Dialog); rounds 3 and 4 use this shell.
 
 ## Open questions
 
