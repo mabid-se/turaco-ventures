@@ -29,12 +29,14 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Create an account | `m2-02-register.html` | `/register` | M2 (M2-08 round 1) | needs review |
 | Forgot password | `m2-03-forgot-password.html` | `/forgot-password` | M2 (M2-08 round 1) | needs review |
 | Reset password | `m2-04-reset-password.html` | `/reset-password?token=...` | M2 (M2-08 round 1) | needs review |
-| Verify email (designs A, B, C, Q5) | `m2-05-verify-email.html` | `/verify-email` | M2 (M2-08 round 1) | needs review |
+| Verify email (design B, countdown, Q5) | `m2-05-verify-email.html` | `/verify-email` | M2 (M2-08 round 1) | needs review (design B chosen November 17th, 2026) |
 | Accept staff invite | `m2-06-accept-invite.html` | `/accept-invite?token=...` | M2 (M2-08 round 1) | needs review |
 
 Auth page frame (Q1), chosen by the owner on November 17th, 2026, for every round 1 screen: the split screen (A) on desktop, from 1024 px, and the glass card over the photo (B) on phones and tablets. The files open in this frame (`data-state="split-glass"` on `#frame`). Options A, B and C are kept in the code, not removed: their "Frame" switch is commented out in each file's mockup bar; uncomment it to preview them again.
 
-Still open in round 1: the verify page design (Q5: A status card, B countdown, C steps; the "Design" switch on `m2-05`).
+Verify page design (Q5), chosen by the owner on November 17th, 2026: B, the countdown. When the link worked, the page goes on to sign in by itself after 5 seconds, with "Sign in now" and "Stay on this page" (the "Countdown stopped" state). Options A and C stay in the code; their "Design" switch is commented out in the mockup bar of `m2-05`.
+
+Still open in round 1: the owner's approval of the six screens and the header menu.
 
 Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); M2-08 rounds 2 to 4 (`m2-07` to `m2-12`: admin shell and dashboard, 403, leads inbox, lead detail, staff, profile). Their links go to `index.html#planned`.
 
