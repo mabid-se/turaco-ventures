@@ -38,6 +38,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Cancel a pending request
 - Reviews: a logged-in customer writes a review (star rating 1 to 5, text, optional trip from the published list) from their account or a trip page; "My reviews" shows pending, published or rejected (with the reason); published reviews appear on the trip page (with the average rating) and in the landing page testimonials, replacing the sample reviews; reviews from a completed trip get a "Travelled with us" badge
 - In-app notifications moved to after launch (owner, November 9th, 2026; decision 28); customers see the status on their quotes and bookings pages
+- A quote request sent while signed in is linked to the customer's account, so it shows in "My quotes" (moved from M2, owner, November 17th, 2026). Needs an API change first: `POST /public/quote-requests` does not read the session yet, and the API's `M5-06-link-earlier-leads-to-account` covers only staff-confirmed links of earlier leads
 
 **Routes**
 `/account`, `/account/quotes`, `/account/quotes/[id]`, `/account/itineraries`, `/account/bookings`, `/account/bookings/[id]`, `/account/payments`, `/account/reviews`
