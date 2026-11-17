@@ -47,3 +47,19 @@
 | Test evidence | Planned tests mapped to acceptance criteria, then the red and green results (see above) |
 
 Suggested extra sections for web specs: `Open questions`, `Assumptions`, `Mockup reference` (the approved HTML file), `UI states`, `Dependencies` (the API spec this one needs).
+
+**Writing rules (owner, November 18th, 2026)**
+
+A spec is read by the owner, not only by the agent. It must be short, precise and easy to follow. The template stays as it is: the ten required headings, in order, with `Test evidence` last. These rules limit what goes under each heading.
+
+1. **Length.** Aim for 80 to 150 lines of text for the whole spec (blank lines not counted). Goal: at most 2 sentences. Each acceptance criterion: at most 4 lines. A section that does not apply: one line, `Not applicable: <reason>`.
+2. **Plain words.** Short sentences (about 25 words at most), one idea per bullet, no paragraph longer than 3 lines. Explain a technical term in a few words the first time it appears, or avoid it.
+3. **Say it once.** Each fact, rule or UI text appears in one place. Other sections point to it ("as AC-3") instead of repeating it.
+4. **What, not how.** Write what the person sees and what the test checks. Leave out function signatures, internal helper names and lists of every file. Affected modules names the routes, new hooks, new shared components and changed files, in one short list.
+5. **Tables over prose** for endpoints, states, roles and error messages. API contract is one table: operation | request | answers used.
+6. **No research trail.** Library internals, version checks and how something was found go in one `Assumptions` line or the notes file (`<id>-notes.md`), not in paragraphs.
+7. **Open questions** in plain words with a real example from the site (a page, a person), the options as A / B / C on one line each, and a recommendation. At most 4 lines per question.
+8. **Decisions** are one line each in the spec ("Q1 B: the email is remembered in this browser, never in the URL"). The full question, the owner's words and the reasoning go in the notes file.
+9. **Test evidence**: one plan row per criterion with short test names. After the build, give the red and green results as summaries (files, counts, the failing reason), not full logs.
+10. **Implementation notes** added after the build: at most 5 bullets. Longer stories go in the pull request.
+11. **Final read.** Before stopping, read the spec as the owner would: Goal, acceptance criteria and Open questions must make sense in about 5 minutes without opening the code.
