@@ -31,8 +31,8 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Reset password | `m2-04-reset-password.html` | `/reset-password?token=...` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
 | Verify email (design B, countdown, Q5) | `m2-05-verify-email.html` | `/verify-email` | M2 (M2-08 round 1) | approved (November 17th, 2026; design B) |
 | Accept staff invite | `m2-06-accept-invite.html` | `/accept-invite?token=...` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
-| Admin shell and dashboard (layout A, icon rail, Q16) | `m2-07-admin-dashboard.html` | `/admin` | M2 (M2-08 round 2) | needs review (November 17th, 2026; layout A chosen) |
-| No access, 403 (staff and customer, Q9) | `m2-08-forbidden.html` | `/403` | M2 (M2-08 round 2) | needs review (November 17th, 2026) |
+| Admin shell and dashboard (layout A, icon rail, Q16) | `m2-07-admin-dashboard.html` | `/admin` | M2 (M2-08 round 2) | approved (November 18th, 2026; layout A) |
+| No access, 403 (staff and customer, Q9) | `m2-08-forbidden.html` | `/403` | M2 (M2-08 round 2) | approved (November 18th, 2026) |
 
 Auth page frame (Q1), chosen by the owner on November 17th, 2026, for every round 1 screen: the split screen (A) on desktop, from 1024 px, and the glass card over the photo (B) on phones and tablets. The files open in this frame (`data-state="split-glass"` on `#frame`). Options A, B and C are kept in the code, not removed: their "Frame" switch is commented out in each file's mockup bar; uncomment it to preview them again.
 
@@ -40,7 +40,7 @@ Verify page design (Q5), chosen by the owner on November 17th, 2026: B, the coun
 
 Round 1 approved by the owner on November 17th, 2026: the six screens and the header menu. Later changes come as a follow-up.
 
-Round 2 (drafted November 17th, 2026, needs review): `m2-07` shows the admin shell and dashboard in the three Q16 layouts ("Layout" switch: A icon rail with a Ctrl K command palette, B floating sidebar with bento tiles, C top bar), with "Role" (the spec's Authorization table), "Menu" (Q7: the full design or only what M2 builds) and "Dashboard" (ready, loading, error, no leads yet, later preview) switches. `m2-08` shows the 403 page for staff in the admin shell and for customers in the chosen sign-in frame ("Who" switch). Layout (Q16), chosen by the owner on November 17th, 2026: A, the icon rail with the command palette. The files open in it (`data-state="a"` on `#shell`); options B and C are kept in the code, not removed: their "Layout" switch is commented out in the mockup bar of `m2-07` and `m2-08`; uncomment it to preview them again. The 403 page and rounds 3 and 4 follow A.
+Round 2 (drafted November 17th, 2026, approved by the owner on November 18th, 2026): `m2-07` shows the admin shell and dashboard in the three Q16 layouts ("Layout" switch: A icon rail with a Ctrl K command palette, B floating sidebar with bento tiles, C top bar), with "Role" (the spec's Authorization table), "Menu" (Q7: the full design or only what M2 builds) and "Dashboard" (ready, loading, error, no leads yet, later preview) switches. `m2-08` shows the 403 page for staff in the admin shell and for customers in the chosen sign-in frame ("Who" switch). Layout (Q16), chosen by the owner on November 17th, 2026: A, the icon rail with the command palette. The files open in it (`data-state="a"` on `#shell`); options B and C are kept in the code, not removed: their "Layout" switch is commented out in the mockup bar of `m2-07` and `m2-08`; uncomment it to preview them again. The 403 page and rounds 3 and 4 follow A.
 
 Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); M2-08 rounds 3 and 4 (`m2-09` to `m2-12`: leads inbox, lead detail, staff, profile). Their links go to `index.html#planned`.
 
