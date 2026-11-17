@@ -1,12 +1,14 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
+// The header reads the signed-in user through TanStack Query (spec M2-01 AC-9); the app's root provider supplies it.
+import { renderWithQuery } from '@/test/render'
 import PublicLayout from './layout'
 
 describe('Public layout', () => {
   it('renders skip link first, then header, main#main, footer and the WhatsApp link', async () => {
-    render(
+    renderWithQuery(
       <PublicLayout>
         <h1>Page</h1>
       </PublicLayout>,
@@ -32,7 +34,7 @@ describe('Public layout', () => {
 
   // Spec M1-02 Decision 1: form failures show a Sonner toast, so every public page has the toast area.
   it('has the notifications area for toasts', () => {
-    render(
+    renderWithQuery(
       <PublicLayout>
         <h1>Page</h1>
       </PublicLayout>,

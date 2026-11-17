@@ -1,6 +1,8 @@
+import { sessionHandler } from './auth'
 import { contactCreatedHandler } from './contact'
 import { destinationDetailHandler } from './destinations'
 import { healthHandlers } from './health'
+import { sessionMeHandler } from './me'
 import { publicHandlers } from './public'
 import { tripDetailHandler } from './trips'
 
@@ -10,4 +12,7 @@ export const handlers = [
   contactCreatedHandler(),
   destinationDetailHandler,
   tripDetailHandler,
+  // Signed out by default, so the public header in any test shows "Sign in" (spec M2-01 AC-9).
+  sessionHandler().handler,
+  sessionMeHandler().handler,
 ]

@@ -6,9 +6,9 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import MobileMenu from './MobileMenu'
 
 // The header holds the open state; the test holds it the same way.
-const Harness = () => {
+const Harness = ({ signInLink = null }: { signInLink?: string | null }) => {
   const [isOpen, setIsOpen] = useState(false)
-  return <MobileMenu currentPath="/hotels" isOpen={isOpen} onOpenChange={setIsOpen} />
+  return <MobileMenu currentPath="/hotels" isOpen={isOpen} onOpenChange={setIsOpen} signInLink={signInLink} />
 }
 
 function mobileNav() {
@@ -72,5 +72,17 @@ describe('MobileMenu', () => {
     await userEvent.click(mobileNav().getByRole('link', { name: 'Trips' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  // Spec M2-01 AC-9.
+  it('lists Sign in only when the header passes its link', async () => {
+    const { unmount } = render(<Harness signInLink="/login?next=%2Fhotels" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(mobileNav().getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fhotels')
+    unmount()
+
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(mobileNav().queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument()
   })
 })

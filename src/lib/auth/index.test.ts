@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { ApiError, toNetworkError } from '@/lib/api'
+import {
+  failureOf,
+  forgetRememberedEmail,
+  isStaff,
+  landingPath,
+  readRememberedEmail,
+  rememberEmail,
+  safeNextPath,
+  withNext,
+} from '.'
+
+afterEach(() => sessionStorage.clear())
+
+describe('safeNextPath (spec M2-01 AC-2)', () => {
+  it('keeps a path on this site, with its query', () => {
+    expect(safeNextPath('/admin/leads?status=new')).toBe('/admin/leads?status=new')
+  })
+
+  it('drops absolute, protocol-relative and backslash paths', () => {
+    expect(safeNextPath('https://evil.example')).toBeNull()
+    expect(safeNextPath('//evil.example')).toBeNull()
+    expect(safeNextPath('/\\evil.example')).toBeNull()
+    expect(safeNextPath('admin')).toBeNull()
+    expect(safeNextPath('')).toBeNull()
+    expect(safeNextPath(undefined)).toBeNull()
+  })
+
+  it('adds a safe next to a link and leaves an unsafe one out', () => {
+    expect(withNext('/login', '/admin/leads')).toBe('/login?next=%2Fadmin%2Fleads')
+    expect(withNext('/login', '//evil.example')).toBe('/login')
+  })
+})
+
+describe('landingPath (spec M2-01 AC-2, Q3)', () => {
+  it('sends staff to /admin and customers to the home page', () => {
+    expect(landingPath('sales', null)).toBe('/admin')
+    expect(landingPath('super_admin', null)).toBe('/admin')
+    expect(landingPath('customer', null)).toBe('/')
+  })
+
+  it('prefers a safe next for every role', () => {
+    expect(landingPath('customer', '/trips/hunza')).toBe('/trips/hunza')
+    expect(landingPath('sales', 'https://evil.example')).toBe('/admin')
+  })
+
+  it('counts every role but customer as staff', () => {
+    expect(isStaff('operations')).toBe(true)
+    expect(isStaff('customer')).toBe(false)
+  })
+})
+
+describe('failureOf (spec M2-01 AC-3, Error behavior)', () => {
+  it('maps Better Auth codes and statuses', () => {
+    expect(failureOf({ status: 401, code: 'INVALID_EMAIL_OR_PASSWORD' })).toBe('invalid-credentials')
+    expect(failureOf({ status: 403, code: 'EMAIL_NOT_VERIFIED' })).toBe('unverified')
+    expect(failureOf({ status: 403, message: 'Account is deactivated' })).toBe('deactivated')
+    expect(failureOf({ status: 429 })).toBe('rate-limited')
+    expect(failureOf({ status: 400, code: 'INVALID_TOKEN' })).toBe('invalid-token')
+    expect(failureOf({ status: 422, code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' })).toBe('duplicate')
+  })
+
+  it('treats no answer and a bare 500 as the server being unreachable', () => {
+    expect(failureOf(new TypeError('fetch failed'))).toBe('unreachable')
+    expect(failureOf({ status: 500, statusText: 'Internal Server Error' })).toBe('unreachable')
+    expect(failureOf(toNetworkError())).toBe('unreachable')
+    expect(
+      failureOf(new ApiError({ kind: 'http', status: 502, message: 'Something went wrong. Please try again.' })),
+    ).toBe('unreachable')
+  })
+
+  it('maps API errors from the generated client', () => {
+    expect(failureOf(new ApiError({ kind: 'http', status: 429, message: 'Too many requests' }))).toBe('rate-limited')
+    expect(failureOf(new ApiError({ kind: 'http', status: 404, message: 'This invite link is not valid' }))).toBe(
+      'not-found',
+    )
+  })
+
+  it('marks a 400 with field errors, so the form shows them under the fields', () => {
+    const error = new ApiError({
+      kind: 'http',
+      status: 400,
+      message: 'Invalid',
+      fieldErrors: { name: 'Enter your name' },
+    })
+    expect(failureOf(error)).toBe('invalid-fields')
+  })
+
+  it('falls back to unknown for anything else', () => {
+    expect(failureOf({ status: 500, code: 'FAILED_TO_CREATE_SESSION' })).toBe('unknown')
+    expect(failureOf('boom')).toBe('unknown')
+  })
+})
+
+describe('remembered email (spec M2-01 Q1)', () => {
+  it('keeps the email in this browser until it is forgotten', () => {
+    expect(readRememberedEmail()).toBeNull()
+    rememberEmail('amna@example.com')
+    expect(readRememberedEmail()).toBe('amna@example.com')
+    forgetRememberedEmail()
+    expect(readRememberedEmail()).toBeNull()
+  })
+
+  it('never puts the email anywhere but sessionStorage', () => {
+    rememberEmail('amna@example.com')
+    expect(localStorage.length).toBe(0)
+    expect(document.cookie).not.toContain('amna')
+  })
+})

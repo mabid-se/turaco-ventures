@@ -1,6 +1,6 @@
 'use client'
 
-import FormAlert from '@/app/(public)/_components/FormAlert'
+import FormAlert from '@/app/_components/shared/FormAlert'
 import QuoteDetailsFields from '@/app/(public)/_components/quote-dialog/QuoteDetailsFields'
 import ItemNeedFields from '@/app/(public)/request-quote/_components/ItemNeedFields'
 import TripNeedFields from '@/app/(public)/request-quote/_components/TripNeedFields'

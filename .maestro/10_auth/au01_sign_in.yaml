@@ -1,0 +1,35 @@
+# AU-01 — a customer signs in, sees the account menu and signs out (spec M2-01 AC-2, AC-9).
+# Needs a running API with a seeded, verified customer: CUSTOMER_EMAIL and CUSTOMER_PASSWORD in .maestro/env/env.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+# Inputs are matched by their name attribute through `id:` (Maestro reads id, aria-label, name, title, for).
+url: ${APP_URL}/login
+tags:
+  - full
+  - auth
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- tapOn:
+    id: 'email'
+- inputText: ${CUSTOMER_EMAIL}
+- tapOn:
+    id: 'password'
+- inputText: ${CUSTOMER_PASSWORD}
+- tapOn: 'Sign in'
+# A customer lands on the home page with the account menu in the header.
+- extendedWaitUntil:
+    visible:
+      id: 'Account menu'
+    timeout: 30000
+- tapOn:
+    id: 'Account menu'
+- assertVisible: 'Profile'
+- tapOn: 'Sign out'
+- assertVisible: 'You are signed out'

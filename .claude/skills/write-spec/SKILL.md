@@ -27,10 +27,12 @@ Every new task, and every behavior change. No spec, no work.
    - Test evidence: a plan table (AC, level, file, test name). Red and green results come later.
 6. Add extra sections when useful: Open questions, Assumptions, Mockup reference, UI states, Dependencies.
 7. Put unknowns under `## Open questions` and ask them in your reply. Never guess.
+   Each question: plain words, a real example (a page, a person), options A / B / C on one line each, a recommendation.
 8. Stop. Do not write tests or code. The owner changes the status to `approved`.
 
 ## Rules / Do not
 
+- Follow the writing rules in docs/specs/README.md (owner, November 18th, 2026): 80 to 150 lines of text, plain short sentences, say each thing once, what not how, tables over prose, no research trail (that goes in `<id>-notes.md`), one-line decisions.
 - Do not drop, rename or reorder required headings.
 - One slice per spec. If it needs more than about ten criteria, split it.
 - Dates in the spec are written like May 12th, 2026.
@@ -40,3 +42,5 @@ Every new task, and every behavior change. No spec, no work.
 - All ten headings present, Test evidence last
 - Every AC is testable and has a planned test
 - Open questions listed in the reply
+- 150 lines of text or fewer (blank lines not counted); no fact or UI text repeated in two sections
+- Read as the owner: Goal, criteria and questions make sense in about 5 minutes

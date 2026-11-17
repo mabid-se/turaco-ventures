@@ -1,15 +1,21 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { usePathname } from 'next/navigation'
+import { HttpResponse } from 'msw'
+import { usePathname, useRouter } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { sessionHandler } from '@/test/handlers/auth'
+import { customerUser, sessionMeHandler } from '@/test/handlers/me'
+import { server } from '@/test/msw/server'
+import { renderWithQuery } from '@/test/render'
 import SiteHeader from '.'
 
 // The route decides the header mode; outside a Next.js request there is no router, so the path is set here.
-vi.mock('next/navigation', () => ({ usePathname: vi.fn() }))
+vi.mock('next/navigation', () => ({ usePathname: vi.fn(), useRouter: vi.fn() }))
 
 beforeEach(() => {
   vi.mocked(usePathname).mockReturnValue('/status')
+  vi.mocked(useRouter).mockReturnValue({ refresh: vi.fn() } as unknown as ReturnType<typeof useRouter>)
 })
 
 afterEach(() => {
@@ -18,7 +24,7 @@ afterEach(() => {
 
 describe('SiteHeader', () => {
   it('shows the home logo link, main nav, Request a quote, theme toggle and Menu button', () => {
-    render(<SiteHeader />)
+    renderWithQuery(<SiteHeader />)
 
     expect(screen.getByRole('link', { name: 'Turaco Ventures, home' })).toHaveAttribute('href', '/')
     expect(screen.getByText('Mountains are calling you')).toBeInTheDocument()
@@ -29,7 +35,7 @@ describe('SiteHeader', () => {
   })
 
   it('is solid on routes without a photo hero and carries both logo files', () => {
-    render(<SiteHeader />)
+    renderWithQuery(<SiteHeader />)
 
     const header = screen.getByRole('banner')
     expect(header).toHaveAttribute('data-overlay', 'false')
@@ -44,7 +50,7 @@ describe('SiteHeader', () => {
   // Spec M1-01 AC-1: the home page has a photo hero, so the header starts transparent over it.
   it('uses the overlay header on the home page and turns solid after scrolling', () => {
     vi.mocked(usePathname).mockReturnValue('/')
-    render(<SiteHeader />)
+    renderWithQuery(<SiteHeader />)
 
     const header = screen.getByRole('banner')
     expect(header).toHaveAttribute('data-overlay', 'true')
@@ -73,7 +79,7 @@ describe('SiteHeader', () => {
     '/terms',
   ])('uses the overlay header on %s', (path) => {
     vi.mocked(usePathname).mockReturnValue(path)
-    render(<SiteHeader />)
+    renderWithQuery(<SiteHeader />)
 
     expect(screen.getByRole('banner')).toHaveAttribute('data-overlay', 'true')
     expect(screen.getByRole('banner')).toHaveAttribute('data-solid', 'false')
@@ -81,17 +87,50 @@ describe('SiteHeader', () => {
 
   it('keeps the solid header on other routes', () => {
     vi.mocked(usePathname).mockReturnValue('/status')
-    render(<SiteHeader />)
+    renderWithQuery(<SiteHeader />)
 
     expect(screen.getByRole('banner')).toHaveAttribute('data-overlay', 'false')
     expect(screen.getByRole('banner')).toHaveAttribute('data-solid', 'true')
   })
 
   it('opens the mobile menu from the header', async () => {
-    render(<SiteHeader />)
+    renderWithQuery(<SiteHeader />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
 
     expect(screen.getByRole('navigation', { name: 'Mobile' })).toBeInTheDocument()
+  })
+
+  // Spec M2-01 AC-9: the visitor's account in the header.
+  it('shows Sign in with the current page as next while signed out', async () => {
+    renderWithQuery(<SiteHeader />)
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fstatus')
+    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument()
+  })
+
+  it('has Sign in in the mobile menu while signed out', async () => {
+    renderWithQuery(<SiteHeader />)
+    await screen.findByRole('link', { name: 'Sign in' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+
+    const mobile = within(screen.getByRole('navigation', { name: 'Mobile' }))
+    expect(mobile.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fstatus')
+  })
+
+  it('shows the account menu instead of Sign in once signed in', async () => {
+    server.use(sessionHandler(true).handler, sessionMeHandler(() => HttpResponse.json(customerUser)).handler)
+    renderWithQuery(<SiteHeader />)
+
+    expect(await screen.findByRole('button', { name: 'Account menu' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument()
+  })
+
+  it('shows the signed-out header when the API fails', async () => {
+    server.use(sessionHandler(true).handler, sessionMeHandler(() => new HttpResponse(null, { status: 500 })).handler)
+    renderWithQuery(<SiteHeader />)
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   })
 })

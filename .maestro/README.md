@@ -38,6 +38,7 @@ maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
 ## Environment Variables
 
 - `APP_URL` - Application URL.
+- `CUSTOMER_EMAIL`, `CUSTOMER_PASSWORD` - a seeded, verified customer on the test API, for `10_auth` (spec M2-01).
 
 ## Conventions
 

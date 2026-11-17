@@ -11,6 +11,8 @@ export type FieldFrameProps = {
   required?: boolean
   /** Use the control's own id when one is given (for example from a test or an anchor link). */
   id?: string
+  /** Something to show on the label's row, for example a "Forgot password?" link (spec M2-01). */
+  labelAside?: ReactNode
 }
 
 /** ARIA wiring handed to the control inside the frame. */
@@ -27,7 +29,7 @@ type Props = FieldFrameProps & { children: (control: FieldControlProps) => React
  * Label, description and error around one form control (spec M0-05 AC-9). The control gets its id and the
  * aria-describedby, aria-invalid and aria-required attributes from here, so every field is announced the same way.
  */
-const FieldFrame = ({ label, description, error, required, id, children }: Props) => {
+const FieldFrame = ({ label, description, error, required, id, labelAside, children }: Props) => {
   const generated = useId()
   const controlId = id ?? generated
   const descriptionId = `${controlId}-description`
@@ -36,14 +38,17 @@ const FieldFrame = ({ label, description, error, required, id, children }: Props
 
   return (
     <Field data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={controlId}>
-        {label}
-        {required && (
-          <span aria-hidden="true" className="text-destructive">
-            *
-          </span>
-        )}
-      </FieldLabel>
+      <div className="flex items-center justify-between gap-3">
+        <FieldLabel htmlFor={controlId}>
+          {label}
+          {required && (
+            <span aria-hidden="true" className="text-destructive">
+              *
+            </span>
+          )}
+        </FieldLabel>
+        {labelAside}
+      </div>
       {children({
         id: controlId,
         'aria-describedby': describedBy || undefined,
