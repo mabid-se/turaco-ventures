@@ -161,6 +161,8 @@ Order follows the web build order in `docs/PROGRESS.md`, so each round is approv
 
 Round 1 approved by the owner on November 17th, 2026 (`m2-01` to `m2-06` and the header menu on the M1 mockups; frame Q1 split and glass, verify design Q5 B). The owner may still send changes for round 1 later; they come as a follow-up.
 
+Round 2 approved by the owner on November 18th, 2026 (`m2-07` admin shell and dashboard in layout A with the role and Q7 menu switches, `m2-08` 403 for staff and customers). This unblocks M2-04 and, once API `M2-10` is built, M2-03. Round 3 waits for API `M2-10`; round 4 can start any time.
+
 | Round | Screens | Files | Unblocks | Questions it needs |
 | --- | --- | --- | --- | --- |
 | 1 | Login, register, forgot password, reset password, verify email, accept invite | `m2-01` to `m2-06` | M2-01 (and leaves room for the M2-02 Google and Facebook buttons) | none (Q1 and Q5 as three options each, chosen on the drafts) |
