@@ -1,10 +1,13 @@
 'use client'
 
+import AccountMenu from '@/app/_components/layout/SiteHeader/AccountMenu'
 import MainNav from '@/app/_components/layout/SiteHeader/MainNav'
 import MobileMenu from '@/app/_components/layout/SiteHeader/MobileMenu'
 import ThemeToggle from '@/app/_components/layout/SiteHeader/ThemeToggle'
 import { Button } from '@/app/_components/ui/button'
+import { useMe } from '@/hooks/use-me'
 import { useScrolled } from '@/hooks/use-scrolled'
+import { LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
 import {
   HOME_PAGE_LINK,
   LOGO_LIGHT,
@@ -14,6 +17,7 @@ import {
   SITE_TAGLINE,
 } from '@/lib/constants'
 import { isOverlayRoute } from '@/lib/utils'
+import { LogIn } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -30,6 +34,9 @@ const SiteHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const isOverlay = isOverlayRoute(currentPath)
   const isSolid = !isOverlay || isScrolled || isMenuOpen
+  const { user, isLoading } = useMe()
+  // "Sign in" while signed out, back to this page afterwards (spec M2-01 AC-9); nothing while the header still checks.
+  const signInLink = !isLoading && !user ? withNext(LOGIN_PAGE_LINK, currentPath) : null
 
   return (
     <header
@@ -68,10 +75,25 @@ const SiteHeader = () => {
         <MainNav currentPath={currentPath} />
         <div className="ml-auto flex items-center gap-1 lg:ml-2">
           <ThemeToggle />
+          {isLoading && <span aria-hidden="true" className="hidden size-11 lg:block" />}
+          {signInLink && (
+            <Button asChild variant="ghost" size="icon" className="hidden lg:inline-flex xl:w-auto xl:px-4">
+              <Link href={signInLink}>
+                <LogIn aria-hidden="true" />
+                <span className="sr-only xl:not-sr-only">Sign in</span>
+              </Link>
+            </Button>
+          )}
           <Button asChild className="hidden sm:inline-flex">
             <Link href={REQUEST_QUOTE_PAGE_LINK}>Request a quote</Link>
           </Button>
-          <MobileMenu currentPath={currentPath} isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
+          {user && <AccountMenu user={user} />}
+          <MobileMenu
+            currentPath={currentPath}
+            isOpen={isMenuOpen}
+            onOpenChange={setIsMenuOpen}
+            signInLink={signInLink}
+          />
         </div>
       </div>
     </header>

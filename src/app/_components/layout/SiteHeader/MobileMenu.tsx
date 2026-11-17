@@ -3,10 +3,16 @@ import { Button } from '@/app/_components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/app/_components/ui/sheet'
 import { MAIN_NAV_ITEMS, REQUEST_QUOTE_PAGE_LINK, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@/lib/constants'
 import { isActiveLink } from '@/lib/utils'
-import { Menu, X } from 'lucide-react'
+import { LogIn, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 
-type MobileMenuProps = { currentPath: string; isOpen: boolean; onOpenChange: (isOpen: boolean) => void }
+type MobileMenuProps = {
+  currentPath: string
+  isOpen: boolean
+  onOpenChange: (isOpen: boolean) => void
+  /** "Sign in" while signed out (spec M2-01 AC-9); null once signed in or while the header is still checking. */
+  signInLink: string | null
+}
 
 /**
  * Phone and tablet menu (spec M0-04 AC-4): a disclosure below the header, as in the mockup. The Sheet is not modal,
@@ -14,7 +20,7 @@ type MobileMenuProps = { currentPath: string; isOpen: boolean; onOpenChange: (is
  * gives the button aria-expanded, closes on Escape and returns focus to it; every link closes the sheet. The header
  * owns the open state, so it can turn solid while the menu is open.
  */
-const MobileMenu = ({ currentPath, isOpen, onOpenChange }: MobileMenuProps) => (
+const MobileMenu = ({ currentPath, isOpen, onOpenChange, signInLink }: MobileMenuProps) => (
   <Sheet open={isOpen} onOpenChange={onOpenChange} modal={false}>
     <SheetTrigger asChild>
       <Button type="button" variant="ghost" size="icon" aria-label="Menu" className="group lg:hidden">
@@ -51,6 +57,16 @@ const MobileMenu = ({ currentPath, isOpen, onOpenChange }: MobileMenuProps) => (
               <Link href={REQUEST_QUOTE_PAGE_LINK}>Request a quote</Link>
             </Button>
           </SheetClose>
+          {signInLink && (
+            <SheetClose asChild>
+              <Button asChild variant="outline" size="lg" className="w-full">
+                <Link href={signInLink}>
+                  <LogIn aria-hidden="true" />
+                  Sign in
+                </Link>
+              </Button>
+            </SheetClose>
+          )}
           <Button asChild variant="outline" size="lg" className="w-full">
             <a href={WHATSAPP_LINK}>
               <WhatsAppIcon />

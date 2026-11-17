@@ -1,9 +1,9 @@
 'use client'
 
-import FormAlert from '@/app/(public)/_components/FormAlert'
 import QuoteDetailsFields from '@/app/(public)/_components/quote-dialog/QuoteDetailsFields'
 import QuoteItemFields, { firstFieldId } from '@/app/(public)/_components/quote-dialog/QuoteItemFields'
 import QuoteSent from '@/app/(public)/_components/quote-dialog/QuoteSent'
+import FormAlert from '@/app/_components/shared/FormAlert'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'

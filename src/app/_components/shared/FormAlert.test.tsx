@@ -1,4 +1,4 @@
-import FormAlert from '@/app/(public)/_components/FormAlert'
+import FormAlert from '@/app/_components/shared/FormAlert'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

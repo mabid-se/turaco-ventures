@@ -29,3 +29,27 @@ export function meHandler(answer: () => Response = () => HttpResponse.json(sales
 /** The API's 401 for a signed-out or deactivated user (standard error shape). */
 export const meUnauthorized = () =>
   HttpResponse.json({ statusCode: 401, message: 'Please sign in to continue', errors: [] }, { status: 401 })
+
+/** A signed-in customer (spec M2-01). */
+export const customerUser = {
+  ...salesUser,
+  id: '5d1c9e7a-2b4f-4c3d-8e9f-0a1b2c3d4e5f',
+  name: 'Amna Siddiqui',
+  email: 'amna.siddiqui@example.com',
+  phone: null,
+  role: 'customer',
+} satisfies components['schemas']['MeResponseDto']
+
+/** The page's own origin: browser calls go there and Next.js rewrites them to the API (spec M2-00). */
+export const pageUrl = (path: string) =>
+  new URL(path, typeof window === 'undefined' ? 'http://localhost:3000' : window.location.origin).toString()
+
+/** Answers `GET /api/v1/me` on the page's origin (the header and sign-in, spec M2-01) and counts the requests. */
+export function sessionMeHandler(answer: () => Response = meUnauthorized) {
+  const requests: Request[] = []
+  const handler = http.get(pageUrl('/api/v1/me'), ({ request }) => {
+    requests.push(request)
+    return answer()
+  })
+  return { handler, requests }
+}
