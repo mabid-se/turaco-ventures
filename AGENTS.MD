@@ -35,7 +35,7 @@ The current milestone and next task are in docs/PROGRESS.md. Prompts the owner u
    "Status: approved". If it is missing, draft it from
    docs/specs/_TEMPLATE.spec.md (all required sections; extras allowed) and
    stop for approval.
-   Keep specs short and plain (80 to 150 lines, say each thing once, what not
+   Keep specs short and plain (60 to 120 lines, say each thing once, what not
    how): the writing rules in docs/specs/README.md.
 2. Strict TDD: write the failing test, run it and confirm it fails for the
    right reason, write the minimum code to pass, then refactor. Skills:

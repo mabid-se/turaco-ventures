@@ -16,7 +16,9 @@
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M2-00-auth-client-and-rewrites`: Better Auth client against the API, Next.js rewrites for `/api/auth/*` and logged-in `/api/v1/*`, session from `GET /me`, remove Drizzle/SQLite (decision 23). Done, implemented November 16th, 2026
-- `M2-01-auth-pages`: login, register, forgot and reset password, verify email (`/verify-email`), accept invite, and the public header "Sign in" link and account menu with Sign out (owner, November 17th, 2026). Carried from M2-00: one sign-in on the live site with the visitor's address check, and "We could not reach the server" when the API is down. Mockups approved (November 17th, 2026, M2-08 round 1)
+- `M2-01-auth-pages`: login, register, forgot and reset password, verify email (`/verify-email`), accept invite, and the public header "Sign in" link and account menu with Sign out (owner, November 17th, 2026). Carried from M2-00: one sign-in on the live site with the visitor's address check, and "We could not reach the server" when the API is down. Mockups approved (November 17th, 2026, M2-08 round 1). Done, implemented November 21st, 2026
+- `M2-01b-next-and-better-auth-upgrade`: upgrade `next` (a security notice in the M2-01 build) and `better-auth` to the API's version (Tests: n/a, dependency; owner, November 21st, 2026)
+- `M2-01c-signed-in-redirects`: a signed-in visitor on `/login`, `/register`, `/forgot-password`, `/verify-email` or `/accept-invite` is redirected (owner, November 21st, 2026)
 - `M2-02-social-login`: Google and Facebook. Carried from M2-00: the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook`
 - `M2-03-route-protection-and-role-menu`: /admin and /account guards, 403 page, role-aware sidebar. Waits for API `M2-10-admin-role-and-lead-visibility`
 - `M2-04-admin-dashboard-v1`
@@ -25,6 +27,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-07-profile-page`
 - `M2-08-m2-mockups`: the batch 2 HTML mockups in four rounds (Tests: n/a, mockup): round 1 the sign-in pages and the header menu, round 2 the admin shell, dashboard and 403, round 3 the leads inbox and lead detail (waits for API `M2-10`), round 4 staff and profile. Approved November 16th, 2026; round 1 approved by the owner on November 17th, 2026 (frame: split on desktop, glass on phones; verify page: countdown)
 - `M2-09-admin-role-requirements-alignment`: the new admin role and lead visibility written into the requirements of both repos (Tests: n/a, docs). Done, implemented November 16th, 2026
+- `M2-10-account-email-privacy-note`: after API `M2-11-gmail-api-auth-email`, the privacy page names Gmail (Google) for account emails (verification and password reset), and `docs/reference/deployment.md` links the API guide `gmail-api-email-setup.md` (decision 31)
 
 ---
 
@@ -49,6 +52,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 **Notes**
 - API dependency: the admin role, leads scoped to the assignee for sales and dashboard counts per person come from API `M2-10-admin-role-and-lead-visibility` (decision 29). It is not built yet; mockup round 3, `M2-03` and `M2-05` wait for it, and the web then runs `npm run generate:type`.
+- API dependency: in production, verification and reset emails reach only the Resend account owner until API `M2-11-gmail-api-auth-email` ships (decision 31). Until then a live sign-up on `/register` gets no email unless it uses that address.
 - Decisions on the screens (Q1 to Q16) live in spec `M2-08-m2-mockups`; the build slices follow them.
 
 **Acceptance criteria**
