@@ -1,6 +1,6 @@
 # M2-01 Auth pages - question and answer notes
 
-Date: November 18th, 2026
+Date: November 18th, 2026 (questions 1 to 6); November 21st, 2026 (questions 7 to 15, after the build)
 Related spec: `docs/specs/M2-01-auth-pages.spec.md`
 
 ## Q&A decisions
@@ -29,6 +29,45 @@ Related spec: `docs/specs/M2-01-auth-pages.spec.md`
    - Question: (A) leave them out until M2-02; (B) show them disabled with "Coming soon".
    - Owner response: aligned with Q2 (as for Q3).
    - Final decision: (A). No dead buttons. M2-02 adds them in the same milestone, before the review. Spec Non-goals.
+
+## Q&A after the build (November 21st, 2026)
+
+7. **How much testing closes M2-01**
+   - Question: what is left before the spec can be `implemented`: the live check (AC-11), the CI result, the owner's review of the pages, and two dependency notices.
+   - Owner response: "Can we do the through testing once the Milestone 2 is completed. just test the necessary and concerned things in M2-01 to mark it as implemented".
+   - Final decision: M2-01 closes on AC-11 and the owner's look at the six pages. Thorough testing of all of M2 happens at the end of the milestone.
+8. **Merge and CI**
+   - Question: merge M2-01 now (it deploys and the "Sign in" link goes live), or hold the branch until M2 is complete.
+   - Owner response: "PR#41 is merged and 6 checks passed then I merged the PR."
+   - Final decision: merged in pull request #41 after six passing checks, so AC-11 ran on the live site.
+9. **Next.js security notice and the `better-auth` version**
+   - Question: the build stopped once on a Next.js security notice (16.4.2), and the web has `better-auth` 1.7.12 while the API has 1.7.18. Upgrade now, or later as separate slices?
+   - Owner response: "once the M2-01 is marked as implemented. Then we'll move toward the Next and Better Auth updates (both in one slice). Will be logged in docs first then Specs will be drafted (in the separate branch)." Later: "both the things should be logged in the docs so these wouldn't be left un-implemented. these will be done in their own branches."
+   - Final decision: one slice, `M2-01b-next-and-better-auth-upgrade`, logged in `PROGRESS.md` and the M2 milestone file; its spec is drafted on its own branch after M2-01 is closed.
+10. **The owner's review of the six pages**
+    - Question: which pages are reviewed: `/login`, `/register`, `/forgot-password`, `/reset-password?token=`, `/verify-email` and `/accept-invite?token=`, plus the header menu. The last three only work from an email link.
+    - Owner response: "I reviewed these are ok."
+    - Final decision: review done; no changes.
+11. **No email for a sign-up with an existing email**
+    - Question: the owner registered again with an email that already had an account and got no email. Is that a bug?
+    - Owner response: "when I tried to register with the already reg email I got no email." Later: "follow-up email is not received."
+    - Final decision: expected today (Q5 B): Better Auth answers 200 and sends nothing, so it does not reveal who has an account. The email to the existing account holder stays an API follow-up (web `PROGRESS.md`, API follow-ups).
+12. **The role badge in the header**
+    - Question: the header showed an "A" avatar with name and email but no role. The super admin showed the badge; another account did not. Is the badge broken for staff?
+    - Owner response: the `/api/v1/me` answer for that account has `"role": "customer"`.
+    - Final decision: correct behaviour. The badge and "Admin" are for staff only (AC-9), and that account was never made staff. AC-11 header check: pass.
+13. **Empty session `ip_address`**
+    - Question: the newest `session` row has `ip_address` = `""` after a live sign-in. The cause is in the API: Better Auth 1.7.18 trusts `x-forwarded-for` only with one address, and the Vercel rewrite plus Render's proxy send a chain. Its rate limiter then shares one bucket per page, so a few wrong passwords from anyone can briefly block everyone.
+    - Owner response: "log this as a task/slice in api docs".
+    - Final decision: API slice `M2-12-client-ip-behind-proxies` (API `PROGRESS.md` and M2 milestone file). It does not block M2-01; the web part (the cookie through the rewrite) passes. It may need a small web slice if the web's `proxy.ts` must pass the IP.
+14. **A signed-in visitor can still open the auth pages**
+    - Question: the owner, signed in, could open `/login`, `/register`, `/forgot-password`, `/verify-email` and `/accept-invite`. M2-01 lists this as a Non-goal, so it is new behaviour.
+    - Owner response: "singed in user should be redirected." Asked to explain `/accept-invite` and `/reset-password`.
+    - Final decision: slice `M2-01c-signed-in-redirects`, logged in `PROGRESS.md` and the milestone file. Proposed for its spec: redirect to the safe `next` page, otherwise staff to `/admin` and customers home; check the session with the API, not only the cookie, so a stale cookie cannot loop. Still to settle there: `/accept-invite` with an open invite shows "Sign out to accept this invite" (example: Amna, signed in as a customer, opens a staff invite sent to another email), and `/reset-password` stays open (example: Bilal resets from the email while signed in on his laptop; the reset signs out every device).
+15. **Other changes in the working tree, and the spec length**
+    - Question: the working tree also held the owner's tightened spec rules (60 to 120 lines) and decision 31 (auth emails through Gmail).
+    - Owner response: "The other changes in the worktree should stay and must be committed. align the specs if needed."
+    - Final decision: those changes stay and are committed with this close. The M2-01 spec was trimmed from 151 to 120 lines with no behaviour change; the red results and AC-11 details moved here. `M2-08-m2-mockups` (190 lines) waits for the owner's go-ahead.
 
 ## Findings recorded in the spec (no owner decision needed)
 
