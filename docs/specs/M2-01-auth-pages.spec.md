@@ -1,11 +1,10 @@
 # M2-01 Auth pages
 
-Status: approved
+Status: implemented
 Repo: web
-Related spec: M2-00 (auth client, rewrites, proxy), M2-08 round 1 (the mockups). API: M2-01, M2-03, M2-05 (built).
-Drafted: November 18th, 2026
-Approved: November 18th, 2026 (owner). Shortened the same day to the spec writing rules, no behaviour change. Q&A and build details: `M2-01-auth-pages-notes.md`.
-Built: November 18th, 2026. Waiting for the owner's review and AC-11 (after the deploy).
+Related spec: M2-00 (auth client, rewrites, proxy), M2-08 round 1 (mockups). API: M2-01, M2-03, M2-05.
+Drafted and approved: November 18th, 2026 (owner). Shortened on November 21st, 2026 to the 120-line rule, no behaviour change. Q&A, build details and the red results: `M2-01-auth-pages-notes.md`.
+Built: November 18th, 2026; merged in pull request #41. Implemented: November 21st, 2026 (AC-11 below).
 
 ## Goal
 
@@ -13,11 +12,9 @@ Customers can create and verify an account, customers and staff can sign in, sig
 
 ## Non-goals
 
-- Google and Facebook buttons (M2-02, Q6).
-- Route guards, role checks and the 403 page (M2-03).
-- The admin, dashboard and profile pages (M2-03, M2-04, M2-07). The menu already links to them (Q2).
-- Sending a signed-in person away from `/login` or `/register`.
-- Any API change (the Q5 follow-up is an API slice of its own), change of email, session list or account deletion.
+- Google and Facebook buttons (M2-02, Q6); guards, role checks and the 403 page (M2-03).
+- The admin, dashboard and profile pages (M2-03, M2-04, M2-07); the menu already links to them (Q2).
+- Sending a signed-in person away from the auth pages (`M2-01c`); any API change, email change, session list or account deletion.
 
 ## Acceptance criteria
 
@@ -78,17 +75,14 @@ Then the session cookie sits on the site's own domain, the header shows the righ
 
 ## Affected modules
 
-- New route group `(auth)` with its own layout: `login`, `register`, `forgot-password`, `reset-password`, `verify-email` and `accept-invite`, each with a route-local `_components` folder.
+- New route group `(auth)`: the six pages, each with its own `_components`; new `src/lib/auth`.
 - New hooks: `use-me`, `use-sign-in`, `use-sign-up`, `use-password-reset`, `use-resend-verification`, `use-verify-countdown`, `use-staff-invite`, `use-sign-out`.
-- New shared: `form/PasswordField`, `form/CheckboxField`. `FormAlert` moves here from `(public)/_components`.
-- New shadcn primitive: `dropdown-menu` (no new npm package; it uses the installed `radix-ui`). "Keep me signed in" is a native checkbox, as on the mockup.
-- New `src/lib/auth/index.ts`: the auth links, the safe `next` check, the field rules and the error messages.
-- Changed: `SiteHeader` (new `AccountMenu`), `MobileMenu`, and the MSW handlers in `src/test/handlers`.
-- Mockups: `m2-01` to `m2-06` (frame `split-glass`, verify design B) and the header of `m1-01`. After the build: `visual-check` at 375 and 1280 px, then `accessibility-audit`.
+- New shared `PasswordField`, `CheckboxField`; `FormAlert` moved to shared; shadcn `dropdown-menu` (no new package).
+- Changed: `SiteHeader` (`AccountMenu`), `MobileMenu`, MSW handlers. Mockups: `m2-01` to `m2-06` and the `m1-01` header.
 
 ## API contract
 
-Generated client (`/api/v1`) and the Better Auth client (`/api/auth`), both on the site's own domain (M2-00):
+Generated client (`/api/v1`) and Better Auth client (`/api/auth`), on the site's own domain (M2-00). Email links come back to `/verify-email` (`?error=` on failure) and `/reset-password?token=`.
 
 | Operation | Request | Answers used |
 | --- | --- | --- |
@@ -97,29 +91,22 @@ Generated client (`/api/v1`) and the Better Auth client (`/api/auth`), both on t
 | `acceptStaffInvite` | `POST .../accept`: `name`, `password` | 201; 400 field errors; 404; 429 |
 | `signIn.email` | `email`, `password`, `rememberMe` | 200; 401; 403 (not verified or deactivated); 429 |
 | `signUp.email` | `name`, `email`, `password`, `callbackURL` `/verify-email` | 200, also for an existing email (Q5); 429 |
-| `sendVerificationEmail` | `email`, `callbackURL` | 200; 429 |
-| `requestPasswordReset` | `email`, `redirectTo` `/reset-password` | 200; 429 |
+| `sendVerificationEmail`, `requestPasswordReset` | `email`, the return page | 200; 429 |
 | `resetPassword` | `newPassword`, `token` | 200; 400 invalid token |
 | `signOut` | none | 200 |
 
-The email links come back to `/verify-email` (with `?error=` when they fail) and `/reset-password?token=`.
-
 ## Data and transaction behavior
 
-- The web stores no user or token. The only browser state is the `['me']` query and the email from sign-up or invite in `sessionStorage` (Q1), removed once it is used.
-- `['me']` is filled after sign-in and cleared on sign-out, and the page then refreshes. The header asks Better Auth's session first and calls `/me` only with a session, so signed-out visits cause no 401.
-- `next` is used only when it is a path on this site (one leading `/`). Anything else is dropped.
-- The "Send" link buttons wait 30 seconds after a send.
+- The web stores no user or token: only the `['me']` query and the sign-up or invite email in `sessionStorage` (Q1), removed once used.
+- `['me']` is filled after sign-in and cleared on sign-out. The header calls `/me` only when Better Auth has a session, so signed-out visits cause no 401.
+- `next` is used only when it is a path on this site (one leading `/`); the "Send" link buttons wait 30 seconds after a send.
 
 ## Authorization behavior
 
-- All six pages are public and noindex.
-- The invite page cannot choose the role. The API uses the role stored with the invite.
+- All six pages are public and noindex. The invite page cannot choose the role: the API uses the one stored with the invite.
 - The landing page and the "Admin" link are not security. The proxy, M2-03 and the API guard `/admin`.
 
 ## Error behavior
-
-Texts follow the approved mockups (aligned on November 18th, 2026, at the start of the build).
 
 | Case | What the person sees |
 | --- | --- |
@@ -129,11 +116,9 @@ Texts follow the approved mockups (aligned on November 18th, 2026, at the start 
 | Account deactivated | "This account has been deactivated. If you think this is a mistake, message us on WhatsApp." |
 | Too many tries (429) | Login: "Too many sign-in attempts. Please wait a few minutes, then try again."; forgot password: "Too many requests. ..."; invite: "Too many attempts. Please wait an hour, then try again."; others: "Too many attempts. Please wait a few minutes, then try again." |
 | API down or asleep | "We could not reach the server. Please try again in a minute." with "Try again" (it repeats the request) |
-| Expired or used link | The page's own card (AC-5, AC-7, AC-8) |
 | Invite field errors (400) | The API's message under name or password |
 | Anything else | "Something went wrong. Please try again." |
-| Header cannot load the user | The signed-out header; the site keeps working |
-| Sign out fails | Toast "We could not sign you out. Please try again." |
+| Header: user cannot load, or sign out fails | The signed-out header; or toast "We could not sign you out. Please try again." |
 
 ## Observability behavior
 
@@ -154,8 +139,6 @@ None.
 
 ## Test evidence
 
-Plan (test files sit next to their components and hooks):
-
 | AC | Level | Main tests |
 | --- | --- | --- |
 | AC-1 | Component, unit | `AuthFrame`: help line, no footer; each page: noindex metadata |
@@ -170,20 +153,6 @@ Plan (test files sit next to their components and hooks):
 | AC-10 | Component | `PasswordField` and `CheckboxField`; busy button; convention tests green |
 | AC-11 | Manual | Cookie domain, role, session IP, recorded here |
 
-Maestro: `.maestro/10_auth/au01_sign_in.yaml` (tag `full`), run at the milestone end against the test API.
+Red, then green (November 18th, 2026): every module first failed on behaviour (table in the notes); then 151 files, 805 tests, lint, typecheck, format check and build clean (a Next.js security notice: `M2-01b`). Browser check at 375 and 1280 px matched the mockups. Maestro: `10_auth/au01_sign_in.yaml` (tag `full`).
 
-Red (November 18th, 2026; each module first as a stub, so tests failed on behaviour, not imports):
-
-| Step | Result |
-| --- | --- |
-| `src/lib/auth` | 9 failed, 5 passed (the guards that drop unsafe paths) |
-| `PasswordField`, `CheckboxField` | 4 failed: no field rendered |
-| `use-me` | 3 failed; later 1 more for "no 401 when signed out" (it still called `/me`) |
-| Header, `AccountMenu`, `use-sign-out` | 10 failed, 24 existing passed |
-| Frame and login | 14 failed, 1 guard passed |
-| Register, verify email, forgot and reset, accept invite | 10, 14, 15 and 12 failed |
-| `failureOf` 400 field errors; token-less reset h1 | 1 failed each |
-
-Green (November 18th, 2026): `npm test` 151 files, 805 tests passed; `npm run lint`, `npm run typecheck` and `npm run format:check` clean; `npm run build` exit 0 (on the second run: the first stops once with a Next.js security notice, see `PROGRESS.md`).
-
-Browser check (`next start`, local API): the six pages at 375 and 1280 px match the frame of the mockups (screenshots in `.playwright-mcp/m2-01/`), no sideways scroll, all noindex, no console errors on a signed-out public page. AC-11 is open until the deploy.
+AC-11 (November 21st, 2026, live site; details in the notes): cookie on the site's domain, pass. Header: customer without badge and super admin with badge, pass; a second account without a badge has the role `customer` (from `/me`), so that is correct. Session IP empty: an API follow-up (`PROGRESS.md`). The owner reviewed the six pages: OK.

@@ -73,3 +73,23 @@ For Prompt B. These are suggestions for the build, not extra requirements.
 - "Keep me signed in" is a native checkbox, as on the mockup, so the shadcn `checkbox` was not added. `dropdown-menu` came from the shadcn CLI as is.
 - `use-auth-submit` holds the shared "one request at a time, failure kind, Try again" logic for the five forms. After a success the form stays busy, so nothing is sent twice while the page moves on.
 - `FieldFrame` gained a `labelAside` slot for "Forgot password?"; `FormAlert` moved to `_components/shared`; the public layout test now renders with the query provider, because the header reads the user through TanStack Query.
+
+## Red results (moved from the spec on November 21st, 2026)
+
+Each module was first written as a stub, so the tests failed on behaviour, not imports:
+
+| Step | Result |
+| --- | --- |
+| `src/lib/auth` | 9 failed, 5 passed (the guards that drop unsafe paths) |
+| `PasswordField`, `CheckboxField` | 4 failed: no field rendered |
+| `use-me` | 3 failed; later 1 more for "no 401 when signed out" (it still called `/me`) |
+| Header, `AccountMenu`, `use-sign-out` | 10 failed, 24 existing passed |
+| Frame and login | 14 failed, 1 guard passed |
+| Register, verify email, forgot and reset, accept invite | 10, 14, 15 and 12 failed |
+| `failureOf` 400 field errors; token-less reset h1 | 1 failed each |
+
+## AC-11 details (November 21st, 2026)
+
+- Session IP: Better Auth 1.7.18 (API) trusts `x-forwarded-for` only when it holds one address, unless `advanced.ipAddress.trustedProxies` is set. The Vercel rewrite plus Render's proxy send a chain, so no IP is found and the session stores `""`. Its rate limiter then uses one shared bucket per path. API follow-up in `PROGRESS.md`.
+- Staff badge: `AccountMenu` shows the badge and "Admin" for every role except `customer`. The super admin showed it; a second account did not. Its `/api/v1/me` answer (owner, November 21st, 2026) has `"role": "customer"`: it was never made staff, so no badge is correct. Staff accounts come only from invites (M2-06).
+- A duplicate sign-up sends no email: expected (Q5 B); the email to the existing account holder is an API follow-up.
