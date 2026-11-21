@@ -26,7 +26,7 @@ Upgrade `next` to a patch release with no known security advisories, and `better
 - AC-3 Given the upgraded install, when lint, format check, typecheck, `npm test` and `npm run build` run, then all pass. The build shows no security or deprecation notice.
 - AC-4 Given a visitor with no session cookie, when they open `/admin/leads?page=2`, then they land on `/login?next=%2Fadmin%2Fleads%3Fpage%3D2`. With a session cookie the page loads (proxy, M2-00 AC-7).
 - AC-5 Given the dev server and the local API, when a visitor signs up, signs in, signs out and asks for a reset link, then each step works as in M2-01, and `/api/auth/*` and `/api/v1/me` still reach the API through the rewrites.
-- AC-6 Given the upgraded app, when the Maestro smoke flows run locally and in the pull request's `e2e` job, then all pass (including `10_auth/au01_sign_in.yaml`).
+- AC-6 Given the upgraded app, when the Maestro smoke flows run locally and in the pull request's `e2e` job, then all pass. `10_auth/au01_sign_in.yaml` is tagged `full` and needs the API, so it runs with AC-5. (Corrected November 21st, 2026: the draft listed it as a smoke flow.)
 - AC-7 Given the pull request's Vercel preview, when the owner signs in and out and opens `/admin` signed out, then sign-in works and `/admin` goes to `/login` (owner check).
 - AC-8 Given the Next.js 16.4.3 to 16.4.6 and Better Auth 1.7.13 to 1.7.18 release notes, when the upgrade is done, then any change that needs code is applied and listed under Implementation notes; if none, that is written there.
 
@@ -81,3 +81,24 @@ Tests: n/a (dependency change). No new tests. The existing suite, the build and 
 | AC-6 | E2E | `npm run test:e2e` (smoke) and the pull request's `e2e` job | All pass |
 | AC-7 | Manual | Vercel preview, owner | Sign-in works, `/admin` redirects |
 | AC-8 | Review | Release notes read; Implementation notes filled | Listed or "none needed" |
+
+Results (November 21st, 2026, branch `M2-01B-Next-BetterAuth-Upgrades`):
+
+| AC | Result |
+| --- | --- |
+| AC-1 | Pass: 16.4.6, 16.4.6, 1.7.18. The lockfile changes only these three and their own packages (`@next/*`, `@better-auth/*`, `better-call`, `@better-fetch/fetch`, `kysely`) |
+| AC-2 | Pass: `found 0 vulnerabilities` (before: 1 moderate, `next` 16.0.0 to 16.4.4) |
+| AC-3 | Pass: lint, format check and typecheck clean; 151 files and 805 tests green, the same as before the upgrade; build on 16.4.6 with no notice |
+| AC-4 | Pass: `proxy.test.ts` green; on the built app signed out, `/admin/leads?page=2` answers 307 to the `next` URL above; with a cookie the proxy lets it through (a 404 until M2-03 and M2-04 build `/admin`) |
+| AC-5 | Open: the local API was not running; the three tests are green |
+| AC-6 | Local pass, CI open: 8 of 9 smoke flows pass on a CI-like build (no API, Turnstile test key). `hm01_home_smoke` times out at "Plan your trip with a real person", the known local-only failure (Decisions and known issues, November 12th, 2026) |
+| AC-7 | Open: owner check on the pull request's preview |
+| AC-8 | Pass: see Implementation notes |
+
+## Implementation notes
+
+- No code change was needed. The Next.js 16.4.3 to 16.4.6 and Better Auth 1.7.13 to 1.7.18 notes list nothing for the proxy, rewrites, `getSessionCookie` or the auth client calls we use.
+- Two notes to know: 16.4.6 compresses route handler responses on its own (the web has no route handlers of its own); Better Auth 1.7.17 fixes "Keep me signed in" after an earlier sign-in without it in the same browser.
+- 16.4.2 no longer builds: `next build` stops with `SecurityFatalError` (a known vulnerability). That is the notice from the M2-01 build; a fresh build of `main` (still 16.4.2) is expected to stop the same way until this slice merges.
+- The bundled Next.js docs changed only in wording for our code: the proxy test helper is `unstable_doesMiddlewareMatch` again, which `proxy.test.ts` already uses.
+- On a build with the local `.env` (its API answered with empty lists, and the real Turnstile key gives no token on localhost), `ds01`, `tr01` and `rq01` also failed locally; on the CI-like build they pass.
