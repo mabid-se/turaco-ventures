@@ -46,6 +46,14 @@ describe('landingPath (spec M2-01 AC-2, Q3)', () => {
     expect(landingPath('sales', 'https://evil.example')).toBe('/admin')
   })
 
+  it('ignores an auth page as next, so a signed-in person never loops (spec M2-01c AC-2)', () => {
+    expect(landingPath('customer', '/login?next=%2Ftrips')).toBe('/')
+    expect(landingPath('sales', '/register')).toBe('/admin')
+    expect(landingPath('sales', '/accept-invite?token=abc')).toBe('/admin')
+    expect(landingPath('customer', '/verify-email#done')).toBe('/')
+    expect(landingPath('customer', '/login-help')).toBe('/login-help')
+  })
+
   it('counts every role but customer as staff', () => {
     expect(isStaff('operations')).toBe(true)
     expect(isStaff('customer')).toBe(false)

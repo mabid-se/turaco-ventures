@@ -46,7 +46,8 @@ export function useSignIn(next: string | null) {
       const me = await queryClient
         .fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: fetchMe, staleTime: 0 })
         .catch(() => null)
-      router.push(me ? landingPath(me.role, next) : (safeNextPath(next) ?? '/'))
+      // Replace, so Back does not return to the sign-in form (spec M2-01c AC-7).
+      router.replace(me ? landingPath(me.role, next) : (safeNextPath(next) ?? '/'))
       router.refresh()
     },
     onFailure: (failure) => {

@@ -1,8 +1,15 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { meHandler } from '@/test/handlers/me'
+import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
+import { redirectTarget, SESSION_COOKIE, setRequestCookie } from '@/test/server-request'
 import RegisterPage, { metadata } from './page'
+
+vi.mock('next/headers', () => import('@/test/server-request'))
+
+afterEach(() => setRequestCookie(''))
 
 describe('/register page (spec M2-01 AC-1, AC-4)', () => {
   it('exports noindex metadata with a title', () => {
@@ -14,5 +21,12 @@ describe('/register page (spec M2-01 AC-1, AC-4)', () => {
     renderWithQuery(await RegisterPage({ searchParams: Promise.resolve({ next: '/trips' }) }))
 
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Ftrips')
+  })
+
+  it('sends a signed-in person to their landing page (spec M2-01c AC-1)', async () => {
+    setRequestCookie(SESSION_COOKIE)
+    server.use(meHandler().handler)
+
+    expect(await redirectTarget(RegisterPage({ searchParams: Promise.resolve({ next: '/trips' }) }))).toBe('/trips')
   })
 })
