@@ -12,14 +12,14 @@ import { renderWithQuery } from '@/test/render'
 import LoginForm from './LoginForm'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
-const push = vi.fn()
+const replace = vi.fn()
 const refresh = vi.fn()
 
 beforeEach(() => {
-  push.mockReset()
+  replace.mockReset()
   refresh.mockReset()
   sessionStorage.clear()
-  vi.mocked(useRouter).mockReturnValue({ push, refresh } as unknown as ReturnType<typeof useRouter>)
+  vi.mocked(useRouter).mockReturnValue({ replace, refresh } as unknown as ReturnType<typeof useRouter>)
 })
 
 const signedIn = () => HttpResponse.json({ redirect: false, token: 't', user: { id: customerUser.id } })
@@ -45,7 +45,7 @@ describe('LoginForm (spec M2-01 AC-2, AC-10)', () => {
     expect(signInRoute.bodies).toHaveLength(0)
   })
 
-  it('sends email, password and Keep me signed in, then goes to next', async () => {
+  it('sends email, password and Keep me signed in, then replaces the sign-in page with next (spec M2-01c AC-7)', async () => {
     const signInRoute = authHandler('sign-in/email', signedIn)
     server.use(signInRoute.handler, sessionMeHandler(() => HttpResponse.json(customerUser)).handler)
     renderWithQuery(<LoginForm next="/trips/hunza" />)
@@ -53,7 +53,7 @@ describe('LoginForm (spec M2-01 AC-2, AC-10)', () => {
     expect(screen.getByRole('checkbox', { name: 'Keep me signed in' })).toBeChecked()
     await signIn()
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/trips/hunza'))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/trips/hunza'))
     expect(signInRoute.bodies[0]).toEqual({
       email: 'amna.siddiqui@example.com',
       password: 'Password123!',
@@ -71,7 +71,7 @@ describe('LoginForm (spec M2-01 AC-2, AC-10)', () => {
 
     await signIn('ayesha@example.com')
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin'))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/admin'))
   })
 
   it('ignores a second press while signing in', async () => {
@@ -86,7 +86,7 @@ describe('LoginForm (spec M2-01 AC-2, AC-10)', () => {
     expect(screen.getByRole('button', { name: 'Signing in…' })).toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Signing in…' }))
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/'))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/'))
     expect(signInRoute.bodies).toHaveLength(1)
   })
 
@@ -110,7 +110,7 @@ describe('LoginForm problems (spec M2-01 AC-3)', () => {
     expect(screen.getByLabelText(/^Email/)).toHaveValue('amna.siddiqui@example.com')
     expect(screen.getByLabelText(/^Password/)).toHaveValue('')
     expect(screen.getByLabelText(/^Password/)).toHaveFocus()
-    expect(push).not.toHaveBeenCalled()
+    expect(replace).not.toHaveBeenCalled()
   })
 
   it('offers Send the link again for an unverified email', async () => {
@@ -153,7 +153,7 @@ describe('LoginForm problems (spec M2-01 AC-3)', () => {
     expect(await screen.findByText('We could not reach the server. Please try again in a minute.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/'))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/'))
     expect(signInRoute.bodies).toHaveLength(2)
     expect(signInRoute.bodies[1]).toEqual(signInRoute.bodies[0])
   })

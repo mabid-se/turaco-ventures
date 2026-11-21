@@ -1,10 +1,11 @@
 # M2-01b Next.js and Better Auth upgrade
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-00 (auth client, rewrites, proxy), M2-01 (auth pages). API: none (the API already runs `better-auth` 1.7.18).
 Logged: November 21st, 2026 (owner, M2-01 notes Q9). Drafted and approved: November 21st, 2026 (owner). Q&A: `M2-01b-next-and-better-auth-upgrade-notes.md`.
 Approved: November 21st, 2026
+Implemented: November 22nd, 2026 (merged in pull request #44; AC-5 sign-in, AC-6 CI and AC-7 confirmed by the owner).
 
 ## Goal
 
@@ -82,7 +83,7 @@ Tests: n/a (dependency change). No new tests. The existing suite, the build and 
 | AC-7 | Manual | Vercel preview, owner | Sign-in works, `/admin` redirects |
 | AC-8 | Review | Release notes read; Implementation notes filled | Listed or "none needed" |
 
-Results (November 21st, 2026, branch `M2-01B-Next-BetterAuth-Upgrades`):
+Results (November 21st and 22nd, 2026, branch `M2-01B-Next-BetterAuth-Upgrades`, pull request #44):
 
 | AC | Result |
 | --- | --- |
@@ -90,9 +91,9 @@ Results (November 21st, 2026, branch `M2-01B-Next-BetterAuth-Upgrades`):
 | AC-2 | Pass: `found 0 vulnerabilities` (before: 1 moderate, `next` 16.0.0 to 16.4.4) |
 | AC-3 | Pass: lint, format check and typecheck clean; 151 files and 805 tests green, the same as before the upgrade; build on 16.4.6 with no notice |
 | AC-4 | Pass: `proxy.test.ts` green; on the built app signed out, `/admin/leads?page=2` answers 307 to the `next` URL above; with a cookie the proxy lets it through (a 404 until M2-03 and M2-04 build `/admin`) |
-| AC-5 | Partly (November 22nd, 2026, dev server and local API): `/api/auth/get-session` answers `null` and `/api/v1/me` the API's 401, both through the rewrites; sign-up (200, "Check your email"), the reset link (200, "Check your email") and sign-in with the new unverified account (403, "Please verify your email first") work. Open: a successful sign-in and sign-out with a verified account (owner) |
-| AC-6 | Local pass, CI open: 8 of 9 smoke flows pass on a CI-like build (no API, Turnstile test key). `hm01_home_smoke` times out at "Plan your trip with a real person", the known local-only failure (Decisions and known issues, November 12th, 2026) |
-| AC-7 | Open: owner check on the pull request's preview |
+| AC-5 | Pass (November 22nd, 2026, dev server and local API): `/api/auth/get-session` answers `null` and `/api/v1/me` the API's 401, both through the rewrites; sign-up (200, "Check your email"), the reset link (200, "Check your email") and sign-in with the new unverified account (403, "Please verify your email first") work. A successful sign-in and sign-out with a verified account: checked by the owner |
+| AC-6 | Pass: the pull request's `e2e` job is green (owner). Locally 8 of 9 smoke flows pass on a CI-like build (no API, Turnstile test key). `hm01_home_smoke` times out at "Plan your trip with a real person", the known local-only failure (Decisions and known issues, November 12th, 2026) |
+| AC-7 | Pass: sign-in, sign-out and the signed-out `/admin` redirect work on the Vercel preview (owner) |
 | AC-8 | Pass: see Implementation notes |
 
 ## Implementation notes

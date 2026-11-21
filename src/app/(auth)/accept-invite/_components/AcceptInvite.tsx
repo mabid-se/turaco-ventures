@@ -2,9 +2,17 @@
 
 import FailureAlert, { TOO_MANY } from '@/app/(auth)/_components/FailureAlert'
 import AcceptInviteForm from '@/app/(auth)/accept-invite/_components/AcceptInviteForm'
-import { CheckingInvite, ExpiredInvite, InvalidInvite } from '@/app/(auth)/accept-invite/_components/InviteCards'
+import {
+  CheckingInvite,
+  ExpiredInvite,
+  InvalidInvite,
+  type SignedInAs,
+  SignedInInvite,
+} from '@/app/(auth)/accept-invite/_components/InviteCards'
+import { useSignOut } from '@/hooks/use-sign-out'
 import { useStaffInvite } from '@/hooks/use-staff-invite'
 import { failureOf } from '@/lib/auth'
+import { useState } from 'react'
 
 const InviteFromLink = ({ token }: { token: string }) => {
   const invite = useStaffInvite(token)
@@ -24,8 +32,19 @@ const InviteFromLink = ({ token }: { token: string }) => {
   return <AcceptInviteForm token={token} invite={invite.data} />
 }
 
-/** `/accept-invite?token=...` from the invite email (spec M2-01 AC-8): checking, form, expired or invalid. */
-const AcceptInvite = ({ token }: { token: string | null }) => {
+type AcceptInviteProps = { token: string | null; signedIn?: SignedInAs | null }
+
+/**
+ * `/accept-invite?token=...` from the invite email (spec M2-01 AC-8): checking, form, expired or invalid. Signed in,
+ * it asks the person to sign out first; once they have, the invite shows at once (spec M2-01c AC-5, AC-6).
+ */
+const AcceptInvite = ({ token, signedIn }: AcceptInviteProps) => {
+  const { signOut } = useSignOut()
+  const [signedOut, setSignedOut] = useState(false)
+
+  if (signedIn && !signedOut) {
+    return <SignedInInvite {...signedIn} onSignOut={() => void signOut().then(setSignedOut)} />
+  }
   if (!token) return <InvalidInvite />
   return <InviteFromLink token={token} />
 }

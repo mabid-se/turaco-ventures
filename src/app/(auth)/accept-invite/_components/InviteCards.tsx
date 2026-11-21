@@ -3,7 +3,7 @@ import { Button } from '@/app/_components/ui/button'
 import { LOGIN_PAGE_LINK } from '@/lib/auth'
 import { HOME_PAGE_LINK } from '@/lib/constants'
 import { formatDate } from '@/lib/format/formatDate'
-import { CircleCheck, LoaderCircle, TriangleAlert } from 'lucide-react'
+import { CircleCheck, LoaderCircle, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
 
 const LINK = 'inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4'
@@ -55,6 +55,24 @@ export const InviteReady = ({ email }: { email: string }) => (
     <p className="mt-3 text-muted-foreground">Sign in with {email} and the password you just chose.</p>
     <Button asChild size="lg" className="mt-6 w-full">
       <Link href={LOGIN_PAGE_LINK}>Sign in</Link>
+    </Button>
+  </ResultCard>
+)
+
+/** The signed-in person the server found, and where "Continue" takes them (spec M2-01c AC-5). */
+export type SignedInAs = { name: string; email: string; landing: string }
+
+/** Opened while signed in (spec M2-01c AC-5, Q1): sign out first, so the invite stays usable. */
+export const SignedInInvite = ({ name, email, landing, onSignOut }: SignedInAs & { onSignOut: () => void }) => (
+  <ResultCard tone="info" icon={UserRound} title="Join the Turaco team" level="h1" takeFocus={false}>
+    <p className="mt-3 text-muted-foreground">
+      You are signed in as {name} ({email}). Sign out to accept this invite.
+    </p>
+    <Button size="lg" className="mt-6 w-full" onClick={onSignOut}>
+      Sign out
+    </Button>
+    <Button asChild variant="outline" size="lg" className="mt-3 w-full">
+      <Link href={landing}>Continue as {name}</Link>
     </Button>
   </ResultCard>
 )

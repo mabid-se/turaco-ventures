@@ -13,6 +13,7 @@ export const REGISTER_PAGE_LINK = '/register'
 export const FORGOT_PASSWORD_PAGE_LINK = '/forgot-password'
 export const RESET_PASSWORD_PAGE_LINK = '/reset-password'
 export const VERIFY_EMAIL_PAGE_LINK = '/verify-email'
+export const ACCEPT_INVITE_PAGE_LINK = '/accept-invite'
 export const ADMIN_PAGE_LINK = '/admin'
 export const PROFILE_PAGE_LINK = '/account/profile'
 
@@ -38,9 +39,24 @@ export function withNext(path: string, next?: string | null): string {
 
 export const isStaff = (role: Role) => role !== 'customer'
 
+const AUTH_PAGES = [
+  LOGIN_PAGE_LINK,
+  REGISTER_PAGE_LINK,
+  FORGOT_PASSWORD_PAGE_LINK,
+  RESET_PASSWORD_PAGE_LINK,
+  VERIFY_EMAIL_PAGE_LINK,
+  ACCEPT_INVITE_PAGE_LINK,
+]
+
+/** A safe `next` that is not an auth page, so a signed-in person is never sent back to one (spec M2-01c AC-2). */
+const landingNext = (next: string | null) => {
+  const safe = safeNextPath(next)
+  return safe && !AUTH_PAGES.includes(safe.split(/[?#]/)[0] ?? '') ? safe : null
+}
+
 /** Where sign-in leads (M2-08 Q6, M2-01 Q3): a safe `next` first, then `/admin` for staff and home for customers. */
 export const landingPath = (role: Role, next: string | null) =>
-  safeNextPath(next) ?? (isStaff(role) ? ADMIN_PAGE_LINK : '/')
+  landingNext(next) ?? (isStaff(role) ? ADMIN_PAGE_LINK : '/')
 
 export type AuthFailure =
   | 'invalid-credentials'
