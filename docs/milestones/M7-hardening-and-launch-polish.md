@@ -22,6 +22,9 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M7-05-maestro-critical-flows`: quote request, login per role, create quotation, add expense, record payment
 - `M7-06-device-testing-and-content-review`
 - `M7-07-docs-and-readme`
+- `M7-08-visitor-log` (logged November 21st, 2026, owner; not built yet; waits for the API `M7-08-visitor-log`; details in `docs/reference/open-items.md` and `docs/specs/M7-08-visitor-log-notes.md`, privacy text in `docs/reference/privacy-policy-drafts.md`)
+- `M7-09-refused-requests-and-ip-blocks` (logged November 21st, 2026, owner; not built yet; waits for the API slice of the same name)
+- `M7-10-region-consent-banner` (logged November 21st, 2026, owner; not built yet; web only, the API needs no change; the visitor log does not go live without it, see `docs/reference/privacy-policy-drafts.md` section 3)
 
 ---
 
@@ -34,6 +37,9 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Cross-browser and real-device testing (Android Chrome, iOS Safari)
 - Content review: legal pages, contact details, social links
 - Audit log page for the super admin (`/admin/audit-log`), reading the API's audit log
+- Visitor log (owner, November 21st, 2026): one report per visit session, by a guest or a logged-in user. One session covers every tab of the same browser (opening five trips in new tabs is still one visit); it ends when the browser is closed or after 30 minutes with no page opened (the usual analytics rule), so staying 20 minutes is still one session, and coming back later starts a new one. The browser keeps a random session id in a cookie that has no end date, so the browser drops it on close. The report carries the first page, referrer and ad campaign tags (`utm_source`, `utm_medium`, `utm_campaign`). The API stores the time, IP address and location (the API reads the IP and looks it up in the free DB-IP City Lite database on its own server; the website never sends an IP or a user id). Reporting a visit never slows or breaks the page. Purpose: ad traffic stats for the owner, and spotting one IP flooding the site. A page for `super_admin` and `admin` (`/admin/visitors`) lists visits with filters (dates, guest or registered, country, city, campaign, user), shows a registered visitor's name and email, marks the city as approximate, hides bot visits unless asked, and carries the "IP Geolocation by DB-IP" link to db-ip.com that the data's licence requires. The `/privacy` page gets the visitor-log text from `docs/reference/privacy-policy-drafts.md` in the same release. It goes live together with the consent banner below, never before it.
+- Consent banner by region (owner, November 21st, 2026): ads do not target the UK or EU yet, and nobody knows when they will, so the banner is built now with the visitor log instead of being left for later. It shows only to visitors whose country (from Vercel's `x-vercel-ip-country` header, read by the website server) is in the EU, the EEA, the UK or Switzerland. Until such a visitor accepts, the browser reports no visit; if they decline, it never reports one, and the choice is kept in the browser. Everyone else sees no banner. The `/privacy` page explains the banner and how to change the choice.
+- Refused requests and IP blocks (the API's `M7-09`): a page for `super_admin` and `admin` lists requests the API refused (time, IP, location, path, reason) and the blocked IPs, and lets them block an IP by hand (reason, optional end date) or unblock it. It warns that one mobile IP can be shared by many real customers.
 - Error reports carry the API's `x-request-id` (the API exposes the header through CORS in its M7)
 - Documentation: README, deployment guide, how to regenerate the API client
 
@@ -42,3 +48,4 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Coverage floors from section 13.2 are met
 - No console errors on main pages
 - Lighthouse accessibility 90+ on public pages
+- A visitor from the EU, the EEA, the UK or Switzerland sees the consent banner, and no visit is reported for them before they accept; a visitor from Pakistan sees no banner
