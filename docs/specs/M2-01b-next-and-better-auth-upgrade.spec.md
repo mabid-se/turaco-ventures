@@ -90,7 +90,7 @@ Results (November 21st, 2026, branch `M2-01B-Next-BetterAuth-Upgrades`):
 | AC-2 | Pass: `found 0 vulnerabilities` (before: 1 moderate, `next` 16.0.0 to 16.4.4) |
 | AC-3 | Pass: lint, format check and typecheck clean; 151 files and 805 tests green, the same as before the upgrade; build on 16.4.6 with no notice |
 | AC-4 | Pass: `proxy.test.ts` green; on the built app signed out, `/admin/leads?page=2` answers 307 to the `next` URL above; with a cookie the proxy lets it through (a 404 until M2-03 and M2-04 build `/admin`) |
-| AC-5 | Open: the local API was not running; the three tests are green |
+| AC-5 | Partly (November 22nd, 2026, dev server and local API): `/api/auth/get-session` answers `null` and `/api/v1/me` the API's 401, both through the rewrites; sign-up (200, "Check your email"), the reset link (200, "Check your email") and sign-in with the new unverified account (403, "Please verify your email first") work. Open: a successful sign-in and sign-out with a verified account (owner) |
 | AC-6 | Local pass, CI open: 8 of 9 smoke flows pass on a CI-like build (no API, Turnstile test key). `hm01_home_smoke` times out at "Plan your trip with a real person", the known local-only failure (Decisions and known issues, November 12th, 2026) |
 | AC-7 | Open: owner check on the pull request's preview |
 | AC-8 | Pass: see Implementation notes |
@@ -102,3 +102,4 @@ Results (November 21st, 2026, branch `M2-01B-Next-BetterAuth-Upgrades`):
 - 16.4.2 no longer builds: `next build` stops with `SecurityFatalError` (a known vulnerability). That is the notice from the M2-01 build; a fresh build of `main` (still 16.4.2) is expected to stop the same way until this slice merges.
 - The bundled Next.js docs changed only in wording for our code: the proxy test helper is `unstable_doesMiddlewareMatch` again, which `proxy.test.ts` already uses.
 - On a build with the local `.env` (its API answered with empty lists, and the real Turnstile key gives no token on localhost), `ds01`, `tr01` and `rq01` also failed locally; on the CI-like build they pass.
+- `au01_sign_in` cannot run locally yet: `.maestro/env/env` has only `APP_URL` (no `CUSTOMER_EMAIL` or `CUSTOMER_PASSWORD`), and its `tapOn: id: 'email'` finds no element although the input has `name="email"`. It has no recorded local pass since M2-01; the fix is a follow-up outside this slice. The check account `m2-01b-check-20261122@example.com` (unverified) stays in the local database.
