@@ -1,9 +1,10 @@
 # M2-01b Next.js and Better Auth upgrade
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: M2-00 (auth client, rewrites, proxy), M2-01 (auth pages). API: none (the API already runs `better-auth` 1.7.18).
-Logged: November 21st, 2026 (owner, M2-01 notes Q9). Drafted: November 21st, 2026.
+Logged: November 21st, 2026 (owner, M2-01 notes Q9). Drafted and approved: November 21st, 2026 (owner). Q&A: `M2-01b-next-and-better-auth-upgrade-notes.md`.
+Approved: November 21st, 2026
 
 ## Goal
 
@@ -14,13 +15,13 @@ Upgrade `next` to a patch release with no known security advisories, and `better
 - No new features, no UI changes, no refactors beyond what the release notes require.
 - No other dependency upgrades (React, Tailwind, TanStack, tRPC and the rest stay as they are).
 - No minor or major jumps: Next.js stays on 16.4.x and Better Auth on 1.7.x.
-- No API change. Upgrading both repos to a newer Better Auth is a separate pair of slices (Q1).
+- No API change. Upgrading both repos to a newer Better Auth is a later pair of slices (Q1).
 - No `openapi.json` sync or `npm run generate:type` for the API's new `admin` role (Q2).
 - No work on the API follow-ups from M2-01, such as the visitor IP address behind the proxies (API `M2-12`).
 
 ## Acceptance criteria
 
-- AC-1 Given `package.json`, when the upgrade is done, then `next` and `eslint-config-next` are 16.4.6 and `better-auth` is 1.7.18 (Q1). `package-lock.json` changes only for these packages and their own dependencies.
+- AC-1 Given `package.json`, when the upgrade is done, then `next` and `eslint-config-next` are 16.4.6 and `better-auth` is 1.7.18. `package-lock.json` changes only for these packages and their own dependencies.
 - AC-2 Given the upgraded install, when `npm audit --omit=dev` runs, then no Next.js advisory is reported. Today 16.4.2 has seven moderate ones, fixed from 16.4.5.
 - AC-3 Given the upgraded install, when lint, format check, typecheck, `npm test` and `npm run build` run, then all pass. The build shows no security or deprecation notice.
 - AC-4 Given a visitor with no session cookie, when they open `/admin/leads?page=2`, then they land on `/login?next=%2Fadmin%2Fleads%3Fpage%3D2`. With a session cookie the page loads (proxy, M2-00 AC-7).
@@ -61,14 +62,10 @@ Unchanged: no new logs or events, and no new console errors or warnings in the b
 - The Node version in `.nvmrc` and `engines` stays the same. If 16.4.6 needs a newer Node, the build stops and the owner is asked.
 - If an advisory or a release note forces a jump past 16.4.x or 1.7.x, the build stops and the owner is asked.
 
-## Open questions
+## Decisions (owner, November 21st, 2026)
 
-- Q1 Better Auth version. The API runs 1.7.18, and npm already has 1.7.27. If the web runs a newer client than the server, a sign-in field may not match on `/login`.
-  A: 1.7.18 now, the same as the API. B: 1.7.27 in the web only. C: 1.7.27 in both repos (an API slice first).
-  Recommendation: A. It is what the task asked for. C can follow later as a pair of small slices.
-- Q2 The API's new `admin` role. The web's `openapi.json` is older than the API's and does not have the role yet. Running `generate:type` here would mix generated changes with the upgrade.
-  A: leave it out; M2-03 syncs it, since M2-03 is the first slice that needs it. B: do it in this slice. C: a small slice of its own right after this one.
-  Recommendation: A.
+- Q1 A: `better-auth` 1.7.18, the same as the API. A newer version in both repos is a later pair of slices.
+- Q2 A: no `openapi.json` sync here; M2-03 syncs the `admin` role, as the first slice that needs it.
 
 ## Test evidence
 

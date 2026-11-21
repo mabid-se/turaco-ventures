@@ -17,7 +17,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M2-00-auth-client-and-rewrites`: Better Auth client against the API, Next.js rewrites for `/api/auth/*` and logged-in `/api/v1/*`, session from `GET /me`, remove Drizzle/SQLite (decision 23). Done, implemented November 16th, 2026
 - `M2-01-auth-pages`: login, register, forgot and reset password, verify email (`/verify-email`), accept invite, and the public header "Sign in" link and account menu with Sign out (owner, November 17th, 2026). Carried from M2-00: one sign-in on the live site with the visitor's address check, and "We could not reach the server" when the API is down. Mockups approved (November 17th, 2026, M2-08 round 1). Done, implemented November 21st, 2026
-- `M2-01b-next-and-better-auth-upgrade`: upgrade `next` (a security notice in the M2-01 build) and `better-auth` to the API's version (Tests: n/a, dependency; owner, November 21st, 2026)
+- `M2-01b-next-and-better-auth-upgrade`: upgrade `next` (a security notice in the M2-01 build) and `better-auth` to the API's version (Tests: n/a, dependency; owner, November 21st, 2026). Spec approved November 21st, 2026: `next` 16.4.6, `better-auth` 1.7.18
 - `M2-01c-signed-in-redirects`: a signed-in visitor on `/login`, `/register`, `/forgot-password`, `/verify-email` or `/accept-invite` is redirected (owner, November 21st, 2026)
 - `M2-02-social-login`: Google and Facebook. Carried from M2-00: the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook`
 - `M2-03-route-protection-and-role-menu`: /admin and /account guards, 403 page, role-aware sidebar. Waits for API `M2-10-admin-role-and-lead-visibility`
