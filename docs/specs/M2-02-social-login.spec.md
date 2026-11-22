@@ -1,9 +1,11 @@
 # M2-02 Social login
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: M2-01 (auth pages), M2-01c (signed-in redirects), M2-00 (rewrites), M2-08 round 1 (mockups). API: M2-01 (Better Auth, Google and Facebook).
 Drafted: November 23rd, 2026. Questions answered by the owner the same day (Decisions).
+Approved: November 23rd, 2026
+Built: November 23rd, 2026 (branch `M2-02-SocialLogin`). AC-7 (live check) waits for the merge.
 
 ## Goal
 
@@ -97,7 +99,8 @@ Nothing is logged in the browser: no codes, emails or tokens. No analytics or er
 
 ## Assumptions
 
-- Codes come from the API's Better Auth 1.7.18 callback. Facebook does not mark emails as verified, so Facebook stops at `account_not_linked` for an email that already has a password account; Google links it. The build confirms the deactivated code.
+- Codes come from the API's Better Auth 1.7.18 callback. Facebook does not mark emails as verified, so Facebook stops at `account_not_linked` for an email that already has a password account; Google links it.
+- Deactivated account (found in the build): the API's session guard raises its error without a `code`, so Better Auth shows the API's own 403 instead of returning to `/login`. The web already maps any code naming "deactivated"; the API follow-up adds one (`PROGRESS.md`).
 - Both apps are published and list the production callback URLs (`.../api/auth/callback/google` and `.../facebook`) (Q4).
 
 ## Decisions (owner, November 23rd, 2026)
@@ -117,10 +120,18 @@ None.
 | --- | --- | --- |
 | AC-1 | Component | `SocialButtons`: two buttons, labels per page, divider; both pages render it |
 | AC-2 | Hook, component | sends the provider and both URLs; buttons busy; one request on double press |
-| AC-3 | Unit | the callback URL keeps a safe `next` and drops an unsafe one |
+| AC-3 | Hook, page | the return pages keep a safe `next` and drop an unsafe one; signed in, `/login` moves on |
 | AC-4 | Manual | covered by AC-7 with a new Google account |
 | AC-5 | Component | each `error` code shows its message; `next` kept; address cleaned |
 | AC-6 | Hook, component | 429 and network failure messages; "Try again"; buttons enabled again |
 | AC-7 | Manual | Google and Facebook on the live site, recorded here |
 
-Red and green results come after the build.
+Red (November 23rd, 2026), 5 files: 6 tests failed on missing behaviour (`socialFailureOf is not a function`, 404 read as `unknown`, no Google or Facebook buttons on `/login` and `/register`); the hook and `SocialButtons` files failed on their missing modules. The AC-3 redirect test passed already (M2-01c).
+
+Green: 154 files, 847 tests; lint, typecheck, format check and build clean. Browser check (production build) at 1280 px `/login?error=account_not_linked` (message shown, address kept only `next`) and 375 px `/register`: match the mockups; screenshots in `.playwright-mcp/m2-02/`.
+
+## Implementation notes
+
+- The buttons live in `(auth)/_components/SocialButtons`; their messages sit in `FailureAlert` with the M2-01 ones.
+- Better Auth's client opens the provider page itself; the buttons stay busy until the browser leaves.
+- Every outcome returns to `/login?next=...`, so M2-01c's redirect does the landing (no new landing code).

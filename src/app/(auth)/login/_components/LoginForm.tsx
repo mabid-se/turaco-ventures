@@ -1,6 +1,7 @@
 'use client'
 
 import FailureAlert, { TOO_MANY } from '@/app/(auth)/_components/FailureAlert'
+import SocialButtons from '@/app/(auth)/_components/SocialButtons'
 import SubmitButton from '@/app/(auth)/_components/SubmitButton'
 import NotVerifiedNotice from '@/app/(auth)/login/_components/NotVerifiedNotice'
 import FormAlert from '@/app/_components/shared/FormAlert'
@@ -14,8 +15,10 @@ import { useWatch } from 'react-hook-form'
 
 const LINK = 'inline-flex min-h-11 items-center font-semibold underline underline-offset-4'
 
-/** Sign in for customers and staff (spec M2-01 AC-2, AC-3, mockup m2-01). Google and Facebook come in M2-02. */
-const LoginForm = ({ next }: { next: string | null }) => {
+type LoginFormProps = { next: string | null; socialError?: string | null }
+
+/** Sign in for customers and staff (spec M2-01 AC-2, AC-3, mockup m2-01), with Google and Facebook (spec M2-02). */
+const LoginForm = ({ next, socialError = null }: LoginFormProps) => {
   const signIn = useSignIn(next)
   const { errors } = signIn.form.formState
   const email = useWatch({ control: signIn.form.control, name: 'email' })
@@ -24,6 +27,7 @@ const LoginForm = ({ next }: { next: string | null }) => {
     <>
       <h1 className="text-h2">Sign in</h1>
       <p className="mt-2 text-muted-foreground">Welcome back to Turaco Ventures.</p>
+      <SocialButtons verb="Continue" next={next} returnError={socialError} />
       <form noValidate onSubmit={signIn.submit} className="mt-6">
         {Object.keys(errors).length > 0 && <FormAlert className="mb-5">Please check the marked fields.</FormAlert>}
         {signIn.failure === 'unverified' && <NotVerifiedNotice email={email} next={next} />}

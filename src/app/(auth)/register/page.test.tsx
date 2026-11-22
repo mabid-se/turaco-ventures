@@ -30,3 +30,12 @@ describe('/register page (spec M2-01 AC-1, AC-4)', () => {
     expect(await redirectTarget(RegisterPage({ searchParams: Promise.resolve({ next: '/trips' }) }))).toBe('/trips')
   })
 })
+
+describe('/register with Google and Facebook (spec M2-02 AC-1)', () => {
+  it('shows the Sign up buttons', async () => {
+    renderWithQuery(await RegisterPage({ searchParams: Promise.resolve({}) }))
+
+    expect(screen.getByRole('button', { name: 'Sign up with Google' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign up with Facebook' })).toBeInTheDocument()
+  })
+})
