@@ -5,7 +5,7 @@ Repo: web
 Related spec: M2-01 (auth pages, Non-goals), M2-00 (`getCurrentUser()`), M2-08 Q6 (landing page). API: none.
 Logged: November 21st, 2026 (owner). Drafted: November 22nd, 2026. Q&A: `M2-01c-signed-in-redirects-notes.md`.
 Approved: November 22nd, 2026
-Implemented: November 22nd, 2026 (merged in pull request #45; CI green; owner browser check November 23rd, 2026).
+Implemented: November 22nd, 2026 (merged in pull request #45; CI green; owner browser check November 23rd, 2026 covers AC-1 to AC-3; AC-5 to AC-7 are not tested in the browser yet).
 
 ## Goal
 
@@ -124,4 +124,4 @@ Green (November 22nd, 2026): 152 files, 820 tests; lint, typecheck, format check
 - Page tests replace `next/headers` with `src/test/server-request.ts` (the request cookie) and read the real `redirect()` target; the API stays mocked by MSW only.
 - `useSignOut` now answers whether it worked, so the invite card shows the invite at once; the header ignores the answer.
 - `/forgot-password` page checks moved from `reset-password/page.test.tsx` to its own `page.test.tsx`.
-- Owner browser check against the local API (November 23rd, 2026): the four pages redirect, `/login?next=/trips` lands on `/trips`, and signed out `/login` shows the form; all pass. The `/accept-invite` card was not reported in the browser check; its tests cover it.
+- Owner browser check against the local API (November 23rd, 2026): the four pages redirect, `/login?next=/trips` lands on `/trips`, and signed out `/login` shows the form; all pass. Not tested in the browser yet (the owner will test them later): the `/accept-invite` sign-out card and "Continue as" (AC-5), "Sign out" then the invite form (AC-6), and Back after sign-in (AC-7). Only the unit and component tests cover them so far.
