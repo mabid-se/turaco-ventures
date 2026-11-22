@@ -54,7 +54,7 @@ Tasks, in build order (each needs its own approved spec first, `docs/specs/M2-<n
 3. `M2-01-auth-pages` (implemented November 21st, 2026; see Done).
 3a. `M2-01b-next-and-better-auth-upgrade` (implemented November 22nd, 2026; see Done).
 3b. `M2-01c-signed-in-redirects` (implemented November 22nd, 2026; see Done). Still open: the owner's browser test of AC-5 to AC-7 (invite card, sign out for the invite, Back after sign-in).
-4. `M2-02-social-login`: Google and Facebook (apps configured by the owner; works in production). Carried from M2-00: add the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook` (Render's `BETTER_AUTH_URL` is the web origin since November 16th, 2026).
+4. `M2-02-social-login`: Google and Facebook (apps configured by the owner; works in production). Spec drafted November 23rd, 2026; questions answered the same day (Q1 A, Q2 B, Q3 A, Q4 A), waiting for approval. Carried from M2-00: add the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook` (Render's `BETTER_AUTH_URL` is the web origin since November 16th, 2026).
 5. `M2-03-route-protection-and-role-menu`: `/admin` and `/account` guards, the 403 page, the role-aware sidebar; `/admin`, `/account` and `/q` stay noindex.
 6. `M2-04-admin-dashboard-v1`: counts from `GET /admin/dashboard` (`openQuotations` and `upcomingTripRuns` are `0` until M4 and M6).
 7. `M2-05-website-leads-inbox`: list, detail, status, assignee and notes; the nine API M2-04 statuses; status and assignee saved only with Save. Lead visibility (owner, November 16th, 2026): sales see and manage only the leads assigned to them; the super admin and the new admin role see all and assign ("Me" preselected when they move an unassigned lead past New, because API M2-08 refuses a lead past New with nobody assigned); operations and accounts have no lead access.
@@ -62,6 +62,8 @@ Tasks, in build order (each needs its own approved spec first, `docs/specs/M2-<n
 9. `M2-07-profile-page`: name and phone through `PATCH /me` (`countryCode` + `phoneNumber`, the shared `PhoneField`), change password through Better Auth.
 
 API dependency (owner decision, November 16th, 2026, decision 29; requirements aligned by spec `M2-09-admin-role-requirements-alignment` in both repos; built by API `M2-10-admin-role-and-lead-visibility`; needed before mockup round 3, M2-03 and M2-05): a new `admin` role, leads and their quotations scoped to the assignee for sales, assigning limited to the super admin and admins, no lead access for operations and accounts, dashboard counts per person. The web then runs `npm run generate:type`.
+
+Logged from M2-02 (owner, November 23rd, 2026, Q2 B; web, later, its own spec): `M2-11-social-sign-in-privacy-note`, the privacy page adds "If you sign in with Google or Facebook, we receive your name, email address and profile picture from them." (text in `docs/reference/privacy-policy-drafts.md`). Meta and Google expect this line once the buttons are live, so it should come soon after M2-02.
 
 API dependency (owner decision, November 19th, 2026, decision 31): production sign-ups get no verification email because the API sends through Resend without a domain, which only delivers to the Resend account owner. API spec `M2-11-gmail-api-auth-email` (drafted, waiting for approval) moves auth emails to the Gmail API. Web follow-up after it ships: `M2-10-account-email-privacy-note` (privacy page wording and the `deployment.md` link).
 

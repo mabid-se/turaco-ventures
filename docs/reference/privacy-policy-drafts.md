@@ -31,7 +31,7 @@ Suggested fix: a small web spec now, not in M7, because accounts are already liv
   Your account needs it to work, and it is removed when you sign out."
 - "How long we keep your details", add: "your account: until you ask us to delete it;". The owner decides how long
   sign-in records are kept.
-- When Google or Facebook sign-in ships (web M2-02), add: "if you sign in with Google or Facebook, we receive your name,
+- With web `M2-11-social-sign-in-privacy-note` (logged from M2-02, owner, November 23rd, 2026), add: "if you sign in with Google or Facebook, we receive your name,
   email address and profile picture from them."
 
 ## 2. Visitor log text (ships with M7-08 and M7-09)
