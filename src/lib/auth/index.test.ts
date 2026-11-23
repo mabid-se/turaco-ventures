@@ -2,12 +2,16 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { ApiError, toNetworkError } from '@/lib/api'
 import {
+  adminNavFor,
+  canSee,
   failureOf,
   forgetRememberedEmail,
+  isAdminLinkActive,
   isStaff,
   landingPath,
   readRememberedEmail,
   rememberEmail,
+  ROLE_LABELS,
   safeNextPath,
   socialFailureOf,
   withNext,
@@ -137,5 +141,36 @@ describe('socialFailureOf (spec M2-02 AC-5, Error behavior)', () => {
 
   it('reads a provider that is not set up on the API from its start answer', () => {
     expect(failureOf({ status: 404, code: 'PROVIDER_NOT_FOUND' })).toBe('provider-unavailable')
+  })
+})
+
+describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
+  it('labels the admin role "Admin"', () => {
+    expect(ROLE_LABELS.admin).toBe('Admin')
+  })
+
+  it('opens each area only to the roles in the Authorization table', () => {
+    const rolesFor = (area: 'dashboard' | 'leads' | 'staff') =>
+      (['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'] as const).filter((role) =>
+        canSee(role, area),
+      )
+
+    expect(rolesFor('dashboard')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
+    expect(rolesFor('leads')).toEqual(['super_admin', 'admin', 'sales'])
+    expect(rolesFor('staff')).toEqual(['super_admin'])
+  })
+
+  it('lists only built items: Dashboard for every staff role, nothing for a customer', () => {
+    for (const role of ['super_admin', 'admin', 'sales', 'operations', 'accounts'] as const) {
+      expect(adminNavFor(role).map((item) => item.name)).toEqual(['Dashboard'])
+    }
+    expect(adminNavFor('customer')).toEqual([])
+  })
+
+  it('marks Dashboard only on /admin and other items on their nested pages', () => {
+    expect(isAdminLinkActive('/admin', '/admin')).toBe(true)
+    expect(isAdminLinkActive('/admin/leads', '/admin')).toBe(false)
+    expect(isAdminLinkActive('/admin/leads/42', '/admin/leads')).toBe(true)
+    expect(isAdminLinkActive('/admin/leadsx', '/admin/leads')).toBe(false)
   })
 })

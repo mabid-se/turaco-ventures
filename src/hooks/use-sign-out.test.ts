@@ -11,10 +11,12 @@ import { useSignOut } from './use-sign-out'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 const refresh = vi.fn()
+const replace = vi.fn()
 
 beforeEach(() => {
   refresh.mockReset()
-  vi.mocked(useRouter).mockReturnValue({ refresh } as unknown as ReturnType<typeof useRouter>)
+  replace.mockReset()
+  vi.mocked(useRouter).mockReturnValue({ refresh, replace } as unknown as ReturnType<typeof useRouter>)
 })
 
 describe('useSignOut (spec M2-01 AC-9)', () => {
@@ -37,6 +39,16 @@ describe('useSignOut (spec M2-01 AC-9)', () => {
     await act(() => result.current.signOut())
 
     expect(client.getQueryData(ME_QUERY_KEY)).toEqual(customerUser)
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('opens the given page instead of refreshing, as the admin menus do (spec M2-03 AC-5)', async () => {
+    server.use(authHandler('sign-out', () => Response.json({ success: true })).handler)
+    const { result } = renderHookWithQuery(() => useSignOut())
+
+    await act(() => result.current.signOut('/login'))
+
+    expect(replace).toHaveBeenCalledWith('/login')
     expect(refresh).not.toHaveBeenCalled()
   })
 })

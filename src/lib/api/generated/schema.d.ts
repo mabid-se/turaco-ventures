@@ -364,6 +364,256 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List vendors with type, city, search and archived filters */
+        get: operations["listVendors"];
+        put?: never;
+        /** Add a vendor to the address book */
+        post: operations["createVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vendors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One vendor with its linked hotels and vehicles */
+        get: operations["getVendor"];
+        put?: never;
+        post?: never;
+        /** Archive a vendor (soft delete) */
+        delete: operations["archiveVendor"];
+        options?: never;
+        head?: never;
+        /** Change one or more vendor fields */
+        patch: operations["updateVendor"];
+        trace?: never;
+    };
+    "/api/v1/admin/vendors/{id}/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List where a vendor is paid, in display order */
+        get: operations["listVendorBankAccounts"];
+        /** Replace the whole bank account list for a vendor */
+        put: operations["replaceVendorBankAccounts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and filter destinations */
+        get: operations["listAdminDestinations"];
+        put?: never;
+        /** Create a destination */
+        post: operations["createDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/destinations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one destination and its content */
+        get: operations["getAdminDestination"];
+        put?: never;
+        post?: never;
+        /** Archive a destination */
+        delete: operations["archiveDestination"];
+        options?: never;
+        head?: never;
+        /** Update destination fields */
+        patch: operations["updateDestination"];
+        trace?: never;
+    };
+    "/api/v1/admin/destinations/{id}/attractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace ordered attractions */
+        put: operations["replaceDestinationAttractions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/destinations/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace ordered destination images */
+        put: operations["replaceDestinationImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hotels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and filter hotels */
+        get: operations["listAdminHotels"];
+        put?: never;
+        /** Create a hotel */
+        post: operations["createHotel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hotels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one hotel with its images, room types and rates */
+        get: operations["getAdminHotel"];
+        put?: never;
+        post?: never;
+        /** Archive a hotel */
+        delete: operations["archiveHotel"];
+        options?: never;
+        head?: never;
+        /** Update, publish or unpublish a hotel */
+        patch: operations["updateHotel"];
+        trace?: never;
+    };
+    "/api/v1/admin/hotels/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace ordered hotel images */
+        put: operations["replaceHotelImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hotels/{id}/room-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a room type to a hotel */
+        post: operations["createHotelRoomType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/room-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Archive a room type and its rates */
+        delete: operations["archiveHotelRoomType"];
+        options?: never;
+        head?: never;
+        /** Rename a room type or change its capacity */
+        patch: operations["updateHotelRoomType"];
+        trace?: never;
+    };
+    "/api/v1/admin/room-types/{id}/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a nightly rate to a room type */
+        post: operations["createHotelRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hotel-rates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Archive a rate */
+        delete: operations["archiveHotelRate"];
+        options?: never;
+        head?: never;
+        /** Change a rate */
+        patch: operations["updateHotelRate"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1017,7 +1267,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
             /**
              * @example pending
              * @enum {string}
@@ -1056,7 +1306,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
         };
         CreatedStaffInviteResponseDto: {
             /** Format: uuid */
@@ -1067,7 +1317,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
             /**
              * @example pending
              * @enum {string}
@@ -1097,7 +1347,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
             /** @example true */
             isActive: boolean;
             /** @example 2026-11-11T09:30:00.000Z */
@@ -1113,7 +1363,7 @@ export interface components {
              * @example operations
              * @enum {string}
              */
-            role?: "super_admin" | "sales" | "operations" | "accounts";
+            role?: "super_admin" | "admin" | "sales" | "operations" | "accounts";
             /**
              * @description `false` deactivates the account and deletes every session
              * @example false
@@ -1127,7 +1377,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
             /** @example 2026-11-18T09:30:00.000Z */
             expiresAt: string;
             /** @example false */
@@ -1149,7 +1399,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
         };
         LeadTripRefDto: {
             /** Format: uuid */
@@ -1392,7 +1642,7 @@ export interface components {
              * @example sales
              * @enum {string}
              */
-            role: "super_admin" | "sales" | "operations" | "accounts" | "customer";
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts" | "customer";
             /** @example true */
             isActive: boolean;
             /** @example 2026-11-11T09:30:00.000Z */
@@ -1431,6 +1681,746 @@ export interface components {
              * @example 0
              */
             upcomingTripRuns: number;
+        };
+        VendorListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example VN-0001 */
+            code: string;
+            /** @example Karim Hotel Skardu */
+            name: string;
+            /**
+             * @example [
+             *       "hotel",
+             *       "restaurant"
+             *     ]
+             */
+            types: ("hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other")[];
+            /** @example Karim Baig */
+            contactPerson: string | null;
+            /** @example +923001234567 */
+            phone: string;
+            /** @example Skardu */
+            city: string | null;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-15T09:30:00.000Z */
+            updatedAt: string;
+        };
+        VendorListResponseDto: {
+            data: components["schemas"]["VendorListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        VendorLinkDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Karim Inn Skardu */
+            name: string;
+        };
+        VendorDetailResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example VN-0001 */
+            code: string;
+            /** @example Karim Hotel Skardu */
+            name: string;
+            /**
+             * @example [
+             *       "hotel",
+             *       "restaurant"
+             *     ]
+             */
+            types: ("hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other")[];
+            /** @example Karim Baig */
+            contactPerson: string | null;
+            /** @example +923001234567 */
+            phone: string;
+            /** @example Ali (manager) */
+            secondaryContactName: string | null;
+            /** @example +923451234567 */
+            secondaryPhone: string | null;
+            /** @example Skardu */
+            city: string | null;
+            /** @example Near Shangrila Chowk, Skardu Road */
+            address: string | null;
+            /** @example Prefers WhatsApp. */
+            notes: string | null;
+            /**
+             * @example [
+             *       {
+             *         "id": "uuid",
+             *         "name": "Karim Inn Skardu"
+             *       }
+             *     ]
+             */
+            hotels: components["schemas"]["VendorLinkDto"][];
+            /** @example [] */
+            vehicles: components["schemas"]["VendorLinkDto"][];
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-15T09:30:00.000Z */
+            createdAt: string;
+            /** @example 2026-11-15T09:30:00.000Z */
+            updatedAt: string;
+        };
+        CreateVendorDto: {
+            /**
+             * @description Required, trimmed, 1 to 120 characters
+             * @example Karim Hotel Skardu
+             */
+            name?: string;
+            /**
+             * @description One or more vendor types; duplicates are removed
+             * @example [
+             *       "hotel",
+             *       "restaurant"
+             *     ]
+             */
+            types?: ("hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other")[];
+            /**
+             * @description Country code, for example +92. Required with phoneNumber.
+             * @example +92
+             */
+            countryCode?: string;
+            /**
+             * @description Local number, for example 0300 1234567. Required with countryCode.
+             * @example 0300 1234567
+             */
+            phoneNumber?: string;
+            /**
+             * @description Trimmed, up to 120 characters
+             * @example Karim Baig
+             */
+            contactPerson?: string;
+            /**
+             * @description Trimmed, up to 120 characters
+             * @example Ali (manager)
+             */
+            secondaryContactName?: string;
+            /**
+             * @description Country code of the second phone; send both halves or neither
+             * @example +92
+             */
+            secondaryCountryCode?: string;
+            /**
+             * @description Local number of the second phone; send both halves or neither
+             * @example 0345 1234567
+             */
+            secondaryPhoneNumber?: string;
+            /**
+             * @description Trimmed, up to 100 characters
+             * @example Skardu
+             */
+            city?: string;
+            /**
+             * @description Trimmed, up to 300 characters
+             * @example Near Shangrila Chowk, Skardu Road
+             */
+            address?: string;
+            /**
+             * @description Staff-only note, trimmed, up to 2000 characters
+             * @example Prefers WhatsApp.
+             */
+            notes?: string;
+        };
+        UpdateVendorDto: {
+            /**
+             * @description Trimmed, 1 to 120 characters; cannot be cleared
+             * @example Karim Hotel Skardu
+             */
+            name?: string;
+            /**
+             * @description One or more vendor types; cannot be emptied
+             * @example [
+             *       "hotel",
+             *       "guide"
+             *     ]
+             */
+            types?: ("hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other")[];
+            /**
+             * @description Country code, for example +92. Required with phoneNumber.
+             * @example +92
+             */
+            countryCode?: string;
+            /**
+             * @description Local number. Required with countryCode; cannot be cleared.
+             * @example 0300 1234567
+             */
+            phoneNumber?: string;
+            /**
+             * @description Trimmed, up to 120 characters. `null` clears it.
+             * @example Karim Baig
+             */
+            contactPerson?: string | null;
+            /**
+             * @description Trimmed, up to 120 characters. `null` clears it.
+             * @example Ali (manager)
+             */
+            secondaryContactName?: string | null;
+            /**
+             * @description Send both halves of the second phone, or both as `null` to clear it.
+             * @example +92
+             */
+            secondaryCountryCode?: string | null;
+            /**
+             * @description Send both halves of the second phone, or both as `null` to clear it.
+             * @example 0345 1234567
+             */
+            secondaryPhoneNumber?: string | null;
+            /**
+             * @description Trimmed, up to 100 characters. `null` clears it.
+             * @example Skardu
+             */
+            city?: string | null;
+            /**
+             * @description Trimmed, up to 300 characters. `null` clears it.
+             * @example Near Shangrila Chowk, Skardu Road
+             */
+            address?: string | null;
+            /**
+             * @description Staff-only note, trimmed, up to 2000 characters. `null` clears it.
+             * @example Prefers WhatsApp.
+             */
+            notes?: string | null;
+        };
+        VendorBankAccountDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meezan Bank */
+            bankName: string;
+            /** @example PK36MEZN0001234567890123 */
+            accountNumber: string;
+            /** @example Karim Baig */
+            accountTitle: string;
+            /** @example Skardu Main */
+            branch: string | null;
+            /** @example null */
+            notes: string | null;
+        };
+        VendorBankAccountListResponseDto: {
+            data: components["schemas"]["VendorBankAccountDto"][];
+        };
+        VendorBankAccountInputDto: {
+            /**
+             * Format: uuid
+             * @description An existing active account of this vendor; omit to add a new one
+             */
+            id?: string;
+            /**
+             * @description A bank or a wallet, trimmed, 1 to 100 characters
+             * @example Meezan Bank
+             */
+            bankName: string;
+            /**
+             * @description Account number, IBAN or wallet mobile number; spaces and dashes are removed, then 6 to 34 letters or digits
+             * @example PK36 MEZN 0001 2345 6789 0123
+             */
+            accountNumber: string;
+            /**
+             * @description The name on the account, trimmed, 1 to 120 characters
+             * @example Karim Baig
+             */
+            accountTitle: string;
+            /**
+             * @description Trimmed, up to 100 characters
+             * @example Skardu Main
+             */
+            branch?: Record<string, never>;
+            /**
+             * @description Trimmed, up to 500 characters
+             * @example Use for trip payments.
+             */
+            notes?: Record<string, never>;
+        };
+        ReplaceVendorBankAccountsDto: {
+            /**
+             * @description 0 to 10 rows; the order is the display order
+             * @example [
+             *       {
+             *         "id": "3f1b2c3d-0000-4000-8000-000000000001",
+             *         "bankName": "Meezan Bank",
+             *         "accountNumber": "PK36 MEZN 0001 2345 6789 0123",
+             *         "accountTitle": "Karim Baig",
+             *         "branch": "Skardu Main",
+             *         "notes": null
+             *       },
+             *       {
+             *         "bankName": "JazzCash",
+             *         "accountNumber": "0300 1234567",
+             *         "accountTitle": "Karim Baig"
+             *       }
+             *     ]
+             */
+            bankAccounts: components["schemas"]["VendorBankAccountInputDto"][];
+        };
+        AdminDestinationListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug: string;
+            /**
+             * @example gilgit_baltistan
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            /** @example Apricot orchards, Rakaposhi views and Attabad Lake. */
+            summary: string;
+            /** @example true */
+            isPublished: boolean;
+            /** @example true */
+            isFeatured: boolean;
+            /** @example 1 */
+            sortOrder: number;
+            /** @example Apr–Oct */
+            bestSeason: string | null;
+            /** @example https://images.example.com/hunza.jpg */
+            coverImageUrl: string | null;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-16T09:30:00.000Z */
+            updatedAt: string;
+        };
+        AdminDestinationListResponseDto: {
+            data: components["schemas"]["AdminDestinationListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        AdminDestinationImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://images.example.com/hunza.jpg */
+            url: string;
+            /** @example Rakaposhi at sunrise */
+            caption: string | null;
+            /** @example 0 */
+            sortOrder: number;
+        };
+        AdminAttractionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Altit Fort */
+            name: string;
+            /** @example A historic fort above Karimabad. */
+            description: string;
+            /** @example null */
+            imageUrl: string | null;
+            /** @example 0 */
+            sortOrder: number;
+        };
+        AdminDestinationDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug: string;
+            /**
+             * @example gilgit_baltistan
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            /** @example Apricot orchards and mountain views. */
+            summary: string;
+            /** @example Long destination page description. */
+            description: string;
+            /**
+             * @example [
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible",
+             *       "possible"
+             *     ]
+             */
+            seasonMonths: ("best" | "possible" | "closed")[];
+            /** @example Apr–Oct */
+            bestSeason: string | null;
+            /**
+             * @example [
+             *       "Carry cash in smaller towns."
+             *     ]
+             */
+            travelTips: string[];
+            /** @example 36.3167 */
+            latitude?: number | null;
+            /** @example 74.65 */
+            longitude?: number | null;
+            /** @example true */
+            isFeatured: boolean;
+            /** @example true */
+            isPublished: boolean;
+            /** @example 1 */
+            sortOrder: number;
+            images: components["schemas"]["AdminDestinationImageDto"][];
+            attractions: components["schemas"]["AdminAttractionDto"][];
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-16T09:30:00.000Z */
+            createdAt: string;
+            /** @example 2026-11-16T09:30:00.000Z */
+            updatedAt: string;
+        };
+        CreateDestinationDto: {
+            /** @example Hunza Valley */
+            name: string;
+            /** @example hunza-valley */
+            slug?: string;
+            /**
+             * @example gilgit_baltistan
+             * @enum {string}
+             */
+            region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            /** @example Apricot orchards, Rakaposhi views and Attabad Lake. */
+            summary: string;
+            /** @example Long destination page description. */
+            description: string;
+            seasonMonths?: ("best" | "possible" | "closed")[];
+            /**
+             * @example [
+             *       "Carry cash in smaller towns."
+             *     ]
+             */
+            travelTips?: string[];
+            /** @example 36.3167 */
+            latitude?: number | null;
+            /** @example 74.65 */
+            longitude?: number | null;
+            /**
+             * @default false
+             * @example false
+             */
+            isFeatured: boolean;
+            /**
+             * @default false
+             * @example false
+             */
+            isPublished: boolean;
+            /**
+             * @default 0
+             * @example 0
+             */
+            sortOrder: number;
+        };
+        UpdateDestinationDto: {
+            /** @example Hunza Valley */
+            name?: string;
+            /** @example hunza-valley */
+            slug?: string;
+            /** @enum {string} */
+            region?: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+            summary?: string;
+            description?: string;
+            seasonMonths?: ("best" | "possible" | "closed")[];
+            travelTips?: string[];
+            latitude?: number | null;
+            longitude?: number | null;
+            /** @example true */
+            isFeatured?: boolean;
+            /** @example true */
+            isPublished?: boolean;
+            sortOrder?: number;
+        };
+        AttractionInputDto: {
+            /** Format: uuid */
+            id?: string;
+            /** @example Altit Fort */
+            name: string;
+            /** @example A historic fort above Karimabad. */
+            description: string;
+            imageUrl?: string | null;
+        };
+        ReplaceDestinationAttractionsDto: {
+            attractions: components["schemas"]["AttractionInputDto"][];
+        };
+        AttractionListResponseDto: {
+            data: components["schemas"]["AdminAttractionDto"][];
+        };
+        ImageInputDto: {
+            /** Format: uuid */
+            id?: string;
+            /** @example https://images.example.com/hunza.jpg */
+            url: string;
+            /** @example Rakaposhi at sunrise */
+            caption?: string | null;
+        };
+        ReplaceDestinationImagesDto: {
+            images: components["schemas"]["ImageInputDto"][];
+        };
+        DestinationImageListResponseDto: {
+            data: components["schemas"]["AdminDestinationImageDto"][];
+        };
+        HotelDestinationRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Gilgit */
+            name: string;
+        };
+        HotelVendorRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Serena Hotels */
+            name: string;
+        };
+        AdminHotelListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Serena Gilgit */
+            name: string;
+            /** @example Jutial, Gilgit */
+            address: string;
+            /** @example 4 */
+            starRating: number | null;
+            destination: components["schemas"]["HotelDestinationRefDto"];
+            /** @example false */
+            isPublished: boolean;
+            /** @example false */
+            isPricePublic: boolean;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-23T09:30:00.000Z */
+            updatedAt: string;
+            vendor: components["schemas"]["HotelVendorRefDto"] | null;
+            /** @example https://images.example.com/serena.jpg */
+            coverImageUrl: string | null;
+            /**
+             * @description Active room types
+             * @example 3
+             */
+            roomTypeCount: number;
+        };
+        AdminHotelListResponseDto: {
+            data: components["schemas"]["AdminHotelListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        HotelVendorDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Serena Hotels */
+            name: string;
+            /** @example VN-0007 */
+            code: string;
+        };
+        AdminHotelImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://images.example.com/serena.jpg */
+            url: string;
+            /** @example Lobby */
+            caption: string | null;
+            /** @example 0 */
+            sortOrder: number;
+        };
+        AdminHotelRateDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Sell price per room per night, PKR
+             * @example 12000
+             */
+            pricePerNight: number;
+            /**
+             * @description Only present for the super admin; the key is missing for everyone else
+             * @example 9000
+             */
+            costPrice?: number | null;
+            /**
+             * Format: date
+             * @example 2026-06-01
+             */
+            validFrom: string | null;
+            /**
+             * Format: date
+             * @example 2026-08-31
+             */
+            validTo: string | null;
+            /** @example Summer peak */
+            seasonLabel: string | null;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-23T09:30:00.000Z */
+            updatedAt: string;
+        };
+        AdminHotelRoomTypeDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Deluxe */
+            name: string;
+            /**
+             * @description Guests per room
+             * @example 2
+             */
+            capacity: number;
+            /** @description Active rates: always-valid first, then by start date */
+            rates: components["schemas"]["AdminHotelRateDto"][];
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-23T09:30:00.000Z */
+            updatedAt: string;
+        };
+        AdminHotelDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Serena Gilgit */
+            name: string;
+            /** @example Jutial, Gilgit */
+            address: string;
+            /** @example 4 */
+            starRating: number | null;
+            destination: components["schemas"]["HotelDestinationRefDto"];
+            /** @example false */
+            isPublished: boolean;
+            /** @example false */
+            isPricePublic: boolean;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-23T09:30:00.000Z */
+            updatedAt: string;
+            /**
+             * @example [
+             *       "Wi-Fi",
+             *       "Parking"
+             *     ]
+             */
+            amenities: string[];
+            vendor: components["schemas"]["HotelVendorDetailDto"] | null;
+            /** @description Active images; the first is the cover */
+            images: components["schemas"]["AdminHotelImageDto"][];
+            /** @description Active room types by name */
+            roomTypes: components["schemas"]["AdminHotelRoomTypeDto"][];
+            /** @example 2026-11-23T09:30:00.000Z */
+            createdAt: string;
+        };
+        CreateHotelDto: {
+            /** @example Serena Gilgit */
+            name: string;
+            /** @example Jutial, Gilgit */
+            address: string;
+            /**
+             * Format: uuid
+             * @description An active destination (published or not)
+             */
+            destinationId: string;
+            /**
+             * Format: uuid
+             * @description An active vendor with the hotel type
+             */
+            vendorId?: string | null;
+            /** @example 4 */
+            starRating?: number | null;
+            /**
+             * @example [
+             *       "Wi-Fi",
+             *       "Parking"
+             *     ]
+             */
+            amenities?: string[];
+            /**
+             * @default false
+             * @example false
+             */
+            isPublished: boolean;
+            /**
+             * @description Show the "From" price
+             * @default false
+             * @example false
+             */
+            isPricePublic: boolean;
+        };
+        UpdateHotelDto: {
+            /** @example Serena Gilgit */
+            name?: string;
+            /** @example Jutial, Gilgit */
+            address?: string;
+            /** Format: uuid */
+            destinationId?: string;
+            /** Format: uuid */
+            vendorId?: string | null;
+            /** @example 4 */
+            starRating?: number | null;
+            /**
+             * @example [
+             *       "Wi-Fi",
+             *       "Parking"
+             *     ]
+             */
+            amenities?: string[];
+            /** @example true */
+            isPublished?: boolean;
+            /** @example true */
+            isPricePublic?: boolean;
+        };
+        ReplaceHotelImagesDto: {
+            images: components["schemas"]["ImageInputDto"][];
+        };
+        HotelImageListResponseDto: {
+            data: components["schemas"]["AdminHotelImageDto"][];
+        };
+        CreateHotelRoomTypeDto: {
+            /** @example Deluxe */
+            name: string;
+            /**
+             * @description Guests per room
+             * @example 2
+             */
+            capacity: number;
+        };
+        UpdateHotelRoomTypeDto: {
+            /** @example Deluxe */
+            name?: string;
+            /**
+             * @description Guests per room
+             * @example 3
+             */
+            capacity?: number;
+        };
+        CreateHotelRateDto: {
+            /**
+             * @description Sell price, PKR
+             * @example 12000
+             */
+            pricePerNight: number;
+            /** @description What the hotel charges us. Only the super admin may send it; anyone else gets 403. */
+            costPrice?: number | null;
+            /**
+             * Format: date
+             * @description Pakistan calendar day. Send both dates, or neither for an always-valid rate.
+             * @example 2026-06-01
+             */
+            validFrom?: string | null;
+            /**
+             * Format: date
+             * @description Pakistan calendar day. Send both dates, or neither for an always-valid rate.
+             * @example 2026-08-31
+             */
+            validTo?: string | null;
+            /** @example Summer peak */
+            seasonLabel?: string | null;
+        };
+        UpdateHotelRateDto: {
+            /** @example 12000 */
+            pricePerNight?: number;
+            /** @description What the hotel charges us. Only the super admin may send it; anyone else gets 403. */
+            costPrice?: number | null;
+            /**
+             * Format: date
+             * @example 2026-06-01
+             */
+            validFrom?: string | null;
+            /**
+             * Format: date
+             * @example 2026-08-31
+             */
+            validTo?: string | null;
+            /** @example Summer peak */
+            seasonLabel?: string | null;
         };
     };
     responses: never;
@@ -2027,7 +3017,7 @@ export interface operations {
                 page?: number;
                 /** @description Rows per page */
                 pageSize?: number;
-                role?: "super_admin" | "sales" | "operations" | "accounts";
+                role?: "super_admin" | "admin" | "sales" | "operations" | "accounts";
                 /** @description Only active or only deactivated staff */
                 isActive?: boolean;
                 /** @description Matches the name or the email, case-insensitively */
@@ -2495,7 +3485,11 @@ export interface operations {
                     };
                 };
             };
-            /** @description You do not have permission to do this */
+            /**
+             * @description A sales user sending `assignedToId`: You do not have permission to change who a lead is assigned to
+             *
+             *     You do not have permission to do this
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2801,6 +3795,2110 @@ export interface operations {
                         }[];
                     };
                 };
+            };
+        };
+    };
+    listVendors: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description One vendor type; matches vendors that have it */
+                type?: "hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other";
+                /** @description Any part of the city name, any case */
+                city?: string;
+                /** @description Vendor code (exact), any part of the name, or either phone by its digits */
+                q?: string;
+                /** @description `true` lists only archived vendors; default `false` */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vendors sorted by name, A to Z */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameter (standard error shape) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVendorDto"];
+            };
+        };
+        responses: {
+            /** @description The new vendor, with its VN- code */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetailResponseDto"];
+                };
+            };
+            /** @description Missing name, types or phone, or a bad value */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetailResponseDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vendor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The archived vendor, with archivedAt set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetailResponseDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vendor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVendorDto"];
+            };
+        };
+        responses: {
+            /** @description The updated vendor */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetailResponseDto"];
+                };
+            };
+            /** @description Empty body, a value that cannot be cleared, or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vendor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listVendorBankAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active accounts in their saved order; the first one is the default */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorBankAccountListResponseDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vendor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceVendorBankAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceVendorBankAccountsDto"];
+            };
+        };
+        responses: {
+            /** @description The list as saved, in the order it was sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorBankAccountListResponseDto"];
+                };
+            };
+            /** @description Missing fields, more than 10 rows, a bad number or an id from another vendor */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vendor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAdminDestinations: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                region?: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
+                published?: boolean;
+                featured?: boolean;
+                /** @description true lists only archived destinations */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paged destinations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDestinationListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDestinationDto"];
+            };
+        };
+        responses: {
+            /** @description Created destination detail */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDestinationDetailDto"];
+                };
+            };
+            /** @description Invalid destination fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description The slug is already used */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAdminDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Destination detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDestinationDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Destination not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived destination detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDestinationDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Destination not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDestinationDto"];
+            };
+        };
+        responses: {
+            /** @description Updated destination detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDestinationDetailDto"];
+                };
+            };
+            /** @description Invalid destination fields or empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Destination not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The slug is already used */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceDestinationAttractions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceDestinationAttractionsDto"];
+            };
+        };
+        responses: {
+            /** @description Active attractions in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttractionListResponseDto"];
+                };
+            };
+            /** @description Invalid attraction list or row */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Destination not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceDestinationImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceDestinationImagesDto"];
+            };
+        };
+        responses: {
+            /** @description Active images in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationImageListResponseDto"];
+                };
+            };
+            /** @description Invalid image list or row */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Destination not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAdminHotels: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Any part of the name */
+                q?: string;
+                destinationId?: string;
+                vendorId?: string;
+                published?: boolean;
+                /** @description true lists only archived hotels */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paged hotels */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createHotel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHotelDto"];
+            };
+        };
+        responses: {
+            /** @description Created hotel detail */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelDetailDto"];
+                };
+            };
+            /** @description Invalid fields, destination or vendor */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getAdminHotel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hotel detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Hotel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveHotel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived hotel detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Hotel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateHotel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHotelDto"];
+            };
+        };
+        responses: {
+            /** @description Updated hotel detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelDetailDto"];
+                };
+            };
+            /** @description Invalid fields or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Hotel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceHotelImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceHotelImagesDto"];
+            };
+        };
+        responses: {
+            /** @description Active images in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HotelImageListResponseDto"];
+                };
+            };
+            /** @description Invalid image list or row */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Hotel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createHotelRoomType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHotelRoomTypeDto"];
+            };
+        };
+        responses: {
+            /** @description The new room type */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelRoomTypeDto"];
+                };
+            };
+            /** @description Invalid room type fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Hotel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The hotel already has a room type with this name */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveHotelRoomType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived room type */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelRoomTypeDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Room type not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateHotelRoomType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHotelRoomTypeDto"];
+            };
+        };
+        responses: {
+            /** @description Updated room type */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelRoomTypeDto"];
+                };
+            };
+            /** @description Invalid fields or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Room type not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The hotel already has a room type with this name */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createHotelRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHotelRateDto"];
+            };
+        };
+        responses: {
+            /** @description The new rate */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelRateDto"];
+                };
+            };
+            /** @description Invalid price or dates */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Room type not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A second always-valid rate, or dates that share a day with another rate */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveHotelRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived rate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelRateDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Rate not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateHotelRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHotelRateDto"];
+            };
+        };
+        responses: {
+            /** @description Updated rate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHotelRateDto"];
+                };
+            };
+            /** @description Invalid price or dates, or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Rate not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A second always-valid rate, or dates that share a day with another rate */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
