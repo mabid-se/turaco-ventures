@@ -1,11 +1,12 @@
 # M2-02 Social login
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-01 (auth pages), M2-01c (signed-in redirects), M2-00 (rewrites), M2-08 round 1 (mockups). API: M2-01 (Better Auth, Google and Facebook).
 Drafted: November 23rd, 2026. Questions answered by the owner the same day (Decisions).
 Approved: November 23rd, 2026
-Built: November 23rd, 2026 (branch `M2-02-SocialLogin`). AC-7 (live check) waits for the merge.
+Built: November 23rd, 2026 (branch `M2-02-SocialLogin`); merged in pull request #47 after CI passed.
+Implemented: November 24th, 2026 (AC-7 below).
 
 ## Goal
 
@@ -121,7 +122,7 @@ None.
 | AC-1 | Component | `SocialButtons`: two buttons, labels per page, divider; both pages render it |
 | AC-2 | Hook, component | sends the provider and both URLs; buttons busy; one request on double press |
 | AC-3 | Hook, page | the return pages keep a safe `next` and drop an unsafe one; signed in, `/login` moves on |
-| AC-4 | Manual | covered by AC-7 with a new Google account |
+| AC-4 | Manual, API | AC-7 sign-ins; a new social user is a customer (API M2-01) |
 | AC-5 | Component | each `error` code shows its message; `next` kept; address cleaned |
 | AC-6 | Hook, component | 429 and network failure messages; "Try again"; buttons enabled again |
 | AC-7 | Manual | Google and Facebook on the live site, recorded here |
@@ -129,6 +130,8 @@ None.
 Red (November 23rd, 2026), 5 files: 6 tests failed on missing behaviour (`socialFailureOf is not a function`, 404 read as `unknown`, no Google or Facebook buttons on `/login` and `/register`); the hook and `SocialButtons` files failed on their missing modules. The AC-3 redirect test passed already (M2-01c).
 
 Green: 154 files, 847 tests; lint, typecheck, format check and build clean. Browser check (production build) at 1280 px `/login?error=account_not_linked` (message shown, address kept only `next`) and 375 px `/register`: match the mockups; screenshots in `.playwright-mcp/m2-02/`.
+
+AC-7 (November 24th, 2026, live site, owner): signed in with Facebook and with Google, both successful. The cookie domain, the header details and a brand-new account (AC-4) were not checked separately; the thorough M2 test at the end of the milestone covers them (M2-01 Q7).
 
 ## Implementation notes
 
