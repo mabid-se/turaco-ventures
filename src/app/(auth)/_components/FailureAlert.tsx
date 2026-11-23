@@ -14,6 +14,11 @@ export const TOO_MANY = {
 const MESSAGES: Partial<Record<AuthFailure, string>> = {
   'invalid-credentials': 'Invalid email or password',
   deactivated: 'This account has been deactivated. If you think this is a mistake, message us on',
+  // After Google or Facebook (spec M2-02 Error behavior).
+  'social-cancelled': 'Google or Facebook sign-in was cancelled. Try again, or sign in with your email.',
+  'account-not-linked': 'This email already has an account. Sign in with your email and password.',
+  'no-email': 'Facebook did not share your email address. Please sign in with your email instead.',
+  'social-expired': 'That sign-in took too long. Please try again.',
   unknown: 'Something went wrong. Please try again.',
 }
 

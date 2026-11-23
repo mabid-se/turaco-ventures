@@ -1,6 +1,7 @@
 'use client'
 
 import FailureAlert, { TOO_MANY } from '@/app/(auth)/_components/FailureAlert'
+import SocialButtons from '@/app/(auth)/_components/SocialButtons'
 import SubmitButton from '@/app/(auth)/_components/SubmitButton'
 import CheckEmail from '@/app/(auth)/register/_components/CheckEmail'
 import FormAlert from '@/app/_components/shared/FormAlert'
@@ -25,6 +26,7 @@ const RegisterForm = ({ next }: { next: string | null }) => {
     <>
       <h1 className="text-h2">Create your account</h1>
       <p className="mt-2 text-muted-foreground">For customers. Turaco staff join through the invite in their email.</p>
+      <SocialButtons verb="Sign up" next={next} />
       <form noValidate onSubmit={signUp.submit} className="mt-6">
         {Object.keys(errors).length > 0 && <FormAlert className="mb-5">Please check the marked fields.</FormAlert>}
         {/* A fallback only: with email verification on, the API answers a duplicate sign-up with 200 (Q5). */}

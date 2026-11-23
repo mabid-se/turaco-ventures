@@ -9,6 +9,7 @@ import {
   readRememberedEmail,
   rememberEmail,
   safeNextPath,
+  socialFailureOf,
   withNext,
 } from '.'
 
@@ -115,5 +116,26 @@ describe('remembered email (spec M2-01 Q1)', () => {
     rememberEmail('amna@example.com')
     expect(localStorage.length).toBe(0)
     expect(document.cookie).not.toContain('amna')
+  })
+})
+
+describe('socialFailureOf (spec M2-02 AC-5, Error behavior)', () => {
+  it('maps the error code Better Auth adds to the login page after Google or Facebook', () => {
+    expect(socialFailureOf('access_denied')).toBe('social-cancelled')
+    expect(socialFailureOf('account_not_linked')).toBe('account-not-linked')
+    expect(socialFailureOf('email_not_found')).toBe('no-email')
+    expect(socialFailureOf('state_mismatch')).toBe('social-expired')
+    expect(socialFailureOf('please_restart_the_process')).toBe('social-expired')
+    expect(socialFailureOf('ACCOUNT_DEACTIVATED')).toBe('deactivated')
+    expect(socialFailureOf('unable_to_create_user')).toBe('unknown')
+  })
+
+  it('is nothing when the page has no error', () => {
+    expect(socialFailureOf(null)).toBeNull()
+    expect(socialFailureOf('')).toBeNull()
+  })
+
+  it('reads a provider that is not set up on the API from its start answer', () => {
+    expect(failureOf({ status: 404, code: 'PROVIDER_NOT_FOUND' })).toBe('provider-unavailable')
   })
 })

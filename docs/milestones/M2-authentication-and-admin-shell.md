@@ -19,7 +19,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-01-auth-pages`: login, register, forgot and reset password, verify email (`/verify-email`), accept invite, and the public header "Sign in" link and account menu with Sign out (owner, November 17th, 2026). Carried from M2-00: one sign-in on the live site with the visitor's address check, and "We could not reach the server" when the API is down. Mockups approved (November 17th, 2026, M2-08 round 1). Done, implemented November 21st, 2026
 - `M2-01b-next-and-better-auth-upgrade`: upgrade `next` (a security notice in the M2-01 build) and `better-auth` to the API's version (Tests: n/a, dependency; owner, November 21st, 2026). `next` 16.4.6, `better-auth` 1.7.18. Done, implemented November 22nd, 2026 (pull request #44)
 - `M2-01c-signed-in-redirects`: a signed-in visitor on `/login`, `/register`, `/forgot-password`, `/verify-email` or `/accept-invite` is redirected (owner, November 21st, 2026); `/accept-invite` asks to sign out first, `/reset-password` stays open. Done, implemented November 22nd, 2026 (pull request #45). The owner's browser test of the invite card and Back after sign-in (AC-5 to AC-7) is still to do
-- `M2-02-social-login`: Google and Facebook. Carried from M2-00: the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook`
+- `M2-02-social-login`: Google and Facebook. Carried from M2-00: the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook`. Spec drafted November 23rd, 2026
 - `M2-03-route-protection-and-role-menu`: /admin and /account guards, 403 page, role-aware sidebar. Waits for API `M2-10-admin-role-and-lead-visibility`
 - `M2-04-admin-dashboard-v1`
 - `M2-05-website-leads-inbox`: list, detail, status, assignee, notes. Waits for API `M2-10-admin-role-and-lead-visibility`
@@ -28,6 +28,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-08-m2-mockups`: the batch 2 HTML mockups in four rounds (Tests: n/a, mockup): round 1 the sign-in pages and the header menu, round 2 the admin shell, dashboard and 403, round 3 the leads inbox and lead detail (waits for API `M2-10`), round 4 staff and profile. Approved November 16th, 2026; round 1 approved by the owner on November 17th, 2026 (frame: split on desktop, glass on phones; verify page: countdown)
 - `M2-09-admin-role-requirements-alignment`: the new admin role and lead visibility written into the requirements of both repos (Tests: n/a, docs). Done, implemented November 16th, 2026
 - `M2-10-account-email-privacy-note`: after API `M2-11-gmail-api-auth-email`, the privacy page names Gmail (Google) for account emails (verification and password reset), and `docs/reference/deployment.md` links the API guide `gmail-api-email-setup.md` (decision 31)
+- `M2-11-social-sign-in-privacy-note`: the privacy page says that Google and Facebook sign-in gives us the name, email address and profile picture (owner, November 23rd, 2026, M2-02 Q2 B; later, its own spec)
 
 ---
 

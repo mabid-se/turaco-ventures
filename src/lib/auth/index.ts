@@ -68,6 +68,11 @@ export type AuthFailure =
   | 'not-found'
   | 'invalid-fields'
   | 'unreachable'
+  | 'social-cancelled'
+  | 'account-not-linked'
+  | 'no-email'
+  | 'social-expired'
+  | 'provider-unavailable'
   | 'unknown'
 
 const BY_CODE: Record<string, AuthFailure> = {
@@ -76,6 +81,28 @@ const BY_CODE: Record<string, AuthFailure> = {
   INVALID_TOKEN: 'invalid-token',
   USER_ALREADY_EXISTS: 'duplicate',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'duplicate',
+  PROVIDER_NOT_FOUND: 'provider-unavailable',
+}
+
+/** Google and Facebook, the API's social sign-in providers (spec M2-02). */
+export type SocialProvider = 'google' | 'facebook'
+
+const BY_SOCIAL_CODE: Record<string, AuthFailure> = {
+  access_denied: 'social-cancelled',
+  account_not_linked: 'account-not-linked',
+  email_not_found: 'no-email',
+  state_mismatch: 'social-expired',
+  please_restart_the_process: 'social-expired',
+}
+
+/**
+ * What went wrong, for the `error` code Better Auth adds to `/login` after Google or Facebook (spec M2-02 AC-5). Any
+ * code naming "deactivated" is the deactivated account, whatever the API calls it.
+ */
+export function socialFailureOf(code: string | null): AuthFailure | null {
+  if (!code) return null
+  if (code.toLowerCase().includes('deactivated')) return 'deactivated'
+  return BY_SOCIAL_CODE[code] ?? 'unknown'
 }
 
 const betterAuthError = z.object({ status: z.number(), code: z.string().optional(), message: z.string().optional() })

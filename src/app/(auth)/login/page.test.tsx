@@ -89,3 +89,31 @@ describe('/login when the API is down (spec M2-01c AC-4, Q3)', () => {
     }
   })
 })
+
+describe('/login with Google and Facebook (spec M2-02 AC-1, AC-3, AC-5)', () => {
+  it('shows both buttons above the email form', async () => {
+    renderWithQuery(await open())
+
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with Facebook' })).toBeInTheDocument()
+  })
+
+  it('shows the message for the error Google or Facebook sent back, with next kept', async () => {
+    renderWithQuery(await open({ next: '/trips/hunza', error: 'account_not_linked' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This email already has an account. Sign in with your email and password.',
+    )
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/register?next=%2Ftrips%2Fhunza',
+    )
+  })
+
+  it('sends a person who comes back signed in on to their landing page (AC-3, M2-01c)', async () => {
+    setRequestCookie(SESSION_COOKIE)
+    server.use(meHandler(() => HttpResponse.json(customerUser)).handler)
+
+    expect(await redirectTarget(open({ next: '/trips/hunza' }))).toBe('/trips/hunza')
+  })
+})
