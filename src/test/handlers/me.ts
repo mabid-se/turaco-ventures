@@ -40,6 +40,14 @@ export const customerUser = {
   role: 'customer',
 } satisfies components['schemas']['MeResponseDto']
 
+type Role = components['schemas']['MeResponseDto']['role']
+
+export const STAFF_ROLES = ['super_admin', 'admin', 'sales', 'operations', 'accounts'] as const
+
+/** A signed-in staff member with the given role (spec M2-03), for example `staffUser('operations', 'Usman Tariq')`. */
+export const staffUser = (role: Exclude<Role, 'customer'>, name = 'Ayesha Khan') =>
+  ({ ...salesUser, role, name }) satisfies components['schemas']['MeResponseDto']
+
 /** The page's own origin: browser calls go there and Next.js rewrites them to the API (spec M2-00). */
 export const pageUrl = (path: string) =>
   new URL(path, typeof window === 'undefined' ? 'http://localhost:3000' : window.location.origin).toString()

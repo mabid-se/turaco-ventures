@@ -1,0 +1,42 @@
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import type { AdminNavItem } from '@/lib/auth'
+import AdminNav from './AdminNav'
+
+// Leads and Staff are not built yet (M2-05, M2-06); the menu shape is checked with them as plain props.
+const ITEMS: AdminNavItem[] = [
+  { name: 'Dashboard', link: '/admin', area: 'dashboard', section: 'Home' },
+  { name: 'Leads', link: '/admin/leads', area: 'leads', section: 'Sales' },
+  { name: 'Staff', link: '/admin/staff', area: 'staff', section: 'Admin' },
+]
+
+describe('AdminNav (spec M2-03 AC-4)', () => {
+  it('lists the given items, Home on top and the others under their section heading', () => {
+    render(<AdminNav items={ITEMS} currentPath="/admin" />)
+
+    const nav = screen.getByRole('navigation', { name: 'Admin' })
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Dashboard', 'Leads', 'Staff'])
+    expect(within(nav).getByText('Sales')).toBeInTheDocument()
+    expect(within(nav).getByText('Admin')).toBeInTheDocument()
+    expect(within(nav).queryByText('Home')).not.toBeInTheDocument()
+  })
+
+  it('marks the current page, also on nested pages, and Dashboard only on /admin', () => {
+    render(<AdminNav items={ITEMS} currentPath="/admin/leads/42" />)
+
+    expect(screen.getByRole('link', { name: 'Leads' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('names each link in a title, for the collapsed rail', () => {
+    render(<AdminNav items={ITEMS.slice(0, 1)} currentPath="/admin" />)
+
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
+  })
+})

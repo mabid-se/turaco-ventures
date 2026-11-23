@@ -1,0 +1,19 @@
+# AU-02 — a signed-out visitor who types /admin lands on the sign-in page (spec M2-03 AC-1, Q4 A).
+# No API is needed: the proxy sends a visit without a session cookie to /login?next=/admin before any API call,
+# so this runs as a smoke flow in CI. The role flows wait for the M2 thorough test (M2-01 Q7).
+url: ${APP_URL}/admin
+tags:
+  - smoke
+  - auth
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- assertVisible: 'Sign in'
+- assertNotVisible: 'Admin menu'

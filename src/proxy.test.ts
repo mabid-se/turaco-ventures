@@ -40,6 +40,12 @@ describe('proxy cookie check (spec M2-00 AC-7)', () => {
     }
   })
 
+  it('passes the page path on to the layouts, so a stale cookie still gets next (spec M2-03 AC-1)', () => {
+    const response = visit('/admin/leads?status=new', 'better-auth.session_token=abc.signed')
+
+    expect(response.headers.get('x-middleware-request-x-turaco-path')).toBe('/admin/leads?status=new')
+  })
+
   it('matches /admin and /account only', () => {
     const matches = (path: string) => unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${path}` })
 

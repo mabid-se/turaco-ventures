@@ -14,6 +14,8 @@ if (typeof window !== 'undefined') {
       return []
     }
   }
+  // cmdk (the Command primitive, spec M2-03) scrolls the selected option into view; jsdom has no scrolling.
+  Element.prototype.scrollIntoView ??= () => {}
   globalThis.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver
   globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver
   window.matchMedia ??= (query: string) =>

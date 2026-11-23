@@ -13,17 +13,9 @@ import {
 import type { Me } from '@/hooks/use-me'
 import { useSignOut } from '@/hooks/use-sign-out'
 import { ADMIN_PAGE_LINK, isStaff, PROFILE_PAGE_LINK, ROLE_LABELS } from '@/lib/auth'
+import { initialsOf } from '@/lib/utils'
 import { LayoutDashboard, LogOut, User } from 'lucide-react'
 import Link from 'next/link'
-
-/** The first letters of the first two words of the name ("Amna Siddiqui" is "AS"). */
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('')
 
 const ITEM = 'min-h-11 cursor-pointer gap-3 rounded-lg px-3 font-semibold'
 

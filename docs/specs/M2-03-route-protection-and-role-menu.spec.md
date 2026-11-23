@@ -5,6 +5,7 @@ Repo: web
 Related spec: M2-00 (proxy cookie check, `GET /me`), M2-01 (auth frame, sign out), M2-08 round 2 (mockups `m2-07`, `m2-08`). API: M2-02 (roles guard), M2-10 (admin role, implemented November 18th, 2026).
 Drafted: November 24th, 2026. Q1 to Q5 answered by the owner the same day (Decisions).
 Approved: November 24th, 2026
+Built: November 24th, 2026 (branch `M2-03-RouteProtection-RoleMenu`); visual check of the signed-in shell still to do (Implementation notes).
 Notes: `docs/specs/M2-03-route-protection-and-role-menu-notes.md` (the questions and the owner's answers)
 
 ## Goal
@@ -85,7 +86,7 @@ Then a "Search pages" dialog lists the role's menu items (AC-4) under "Go to" an
 ## Affected modules
 
 - Routes: `src/app/admin` (layout, placeholder page, `_components` for sidebar, topbar, user menu, command palette), `src/app/(public)/account` (layout guard), `/403` (both frames).
-- `src/app/_components/ui`: shadcn Sidebar, Tooltip and Command from the CLI (Tests: n/a, primitives). Command adds the package `cmdk` (Q5 A).
+- `src/app/_components/ui`: shadcn Command from the CLI, restyled to the Tailwind rules (Tests: n/a, primitive). It adds the package `cmdk` (Q5 A).
 - `src/lib/constants.ts` (admin menu with roles per item), `src/lib/auth` (`ROLE_LABELS` gains Admin).
 - Generated client from `npm run generate:type` (Tests: n/a, generated).
 - Mockups `m2-07` (shell, layout A) and `m2-08` (403), reference only. One Maestro flow in `.maestro/10_auth`.
@@ -129,7 +130,7 @@ Customers have no admin menu (AC-2). The API stays the real gatekeeper.
 ## Assumptions
 
 - The web's `openapi.json` predates API M2-10 (no `admin` role yet); `npm run generate:type` is the first step.
-- The shadcn Sidebar needs no new npm package (`radix-ui` is installed); if the CLI asks for one, the build stops and asks.
+- The shell is built from the `m2-07` markup with the existing Sheet, not the shadcn Sidebar (Implementation notes).
 
 ## Decisions (owner, November 24th, 2026)
 
@@ -158,3 +159,15 @@ None.
 | AC-9 | Page, unit | `/403` per role and signed out; `noindex` on admin, account and `/403` metadata |
 | AC-10 | Unit, component | `ROLE_LABELS.admin` is "Admin"; both menus show it |
 | AC-11 | Component | Ctrl K and the button open it; role items only; filter, Enter, Escape, no match |
+
+Red (November 24th, 2026): 7 tests in 3 files failed on missing behaviour (`canSee`, `adminNavFor`, `isAdminLinkActive`, `greetingAt`, `initialsOf` not functions; `ROLE_LABELS.admin` undefined; no path header from the proxy). Then 14 files: 13 failed on their missing modules (layouts, pages, shell, palette, hook, error page) and the sign-out test on `replace` not being called.
+
+Green: 167 files, 901 tests; lint, typecheck, format check and `npm run build` clean. Browser (production build): a signed-out `/admin` and a cookie the API refuses both land on `/login?next=%2Fadmin` (AC-1). Maestro `au02_admin_signed_out.yaml` (smoke) written; not run here (no Maestro run in this session).
+
+## Implementation notes
+
+- The shadcn Sidebar (700 lines, about 20 arbitrary classes) was not used: the rail is built from the `m2-07` markup with default utilities, and phones use the existing Sheet.
+- The proxy passes the page path in `x-turaco-path`, so a stale cookie still reaches `/login?next=<page>` (AC-1).
+- Pages limited to fewer roles call `requireUser('leads')` or `requireUser('staff')` (M2-05, M2-06) and add their item to `ADMIN_NAV_ITEMS`.
+- A new app-wide `error.tsx` shows "We could not reach the server" for any page without its own error page.
+- Not yet checked in a browser: the signed-in shell, `/403` and the error page at 375 and 1280 px (needs a staff sign-in on a running API).

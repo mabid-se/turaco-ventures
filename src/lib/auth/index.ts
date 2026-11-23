@@ -19,6 +19,7 @@ export const PROFILE_PAGE_LINK = '/account/profile'
 
 export const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Super admin',
+  admin: 'Admin',
   sales: 'Sales',
   operations: 'Operations',
   accounts: 'Accounts',
@@ -38,6 +39,45 @@ export function withNext(path: string, next?: string | null): string {
 }
 
 export const isStaff = (role: Role) => role !== 'customer'
+
+export const FORBIDDEN_PAGE_LINK = '/403'
+
+/** The request header the proxy fills with the page path, so a layout can send a stale session to `/login?next=`. */
+export const CURRENT_PATH_HEADER = 'x-turaco-path'
+
+/** The browser cookie that remembers whether the admin rail is pinned open (`open`) or not (spec M2-03 AC-6). */
+export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
+
+/** The admin areas and the roles that may open them (spec M2-03 Authorization behavior, decision 29). */
+export type AdminArea = 'dashboard' | 'leads' | 'staff'
+
+const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
+  dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  leads: ['super_admin', 'admin', 'sales'],
+  staff: ['super_admin'],
+}
+
+/** The one place that says which role may open which admin area. The API still decides every request. */
+export const canSee = (role: Role, area: AdminArea) => AREA_ROLES[area].includes(role)
+
+export type AdminNavItem = {
+  name: string
+  link: string
+  area: AdminArea
+  /** The sidebar group (Home items sit on top, without a heading) and the hint in the command palette. */
+  section: 'Home' | 'Sales' | 'Content' | 'Operations' | 'Admin'
+}
+
+/** Built admin pages only, never greyed-out items (M2-08 Q7). Leads comes with M2-05, Staff with M2-06. */
+export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
+  { name: 'Dashboard', link: ADMIN_PAGE_LINK, area: 'dashboard', section: 'Home' },
+]
+
+export const adminNavFor = (role: Role) => ADMIN_NAV_ITEMS.filter((item) => canSee(role, item.area))
+
+/** Dashboard (`/admin`) is current only on itself; any other item also on its nested pages. */
+export const isAdminLinkActive = (pathname: string, link: string) =>
+  link === ADMIN_PAGE_LINK ? pathname === link : pathname === link || pathname.startsWith(`${link}/`)
 
 const AUTH_PAGES = [
   LOGIN_PAGE_LINK,

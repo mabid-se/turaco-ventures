@@ -5,6 +5,8 @@ import {
   describeSeason,
   formatCoordinates,
   formatDuration,
+  greetingAt,
+  initialsOf,
   isActiveLink,
   isAllowedImageUrl,
   isOverlayRoute,
@@ -232,5 +234,23 @@ describe('sortDestinations', () => {
     expect(parseDestinationSort('departure')).toBe('departure')
     expect(parseDestinationSort('cheapest')).toBe('popularity')
     expect(parseDestinationSort(null)).toBe('popularity')
+  })
+})
+
+describe('greetingAt (spec M2-03 AC-3)', () => {
+  it('greets by the hour in Pakistan, whatever the server clock zone', () => {
+    // 04:59 UTC is 9:59 AM in Karachi (UTC+5); 07:00 UTC is 12:00 PM; 12:00 UTC is 5:00 PM.
+    expect(greetingAt(new Date('2026-11-24T04:59:00Z'))).toBe('Good morning')
+    expect(greetingAt(new Date('2026-11-24T07:00:00Z'))).toBe('Good afternoon')
+    expect(greetingAt(new Date('2026-11-24T12:00:00Z'))).toBe('Good evening')
+    expect(greetingAt(new Date('2026-11-23T19:30:00Z'))).toBe('Good morning')
+  })
+})
+
+describe('initialsOf (spec M2-01 AC-9, M2-03 AC-5)', () => {
+  it('takes the first letters of the first two words', () => {
+    expect(initialsOf('Amna Siddiqui')).toBe('AS')
+    expect(initialsOf('  bilal  ahmed khan ')).toBe('BA')
+    expect(initialsOf('Hina')).toBe('H')
   })
 })

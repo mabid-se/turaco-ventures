@@ -1,9 +1,27 @@
+import { TZDate } from '@date-fns/tz'
 import type { z } from 'zod'
 
 import { IMAGE_HOSTS, OVERLAY_HEADER_PREFIXES, OVERLAY_HEADER_ROUTES, REGION_NAMES, type Region } from '@/lib/constants'
 import type { schemas } from '@/types/schemas'
 
 export { cn } from 'cn'
+
+/** "Good morning" before noon, "Good afternoon" until 5 PM, then "Good evening", in Pakistan time (spec M2-03 AC-3). */
+export function greetingAt(now: Date): string {
+  const hour = new TZDate(now, 'Asia/Karachi').getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+/** The first letters of the first two words of the name ("Amna Siddiqui" is "AS"). */
+export const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('')
 
 /** True when `pathname` is the link's section or a page inside it (`/trips/naran` is in `/trips`). */
 export function isActiveLink(pathname: string, link: string): boolean {
