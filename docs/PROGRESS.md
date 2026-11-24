@@ -58,7 +58,9 @@ Tasks, in build order (each needs its own approved spec first, `docs/specs/M2-<n
 3b. `M2-01c-signed-in-redirects` (implemented November 22nd, 2026; see Done). Still open: the owner's browser test of AC-5 to AC-7 (invite card, sign out for the invite, Back after sign-in).
 4. `M2-02-social-login` (implemented November 24th, 2026; see Done).
 5. `M2-03-route-protection-and-role-menu` (implemented November 24th, 2026; see Done).
-6. `M2-04-admin-dashboard-v1`: counts from `GET /admin/dashboard` (`openQuotations` and `upcomingTripRuns` are `0` until M4 and M6).
+6. `M2-04-admin-dashboard-v1`: counts from `GET /admin/dashboard` (`openQuotations` and `upcomingTripRuns` are `0` until M4 and M6). Spec drafted November 25th, 2026, Q1 to Q4 answered the same day; waiting for the owner's approval.
+
+Dashboard quality reference (owner, November 25th, 2026): dashboard pages aim for the clean, interactive, modern level of https://demo.codeandchill.store/tendly/home (DESIGN.md, "Dashboard and admin pages: quality reference"). Nothing changes now. When the next admin mockups are drafted (M2-08 round 3), apply it there and revise the drafted `m2-07` and `m2-08` to the same level; the built shell and dashboard then follow in a web follow-up slice.
 7. `M2-05-website-leads-inbox`: list, detail, status, assignee and notes; the nine API M2-04 statuses; status and assignee saved only with Save. Lead visibility (owner, November 16th, 2026): sales see and manage only the leads assigned to them; the super admin and the new admin role see all and assign ("Me" preselected when they move an unassigned lead past New, because API M2-08 refuses a lead past New with nobody assigned); operations and accounts have no lead access.
 8. `M2-06-staff-management`: invite, cancel invite, role change, deactivate and reactivate (super admin only; self-change and "no active super admin" are `409`).
 9. `M2-07-profile-page`: name and phone through `PATCH /me` (`countryCode` + `phoneNumber`, the shared `PhoneField`), change password through Better Auth.
