@@ -1,9 +1,10 @@
 # M2-04 Admin dashboard v1
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: M2-03 (admin shell, greeting placeholder), M2-08 round 2 (mockup `m2-07`, Q8). API: M2-07 (dashboard counts), M2-04 (leads list), M2-10 (counts and leads scoped per person), all built.
 Drafted: November 25th, 2026. Q1 to Q4 answered by the owner the same day (Decisions).
+Approved: November 25th, 2026 (owner, in chat)
 Notes: `docs/specs/M2-04-admin-dashboard-v1-notes.md` (the questions and the owner's answers)
 
 ## Goal
@@ -141,3 +142,13 @@ None.
 | AC-7 | Component (MSW) | 500 and network failure show the alert; "Try again" asks both again; 401 goes to `/login` |
 | AC-8 | Page (MSW) | operations and accounts see the card; no dashboard or leads request |
 | AC-9 | Component | no links and no "View all leads" (Q1 B) |
+
+Red (November 25th, 2026): 5 files; 11 tests failed on missing behaviour (`formatDateTime` and `leadRequestLine` not functions; the page without the date line, role lines and no-access card), and the two component files on their missing modules.
+
+Green: 170 files, 924 tests; lint, typecheck, format check and `npm run build` clean. Not yet checked in a browser (needs the local API with a staff sign-in).
+
+## Implementation notes
+
+- The lead labels, tones, request line and dashboard texts live in `src/lib/leads.ts`, not `constants.ts`, which was already at the 200-line limit; M2-05 reuses them.
+- `formatDateTime` joins `lib/format` ("November 17th, 2026, 9:42 AM", Pakistan time); `isStaff` now narrows the role type.
+- The page picks the lead cards or the no-access card on the server, so operations and accounts send no dashboard request (AC-8).
