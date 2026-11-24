@@ -3,7 +3,8 @@
 Status: draft
 Repo: web
 Related spec: M2-03 (admin shell, greeting placeholder), M2-08 round 2 (mockup `m2-07`, Q8). API: M2-07 (dashboard counts), M2-04 (leads list), M2-10 (counts and leads scoped per person), all built.
-Drafted: November 25th, 2026
+Drafted: November 25th, 2026. Q1 to Q4 answered by the owner the same day (Decisions).
+Notes: `docs/specs/M2-04-admin-dashboard-v1-notes.md` (the questions and the owner's answers)
 
 ## Goal
 
@@ -40,7 +41,7 @@ Then it shows the assignee's name, or an "Unassigned" badge; sales rows show no 
 AC-5 No leads yet
 Given the list comes back empty
 When the page renders
-Then the list card shows "No leads yet" and "Requests from the website show up here as soon as they come in.", without "View all leads".
+Then the list card shows "No leads yet" and "Requests from the website show up here as soon as they come in."
 
 AC-6 Loading
 Given the counts or the list are still loading
@@ -58,9 +59,9 @@ When the page renders
 Then it shows the card from UI states with "Profile" and "View website", and asks the API for neither counts nor leads.
 
 AC-9 Links
-Given the count card, the rows and "View all leads"
-When M2-05 is not built yet
-Then they behave as Q1 decides.
+Given M2-05 is not built yet
+When the dashboard renders
+Then the count card and the rows are not links and there is no "View all leads" (Q1 B); M2-05 adds them.
 
 ## UI states
 
@@ -90,7 +91,7 @@ No-access card: "Nothing to show here yet", "Open quotations and upcoming trip r
 
 - Both are browser queries through the `/api/v1` rewrite with the session cookie; query keys `['admin', 'dashboard']` and `['admin', 'leads', 'newest']`.
 - Read only: no forms, no writes, nothing saved. The count comes from the API, never counted from the list.
-- Refresh as Q2 decides. M2-05 invalidates both keys when a lead changes.
+- Refresh (Q2 A): both are asked again when the page opens with stale data, when the tab gets focus again and on "Try again"; no timer. M2-05 invalidates both keys when a lead changes.
 
 ## Authorization behavior
 
@@ -116,24 +117,16 @@ No new logging. No lead names, phones or emails in logs or the console; no conso
 - The API DTO text for `newLeads` still says "every assignee"; the service already scopes it per person (API M2-10). A small API docs fix, not blocking.
 - The request line uses only list fields (no rooms or vehicle), so "Hotel · Hunza, 2 rooms" in the mockup becomes "Hotel · Hunza".
 
+## Decisions (owner, November 25th, 2026)
+
+- Q1 B: no links to the leads pages until M2-05 (AC-9); no dead links on the live site.
+- Q2 A: refresh on page open, tab focus and "Try again"; no timer.
+- Q3 A: the request line is the type, then the trip title, else the destination name, else the typed destination; a contact form lead reads "Message".
+- Q4 A: badge tones New info, In discussion warning, Quoted secondary, Confirmed success, Cancelled and Invalid destructive, the rest outline; round 3 may change them in one place.
+
 ## Open questions
 
-Q1 Links before M2-05. Example: Bilal clicks "View new leads" today, but `/admin/leads` does not exist until M2-05.
-A: link now to `/admin/leads?status=new`, `/admin/leads` and `/admin/leads/<id>` (404 until M2-05, as Profile is today).
-B: plain cards and rows now, no "View all leads"; M2-05 turns them into links. C: hold the M2-04 merge until M2-05.
-Recommendation: B, no dead links on the live site.
-
-Q2 Refresh. Example: a website lead arrives while Ayesha has the dashboard open.
-A: refresh when she comes back to the tab and on "Try again". B: also every 60 seconds while open. C: only on page load.
-Recommendation: A.
-
-Q3 Request line. Example: "Trip · Naran, Kaghan & Babusar Top Tour".
-A: type, then the trip title, else the destination name, else the typed destination; a contact form lead reads "Message".
-B: as A plus the party ("Trip · Skardu, 2 adults, 1 child"). C: the type only. Recommendation: A.
-
-Q4 Status badges. The mockup tones are placeholders until round 3 (M2-08 Q12), which is not drafted yet.
-A: use them now (New info, In discussion warning, Quoted secondary, Confirmed success, Cancelled and Invalid destructive, the rest outline); round 3 may change them in one place.
-B: wait for round 3 before building M2-04. Recommendation: A.
+None.
 
 ## Test evidence
 
@@ -143,8 +136,8 @@ B: wait for round 3 before building M2-04. Recommendation: A.
 | AC-2 | Component | count and line; `0` line; sales title |
 | AC-3 | Component, unit | five rows newest first; request line (Q3); badge (Q4); date and time format |
 | AC-4 | Component | assignee name, "Unassigned"; none for sales |
-| AC-5 | Component | empty list text; no "View all leads" |
+| AC-5 | Component | empty list text; the count still shows |
 | AC-6 | Component | skeletons; `aria-busy` on the list |
 | AC-7 | Component (MSW) | 500 and network failure show the alert; "Try again" asks both again; 401 goes to `/login` |
 | AC-8 | Page (MSW) | operations and accounts see the card; no dashboard or leads request |
-| AC-9 | Component | links as Q1 |
+| AC-9 | Component | no links and no "View all leads" (Q1 B) |
