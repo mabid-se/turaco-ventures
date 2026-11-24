@@ -3,7 +3,6 @@
 import {
   Command,
   CommandDialog,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -11,6 +10,7 @@ import {
   CommandShortcut,
 } from '@/app/_components/ui/command'
 import { useSignOut } from '@/hooks/use-sign-out'
+import { useCommandState } from 'cmdk'
 import { type AdminNavItem, LOGIN_PAGE_LINK, PROFILE_PAGE_LINK } from '@/lib/auth'
 import { HOME_PAGE_LINK } from '@/lib/constants'
 import { ExternalLink, LogOut, User } from 'lucide-react'
@@ -28,6 +28,19 @@ type CommandPaletteProps = {
 }
 
 const ICON = 'size-4 shrink-0 text-muted-foreground'
+
+/**
+ * "No pages match your search" in a status region that stays mounted, so screen readers hear it when a search finds
+ * nothing (WCAG 4.1.3); cmdk's own empty block mounts with its text, which is not announced reliably.
+ */
+const NoMatchStatus = () => {
+  const count = useCommandState((state) => state.filtered.count)
+  return (
+    <p role="status" className="py-6 text-center text-sm text-muted-foreground empty:hidden">
+      {count === 0 && 'No pages match your search'}
+    </p>
+  )
+}
 
 /**
  * "Search and go to" (spec M2-03 AC-11, m2-07 palette): the role's pages under "Go to" and the account actions under
@@ -55,7 +68,7 @@ const CommandPalette = ({ open, onOpenChange, items, onCloseAutoFocus }: Command
           <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-xs font-semibold">Esc</kbd>
         </CommandInput>
         <CommandList>
-          <CommandEmpty>No pages match your search</CommandEmpty>
+          <NoMatchStatus />
           <CommandGroup heading="Go to">
             {items.map((item) => {
               const Icon = AREA_ICONS[item.area]
