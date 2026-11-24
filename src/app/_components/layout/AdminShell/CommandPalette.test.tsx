@@ -53,6 +53,16 @@ describe('CommandPalette (spec M2-03 AC-11)', () => {
     expect(screen.getByText('No pages match your search')).toBeInTheDocument()
   })
 
+  it('announces "no match" to screen readers in a status region that stays mounted (WCAG 4.1.3)', async () => {
+    show()
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+
+    await userEvent.type(screen.getByRole('combobox', { name: 'Search pages' }), 'zzz')
+
+    expect(status).toHaveTextContent('No pages match your search')
+  })
+
   it('opens the chosen page with the arrows and Enter, and closes', async () => {
     const onOpenChange = show()
 

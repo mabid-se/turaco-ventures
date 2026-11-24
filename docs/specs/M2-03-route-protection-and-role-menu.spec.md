@@ -1,11 +1,12 @@
 # M2-03 Route protection and role menu
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-00 (proxy cookie check, `GET /me`), M2-01 (auth frame, sign out), M2-08 round 2 (mockups `m2-07`, `m2-08`). API: M2-02 (roles guard), M2-10 (admin role, implemented November 18th, 2026).
 Drafted: November 24th, 2026. Q1 to Q5 answered by the owner the same day (Decisions).
 Approved: November 24th, 2026
-Built: November 24th, 2026 (branch `M2-03-RouteProtection-RoleMenu`); visual check of the signed-in shell still to do (Implementation notes).
+Built: November 24th, 2026 (branch `M2-03-RouteProtection-RoleMenu`); merged in pull request #49 after CI passed.
+Implemented: November 24th, 2026 (owner browser check on the live site and accessibility audit, below).
 Notes: `docs/specs/M2-03-route-protection-and-role-menu-notes.md` (the questions and the owner's answers)
 
 ## Goal
@@ -170,4 +171,8 @@ Green: 167 files, 901 tests; lint, typecheck, format check and `npm run build` c
 - The proxy passes the page path in `x-turaco-path`, so a stale cookie still reaches `/login?next=<page>` (AC-1).
 - Pages limited to fewer roles call `requireUser('leads')` or `requireUser('staff')` (M2-05, M2-06) and add their item to `ADMIN_NAV_ITEMS`.
 - A new app-wide `error.tsx` shows "We could not reach the server" for any page without its own error page.
-- Not yet checked in a browser: the signed-in shell, `/403` and the error page at 375 and 1280 px (needs a staff sign-in on a running API).
+- The palette's "No pages match your search" sits in a status region that stays mounted, so screen readers hear it (audit fix, WCAG 4.1.3).
+
+Owner browser check (November 24th, 2026, `turacoventures.vercel.app`, 375 and 1280 px): all passed. As super admin: shell, greeting, rail kept after reload, phone sheet and Escape, Ctrl K and Enter, `/403` naming the role, Sign out to `/login`. As a Google customer: `/admin` to `/403` in the sign-in frame, "Sign in with another account". Signed out: `/admin` to `/login`. Screens match `m2-07` and `m2-08`. The error page (API down) and the `operations` role were not checked live.
+
+Accessibility audit (November 24th, 2026, code and tokens): one `h1` per page, landmarks (`banner`, `complementary` with `nav`, `main`), names on every icon button, Radix focus trap and Escape, focus returns after the palette, the global `:focus-visible` outline, 44 px targets and reduced motion. Contrast passes AA in light and dark (lowest: the 12 px "Admin" label, 4.98:1). One fix with a test: the palette's no-match status (WCAG 4.1.3). Not failures, noted: no skip link (the mockup has none; landmarks cover WCAG 2.4.1), and the collapsed rail shows its labels on hover only (title), not on keyboard focus.
