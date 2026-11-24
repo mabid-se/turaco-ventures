@@ -15,6 +15,10 @@ Customers arrive from our Facebook and Instagram ads, so the website continues t
 
 Light mode is warm "sand paper" (friendly, family). Dark mode is "night in the valley" (the ad creatives). Both themes change only token values; markup stays the same.
 
+### Dashboard and admin pages: quality reference (owner, November 25th, 2026)
+
+The admin dashboard and other dashboard pages (`/admin`, later the customer dashboard) aim for the level of a very clean, interactive, modern dashboard. Reference: https://demo.codeandchill.store/tendly/home. It sets the bar for polish and interaction, not the look: Basecamp tokens, fonts and the rules in this file still apply. Study it when the next admin mockups are drafted (M2-08 round 3), and revise the already drafted admin mockups (`m2-07`, `m2-08`) to the same level at that time.
+
 ## Tone of voice
 
 Friendly, trustworthy, family-oriented, adventurous. Short sentences, real facts, no hype.

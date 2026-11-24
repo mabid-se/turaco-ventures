@@ -11,3 +11,11 @@ export function formatDate(isoInstant: string): string {
 
   return format(date, 'MMMM do, yyyy', { in: KARACHI })
 }
+
+/** An instant as the Pakistan date and time, "November 17th, 2026, 9:42 AM" (spec M2-04 AC-3: when a lead came in). */
+export function formatDateTime(isoInstant: string): string {
+  const day = formatDate(isoInstant)
+  if (day === 'N/A') return day
+
+  return `${day}, ${format(new Date(isoInstant), 'h:mm a', { in: KARACHI })}`
+}

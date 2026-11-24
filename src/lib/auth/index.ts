@@ -38,7 +38,10 @@ export function withNext(path: string, next?: string | null): string {
   return safe ? `${path}?next=${encodeURIComponent(safe)}` : path
 }
 
-export const isStaff = (role: Role) => role !== 'customer'
+/** Every role but customer: the people who work in `/admin`. */
+export type StaffRole = Exclude<Role, 'customer'>
+
+export const isStaff = (role: Role): role is StaffRole => role !== 'customer'
 
 export const FORBIDDEN_PAGE_LINK = '/403'
 
