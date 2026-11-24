@@ -1,10 +1,11 @@
 # M2-04 Admin dashboard v1
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-03 (admin shell, greeting placeholder), M2-08 round 2 (mockup `m2-07`, Q8). API: M2-07 (dashboard counts), M2-04 (leads list), M2-10 (counts and leads scoped per person), all built.
 Drafted: November 25th, 2026. Q1 to Q4 answered by the owner the same day (Decisions).
 Approved: November 25th, 2026 (owner, in chat)
+Implemented: November 25th, 2026 (owner browser check, CI green on branch `M2-04-AdminDashboard`).
 Notes: `docs/specs/M2-04-admin-dashboard-v1-notes.md` (the questions and the owner's answers)
 
 ## Goal
@@ -145,7 +146,9 @@ None.
 
 Red (November 25th, 2026): 5 files; 11 tests failed on missing behaviour (`formatDateTime` and `leadRequestLine` not functions; the page without the date line, role lines and no-access card), and the two component files on their missing modules.
 
-Green: 170 files, 924 tests; lint, typecheck, format check and `npm run build` clean. Not yet checked in a browser (needs the local API with a staff sign-in).
+Green: 170 files, 924 tests; lint, typecheck, format check and `npm run build` clean. CI flake fixed the same day: the AC-7 test counts the requests "Try again" adds, not the total (TanStack Query may refetch a failed query on its own).
+
+Owner browser check (November 25th, 2026, super admin, dark mode): date line, greeting, line, "New leads" 1 with "Not contacted yet", and a row "Hotel · Fairy Meadows" with New, Unassigned and the Pakistan time, as `m2-07` layout A.
 
 ## Implementation notes
 
