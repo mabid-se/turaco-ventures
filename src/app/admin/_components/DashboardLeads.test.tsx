@@ -78,13 +78,16 @@ describe('DashboardLeads (spec M2-04)', () => {
     expect(alert).toHaveTextContent('Check your connection and try again.')
     expect(screen.queryByText('Hamza Iqbal')).not.toBeInTheDocument()
 
+    // TanStack Query may refetch a stale or failed query on its own (for example when an observer subscribes again), so
+    // the test counts the requests "Try again" adds, not the total, which depends on timing (failed once in CI).
     failing = false
+    const before = { dashboard: dashboard.requests.length, leads: leads.requests.length }
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByText('Hamza Iqbal')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(dashboard.requests).toHaveLength(2)
-    expect(leads.requests).toHaveLength(2)
+    expect(dashboard.requests.length).toBeGreaterThan(before.dashboard)
+    expect(leads.requests.length).toBeGreaterThan(before.leads)
   })
 
   it('shows the alert when the list cannot be reached or is refused (AC-7)', async () => {
