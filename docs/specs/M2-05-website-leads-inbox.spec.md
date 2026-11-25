@@ -133,9 +133,11 @@ No new logging. No lead names, phones, emails or search text in logs or the cons
 - Status, source and request type labels come from `src/lib/leads.ts`; round 3 may change tones there in one place.
 - Dates: received with `formatDateTime`, travel start with `formatCalendarDate`, filter days sent as Pakistan days.
 
-## Open questions
+## Decisions (owner, November 26th, 2026)
 
-- Q1 Mockup. Round 3 (`m2-09` inbox, `m2-10` detail) is not drafted yet, and M2-08 says screens are built from approved mockups. (A) Draft round 3 first, with the Tendly quality bar; this spec waits. (B) Build from M2-08 AC-7 and the `m2-07` shell without a mockup. Recommend A.
+- Q1 A: M2-08 round 3 (`m2-09`, `m2-10`) is approved first. Its review (November 26th, 2026) adds the lead number, sorting, page size, new column names and searchable filters; this spec is updated after round 3 and API `M2-13` (`docs/PROGRESS.md`).
+
+## Open questions
 - Q2 Split. List and detail together need about 18 criteria. (A) Two specs, M2-05 and M2-05b, on one branch and one pull request, so rows link from day one. (B) One big spec. (C) Two pull requests; rows are not links until M2-05b. Recommend A.
 - Q3 Staff names. Bilal (admin) wants Sara's leads, but no endpoint gives him the staff list, and M2-05b's assignee picker needs the same list. (A) A small API slice first: `GET /admin/staff/options` for super admin and admin, moved forward from M4-01. (B) Anyone, Me and Unassigned only until M4-01. Recommend A.
 - Q4 Clear filters. Bilal clears his filters. (A) Back to the four open statuses, with an "All statuses" choice in the status filter. (B) Every status, all 134 leads. Recommend A.
