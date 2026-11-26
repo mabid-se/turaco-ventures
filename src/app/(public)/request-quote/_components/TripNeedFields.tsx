@@ -1,8 +1,8 @@
 'use client'
 
+import FormChoice from '@/app/(public)/request-quote/_components/FormChoice'
 import CityField from '@/app/_components/shared/form/CityField'
 import DateField from '@/app/_components/shared/form/DateField'
-import NativeSelectField from '@/app/_components/shared/form/NativeSelectField'
 import TextField from '@/app/_components/shared/form/TextField'
 import type { QuoteFormState } from '@/hooks/use-quote-form'
 import { OTHER_CITY } from '@/lib/constants'
@@ -29,13 +29,14 @@ export const DestinationFields = ({ quote }: Props) => {
   const { errors } = form.formState
   return (
     <div className={`${HALF} grid gap-4`}>
-      <NativeSelectField
+      <FormChoice
+        quote={quote}
+        name="destination"
         id="quote-destination"
         label="Destination"
         required
-        error={errors.destination?.message}
         options={destinationOptions(options.destinations)}
-        selectProps={form.register('destination', { onChange: (event) => quote.chooseDestination(event.target.value) })}
+        onPick={quote.chooseDestination}
       />
       {destination === SOMEWHERE_ELSE && (
         <TextField
@@ -51,7 +52,7 @@ export const DestinationFields = ({ quote }: Props) => {
 
 /** "Departure date" of a trip with fixed dates (AC-4): loading, failed, or the open departures. */
 const DepartureField = ({ quote }: Props) => {
-  const { departures, form } = quote
+  const { departures } = quote
   if (departures.status === 'none') return null
   if (departures.status === 'failed') {
     return (
@@ -66,12 +67,13 @@ const DepartureField = ({ quote }: Props) => {
   const isLoading = departures.status === 'loading'
   return (
     <div className="col-span-2">
-      <NativeSelectField
+      <FormChoice
+        quote={quote}
+        name="departure"
         label="Departure date"
         description="This trip leaves on fixed dates. Choose one, or ask for your own dates."
-        error={form.formState.errors.departure?.message}
         options={isLoading ? [{ value: '', label: 'Loading dates…' }] : choices}
-        selectProps={{ ...form.register('departure'), disabled: isLoading }}
+        disabled={isLoading}
       />
     </div>
   )
@@ -138,11 +140,12 @@ const TripNeedFields = ({ quote }: Props) => {
     <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
       <DestinationFields quote={quote} />
       <div className={HALF}>
-        <NativeSelectField
+        <FormChoice
+          quote={quote}
+          name="trip"
           label="Trip (optional)"
-          error={errors.trip?.message}
           options={tripOptions(options.trips)}
-          selectProps={form.register('trip', { onChange: (event) => quote.chooseTrip(event.target.value) })}
+          onPick={quote.chooseTrip}
         />
       </div>
       <DepartureField quote={quote} />
@@ -152,38 +155,36 @@ const TripNeedFields = ({ quote }: Props) => {
       <div>{count('adults', 'Adults')}</div>
       <div>{count('childCount', 'Children (under 12)')}</div>
       <div className={HALF}>
-        <NativeSelectField
-          label="Who is travelling (optional)"
-          options={categoryOptions}
-          error={errors.category?.message}
-          selectProps={form.register('category')}
-        />
+        <FormChoice quote={quote} name="category" label="Who is travelling (optional)" options={categoryOptions} />
       </div>
       <div className={HALF}>
-        <CityField
-          label="Starting from"
-          error={errors.startCity?.message}
-          selectProps={form.register('startCity')}
-          otherCity={otherCity}
+        <Controller
+          control={form.control}
+          name="startCity"
+          render={({ field }) => (
+            <CityField
+              label="Starting from"
+              error={errors.startCity?.message}
+              value={field.value}
+              onChange={field.onChange}
+              ref={field.ref}
+              otherCity={otherCity}
+            />
+          )}
         />
       </div>
       <p className="col-span-2 border-t pt-5 text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">
         Add a hotel or transport (optional)
       </p>
       <div className={HALF}>
-        <NativeSelectField
-          label="Hotel"
-          options={addOnHotelOptions(options.hotels)}
-          error={errors.addHotel?.message}
-          selectProps={form.register('addHotel')}
-        />
+        <FormChoice quote={quote} name="addHotel" label="Hotel" options={addOnHotelOptions(options.hotels)} />
       </div>
       <div className={HALF}>
-        <NativeSelectField
+        <FormChoice
+          quote={quote}
+          name="addVehicle"
           label="Transport"
           options={vehicleOptions(options.vehicles, 'Let us choose')}
-          error={errors.addVehicle?.message}
-          selectProps={form.register('addVehicle')}
         />
       </div>
     </div>

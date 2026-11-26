@@ -1,4 +1,4 @@
-import SelectField from '@/app/_components/shared/form/SelectField'
+import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
 import { DESTINATION_SORT_OPTIONS, type Region } from '@/lib/constants'
@@ -68,12 +68,12 @@ const DestinationFilterCard = (props: DestinationFilterCardProps) => {
             </div>
           </fieldset>
           <div className="w-full sm:w-56">
-            <SelectField
+            <ComboboxField
               id="destination-sort"
               label="Sort by"
               options={DESTINATION_SORT_OPTIONS}
               value={sort}
-              onValueChange={(value) => onSortChange(parseDestinationSort(value))}
+              onChange={(value) => onSortChange(parseDestinationSort(value))}
             />
           </div>
         </div>

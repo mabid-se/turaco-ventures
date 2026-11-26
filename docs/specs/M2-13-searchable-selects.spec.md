@@ -1,6 +1,6 @@
 # M2-13 Searchable selects
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-05-website-leads-inbox (reuses the shared dropdown), M2-07-profile-page
 Approved: November 26th, 2026
@@ -105,4 +105,21 @@ The Combobox in `m2-10-lead-detail.html` (status and assignee) and `m2-12-profil
 | AC-10 | component | PhoneField test | one box; one focus ring; whole box invalid with one message |
 | AC-11 | visual | skill visual-check at 375 and 1280 px | list width, 44 px options, no zoom |
 
-Red and green results come after the build.
+Done (November 26th, 2026). The shared field is `ComboboxField` (with the `Combobox` it exports for the phone box); the quote form wires it through `request-quote/_components/FormChoice`.
+
+| Step | File | Result |
+| --- | --- | --- |
+| Red | `shared/form/ComboboxField.test.tsx` (stub field) | 8 failed (8): no combobox named by the label |
+| Green | same | 8 passed (8) |
+| Red | `shared/form/PhoneField.test.tsx` | 3 failed, 1 passed: no "Search country code", no "Phone" group, onChange not called with "other" |
+| Green | same | 4 passed (4) |
+| Red | `shared/form/CityField.test.tsx` | 2 failed, 1 passed: no "Search pickup city", no "Which city?" after picking |
+| Green | same | 3 passed (3) |
+| Red | `TripFilter.test.tsx`, `DestinationFilter.test.tsx` (new test each) | 2 failed, 27 passed: the sort option had no `aria-checked` |
+| Red | `QuoteForm.test.tsx` (choosing by opening the list and clicking the option) | 25 failed, 8 passed |
+| Green | `src/app/(public)` and `shared/form` | 68 files, 328 tests passed |
+| All | `npm test` | 169 files, 930 tests passed; `npm run lint`, `npm run typecheck`, `npm run format:check` clean |
+
+AC-11 visual check (Playwright, dev server without the API): at 375 px on `/contact` the country code list opens inside the screen (34 to 322 px), options are 44 px, the search box is 16 px and focused, and there is no sideways scroll. After Escape, focus is back on the trigger and only the box shows the 3 px ring (AC-10). At 1280 px on `/request-quote` the Destination list is as wide as its field (353 px); with 2 options (no API) it has no search box and the list itself takes focus (AC-7). There is no sideways scroll at either width. The only console messages come from the Turnstile iframe. Screenshots are in `.playwright-mcp/m2-13-*.png` (not committed). The first run showed the list at the popover's 288 px instead of the field's width (`w-72` sorted after the new utility), so the utility became `min-w-trigger`.
+
+Also changed: the `min-w-trigger` utility (`globals.css`, `mockup.js`, DESIGN.md), the DESIGN.md rows (searchable dropdown, Phone field, City field, filter sort), the comment in `.maestro/08_request_quote/rq01_request_quote_smoke.yaml` (its steps, tap, type and Enter, still work). Removed: `SelectField`, `NativeSelectField` with their tests, and the unused `ui/select.tsx`.

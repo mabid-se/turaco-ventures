@@ -1,18 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { TripSummary } from '@/lib/utils'
 import { destinationList } from '@/test/handlers/destinations'
 
 import DestinationFilter from './DestinationFilter'
-
-// jsdom lacks the pointer-capture and scrolling APIs Radix Select calls.
-beforeAll(() => {
-  Element.prototype.hasPointerCapture = vi.fn(() => false)
-  Element.prototype.releasePointerCapture = vi.fn()
-  Element.prototype.scrollIntoView = vi.fn()
-})
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/destinations')
@@ -45,6 +38,15 @@ describe('DestinationFilter (spec M1-03 AC-3, AC-4)', () => {
     expect(screen.getByRole('search')).toContainElement(search())
     expect(cardNames()).toEqual(['Hunza Valley', 'Naran & Kaghan Valley', 'Skardu', 'Swat Valley'])
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Popularity')
+  })
+
+  it('sorts with the shared dropdown: a check on the current sort and no search box (spec M2-13 AC-1, AC-7)', async () => {
+    const user = showFilter()
+
+    screen.getByRole('combobox', { name: 'Sort by' }).focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('option', { name: 'Popularity' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getAllByRole('combobox')).toHaveLength(1)
   })
 
   it('filters by name, summary and region as the visitor types', async () => {

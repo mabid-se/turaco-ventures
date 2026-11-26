@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { http, HttpResponse } from 'msw'
 
@@ -10,13 +10,6 @@ import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
 import TripFilter from './TripFilter'
-
-// jsdom lacks the pointer-capture and scrolling APIs Radix Select calls.
-beforeAll(() => {
-  Element.prototype.hasPointerCapture = vi.fn(() => false)
-  Element.prototype.releasePointerCapture = vi.fn()
-  Element.prototype.scrollIntoView = vi.fn()
-})
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/trips')
@@ -56,6 +49,15 @@ describe('TripFilter in page mode (spec M1-04 AC-2, AC-3, AC-4)', () => {
     const tile = within(results()).getByRole('link', { name: /Custom trip/ })
     expect(tile).toHaveAttribute('href', '/request-quote?need=trip&category=custom')
     expect(tile).toHaveTextContent('Plan my trip')
+  })
+
+  it('sorts with the shared dropdown: a check on the current sort and no search box (spec M2-13 AC-1, AC-7)', async () => {
+    const user = showFilter()
+
+    screen.getByRole('combobox', { name: 'Sort by' }).focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('option', { name: 'Next departure' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getAllByRole('combobox')).toHaveLength(1)
   })
 
   it('counts each category from the whole list and links Custom trip to the quote form', () => {

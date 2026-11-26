@@ -122,6 +122,11 @@
 @utility scrollbar-none {
   scrollbar-width: none;
 }
+/* A popover at least as wide as its trigger, never wider than the room beside it (spec M2-13 AC-11). */
+@utility min-w-trigger {
+  min-width: var(--radix-popover-trigger-width);
+  max-width: var(--radix-popover-content-available-width);
+}
 /* Contour lines for navy bands (mockup ui-topo, spec M1-01); the mockups keep their own relative path. */
 @utility bg-topo {
   background-image: url('/patterns/topo.svg');

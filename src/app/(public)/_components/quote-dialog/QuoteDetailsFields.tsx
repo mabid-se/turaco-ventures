@@ -17,6 +17,8 @@ export type QuoteDetailsFieldsProps = {
   errors: Partial<Record<DetailsName | 'city' | 'turnstileToken', { message?: string }>>
   /** The chosen country code value; "other" shows the typed code. */
   country: string
+  /** Sets the country code in the caller's form (the searchable dropdown, spec M2-13). */
+  onCountryChange: (value: string) => void
   turnstile: Turnstile
   /**
    * `() => register('city')`: shows "Your city (optional)" (M1-06 AC-7; off in the dialogs). A function, so the field
@@ -47,7 +49,7 @@ const QuoteDetailsFields = (props: QuoteDetailsFieldsProps) => {
           description={props.phoneHint}
           error={errors.phoneNumber?.message}
           options={PHONE_COUNTRY_CODES}
-          countryProps={register('country')}
+          country={{ value: country, onChange: props.onCountryChange }}
           numberProps={{ placeholder: '300 1234567', ...register('phoneNumber') }}
           otherCode={otherCode}
         />

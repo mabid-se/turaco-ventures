@@ -1,4 +1,4 @@
-import type { NativeOption, NativeOptionGroup } from '@/app/_components/shared/form/NativeSelectField'
+import type { ComboGroup, ComboOption } from '@/app/_components/shared/form/ComboboxField'
 import type { components } from '@/lib/api/generated/schema'
 import {
   CUSTOM_TRIP_ITEM,
@@ -65,25 +65,25 @@ export const findVehicle = (options: QuoteOptions, id: string) =>
 export const tripLabel = (trip: QuoteTrip) =>
   `${trip.title} (${trip.durationDays} ${trip.durationDays === 1 ? 'day' : 'days'})`
 
-export const destinationOptions = (destinations: readonly QuoteDestination[] | null): NativeOption[] => [
+export const destinationOptions = (destinations: readonly QuoteDestination[] | null): ComboOption[] => [
   { value: '', label: 'Choose a destination' },
   ...(destinations ?? []).map((destination) => ({ value: destination.slug, label: destination.name })),
   { value: SOMEWHERE_ELSE, label: 'Somewhere else, or not sure yet' },
 ]
 
-export const tripOptions = (trips: readonly QuoteTrip[] | null): NativeOption[] => [
+export const tripOptions = (trips: readonly QuoteTrip[] | null): ComboOption[] => [
   { value: '', label: 'No specific trip' },
   ...(trips ?? []).map((trip) => ({ value: trip.slug, label: tripLabel(trip) })),
 ]
 
-export const categoryOptions: NativeOption[] = [
+export const categoryOptions: ComboOption[] = [
   { value: '', label: 'Choose one' },
   ...[...TRIP_CATEGORY_ITEMS, CUSTOM_TRIP_ITEM].map((item) => ({ value: item.value, label: item.name })),
 ]
 
 /** The trip add-on: "Let us choose", then every hotel grouped by its destination's name, in list order. */
-export function addOnHotelOptions(hotels: readonly QuoteHotel[] | null): (NativeOption | NativeOptionGroup)[] {
-  const groups = new Map<string, NativeOption[]>()
+export function addOnHotelOptions(hotels: readonly QuoteHotel[] | null): (ComboOption | ComboGroup)[] {
+  const groups = new Map<string, ComboOption[]>()
   for (const hotel of hotels ?? []) {
     const group = groups.get(hotel.destination.name) ?? []
     groups.set(hotel.destination.name, [...group, { value: hotel.id, label: hotel.name }])
@@ -92,7 +92,7 @@ export function addOnHotelOptions(hotels: readonly QuoteHotel[] | null): (Native
 }
 
 /** A hotel request: "Let us choose a hotel", then the hotels of the chosen destination (Decision Q1). */
-export const hotelOptions = (hotels: readonly QuoteHotel[] | null, destination: string): NativeOption[] => [
+export const hotelOptions = (hotels: readonly QuoteHotel[] | null, destination: string): ComboOption[] => [
   { value: '', label: 'Let us choose a hotel' },
   ...(hotels ?? [])
     .filter((hotel) => hotel.destination.slug === destination)
@@ -102,7 +102,7 @@ export const hotelOptions = (hotels: readonly QuoteHotel[] | null, destination: 
 export const vehicleLabel = (vehicle: QuoteVehicle) =>
   `${vehicle.name} (${vehicleTypeName(vehicle.type)}, up to ${vehicle.capacity})`
 
-export const vehicleOptions = (vehicles: readonly QuoteVehicle[] | null, first: string): NativeOption[] => [
+export const vehicleOptions = (vehicles: readonly QuoteVehicle[] | null, first: string): ComboOption[] => [
   { value: '', label: first },
   ...(vehicles ?? []).map((vehicle) => ({ value: vehicle.id, label: vehicleLabel(vehicle) })),
 ]
@@ -127,7 +127,7 @@ const isOpen = (departure: QuoteDeparture) =>
   departure.status === 'scheduled' && departure.seatsTaken < departure.seatsTotal
 
 /** "Departure date" (AC-4, Decision Q3): scheduled departures with free seats, then "Other dates (private trip)". */
-export const departureOptions = (departures: readonly QuoteDeparture[]): NativeOption[] => [
+export const departureOptions = (departures: readonly QuoteDeparture[]): ComboOption[] => [
   { value: '', label: 'Choose a date' },
   ...departures.filter(isOpen).map((departure) => ({
     value: departure.id,

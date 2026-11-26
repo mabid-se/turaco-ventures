@@ -149,12 +149,15 @@ describe('QuoteDialog hotel fields (spec M1-05 AC-7)', () => {
     const dialog = await openFor(user, 'Quote Apricot')
 
     const roomType = within(dialog).getByRole('combobox', { name: 'Room type' })
-    expect(roomType).toHaveDisplayValue('Let us choose')
-    expect(
-      within(roomType)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['Let us choose', 'Standard double (2 people)', 'Family room (4 people)'])
+    expect(roomType).toHaveTextContent('Let us choose')
+    await user.click(roomType)
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Let us choose',
+      'Standard double (2 people)',
+      'Family room (4 people)',
+    ])
+    expect(screen.getByRole('option', { name: 'Let us choose' })).toHaveAttribute('aria-checked', 'true')
+    await user.keyboard('{Escape}')
     expect(within(dialog).getByRole('spinbutton', { name: 'Rooms' })).toHaveValue(1)
     expect(within(dialog).getByRole('spinbutton', { name: 'Adults' })).toHaveValue(2)
     expect(within(dialog).getByRole('spinbutton', { name: 'Children (under 12)' })).toHaveValue(0)
@@ -195,12 +198,9 @@ describe('QuoteDialog vehicle fields (spec M1-05 AC-8)', () => {
     const dialog = await openFor(user, 'Quote Corolla')
 
     const pickup = within(dialog).getByRole('combobox', { name: 'Pickup city' })
-    expect(pickup).toHaveDisplayValue('Islamabad')
-    expect(
-      within(pickup)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual([
+    expect(pickup).toHaveTextContent('Islamabad')
+    await user.click(pickup)
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Islamabad',
       'Rawalpindi',
       'Lahore',
@@ -211,6 +211,7 @@ describe('QuoteDialog vehicle fields (spec M1-05 AC-8)', () => {
       'Quetta',
       'Other city',
     ])
+    await user.keyboard('{Escape}')
     expect(within(dialog).queryByRole('textbox', { name: 'Which city?' })).not.toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Start date' })).toHaveTextContent('Choose a date')
     expect(within(dialog).getByRole('spinbutton', { name: 'Days' })).toHaveValue(3)
@@ -235,7 +236,8 @@ describe('QuoteDialog vehicle fields (spec M1-05 AC-8)', () => {
     const user = showPage()
     const dialog = await openFor(user, 'Quote Corolla')
 
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Pickup city' }), 'Other city')
+    await user.click(within(dialog).getByRole('combobox', { name: 'Pickup city' }))
+    await user.click(screen.getByRole('option', { name: 'Other city' }))
     await pickDate(user, 'Start date', /November 20th, 2026/)
     await fillDetails(user)
     await send(user)

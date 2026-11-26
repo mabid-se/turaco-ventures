@@ -1,8 +1,8 @@
 'use client'
 
 import QuoteItemFields from '@/app/(public)/_components/quote-dialog/QuoteItemFields'
+import FormChoice from '@/app/(public)/request-quote/_components/FormChoice'
 import { DestinationFields } from '@/app/(public)/request-quote/_components/TripNeedFields'
-import NativeSelectField from '@/app/_components/shared/form/NativeSelectField'
 import { Button } from '@/app/_components/ui/button'
 import type { QuoteFormState } from '@/hooks/use-quote-form'
 import { ROOM_TYPE_ANY, WHATSAPP_LINK } from '@/lib/constants'
@@ -32,11 +32,12 @@ const HotelFields = ({ quote }: Props) => {
       <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
         <DestinationFields quote={quote} />
         <div className="col-span-2 grid gap-2 sm:col-span-1">
-          <NativeSelectField
+          <FormChoice
+            quote={quote}
+            name="hotel"
             label="Hotel"
             options={choices}
-            error={form.formState.errors.hotel?.message}
-            selectProps={form.register('hotel', { onChange: () => form.setValue('roomTypeId', ROOM_TYPE_ANY) })}
+            onPick={() => form.setValue('roomTypeId', ROOM_TYPE_ANY)}
           />
           {destination && choices.length === 1 && (
             <p className="text-sm text-muted-foreground">
@@ -59,12 +60,12 @@ const TransportFields = ({ quote }: Props) => {
   return (
     <>
       <div className="mt-6">
-        <NativeSelectField
+        <FormChoice
+          quote={quote}
+          name="vehicle"
           label="Vehicle"
           required
           options={vehicleOptions(options.vehicles, 'Choose a vehicle')}
-          error={form.formState.errors.vehicle?.message}
-          selectProps={form.register('vehicle')}
         />
       </div>
       <div className="mt-5">

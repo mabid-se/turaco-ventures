@@ -6,7 +6,7 @@ import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
 import type { ContactFormInput, ContactFormValues } from '@/hooks/use-contact-form'
 import { PHONE_COUNTRY_CODES } from '@/lib/constants'
-import { type UseFormReturn, useWatch } from 'react-hook-form'
+import { Controller, type UseFormReturn, useWatch } from 'react-hook-form'
 
 type ContactFieldsProps = { form: UseFormReturn<ContactFormInput, unknown, ContactFormValues> }
 
@@ -27,15 +27,21 @@ const ContactFields = ({ form }: ContactFieldsProps) => {
         <TextField label="Your name" required autoComplete="name" error={errors.name?.message} {...register('name')} />
       </div>
       <div className="col-span-2 sm:col-span-1">
-        <PhoneField
-          label="Phone"
-          required
-          description="Pakistani or international number. We reply on it."
-          error={errors.phoneNumber?.message}
-          options={PHONE_COUNTRY_CODES}
-          countryProps={register('country')}
-          numberProps={{ placeholder: '300 1234567', ...register('phoneNumber') }}
-          otherCode={otherCode}
+        <Controller
+          control={control}
+          name="country"
+          render={({ field }) => (
+            <PhoneField
+              label="Phone"
+              required
+              description="Pakistani or international number. We reply on it."
+              error={errors.phoneNumber?.message}
+              options={PHONE_COUNTRY_CODES}
+              country={field}
+              numberProps={{ placeholder: '300 1234567', ...register('phoneNumber') }}
+              otherCode={otherCode}
+            />
+          )}
         />
       </div>
       <div className="col-span-2">

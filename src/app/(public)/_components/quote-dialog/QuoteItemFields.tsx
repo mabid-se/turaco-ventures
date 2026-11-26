@@ -1,8 +1,8 @@
 'use client'
 
 import CityField from '@/app/_components/shared/form/CityField'
+import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import DateField from '@/app/_components/shared/form/DateField'
-import NativeSelectField from '@/app/_components/shared/form/NativeSelectField'
 import TextField from '@/app/_components/shared/form/TextField'
 import type { QuoteFormInput, QuoteItem } from '@/hooks/use-quote-dialog'
 import { OTHER_CITY, ROOM_TYPE_ANY } from '@/lib/constants'
@@ -97,12 +97,20 @@ const QuoteItemFields = <Values extends ItemFieldValues, Output>(props: ItemFiel
         </legend>
         <div>{count('vehicles', 'Vehicles', 'quote-vehicles')}</div>
         <div className="col-span-2 sm:col-span-1">
-          <CityField
-            id="quote-pickup"
-            label="Pickup city"
-            error={errors.pickup?.message}
-            selectProps={form.register(name('pickup'))}
-            otherCity={otherCity}
+          <Controller
+            control={form.control}
+            name={name('pickup')}
+            render={({ field }) => (
+              <CityField
+                id="quote-pickup"
+                label="Pickup city"
+                error={errors.pickup?.message}
+                value={String(field.value ?? '')}
+                onChange={field.onChange}
+                ref={field.ref}
+                otherCity={otherCity}
+              />
+            )}
           />
         </div>
         <div className={CELL}>{date('startDate', 'Start date')}</div>
@@ -123,12 +131,20 @@ const QuoteItemFields = <Values extends ItemFieldValues, Output>(props: ItemFiel
       </legend>
       {roomTypes.length > 0 && (
         <div className={CELL}>
-          <NativeSelectField
-            id="quote-room-type"
-            label="Room type"
-            options={roomTypeOptions}
-            error={errors.roomTypeId?.message}
-            selectProps={form.register(name('roomTypeId'))}
+          <Controller
+            control={form.control}
+            name={name('roomTypeId')}
+            render={({ field }) => (
+              <ComboboxField
+                id="quote-room-type"
+                label="Room type"
+                options={roomTypeOptions}
+                error={errors.roomTypeId?.message}
+                value={String(field.value ?? '')}
+                onChange={field.onChange}
+                ref={field.ref}
+              />
+            )}
           />
         </div>
       )}

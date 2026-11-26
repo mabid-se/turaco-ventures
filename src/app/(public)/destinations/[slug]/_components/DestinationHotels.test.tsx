@@ -24,7 +24,7 @@ describe('DestinationHotels (spec M1-03 AC-9, M1-05 AC-6)', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Get a quote' })
     expect(within(dialog).getByText('Naran bazaar, beside the Kunhar River')).toBeInTheDocument()
-    expect(within(dialog).getByRole('combobox', { name: 'Room type' })).toHaveDisplayValue('Let us choose')
+    expect(within(dialog).getByRole('combobox', { name: 'Room type' })).toHaveTextContent('Let us choose')
   })
 
   it('links all hotels in the destination', () => {

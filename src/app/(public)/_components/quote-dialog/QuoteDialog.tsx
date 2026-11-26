@@ -107,6 +107,7 @@ const QuoteForm = ({ quote, item }: { quote: QuoteDialogState; item: QuoteItem }
             register={(name) => quote.form.register(name)}
             errors={quote.form.formState.errors}
             country={country}
+            onCountryChange={(value) => quote.form.setValue('country', value, { shouldDirty: true })}
             turnstile={quote.turnstile}
             phoneHint="We reply on this number."
             notesPlaceholder="Anything we should know"
