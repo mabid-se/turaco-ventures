@@ -1,0 +1,1312 @@
+<!--
+  Screen:    Lead detail
+  Route:     /admin/leads/[id] (noindex). Sample: a website trip lead with a hotel and a vehicle add-on.
+  Milestone: M2 (authentication, roles and admin shell), spec M2-08 round 3 (AC-8); built in web M2-05 (or M2-05b if
+             the owner splits it, spec M2-05 Q2)
+  Audience:  Super admin and admin (any lead; they pick the assignee); sales (only their own leads; "Assigned to you"
+             as text). Operations and accounts have no lead access (Q10, Q11): /403.
+  API:       GET /admin/leads/:id (getLead: every LeadDetailResponseDto field, items, account, notes oldest first),
+             PATCH /admin/leads/:id (updateLead: only the changed fields of status and assignedToId, one request on
+             Save, Q13; 400 field error on assignedToId, API M2-08), POST /admin/leads/:id/notes (createLeadNote: text,
+             1 to 2000 characters). The assignee list needs a staff list for admins (spec M2-05 Q3).
+  Shell:     the approved m2-07 shell, layout A (Q16).
+  Review:    owner, November 26th, 2026: the lead number ("TV 2611.58", not in the API yet), searchable dropdowns
+             (shadcn Combobox) for status and assignee, and enter transitions (off with reduced motion). Third review:
+             one "Expected dates" tile instead of Departure plus Expected dates, "5 days (Fri-Tue)", icons on the fact
+             tiles, the category as a badge, and one notes search that matches the note text and who added it.
+  States:    "Mockup only" switches: Role, Menu (Q7), Page (ready, loading, error, not found), Update (no changes,
+             changed with "Me" picked for an unassigned lead moved past New, saving, saved with the toast and the two
+             history lines, the API's assignee field error, failed) and Note (empty, typing, adding, added, failed, too
+             long). Sample "today" is Tuesday, November 17th, 2026, as in m2-07.
+  Open item: the API writes status and assignee history notes with the person who saved as the author, so the app can
+             tell a history note from a staff note only by its text ("Status changed from", "Assigned to",
+             "Reassigned from", "Unassigned from"). Raised with the owner for M2-05.
+  Notes:     sample people, phones and emails are made up.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Lead | Turaco Ventures</title>
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-dvh">
+  <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 4v16" />
+        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+        <path d="M2 17h20" />
+        <path d="M6 8v9" />
+      </symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        <rect width="20" height="14" x="2" y="6" rx="2" />
+      </symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M8 6v6" />
+        <path d="M15 6v6" />
+        <path d="M2 12h19.6" />
+        <path
+          d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+        <circle cx="7" cy="18" r="2" />
+        <path d="M9 18h5" />
+        <circle cx="16" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+        <path d="m9 16 2 2 4-4" />
+      </symbol>
+      <symbol id="i-chart-column" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+        <path d="M18 17V9" />
+        <path d="M13 17V5" />
+        <path d="M8 17v-3" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+      </symbol>
+      <symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+        <path d="M10 9H8" />
+        <path d="M16 13H8" />
+        <path d="M16 17H8" />
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l4 2" />
+      </symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+        <path
+          d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+      </symbol>
+      <symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="7" height="9" x="3" y="3" rx="1" />
+        <rect width="7" height="5" x="14" y="3" rx="1" />
+        <rect width="7" height="9" x="14" y="12" rx="1" />
+        <rect width="7" height="5" x="3" y="16" rx="1" />
+      </symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12h16" />
+        <path d="M4 6h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-panel-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M9 3v18" />
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+        <path d="M12 17.5v-11" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3" />
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+        <circle cx="18" cy="5" r="3" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol id="i-star-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
+      <symbol id="i-search-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m13.5 8.5-5 5" />
+        <path d="m8.5 8.5 5 5" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+        <path d="m21.854 2.147-10.94 10.939" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14" />
+        <path d="m19 12-7 7-7-7" />
+      </symbol>
+      <symbol id="i-arrow-down-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 16 4 4 4-4" />
+        <path d="M7 20V4" />
+        <path d="m21 8-4-4-4 4" />
+        <path d="M17 4v16" />
+      </symbol>
+      <symbol id="i-chevrons-up-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 15 5 5 5-5" />
+        <path d="m7 9 5-5 5 5" />
+      </symbol>
+      <symbol id="i-user-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 11 2 2 4-4" />
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+      </symbol>
+    </defs>
+  </svg>
+  <a href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-70 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:font-semibold focus:shadow-md">Skip
+    to content</a>
+
+  <!-- Mockup only: preview switches (not part of the app) -->
+  <div class="border-b bg-muted text-sm">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
+      <span class="ui-badge" data-variant="outline">Mockup only</span>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#role"><span
+          class="shrink-0 font-semibold">Role</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview staff role"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="super-admin" aria-pressed="true">Super admin</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="admin" aria-pressed="false">Admin</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sales" aria-pressed="false">Sales</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="operations" aria-pressed="false">Operations</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="accounts" aria-pressed="false">Accounts</button></div>
+      </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#menu"><span
+          class="shrink-0 font-semibold">Menu (Q7)</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview menu items (Q7)"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="full" aria-pressed="true">Full design</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="built" aria-pressed="false">Built in M2</button></div>
+      </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#view"><span
+          class="shrink-0 font-semibold">Page</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview page state"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="ready" aria-pressed="true">Ready</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="loading" aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="error" aria-pressed="false">Error</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="notfound" aria-pressed="false">Not found</button></div>
+      </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#upd"><span
+          class="shrink-0 font-semibold">Update</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview update state"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="unchanged" aria-pressed="true">No changes</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="changed" aria-pressed="false">Changed</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="saving" aria-pressed="false">Saving</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="saved" aria-pressed="false">Saved</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="fielderror" aria-pressed="false">Field error</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed" aria-pressed="false">Failed</button></div>
+      </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#note"><span
+          class="shrink-0 font-semibold">Note</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview note state"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="empty" aria-pressed="true">Empty</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="typing" aria-pressed="false">Typing</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="adding" aria-pressed="false">Adding</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="added" aria-pressed="false">Added</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed" aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="toolong" aria-pressed="false">Too long</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="view" data-state="ready" class="group/view">
+  <div id="upd" data-state="unchanged" class="group/upd">
+  <div id="note" data-state="empty" class="group/note">
+    <div id="shell" data-state="a" class="group/shell">
+      <div id="role" data-state="super-admin" class="group/role">
+        <div id="menu" data-state="full" class="group/menu">
+          <div class="min-h-dvh lg:flex">
+
+            <!-- Sidebar (shadcn Sidebar in the app). A (chosen, Q16): icon rail (collapsible="icon"), "Expand menu" pins the
+         labels open. Kept for reference, not chosen: B floating (variant="floating"), C none from 1024 px. Below 1024 px every layout opens it as a sheet from the
+         menu button in the topbar: Escape, the close button or the backdrop closes it and focus returns to the button. -->
+            <div id="sidebar" data-state="closed"
+              class="group/sheet lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 group-data-[state=b]/shell:lg:p-3 group-data-[state=c]/shell:lg:hidden">
+              <div
+                class="fixed inset-0 z-40 hidden bg-inverse/50 backdrop-blur-sm group-data-[state=open]/sheet:max-lg:block"
+                data-close="sidebar" data-return-focus></div>
+              <div id="rail" data-state="closed" class="group/rail lg:h-full">
+                <aside aria-label="Admin menu"
+                  class="fixed inset-y-0 left-0 z-50 hidden w-72 flex-col bg-sidebar text-sidebar-foreground shadow-lg group-data-[state=open]/sheet:flex lg:static lg:flex lg:h-full lg:shadow-none group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:w-18 group-data-[state=a]/shell:group-data-[state=open]/rail:lg:w-64 group-data-[state=a]/shell:lg:border-r group-data-[state=a]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:w-64 group-data-[state=b]/shell:lg:rounded-2xl group-data-[state=b]/shell:lg:border group-data-[state=b]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:shadow-lg">
+                  <div
+                    class="flex h-16 shrink-0 items-center gap-3 px-4 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0">
+                    <a href="m2-07-admin-dashboard.html" class="flex min-h-11 min-w-0 items-center gap-3">
+                      <img src="assets/logo/Logo.png" alt="" class="h-9 w-auto dark:hidden" />
+                      <img src="assets/logo/logo-on-dark.png" alt="" class="hidden h-9 w-auto dark:block" />
+                      <span
+                        class="min-w-0 leading-none group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only"><span
+                          class="block truncate font-semibold">Turaco
+                          Ventures</span><span
+                          class="mt-1 block text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65">Admin</span></span>
+                    </a>
+                    <button type="button" class="ui-button ml-auto lg:hidden" data-variant="ghost" data-size="icon"
+                      data-close="sidebar" data-return-focus aria-label="Close menu"><svg class="size-5 shrink-0"
+                        aria-hidden="true">
+                        <use href="#i-x" />
+                      </svg></button>
+                  </div>
+                  <nav aria-label="Admin" class="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+                    <ul class="grid gap-1">
+                      <li class=""><a href="m2-07-admin-dashboard.html" title="Dashboard"
+                          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                            class="size-5 shrink-0" aria-hidden="true">
+                            <use href="#i-layout-dashboard" />
+                          </svg><span
+                            class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Dashboard</span></a>
+                      </li>
+                    </ul>
+                    <div class="">
+                      <div class="mt-5 group-data-[state=built]/menu:hidden">
+                        <p
+                          class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                          Sales</p>
+                        <hr
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                      </div>
+                      <ul class="grid gap-1">
+                        <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><a
+                            href="m2-09-leads-inbox.html" title="Leads"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-inbox" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Leads</span></a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Quotations"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-file-text" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Quotations</span></a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Bookings"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-calendar-check" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Bookings</span></a>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="">
+                      <div class="mt-5 group-data-[state=built]/menu:hidden">
+                        <p
+                          class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                          Content</p>
+                        <hr
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                      </div>
+                      <ul class="grid gap-1">
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                            title="Destinations"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-map-pin" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Destinations</span></a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Trips"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-route" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Trips</span></a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Hotels"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-bed" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Hotels</span></a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Transport"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-bus" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Transport</span></a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Vendors"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-briefcase" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Vendors</span></a>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="">
+                      <div class="mt-5 group-data-[state=built]/menu:hidden">
+                        <p
+                          class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                          Operations</p>
+                        <hr
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                      </div>
+                      <ul class="grid gap-1">
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Trip runs"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-compass" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Trip
+                              runs</span></a></li>
+                        <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                            href="index.html#planned" title="Payments"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-wallet" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Payments</span></a>
+                        </li>
+                        <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                            href="index.html#planned" title="Expenses"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-receipt" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Expenses</span></a>
+                        </li>
+                        <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                            href="index.html#planned" title="Reports"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-chart-column" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Reports</span></a>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="group-data-[state=accounts]/role:hidden">
+                      <div class="mt-5 group-data-[state=built]/menu:hidden">
+                        <p
+                          class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                          Admin</p>
+                        <hr
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                      </div>
+                      <ul class="grid gap-1">
+                        <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
+                            href="index.html#planned" title="Reviews"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-star-outline" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Reviews</span></a>
+                        </li>
+                        <li
+                          class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                          <a href="index.html#planned" title="Staff"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-users" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Staff</span></a>
+                        </li>
+                        <li
+                          class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                          <a href="index.html#planned" title="Audit log"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-history" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Audit
+                              log</span></a>
+                        </li>
+                      </ul>
+                    </div>
+                  </nav>
+                  <div class="hidden shrink-0 border-t border-sidebar-border p-3 group-data-[state=a]/shell:lg:block">
+                    <button type="button" data-disclosure aria-controls="rail" aria-expanded="false"
+                      class="group/toggle flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                        class="size-5 shrink-0" aria-hidden="true">
+                        <use href="#i-panel-left" />
+                      </svg><span class="group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only"><span
+                          class="group-aria-expanded/toggle:hidden">Expand menu</span><span
+                          class="hidden group-aria-expanded/toggle:inline">Collapse menu</span></span></button>
+                  </div>
+                </aside>
+              </div>
+            </div>
+            <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
+
+              <!-- Topbar: menu button (phones), page title (A and B) or the top navigation (C), search (A), theme, website, user -->
+              <header
+                class="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md group-data-[state=b]/shell:border-transparent">
+                <div class="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+                  <button type="button" class="ui-button -ml-2 lg:hidden" data-variant="ghost" data-size="icon"
+                    data-disclosure aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><svg
+                      class="size-5 shrink-0" aria-hidden="true">
+                      <use href="#i-menu" />
+                    </svg></button>
+                  <a href="m2-07-admin-dashboard.html"
+                    class="flex min-h-11 shrink-0 items-center gap-2 group-data-[state=a]/shell:lg:hidden group-data-[state=b]/shell:lg:hidden">
+                    <img src="assets/logo/Logo.png" alt="" class="h-9 w-auto dark:hidden" />
+                    <img src="assets/logo/logo-on-dark.png" alt="" class="hidden h-9 w-auto dark:block" />
+                    <span
+                      class="sr-only font-semibold sm:not-sr-only group-data-[state=c]/shell:lg:sr-only group-data-[state=c]/shell:xl:not-sr-only">Turaco
+                      Ventures</span>
+                  </a>
+                  <p
+                    class="hidden text-sm font-semibold text-muted-foreground group-data-[state=a]/shell:lg:block group-data-[state=b]/shell:lg:block">
+                    Leads</p>
+                  <!-- C (Q16 option, not chosen; kept for reference): top navigation from 1024 px -->
+                  <nav aria-label="Admin" class="ml-2 hidden min-w-0 group-data-[state=c]/shell:lg:block">
+                    <ul class="flex items-center gap-1">
+                      <li class=""><a href="m2-07-admin-dashboard.html"
+                          class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Dashboard</a>
+                      </li>
+                      <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><a
+                          href="m2-09-leads-inbox.html"
+                          class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Leads</a>
+                      </li>
+                      <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                          class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Quotations</a>
+                      </li>
+                      <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                          class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Bookings</a>
+                      </li>
+                      <li class="group-data-[state=built]/menu:hidden relative"><button type="button"
+                          class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
+                          data-disclosure data-menu aria-controls="top-content" aria-expanded="false">Content<svg
+                            class="size-4 transition-transform group-aria-expanded/top:rotate-180" aria-hidden="true">
+                            <use href="#i-chevron-down" />
+                          </svg></button>
+                        <div id="top-content" data-state="closed"
+                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          <ul class="grid gap-1 text-sm font-semibold">
+                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-map-pin" />
+                                </svg>Destinations</a></li>
+                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-route" />
+                                </svg>Trips</a></li>
+                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-bed" />
+                                </svg>Hotels</a></li>
+                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-bus" />
+                                </svg>Transport</a></li>
+                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-briefcase" />
+                                </svg>Vendors</a></li>
+                          </ul>
+                        </div>
+                      </li>
+                      <li class="group-data-[state=built]/menu:hidden relative"><button type="button"
+                          class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
+                          data-disclosure data-menu aria-controls="top-operations" aria-expanded="false">Operations<svg
+                            class="size-4 transition-transform group-aria-expanded/top:rotate-180" aria-hidden="true">
+                            <use href="#i-chevron-down" />
+                          </svg></button>
+                        <div id="top-operations" data-state="closed"
+                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          <ul class="grid gap-1 text-sm font-semibold">
+                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-compass" />
+                                </svg>Trip runs</a></li>
+                            <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-wallet" />
+                                </svg>Payments</a></li>
+                            <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-receipt" />
+                                </svg>Expenses</a></li>
+                            <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-chart-column" />
+                                </svg>Reports</a></li>
+                          </ul>
+                        </div>
+                      </li>
+                      <li
+                        class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:group-data-[state=admin]/role:hidden group-data-[state=built]/menu:group-data-[state=sales]/role:hidden group-data-[state=built]/menu:group-data-[state=operations]/role:hidden relative">
+                        <button type="button"
+                          class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
+                          data-disclosure data-menu aria-controls="top-admin" aria-expanded="false">Admin<svg
+                            class="size-4 transition-transform group-aria-expanded/top:rotate-180" aria-hidden="true">
+                            <use href="#i-chevron-down" />
+                          </svg></button>
+                        <div id="top-admin" data-state="closed"
+                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          <ul class="grid gap-1 text-sm font-semibold">
+                            <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-star-outline" />
+                                </svg>Reviews</a></li>
+                            <li
+                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                              <a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-users" />
+                                </svg>Staff</a>
+                            </li>
+                            <li
+                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                              <a href="index.html#planned"
+                                class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                  class="size-4 shrink-0" aria-hidden="true">
+                                  <use href="#i-history" />
+                                </svg>Audit log</a>
+                            </li>
+                          </ul>
+                        </div>
+                      </li>
+                    </ul>
+                  </nav>
+                  <div class="ml-auto flex items-center gap-1">
+                    <!-- A: command palette (Ctrl K) -->
+                    <button type="button" data-command-open data-disclosure aria-controls="command"
+                      aria-expanded="false" aria-keyshortcuts="Control+K"
+                      class="mr-1 hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border bg-card px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground group-data-[state=a]/shell:flex lg:w-72 lg:justify-start"><svg
+                        class="size-4 shrink-0" aria-hidden="true">
+                        <use href="#i-search" />
+                      </svg><span class="sr-only lg:not-sr-only">Search or jump to</span><kbd
+                        class="ml-auto hidden rounded-md border bg-muted px-1.5 py-0.5 text-xs font-semibold lg:inline">Ctrl
+                        K</kbd></button>
+                    <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle
+                      aria-pressed="false" aria-label="Dark mode"><svg class="dark:hidden" aria-hidden="true">
+                        <use href="#i-moon" />
+                      </svg><svg class="hidden dark:block" aria-hidden="true">
+                        <use href="#i-sun" />
+                      </svg></button>
+                    <a class="ui-button hidden sm:inline-flex max-xl:w-11 max-xl:px-0" data-variant="ghost"
+                      href="m1-01-landing.html"><svg class="" aria-hidden="true">
+                        <use href="#i-external-link" />
+                      </svg><span class="sr-only xl:not-sr-only">View website</span></a>
+
+                    <!-- User menu (shadcn DropdownMenu): name, email, role badge, Profile, Sign out -->
+                    <div class="relative">
+                      <button type="button" class="ui-button rounded-full font-semibold" data-variant="secondary"
+                        data-size="icon" data-disclosure data-menu aria-controls="user-menu" aria-expanded="false"
+                        aria-label="Account menu"><span
+                          class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">AK</span><span
+                          class="hidden group-data-[state=admin]/role:inline">ZA</span><span
+                          class="hidden group-data-[state=sales]/role:inline">BA</span><span
+                          class="hidden group-data-[state=operations]/role:inline">UT</span><span
+                          class="hidden group-data-[state=accounts]/role:inline">HR</span></button>
+                      <div id="user-menu" data-state="closed"
+                        class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                        <div class="px-3 py-2">
+                          <p class="flex flex-wrap items-center gap-2 font-semibold"><span
+                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha
+                              Khan</span><span class="hidden group-data-[state=admin]/role:inline">Zainab
+                              Ali</span><span class="hidden group-data-[state=sales]/role:inline">Bilal
+                              Ahmed</span><span class="hidden group-data-[state=operations]/role:inline">Usman
+                              Tariq</span><span class="hidden group-data-[state=accounts]/role:inline">Hina Raza</span>
+                            <span class="ui-badge" data-variant="info"><span
+                                class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Super
+                                admin</span><span class="hidden group-data-[state=admin]/role:inline">Admin</span><span
+                                class="hidden group-data-[state=sales]/role:inline">Sales</span><span
+                                class="hidden group-data-[state=operations]/role:inline">Operations</span><span
+                                class="hidden group-data-[state=accounts]/role:inline">Accounts</span></span>
+                          </p>
+                          <p class="truncate text-sm text-muted-foreground"><span
+                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">ayesha.khan@example.com</span><span
+                              class="hidden group-data-[state=admin]/role:inline">zainab.ali@example.com</span><span
+                              class="hidden group-data-[state=sales]/role:inline">bilal.ahmed@example.com</span><span
+                              class="hidden group-data-[state=operations]/role:inline">usman.tariq@example.com</span><span
+                              class="hidden group-data-[state=accounts]/role:inline">hina.raza@example.com</span></p>
+                        </div>
+                        <ul class="mt-1 grid gap-1 border-t pt-2 text-sm font-semibold">
+                          <li><a
+                              class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                              href="index.html#planned"><svg class="size-4" aria-hidden="true">
+                                <use href="#i-user" />
+                              </svg>Profile</a></li>
+                          <li class="sm:hidden"><a
+                              class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                              href="m1-01-landing.html"><svg class="size-4" aria-hidden="true">
+                                <use href="#i-external-link" />
+                              </svg>View website</a></li>
+                          <li><a
+                              class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                              href="m2-01-login.html"><svg class="size-4" aria-hidden="true">
+                                <use href="#i-log-out" />
+                              </svg>Sign out</a></li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </header>
+
+              <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <div class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                  <nav aria-label="Breadcrumb">
+                    <ol class="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+                      <li><a href="m2-09-leads-inbox.html" class="inline-flex min-h-11 items-center gap-1.5 font-semibold hover:text-foreground"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-arrow-left" /></svg><span class="group-data-[state=sales]/role:hidden">Leads</span><span class="hidden group-data-[state=sales]/role:inline">Your leads</span></a></li>
+                      <li aria-hidden="true"><svg class="size-4" aria-hidden="true"><use href="#i-chevron-right" /></svg></li>
+                      <li aria-current="page" class="truncate group-data-[state=notfound]/view:hidden"><span class="tabular-nums">TV 2611.58</span> Hamza Iqbal</li>
+                    </ol>
+                  </nav>
+                  <div class="group-data-[state=loading]/view:hidden group-data-[state=error]/view:hidden group-data-[state=notfound]/view:hidden">
+                    <!-- Header: name, status, source, request type, received; the contact buttons use the lead's phone -->
+                    <div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div class="flex min-w-0 items-center gap-4">
+                        <span class="grid size-14 shrink-0 place-items-center rounded-full bg-secondary text-lg font-semibold text-secondary-foreground"
+                          aria-hidden="true">HI</span>
+                        <div class="min-w-0">
+                          <p class="text-sm font-semibold tabular-nums text-muted-foreground">TV 2611.58</p>
+                          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <h1 class="text-h2">Hamza Iqbal</h1>
+                            <span class="group-data-[state=saved]/upd:hidden"><span class="ui-badge" data-variant="info">New</span></span><span class="hidden group-data-[state=saved]/upd:inline"><span class="ui-badge" data-variant="warning">In discussion</span></span>
+                          </div>
+                          <p class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                            <span class="inline-flex items-center gap-1.5"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-globe" /></svg>Website</span>
+                            <span class="inline-flex items-center gap-1.5"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-route" /></svg>Trip request</span>
+                            <span class="inline-flex items-center gap-1.5"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg>Received November 17th, 2026, 9:42 AM</span>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="flex gap-2 sm:shrink-0">
+                        <a class="ui-button flex-1 sm:flex-none" data-variant="whatsapp" href="https://wa.me/923014567890"><svg class="" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</a>
+                        <a class="ui-button flex-1 sm:flex-none" data-variant="outline" href="tel:+923014567890"><svg class="" aria-hidden="true"><use href="#i-phone" /></svg>Call</a>
+                      </div>
+                    </div>
+
+                    <div class="mt-6 grid items-start gap-6 lg:grid-cols-end-96">
+                      <!-- Request: only the fields the lead has -->
+                      <section aria-labelledby="request-title" class="rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-start-1 lg:row-start-1">
+                        <div class="flex items-center justify-between gap-3 border-b px-5 py-4">
+                          <h2 id="request-title" class="font-sans text-base font-semibold">Request</h2>
+                          <span class="flex flex-wrap justify-end gap-2"><span class="ui-badge" data-variant="secondary"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-route" /></svg>Trip</span><span
+                              class="ui-badge" data-variant="outline"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-users" /></svg>Families</span></span>
+                        </div>
+                        <div class="grid gap-6 p-5">
+                          <a href="m1-05-trip-detail.html" class="flex items-center gap-4 rounded-xl border p-3 transition-colors hover:bg-accent">
+                            <img src="assets/images/web/trip-naran.jpg" alt="" class="aspect-4/3 w-24 shrink-0 rounded-lg object-cover" />
+                            <span class="min-w-0 flex-1"><span class="block text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Trip</span><span
+                                class="mt-1 block font-semibold">Naran, Kaghan &amp; Babusar Top</span><span
+                                class="mt-0.5 block text-sm text-muted-foreground">Open the trip page</span></span><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-external-link" /></svg>
+                          </a>
+                          <!-- One dates tile (owner's third review): the trip's departure and the expected dates are the same dates, so
+                               they show once. "Fixed departure" marks dates that come from a trip departure. -->
+                          <dl class="grid gap-3 sm:grid-cols-2">
+                            <div class="flex items-start gap-3 rounded-xl bg-muted px-4 py-3 sm:col-span-2"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-card text-muted-foreground shadow-sm"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-calendar" /></svg></span><div class="min-w-0">
+                                <dt class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Expected dates</dt>
+                                <dd class="mt-1 font-semibold">December 4th, 2026 - December 8th, 2026</dd>
+                                <dd class="mt-1"><span class="ui-badge" data-variant="outline">Fixed departure</span></dd></div></div>
+                            <div class="flex items-start gap-3 rounded-xl bg-muted px-4 py-3"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-card text-muted-foreground shadow-sm"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg></span><div class="min-w-0">
+                                <dt class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Days</dt>
+                                <dd class="mt-1 whitespace-nowrap font-semibold">5 days <span class="font-normal text-muted-foreground">(Fri-Tue)</span></dd></div></div>
+                            <div class="flex items-start gap-3 rounded-xl bg-muted px-4 py-3"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-card text-muted-foreground shadow-sm"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-users" /></svg></span><div class="min-w-0">
+                                <dt class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">People</dt>
+                                <dd class="mt-1 font-semibold">2 adults, 1 child</dd></div></div>
+                          </dl>
+                          <dl>
+                            <div class="flex items-center gap-3"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-card text-muted-foreground shadow-sm"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-map-pin" /></svg></span><div><dt class="text-sm text-muted-foreground">Starting from</dt><dd class="font-semibold">Islamabad</dd></div></div>
+                          </dl>
+                          <div>
+                            <h3 class="font-sans text-sm font-normal text-muted-foreground">Hotels and transport</h3>
+                            <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+                              <li class="flex items-center gap-3 rounded-xl border px-4 py-3"><span class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-5" aria-hidden="true"><use href="#i-bed" /></svg></span><span
+                                  class="min-w-0"><span class="block font-semibold">Pine Park Shogran</span><span class="block text-sm text-muted-foreground">Deluxe Double · 2 rooms</span></span></li>
+                              <li class="flex items-center gap-3 rounded-xl border px-4 py-3"><span class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-5" aria-hidden="true"><use href="#i-bus" /></svg></span><span
+                                  class="min-w-0"><span class="block font-semibold">Toyota Hiace</span><span class="block text-sm text-muted-foreground">1 vehicle</span></span></li>
+                            </ul>
+                          </div>
+                          <div>
+                            <h3 class="font-sans text-sm font-normal text-muted-foreground">Message</h3>
+                            <blockquote class="mt-2 rounded-xl border-l-4 border-primary bg-muted px-4 py-3">Can we get a room with a heater? We are travelling with our 6-year-old son.</blockquote>
+                          </div>
+                        </div>
+                      </section>
+
+                      <!-- Side column: update (one Save, Q13) and contact. Sticky from 1024 px. -->
+                      <div class="grid gap-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                        <section aria-labelledby="update-title" class="rounded-2xl border bg-card text-card-foreground shadow-sm">
+                          <div class="border-b px-5 py-4">
+                            <h2 id="update-title" class="font-sans text-base font-semibold">Update lead</h2>
+                            <p class="mt-1 text-sm text-muted-foreground">Changes are saved only when you press Save.</p>
+                          </div>
+                          <form data-mock-form class="grid gap-5 p-5" aria-labelledby="update-title">
+                            <div class="grid gap-2">
+                              <p id="lead-status-label" class="ui-label">Status</p>
+                              <div class="group/cb relative" data-combobox data-value="new" data-default="new" data-set="false">
+                            <button type="button" id="lead-status" data-disclosure data-menu aria-controls="lead-status-list" aria-expanded="false"
+                              aria-haspopup="listbox" aria-labelledby="lead-status-label lead-status" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="flex items-center"><span class="group-data-[state=changed]/upd:hidden group-data-[state=saving]/upd:hidden group-data-[state=saved]/upd:hidden group-data-[state=fielderror]/upd:hidden group-data-[state=failed]/upd:hidden"><span class="ui-badge" data-variant="info">New</span></span><span class="hidden group-data-[state=changed]/upd:inline group-data-[state=saving]/upd:inline group-data-[state=saved]/upd:inline group-data-[state=fielderror]/upd:inline group-data-[state=failed]/upd:inline"><span class="ui-badge" data-variant="warning">In discussion</span></span></span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+                            <div id="lead-status-list" data-state="closed"
+                              class="absolute left-0 top-full mt-2 z-30 hidden w-full overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                              <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search statuses" aria-label="Search statuses" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="Statuses" class="max-h-72 overflow-y-auto p-1.5"><li role="presentation" class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Open</li><li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option data-value="new" data-name="New" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="info">New</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="in_discussion" data-name="In discussion" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="warning">In discussion</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="quoted" data-name="Quoted" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="secondary">Quoted</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="postponed" data-name="Postponed" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="outline">Postponed</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="presentation" class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Finished</li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="confirmed" data-name="Confirmed" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="success">Confirmed</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="no_response" data-name="No response" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="outline">No response</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="not_interested" data-name="Not interested" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="outline">Not interested</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="cancelled" data-name="Cancelled" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="destructive">Cancelled</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="invalid" data-name="Invalid" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="ui-badge" data-variant="destructive">Invalid</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li></ul>
+                              <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">No statuses match</p>
+                              
+                            </div>
+                          </div>
+                            </div>
+                            <!-- Super admin and admin pick the assignee; sales see it as text -->
+                            <div class="grid gap-2 group-data-[state=sales]/role:hidden">
+                              <p id="lead-assignee-label" class="ui-label">Assigned to</p>
+                              <div class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><div class="group/cb relative" data-combobox data-value="none" data-default="none" data-set="false">
+                            <button type="button" id="assignee-sa" data-disclosure data-menu aria-controls="assignee-sa-list" aria-expanded="false"
+                              aria-haspopup="listbox" aria-labelledby="lead-assignee-label assignee-sa" data-invalid-in="fielderror" aria-describedby="assignee-hint assignee-error" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="flex min-w-0 items-center gap-2.5 truncate"><span class="flex items-center gap-2.5 group-data-[state=changed]/upd:hidden group-data-[state=saving]/upd:hidden group-data-[state=saved]/upd:hidden group-data-[state=failed]/upd:hidden"><span class="size-6 shrink-0 rounded-full border-2 border-dashed border-input"></span>Unassigned</span><span class="hidden group-data-[state=changed]/upd:flex group-data-[state=saving]/upd:flex group-data-[state=saved]/upd:flex group-data-[state=failed]/upd:flex items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">AK</span>Me</span></span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+                            <div id="assignee-sa-list" data-state="closed"
+                              class="absolute left-0 top-full mt-2 z-30 hidden w-full overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                              <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search team" aria-label="Search team" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="Team" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option data-value="none" data-name="Unassigned" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="size-6 shrink-0 rounded-full border-2 border-dashed border-input"></span>Unassigned</span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="me" data-name="AKMeAyesha Khan" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">AK</span><span>Me</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Ayesha Khan</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="presentation" class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Team</li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="zainab" data-name="ZAZainab AliAdmin" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">ZA</span><span class="truncate">Zainab Ali</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Admin</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="bilal" data-name="BABilal AhmedSales" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">BA</span><span class="truncate">Bilal Ahmed</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Sales</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="sara" data-name="SMSara MalikSales" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">SM</span><span class="truncate">Sara Malik</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Sales</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li></ul>
+                              <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">No team match</p>
+                              
+                            </div>
+                          </div></div>
+                              <div class="hidden group-data-[state=admin]/role:block"><div class="group/cb relative" data-combobox data-value="none" data-default="none" data-set="false">
+                            <button type="button" id="assignee-admin" data-disclosure data-menu aria-controls="assignee-admin-list" aria-expanded="false"
+                              aria-haspopup="listbox" aria-labelledby="lead-assignee-label assignee-admin" data-invalid-in="fielderror" aria-describedby="assignee-hint assignee-error" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="flex min-w-0 items-center gap-2.5 truncate"><span class="flex items-center gap-2.5 group-data-[state=changed]/upd:hidden group-data-[state=saving]/upd:hidden group-data-[state=saved]/upd:hidden group-data-[state=failed]/upd:hidden"><span class="size-6 shrink-0 rounded-full border-2 border-dashed border-input"></span>Unassigned</span><span class="hidden group-data-[state=changed]/upd:flex group-data-[state=saving]/upd:flex group-data-[state=saved]/upd:flex group-data-[state=failed]/upd:flex items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">ZA</span>Me</span></span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+                            <div id="assignee-admin-list" data-state="closed"
+                              class="absolute left-0 top-full mt-2 z-30 hidden w-full overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                              <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search team" aria-label="Search team" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="Team" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option data-value="none" data-name="Unassigned" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="size-6 shrink-0 rounded-full border-2 border-dashed border-input"></span>Unassigned</span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="me" data-name="ZAMeZainab Ali" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">ZA</span><span>Me</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Zainab Ali</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="presentation" class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Team</li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="ayesha" data-name="AKAyesha KhanSuper admin" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">AK</span><span class="truncate">Ayesha Khan</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Super admin</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="bilal" data-name="BABilal AhmedSales" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">BA</span><span class="truncate">Bilal Ahmed</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Sales</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="sara" data-name="SMSara MalikSales" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5"><span class="grid size-6 text-xs shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground" aria-hidden="true">SM</span><span class="truncate">Sara Malik</span><span class="ml-auto pl-2 text-xs font-normal text-muted-foreground">Sales</span></span><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li></ul>
+                              <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">No team match</p>
+                              
+                            </div>
+                          </div></div>
+                              <p id="assignee-hint" class="hidden group-data-[state=changed]/upd:flex group-data-[state=failed]/upd:flex items-start gap-2 text-sm text-muted-foreground transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-user-check" /></svg>We picked you, because a lead after New needs someone assigned. You can choose someone else.</p>
+                              <p id="assignee-error" class="hidden group-data-[state=fielderror]/upd:flex items-start gap-2 text-sm text-destructive transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Assign this lead before moving it to In discussion</p>
+                            </div>
+                            <div class="hidden gap-2 group-data-[state=sales]/role:grid">
+                              <p class="ui-label">Assigned to</p>
+                              <p class="flex items-center gap-2"><span class="grid size-8 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground" aria-hidden="true">BA</span>Assigned to you</p>
+                            </div>
+                            <div class="grid gap-2 border-t pt-4">
+                              <p class="text-sm text-muted-foreground" aria-live="polite"><span class="hidden group-data-[state=unchanged]/upd:inline group-data-[state=saved]/upd:inline">No changes yet</span><span
+                                  class="hidden group-data-[state=changed]/upd:inline group-data-[state=fielderror]/upd:inline group-data-[state=failed]/upd:inline"><span class="group-data-[state=sales]/role:hidden">2 changes: status and assigned to</span><span class="hidden group-data-[state=sales]/role:inline">1 change: status</span></span><span
+                                  class="hidden group-data-[state=saving]/upd:inline">Saving your changes</span></p>
+                              <button type="submit" class="ui-button w-full active:scale-95 group-data-[state=saving]/upd:hidden group-data-[state=unchanged]/upd:hidden group-data-[state=saved]/upd:hidden"><svg class="" aria-hidden="true"><use href="#i-check" /></svg>Save</button>
+                              <button type="button" class="ui-button w-full hidden group-data-[state=unchanged]/upd:inline-flex group-data-[state=saved]/upd:inline-flex" disabled><svg class="" aria-hidden="true"><use href="#i-check" /></svg>Save</button>
+                              <button type="button" class="ui-button w-full hidden group-data-[state=saving]/upd:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving</button>
+                            </div>
+                          </form>
+                        </section>
+
+                        <section aria-labelledby="contact-title" class="rounded-2xl border bg-card text-card-foreground shadow-sm">
+                          <h2 id="contact-title" class="border-b px-5 py-4 font-sans text-base font-semibold">Contact</h2>
+                          <dl class="divide-y">
+                            <div class="flex items-start gap-3 px-5 py-3"><svg class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-phone" /></svg><div class="min-w-0">
+                                <dt class="text-sm text-muted-foreground">Phone</dt>
+                                <dd class="font-semibold tabular-nums">+92 301 4567890</dd>
+                                <dd class="mt-1.5"><span class="ui-badge" data-variant="secondary"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-whatsapp" /></svg>Prefers WhatsApp</span></dd>
+                              </div></div>
+                            <div class="flex items-start gap-3 px-5 py-3"><svg class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-mail" /></svg><div class="min-w-0">
+                                <dt class="text-sm text-muted-foreground">Email</dt>
+                                <dd class="truncate"><a class="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline" href="mailto:hamza.iqbal@example.com">hamza.iqbal@example.com</a></dd>
+                              </div></div>
+                            <div class="flex items-start gap-3 px-5 py-3"><svg class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-map-pin" /></svg><div class="min-w-0">
+                                <dt class="text-sm text-muted-foreground">Lives in</dt>
+                                <dd class="font-semibold">Lahore</dd>
+                              </div></div>
+                            <div class="flex items-start gap-3 px-5 py-3"><svg class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-user-check" /></svg><div class="min-w-0">
+                                <dt class="text-sm text-muted-foreground">Customer account</dt>
+                                <dd class="font-semibold">Hamza Iqbal</dd>
+                                <dd class="truncate text-sm text-muted-foreground">hamza.iqbal@example.com</dd>
+                              </div></div>
+                          </dl>
+                        </section>
+                      </div>
+
+                      <!-- Notes and history, oldest first; the add-note box sits under the last note -->
+                      <section aria-labelledby="notes-title" class="rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-start-1 lg:row-start-2">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-5 py-3">
+                          <h2 id="notes-title" class="font-sans text-base font-semibold">Notes and history</h2>
+                          <!-- Notes search (owner, November 26th, 2026): one box that matches the note text and who added it, like the
+                               leads search. The app filters the notes it already has (getLead returns them all); no new request. -->
+                          <form data-filter="#notes-results" data-changed="false" role="search" aria-label="Filter notes"
+                            class="group/nf relative order-last w-full sm:order-0 sm:ml-auto sm:w-auto sm:max-w-xs sm:flex-1">
+                            <label for="notes-q" class="sr-only">Search notes or names</label>
+                            <svg class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg>
+                            <input id="notes-q" type="search" data-filter-search placeholder="Search notes or names" class="ui-input rounded-full pl-10 pr-11" />
+                            <button type="reset" aria-label="Clear the search"
+                              class="absolute inset-y-0 right-0 hidden w-11 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground group-data-[changed=true]/nf:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-x" /></svg></button>
+                          </form>
+
+                          <p class="ml-auto whitespace-nowrap text-sm text-muted-foreground sm:ml-0">Oldest first</p>
+                        </div>
+                        <div id="notes-results" data-results="some" class="group/notes">
+                          <ol class="relative grid gap-5 px-5 py-5 before:absolute before:inset-y-6 before:left-9 before:w-px before:bg-border group-data-[results=none]/notes:hidden">
+                          <li data-tags="by-zainab" data-text="zainab ali assigned to bilal ahmed" data-match="true" class="relative items-center gap-3 data-[match=false]:hidden hidden group-data-[state=sales]/role:flex">
+                            <span class="z-10 grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-4 ring-card"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg></span>
+                            <p class="min-w-0 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Assigned to Bilal Ahmed</span><span
+                                class="block sm:inline"><span class="hidden sm:inline"> · </span>Zainab Ali · <time>November 17th, 2026, 9:58 AM</time></span></p>
+                          </li>
+                          <li data-tags="by-zainab" data-text="zainab ali called once, no answer. sent the trip details on whatsapp." data-match="true" class="relative gap-3 data-[match=false]:hidden flex">
+                            <span class="z-10 grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground ring-4 ring-card"
+                              aria-hidden="true">ZA</span>
+                            <div class="min-w-0 flex-1 rounded-xl border bg-background px-4 py-3">
+                              <p class="flex flex-wrap items-baseline gap-x-2 text-sm"><span class="font-semibold">Zainab Ali</span><time
+                                  class="text-xs text-muted-foreground">November 17th, 2026, 10:05 AM</time></p>
+                              <p class="mt-1 whitespace-pre-line">Called once, no answer. Sent the trip details on WhatsApp.</p>
+                            </div>
+                          </li>
+                          <li data-tags="by-ayesha" data-text="ayesha khan he replied on whatsapp: they want a room with a heater for their son. check with pine park before quoting." data-match="true" class="relative gap-3 data-[match=false]:hidden flex">
+                            <span class="z-10 grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground ring-4 ring-card"
+                              aria-hidden="true">AK</span>
+                            <div class="min-w-0 flex-1 rounded-xl border bg-background px-4 py-3">
+                              <p class="flex flex-wrap items-baseline gap-x-2 text-sm"><span class="font-semibold">Ayesha Khan</span><time
+                                  class="text-xs text-muted-foreground">November 17th, 2026, 11:20 AM</time></p>
+                              <p class="mt-1 whitespace-pre-line">He replied on WhatsApp: they want a room with a heater for their son. Check with Pine Park before quoting.</p>
+                            </div>
+                          </li>
+                          <li data-tags="by-me" data-text="ayesha khanzainab alibilal ahmedusman tariqhina raza status changed from new to in discussion" data-match="true" class="relative items-center gap-3 data-[match=false]:hidden hidden group-data-[state=saved]/upd:flex transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                            <span class="z-10 grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-4 ring-card"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg></span>
+                            <p class="min-w-0 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Status changed from New to In discussion</span><span
+                                class="block sm:inline"><span class="hidden sm:inline"> · </span><span class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha Khan</span><span class="hidden group-data-[state=admin]/role:inline">Zainab Ali</span><span class="hidden group-data-[state=sales]/role:inline">Bilal Ahmed</span><span class="hidden group-data-[state=operations]/role:inline">Usman Tariq</span><span class="hidden group-data-[state=accounts]/role:inline">Hina Raza</span> · <time>November 17th, 2026, 11:42 AM</time></span></p>
+                          </li>
+                          <li data-tags="by-me" data-text="ayesha khanzainab alibilal ahmedusman tariqhina raza assigned to ayesha khanzainab alibilal ahmedusman tariqhina raza" data-match="true" class="relative items-center gap-3 data-[match=false]:hidden hidden group-data-[state=saved]/upd:flex transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none group-data-[state=sales]/role:group-data-[state=saved]/upd:hidden">
+                            <span class="z-10 grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-4 ring-card"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg></span>
+                            <p class="min-w-0 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Assigned to <span class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha Khan</span><span class="hidden group-data-[state=admin]/role:inline">Zainab Ali</span><span class="hidden group-data-[state=sales]/role:inline">Bilal Ahmed</span><span class="hidden group-data-[state=operations]/role:inline">Usman Tariq</span><span class="hidden group-data-[state=accounts]/role:inline">Hina Raza</span></span><span
+                                class="block sm:inline"><span class="hidden sm:inline"> · </span><span class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha Khan</span><span class="hidden group-data-[state=admin]/role:inline">Zainab Ali</span><span class="hidden group-data-[state=sales]/role:inline">Bilal Ahmed</span><span class="hidden group-data-[state=operations]/role:inline">Usman Tariq</span><span class="hidden group-data-[state=accounts]/role:inline">Hina Raza</span> · <time>November 17th, 2026, 11:42 AM</time></span></p>
+                          </li>
+                          <li data-tags="by-me" data-text="ayesha khanzainab alibilal ahmedusman tariqhina raza pine park confirmed a heater in the deluxe double. sending the quote today." data-match="true" class="relative gap-3 data-[match=false]:hidden hidden group-data-[state=added]/note:flex transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                            <span class="z-10 grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground ring-4 ring-card"
+                              aria-hidden="true"><span class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">AK</span><span class="hidden group-data-[state=admin]/role:inline">ZA</span><span class="hidden group-data-[state=sales]/role:inline">BA</span><span class="hidden group-data-[state=operations]/role:inline">UT</span><span class="hidden group-data-[state=accounts]/role:inline">HR</span></span>
+                            <div class="min-w-0 flex-1 rounded-xl border bg-background px-4 py-3">
+                              <p class="flex flex-wrap items-baseline gap-x-2 text-sm"><span class="font-semibold"><span class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha Khan</span><span class="hidden group-data-[state=admin]/role:inline">Zainab Ali</span><span class="hidden group-data-[state=sales]/role:inline">Bilal Ahmed</span><span class="hidden group-data-[state=operations]/role:inline">Usman Tariq</span><span class="hidden group-data-[state=accounts]/role:inline">Hina Raza</span></span><time
+                                  class="text-xs text-muted-foreground">November 17th, 2026, 11:45 AM</time></p>
+                              <p class="mt-1 whitespace-pre-line">Pine Park confirmed a heater in the Deluxe Double. Sending the quote today.</p>
+                            </div>
+                          </li>
+                          </ol>
+                          <div class="hidden flex-col items-center px-6 py-10 text-center group-data-[results=none]/notes:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                            <span class="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground"><svg class="size-5" aria-hidden="true"><use href="#i-search-x" /></svg></span>
+                            <p class="mt-3 font-semibold">No notes match</p>
+                            <p class="mt-1 text-sm text-muted-foreground">Try other words or another name, or clear the search.</p>
+                          </div>
+                        </div>
+                        <form data-mock-form class="grid gap-2 border-t p-5" aria-labelledby="note-label">
+                          <label id="note-label" class="ui-label" for="note-text">Add a note</label>
+                          <textarea id="note-text" rows="3" maxlength="2000" placeholder="What happened, what comes next"
+                            class="ui-input h-auto resize-y py-3 hidden group-data-[state=empty]/note:flex group-data-[state=added]/note:flex"></textarea>
+                          <textarea rows="3" aria-labelledby="note-label" data-invalid-in="toolong" aria-describedby="note-count"
+                            class="ui-input h-auto resize-y py-3 hidden group-data-[state=typing]/note:flex group-data-[state=adding]/note:flex group-data-[state=failed]/note:flex group-data-[state=toolong]/note:flex">Pine Park confirmed a heater in the Deluxe Double. Sending the quote today.</textarea>
+                          <p id="note-error" class="hidden group-data-[state=toolong]/note:flex items-start gap-2 text-sm text-destructive"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Keep the note to 2000 characters or fewer</p>
+                          <div class="hidden group-data-[state=failed]/note:block ui-alert items-start text-sm" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>We could not add the note. Your text is still here; try again.</p></div>
+                          <div class="flex items-center justify-between gap-3">
+                            <p id="note-count" class="text-xs tabular-nums text-muted-foreground"><span class="hidden group-data-[state=empty]/note:inline group-data-[state=added]/note:inline">0 / 2000</span><span
+                                class="hidden group-data-[state=typing]/note:inline group-data-[state=adding]/note:inline group-data-[state=failed]/note:inline">75 / 2000</span><span class="hidden group-data-[state=toolong]/note:inline font-semibold text-destructive">2014 / 2000</span></p>
+                            <button type="button" class="ui-button hidden group-data-[state=empty]/note:inline-flex group-data-[state=added]/note:inline-flex group-data-[state=toolong]/note:inline-flex" data-variant="secondary" disabled><svg class="" aria-hidden="true"><use href="#i-send" /></svg>Add note</button>
+                            <button type="submit" class="ui-button hidden group-data-[state=typing]/note:inline-flex group-data-[state=failed]/note:inline-flex" data-variant="secondary"><svg class="" aria-hidden="true"><use href="#i-send" /></svg>Add note</button>
+                            <button type="button" class="ui-button hidden group-data-[state=adding]/note:inline-flex" data-variant="secondary" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Adding</button>
+                          </div>
+                        </form>
+                      </section>
+                    </div>
+                  </div>
+                  <!-- Loading -->
+                  <div class="hidden group-data-[state=loading]/view:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" aria-busy="true" aria-label="Loading the lead">
+                    <div class="mt-2 flex items-center gap-4"><span class="ui-skeleton size-14 rounded-full"></span><span><span
+                          class="ui-skeleton block h-8 w-56"></span><span class="ui-skeleton mt-2 block h-4 w-72 max-w-full"></span></span></div>
+                    <div class="mt-6 grid items-start gap-6 lg:grid-cols-end-96">
+                      <div class="grid gap-4 rounded-2xl border bg-card p-5"><span class="ui-skeleton block h-5 w-32"></span><span
+                          class="ui-skeleton block h-20"></span><span class="ui-skeleton block h-16"></span><span class="ui-skeleton block h-16"></span></div>
+                      <div class="grid gap-4 rounded-2xl border bg-card p-5"><span class="ui-skeleton block h-5 w-32"></span><span
+                          class="ui-skeleton block h-11"></span><span class="ui-skeleton block h-11"></span><span class="ui-skeleton block h-11 rounded-full"></span></div>
+                    </div>
+                  </div>
+
+                  <!-- Error (network, 5xx) -->
+                  <div class="mt-4 hidden group-data-[state=error]/view:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                    <div class="ui-alert items-start" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
+                      <div class="min-w-0 flex-1">
+                        <p class="font-semibold">We could not load this lead</p>
+                        <p class="mt-1 text-sm">Check your connection and try again.</p>
+                      </div>
+                      <button type="button" class="ui-button shrink-0" data-variant="outline"><svg class="" aria-hidden="true"><use href="#i-refresh" /></svg>Try again</button>
+                    </div>
+                  </div>
+
+                  <!-- Not found (404): a wrong link, a removed lead, or (for sales) a lead assigned to someone else -->
+                  <div class="hidden py-6 group-data-[state=notfound]/view:flex lg:py-14 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                    <div class="mx-auto w-full max-w-lg rounded-2xl border bg-card p-6 text-center text-card-foreground shadow-sm sm:p-10">
+                      <span class="mx-auto grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-search-x" /></svg></span>
+                      <p class="mt-5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Error 404</p>
+                      <h2 class="mt-2 text-h2">We could not find this lead</h2>
+                      <p class="mt-3 text-muted-foreground">The link may be incomplete, or the lead is no longer in your list.</p>
+                      <div class="mt-8 flex justify-center">
+                        <a class="ui-button" data-size="lg" href="m2-09-leads-inbox.html"><svg class="" aria-hidden="true"><use href="#i-arrow-left" /></svg>Back to leads</a>
+                      </div>
+                    </div>
+                  </div>
+                <!-- Toasts (shadcn Sonner in the app): saved, failed and note added -->
+                <div class="pointer-events-none fixed inset-x-4 bottom-6 z-40 grid gap-3 sm:inset-x-auto sm:right-6 sm:w-96">
+                  <div role="status" class="hidden group-data-[state=saved]/upd:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                    <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-circle-check" /></svg>
+                    <div class="flex-1"><p class="font-semibold">Lead updated</p><p class="mt-1 text-sm text-muted-foreground"><span class="group-data-[state=sales]/role:hidden">Status In discussion, assigned to you.</span><span class="hidden group-data-[state=sales]/role:inline">Status In discussion.</span></p></div>
+                  </div>
+                  <div role="alert" class="hidden group-data-[state=failed]/upd:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                    <svg class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true"><use href="#i-alert" /></svg>
+                    <div class="flex-1"><p class="font-semibold">We could not save the changes</p><p class="mt-1 text-sm text-muted-foreground">Your changes are still in the form. Check your connection and press Save again.</p></div>
+                  </div>
+                  <div role="status" class="hidden group-data-[state=added]/note:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                    <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-circle-check" /></svg>
+                    <div class="flex-1"><p class="font-semibold">Note added</p></div>
+                  </div>
+                </div>
+                </div>
+                <!-- Operations and accounts: no lead access (Q10 and Q11). The app sends them to /403 (m2-08). -->
+                <div class="hidden py-6 group-data-[state=operations]/role:flex group-data-[state=accounts]/role:flex lg:py-14">
+                  <div
+                    class="mx-auto w-full max-w-lg rounded-2xl border bg-card p-6 text-center text-card-foreground shadow-sm sm:p-10">
+                    <span class="mx-auto grid size-14 place-items-center rounded-full bg-warning text-warning-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-lock" /></svg></span>
+                    <p class="mt-5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Error 403</p>
+                    <h1 class="mt-2 text-h2">You do not have access to this page</h1>
+                    <p class="mt-3 text-muted-foreground">Your role, <strong class="font-semibold text-foreground"><span class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Super admin</span><span class="hidden group-data-[state=admin]/role:inline">Admin</span><span class="hidden group-data-[state=sales]/role:inline">Sales</span><span class="hidden group-data-[state=operations]/role:inline">Operations</span><span class="hidden group-data-[state=accounts]/role:inline">Accounts</span></strong>, cannot open it. If you need it for your work, ask the Turaco admin.</p>
+                    <div class="mt-8 flex justify-center">
+                      <a class="ui-button" data-size="lg" href="m2-07-admin-dashboard.html"><svg class="" aria-hidden="true"><use href="#i-layout-dashboard" /></svg>Back to the dashboard</a>
+                    </div>
+                  </div>
+                </div>
+              </main>
+            </div>
+          </div>
+
+          <!-- A: command palette (shadcn Command in a Dialog). Ctrl K or the search button opens it; the search box takes
+       focus; typing filters the pages the role can open; Escape or the backdrop closes it and focus returns. -->
+          <div id="command" data-state="closed" class="fixed inset-0 z-60 hidden data-[state=open]:block">
+            <div class="absolute inset-0 bg-inverse/40 backdrop-blur-sm" data-close="command" data-return-focus></div>
+            <div role="dialog" aria-modal="true" aria-labelledby="command-title"
+              class="relative mx-4 mt-20 overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-lg sm:mx-auto sm:max-w-xl">
+              <h2 id="command-title" class="sr-only">Search and go to</h2>
+              <div class="flex items-center gap-3 border-b px-4"><svg class="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true">
+                  <use href="#i-search" />
+                </svg>
+                <label for="command-input" class="sr-only">Search pages</label>
+                <input id="command-input" data-autofocus type="search" placeholder="Search pages"
+                  class="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+                <kbd class="rounded-md border bg-muted px-1.5 py-0.5 text-xs font-semibold">Esc</kbd>
+              </div>
+              <div class="max-h-96 overflow-y-auto p-2 text-sm font-semibold">
+                <p class="px-3 pb-1 pt-2 text-xs uppercase tracking-eyebrow text-muted-foreground">Go to</p>
+                <ul class="grid gap-0.5">
+                  <li class=""><a href="m2-07-admin-dashboard.html"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-layout-dashboard" />
+                      </svg><span class="flex-1">Dashboard</span><span
+                        class="text-xs text-muted-foreground">Home</span></a></li>
+                  <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><a
+                      href="m2-09-leads-inbox.html"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-inbox" />
+                      </svg><span class="flex-1">Leads</span><span
+                        class="text-xs text-muted-foreground">Sales</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-file-text" />
+                      </svg><span class="flex-1">Quotations</span><span
+                        class="text-xs text-muted-foreground">Sales</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-calendar-check" />
+                      </svg><span class="flex-1">Bookings</span><span
+                        class="text-xs text-muted-foreground">Sales</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-map-pin" />
+                      </svg><span class="flex-1">Destinations</span><span
+                        class="text-xs text-muted-foreground">Content</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-route" />
+                      </svg><span class="flex-1">Trips</span><span
+                        class="text-xs text-muted-foreground">Content</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-bed" />
+                      </svg><span class="flex-1">Hotels</span><span
+                        class="text-xs text-muted-foreground">Content</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-bus" />
+                      </svg><span class="flex-1">Transport</span><span
+                        class="text-xs text-muted-foreground">Content</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-briefcase" />
+                      </svg><span class="flex-1">Vendors</span><span
+                        class="text-xs text-muted-foreground">Content</span></a></li>
+                  <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-compass" />
+                      </svg><span class="flex-1">Trip runs</span><span
+                        class="text-xs text-muted-foreground">Operations</span></a></li>
+                  <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                      href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-wallet" />
+                      </svg><span class="flex-1">Payments</span><span
+                        class="text-xs text-muted-foreground">Operations</span></a></li>
+                  <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                      href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-receipt" />
+                      </svg><span class="flex-1">Expenses</span><span
+                        class="text-xs text-muted-foreground">Operations</span></a></li>
+                  <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                      href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-chart-column" />
+                      </svg><span class="flex-1">Reports</span><span
+                        class="text-xs text-muted-foreground">Operations</span></a></li>
+                  <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
+                      href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-star-outline" />
+                      </svg><span class="flex-1">Reviews</span><span
+                        class="text-xs text-muted-foreground">Admin</span></a></li>
+                  <li
+                    class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                    <a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-users" />
+                      </svg><span class="flex-1">Staff</span><span
+                        class="text-xs text-muted-foreground">Admin</span></a>
+                  </li>
+                  <li
+                    class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                    <a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-history" />
+                      </svg><span class="flex-1">Audit log</span><span
+                        class="text-xs text-muted-foreground">Admin</span></a>
+                  </li>
+                </ul>
+                <p class="mt-2 px-3 pb-1 pt-2 text-xs uppercase tracking-eyebrow text-muted-foreground">Account</p>
+                <ul class="grid gap-0.5">
+                  <li><a href="index.html#planned"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-user" />
+                      </svg>Profile</a></li>
+                  <li><a href="m1-01-landing.html"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-external-link" />
+                      </svg>View website</a></li>
+                  <li><a href="m2-01-login.html"
+                      class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                        class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                        <use href="#i-log-out" />
+                      </svg>Sign out</a></li>
+                </ul>
+              </div>
+              <div class="hidden items-center gap-4 border-t px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+                <span><kbd class="rounded border bg-muted px-1 font-semibold">Up</kbd> <kbd
+                    class="rounded border bg-muted px-1 font-semibold">Down</kbd> to move</span>
+                <span><kbd class="rounded border bg-muted px-1 font-semibold">Enter</kbd> to open</span>
+                <span><kbd class="rounded border bg-muted px-1 font-semibold">Esc</kbd> to close</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+</body>
+
+</html>
