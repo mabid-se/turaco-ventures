@@ -12,6 +12,7 @@
 - **Privacy:** customer phone numbers and emails appear only to staff and to that customer.
 - **Money:** whole rupees; display with thousand separators.
 - **Staff list filters** (owner, November 26th, 2026): wherever staff filter a list (leads, quotations, content, staff, trip runs, payments, expenses), each filter takes several values and either includes or excludes them, with a searchable dropdown; the API offers the same (API section 8). The leads inbox (M2-05) is the first.
+- **Avatars** (owner, November 26th, 2026): wherever a person appears (menus, lists, assignees, notes, the profile), show their photo when the API gives one (the Google or Facebook picture), otherwise the first letters of their first and last names (for example "Muhammad Abid Khan" is "MK").
 - **Time and dates:** show Pakistan time; send ISO UTC to the API; display dates as `May 12th, 2026` through `formatDate` only (section 13.4).
 - **Styling:** no inline styles; no ternaries in `className` (use `aria-*` or `data-*` variants); avoid multiple inline ternaries (section 13.5).
 - **Code structure:** components at most 200 lines; UI and logic in separate layers (sections 13.6 and 13.7).

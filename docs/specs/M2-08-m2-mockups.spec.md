@@ -165,6 +165,10 @@ Round 2 approved by the owner on November 18th, 2026 (`m2-07` admin shell and da
 
 Round 3 drafted on November 26th, 2026 (API `M2-10` is built), waiting for the owner's review: `m2-09` leads inbox and `m2-10` lead detail in the layout A shell, to the Tendly quality reference (DESIGN.md). Convention tests green; scripted browser check at 375, 768, 1280 and 2560 px in light and dark clean (every preview state, no sideways scroll, no console errors); screenshots in `.playwright-mcp/m2-08/` (`r3-*`). The revision of `m2-07` and `m2-08` to the same level is not part of this draft; only their Leads links changed.
 
+Round 3 approved by the owner on November 26th, 2026 (`m2-09` leads inbox with filter design A, `m2-10` lead detail; after four review rounds the same day). This unblocks M2-05 on the mockup side; M2-05 also waits for API `M2-13-leads-inbox-support`. Round 4 (`m2-11` staff, `m2-12` profile) starts the same day.
+
+Round 4 drafted on November 26th, 2026, waiting for the owner's review: `m2-11` staff in the layout A shell and `m2-12` profile in the public site frame. AC-10 grows with the owner's profile review of the same day (decision 35): a second phone, preferred contact, city, date of birth, an emergency contact, a read-only Account card (member since, last sign-in, sign-in methods), "Confirm new password", and avatars with the photo or else the first and last initials; stats stay on the dashboard (M4-08). The `m2-11` role and status filters take several values with Include and Exclude (decision 32). Profile, Staff and Admin links in the other mockups now open these screens. Convention tests green; scripted browser check at 375, 768, 1280 and 2560 px in light and dark.
+
 Owner review of round 3 (November 26th, 2026): filters too heavy (three options now, A recommended), renamed columns, a lead number ("TV 2611.58"), rows per page, sortable columns, searchable dropdowns and enter transitions. Revised the same day, waiting for the owner's review. The app-wide findings (premium direction, motion, Combobox everywhere) and the API needs are logged in `docs/PROGRESS.md` as separate slices; until the design-system slice lands, round 3 goes beyond the DESIGN.md Motion rule at the owner's request.
 
 | Round | Screens | Files | Unblocks | Questions it needs |
@@ -232,7 +236,7 @@ Questions for later rounds can be answered when that round comes up.
 - Lead number "TV YYMM.serial" on every lead; rows per page 10, 20 or 50; sortable columns; searchable dropdowns (shadcn Combobox).
 - Third review: calmer table cells (no avatars or chips in the lead cell, the lead number in the info colour, the place first in the request cell), "More" filters in a dialog, and on the lead detail one "Expected dates" tile (no separate departure), "5 days (Fri-Tue)", icons on the fact tiles, and one notes search that matches the note text and who added it (new; requirements section 5 and the M2 milestone updated the same day).
 
-- Round 3 (owner, November 26th, 2026): every review point is applied; the owner signs it off. Follow-ups: the searchable Combobox and the motion become DESIGN.md rules in web `M2-12-premium-ux-direction`, which also refreshes the earlier mockups; the API needs are API `M2-13-leads-inbox-support` (`docs/PROGRESS.md`, both repos).
+- Round 3 (owner, November 26th, 2026): every review point is applied; approved by the owner the same day. Follow-ups: the searchable Combobox and the motion become DESIGN.md rules in web `M2-12-premium-ux-direction`, which also refreshes the earlier mockups; the API needs are API `M2-13-leads-inbox-support` (`docs/PROGRESS.md`, both repos).
 
 ## Open questions
 
