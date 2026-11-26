@@ -56,6 +56,9 @@ All customer payments happen offline for now. The app only RECORDS them.
 | 29 | Admin role and lead visibility (owner, November 16th, 2026; API decision 32; spec M2-09): a new **Admin** role, a manager without the owner's powers, sees every lead and quotation and assigns leads; manages booking requests like sales and moderates reviews; reads content, vendors, trip runs, payments, expenses, reports and the audit log; has no staff management, cost prices or vendor bank accounts. Only the super admin invites or promotes an admin. Sales see and manage only the leads assigned to them and those leads' quotations, and cannot assign. Operations and accounts have no lead access. A lead added by sales is assigned to its creator; one added by an admin or the super admin starts unassigned or with the assignee they pick; a website lead starts unassigned. | Decided |
 | 30 | Vendor bank accounts (owner, November 15th, 2026; API decision 33, API spec M3-01b): a vendor can have several bank accounts or mobile wallets (JazzCash, Easypaisa), each with bank or wallet name, account title, account number, optional branch and notes, in the order staff set. The super admin and accounts edit the list; operations reads it to pay on a trip; sales and admins never see it. | Decided |
 | 31 | Auth emails through the Gmail API (owner, November 19th, 2026; API decision 34, API spec M2-11): the API sends verification, reset and invite emails from one Gmail account, so they reach any address without a domain. Web change: the privacy page names Gmail for account emails, and the deployment guide links the new setup guide. | Decided; API M2-11 waits for approval |
+| 32 | Leads inbox and staff list filters (owner, November 26th, 2026; from the web's M2-08 round 3 review; API decision 35; API spec M2-13): every lead gets a lead number `TV YYMM.serial` (for example `TV 2611.58`); the inbox sorts by received on, name or expected dates and shows 10, 20 or 50 rows; wherever staff filter a list, each filter takes several values and includes or excludes them, in the web and in the API. | Decided; API M2-13 after API M3-05, then web M2-05 |
+| 33 | Dashboard insights (owner, November 26th, 2026; API decision 36; slice M4-08 in both repos): per staff member and team numbers on `/admin` (leads handled, confirmed, success rate; month, trip, source and city breakdowns), scoped like leads (decision 29); the API counts, the web shows. | Decided; later in M4 |
+| 34 | Premium, modern experience (owner, November 26th, 2026; web only): guests, customers and staff should enjoy the app; not a conventional admin look; searchable dropdowns for every select and smooth transitions that respect reduced motion. Written into DESIGN.md by web `M2-12-premium-ux-direction`, which also refreshes the earlier mockups. | Decided; web M2-12 |
 
 ---
 
@@ -290,8 +293,8 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 - Route protection: `/admin/*` requires a staff role; `/account/*` requires login; unauthorized users see a friendly 403 page (one design: in the admin layout for staff, in the sign-in layout for customers; Q9)
 - Role-aware admin sidebar (menu items shown per role: super admin, admin, sales, operations, accounts; decision 29). Only built items show, never greyed-out items (Q7)
 - Auth runs in the API (owner, November 9th, 2026; decision 23): the web uses the Better Auth client only. Next.js rewrites `/api/auth/*` and logged-in `/api/v1/*` calls to the API so the session cookie stays on the web's own domain; `middleware.ts` checks that the cookie exists, layouts read the user and role from `GET /me` (the CaseInvestigation pattern), and Drizzle/SQLite leave the web
-- Admin dashboard (v1): the "New leads" count from `GET /admin/dashboard` (for sales, only their own leads) and a "Newest leads" list of five (from the leads endpoint) with "View all leads". "Open quotations" and "Upcoming trip runs" stay hidden until M4 and M6 make them real, never cards showing 0 (M2-08 Q8)
-- **Website leads inbox:** list of leads submitted through the public form, with filters and search, opening on the open statuses (New, In discussion, Quoted, Postponed); lead detail with contact, request, status, assignee and notes (read, change status and assignee, add note). The nine statuses: New, In discussion, Quoted, Postponed, Confirmed, No response, Not interested, Cancelled, Invalid. Status and assignee are saved only with "Save", in one request with only the changed fields (Q13). A lead past New needs an assignee (API M2-08), so admins and the super admin get "Me" preselected when they move an unassigned lead past New. Sales see only the leads assigned to them; the super admin and admins see every lead and assign it; operations and accounts have no lead access (decision 29)
+- Admin dashboard (v1): the "New leads" count from `GET /admin/dashboard` (for sales, only their own leads) and a "Newest leads" list of five (from the leads endpoint) with "View all leads". "Open quotations" and "Upcoming trip runs" stay hidden until M4 and M6 make them real, never cards showing 0 (M2-08 Q8). Per staff member and team insights (success rate; month, trip, source and city breakdowns) come later in M4 (`M4-08-dashboard-insights`, owner, November 26th, 2026)
+- **Website leads inbox:** list of leads submitted through the public form, with filters and search, opening on the open statuses (New, In discussion, Quoted, Postponed). Filters (owner, November 26th, 2026): status, assignee, source and request type each take several values, and each filter either includes or excludes them (for example "Source is not Facebook"); the list sorts by received on, name or expected dates and shows 10, 20 or 50 leads a page; every lead has a lead number "TV YYMM.serial" (for example "TV 2611.58") shown with its name; lead detail with contact, request, status, assignee and notes (read, change status and assignee, add note; one search over the notes matches their text and who added them, owner, November 26th, 2026). The nine statuses: New, In discussion, Quoted, Postponed, Confirmed, No response, Not interested, Cancelled, Invalid. Status and assignee are saved only with "Save", in one request with only the changed fields (Q13). A lead past New needs an assignee (API M2-08), so admins and the super admin get "Me" preselected when they move an unassigned lead past New. Sales see only the leads assigned to them; the super admin and admins see every lead and assign it; operations and accounts have no lead access (decision 29)
 - Staff management (super admin only): invite staff by email (the invited person sets a password on `/accept-invite`); the invite link is shown once after sending, with "Copy link" and "Share on WhatsApp" (Q15); cancel an invite; change the role (including admin; only the super admin invites or promotes an admin); deactivate and reactivate. Nobody changes their own role or deactivates themselves, and there must always be one active super admin (both answer 409)
 - Profile page for any logged-in user (name, phone, change password) at `/account/profile`, in the public site layout, with "Back to admin" for staff (Q14)
 - Linking a signed-in customer's quote request to their account moved to M5 (owner, November 17th, 2026)
@@ -365,8 +368,8 @@ _Leads tracker_
 - Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram); the phone is required. A lead added by sales is assigned to them; one added by an admin or the super admin starts unassigned or with the assignee they pick (decision 29)
 - Quotations follow their lead: sales see and manage only the quotations of leads assigned to them; the super admin and admins see all (decision 29)
 - Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member (picked from `GET /admin/staff/options`)
-- Status pipeline: new, contacted, quoted, negotiating, won, lost
-- Table view with filters (status, source, assignee, date) and search; optional kanban view
+- Statuses: the nine lead statuses from M2 (New, In discussion, Quoted, Postponed, Confirmed, No response, Not interested, Cancelled, Invalid; API M2-04), not a separate pipeline (aligned November 26th, 2026)
+- The M2-05 leads inbox carries on (lead number, sorting, page size, filters that take several values and include or exclude them, search); M4 adds the "Add lead" form and an optional kanban view
 - Lead detail with notes timeline and activity log
 
 _Quotation builder_
@@ -386,6 +389,15 @@ _Sharing_
 2. **Public link** to quote details (`/q/[token]`, read-only page, no login)
 3. **WhatsApp text**: main highlights as copyable text, English and Urdu tabs, editable before copying, "Open in WhatsApp" button
 
+_Dashboard insights (owner, November 26th, 2026; slice `M4-08-dashboard-insights`, after the quotation slices)_
+- `/admin` gains interactive widgets: a period picker (this month, last 3 months, this year, custom), charts with hover details, and a click on a bar or a number opens the leads list filtered to it
+- Per staff member: customers dealt with (leads handled in the period), confirmed leads and the success rate; quotations sent and accepted once M4 builds them
+- Breakdowns: month by month, by trip, by lead origin (source) and by the customer's city
+- Highlights: short lines such as the best month, the top trip, the top source and the person with the most confirmed leads
+- Who sees what (decision 29): sales see only their own numbers; the super admin and admins see every person and the team total; operations and accounts see none of the lead insights
+- Every number comes from an API insights endpoint (API M4 counterpart slice); the web never counts from lists
+- For the spec: how the success rate is counted (confirmed leads out of all leads handled, or out of finished leads), which date puts a lead in a month (received or confirmed), and whether revenue joins once M6 payments exist
+
 **Routes**
 `/admin/leads`, `/admin/leads/new`, `/admin/leads/[id]`, `/admin/quotations`, `/admin/quotations/new?leadId=`, `/admin/quotations/[id]`, `/q/[token]`
 
@@ -394,6 +406,8 @@ _Sharing_
 - Totals shown in the UI always equal the API's total
 - Changing a hotel rate in M3 does NOT change old quotations
 - The public quote page works on mobile and shows no staff-only information
+- A sales person sees only their own dashboard insights; an admin sees every staff member and the team total
+- Every number on the dashboard insights equals the API's figure
 
 ---
 
@@ -505,6 +519,7 @@ _Reports_
 - **Images:** upload limit (for example 5 MB), accept JPEG/PNG/WebP, resize in the browser or on the server.
 - **Privacy:** customer phone numbers and emails appear only to staff and to that customer.
 - **Money:** whole rupees; display with thousand separators.
+- **Staff list filters** (owner, November 26th, 2026): wherever staff filter a list (leads, quotations, content, staff, trip runs, payments, expenses), each filter takes several values and either includes or excludes them, with a searchable dropdown; the API offers the same (API section 8). The leads inbox (M2-05) is the first.
 - **Time and dates:** show Pakistan time; send ISO UTC to the API; display dates as `May 12th, 2026` through `formatDate` only (section 13.4).
 - **Styling:** no inline styles; no ternaries in `className` (use `aria-*` or `data-*` variants); avoid multiple inline ternaries (section 13.5).
 - **Code structure:** components at most 200 lines; UI and logic in separate layers (sections 13.6 and 13.7).
@@ -579,7 +594,7 @@ Mock up each batch just before its milestone.
 | 1 | M1 (public site) | Landing page; trips list with category filters; trip detail with day-by-day itinerary; destinations list; destination detail (photos, attractions, hotels, map placeholder, tips); hotels listing and transport listing; request-quote form (two steps) and thank-you state; contact and about |
 | 2 | M2 (auth and admin shell) | Login and register; forgot and reset password; verify email; accept invite; header "Sign in" and account menu; admin shell (sidebar, topbar) with dashboard; 403 page; website leads inbox and lead detail; staff management; profile (spec M2-08) |
 | 3 | M3 (content panels) | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form |
-| 4 | M4 (leads and quotations) | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs) |
+| 4 | M4 (leads and quotations) | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs); dashboard insights widgets on `/admin` (M4-08) |
 | 5 | M5 (customer) | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list |
 | 6 | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports |
 | 7 | M7 | 404 and error pages (the 403 page moved to batch 2, M2-08 Q9) |

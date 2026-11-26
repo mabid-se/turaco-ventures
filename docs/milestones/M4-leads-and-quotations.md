@@ -15,13 +15,14 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M4-01-leads-tracker-list`: table, filters, optional board
+- `M4-01-leads-tracker-list`: builds on the M2-05 inbox (its table, filters and sorting); adds the optional board
 - `M4-02-add-lead-and-lead-detail`: notes timeline, activity log
 - `M4-03-quotation-builder`: line items, rates auto-fill, live total from the preview endpoint
 - `M4-04-quotation-sharing`: PDF download and share link
 - `M4-05-whatsapp-text-dialog`: English and Urdu tabs, edit and copy
 - `M4-06-public-quote-page`: /q/[token]
 - `M4-07-quick-quote-review`
+- `M4-08-dashboard-insights`: per staff member and team insights on `/admin` (owner, November 26th, 2026); needs its API counterpart and a batch 4 mockup
 
 ---
 
@@ -33,8 +34,8 @@ _Leads tracker_
 - Manual "Add lead" form (staff enter leads from calls, WhatsApp, walk-ins, Facebook, Instagram); the phone is required. A lead added by sales is assigned to them; one added by an admin or the super admin starts unassigned or with the assignee they pick (decision 29)
 - Quotations follow their lead: sales see and manage only the quotations of leads assigned to them; the super admin and admins see all (decision 29)
 - Lead fields: request type (trip, hotel, transport, general), name, phone, preferred contact, email, city, destination or trip (and departure), start or pickup city, travel dates, days, adults, children, category, chosen hotels and vehicles, source, notes, assigned staff member (picked from `GET /admin/staff/options`)
-- Status pipeline: new, contacted, quoted, negotiating, won, lost
-- Table view with filters (status, source, assignee, date) and search; optional kanban view
+- Statuses: the nine lead statuses from M2 (New, In discussion, Quoted, Postponed, Confirmed, No response, Not interested, Cancelled, Invalid; API M2-04), not a separate pipeline (aligned November 26th, 2026)
+- The M2-05 leads inbox carries on (lead number, sorting, page size, filters that take several values and include or exclude them, search); M4 adds the "Add lead" form and an optional kanban view
 - Lead detail with notes timeline and activity log
 
 _Quotation builder_
@@ -54,6 +55,15 @@ _Sharing_
 2. **Public link** to quote details (`/q/[token]`, read-only page, no login)
 3. **WhatsApp text**: main highlights as copyable text, English and Urdu tabs, editable before copying, "Open in WhatsApp" button
 
+_Dashboard insights (owner, November 26th, 2026; slice `M4-08-dashboard-insights`, after the quotation slices)_
+- `/admin` gains interactive widgets: a period picker (this month, last 3 months, this year, custom), charts with hover details, and a click on a bar or a number opens the leads list filtered to it
+- Per staff member: customers dealt with (leads handled in the period), confirmed leads and the success rate; quotations sent and accepted once M4 builds them
+- Breakdowns: month by month, by trip, by lead origin (source) and by the customer's city
+- Highlights: short lines such as the best month, the top trip, the top source and the person with the most confirmed leads
+- Who sees what (decision 29): sales see only their own numbers; the super admin and admins see every person and the team total; operations and accounts see none of the lead insights
+- Every number comes from an API insights endpoint (API M4 counterpart slice); the web never counts from lists
+- For the spec: how the success rate is counted (confirmed leads out of all leads handled, or out of finished leads), which date puts a lead in a month (received or confirmed), and whether revenue joins once M6 payments exist
+
 **Routes**
 `/admin/leads`, `/admin/leads/new`, `/admin/leads/[id]`, `/admin/quotations`, `/admin/quotations/new?leadId=`, `/admin/quotations/[id]`, `/q/[token]`
 
@@ -62,3 +72,5 @@ _Sharing_
 - Totals shown in the UI always equal the API's total
 - Changing a hotel rate in M3 does NOT change old quotations
 - The public quote page works on mobile and shows no staff-only information
+- A sales person sees only their own dashboard insights; an admin sees every staff member and the team total
+- Every number on the dashboard insights equals the API's figure

@@ -87,9 +87,31 @@
       if (!b.contains(event.target) && !document.getElementById(b.getAttribute('aria-controls')).contains(event.target)) setOpen(b, false);
     });
     if (viewer && event.target.hasAttribute('data-viewer-backdrop')) { closeViewer(); return; }
-    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [data-date-day], [data-password-toggle], [role="tab"]');
+    var el = event.target.closest('[data-theme-toggle], [data-disclosure], [data-set-state], [data-close], [data-filter-value], [data-filter-reset], [data-viewer-open], [data-viewer-close], [data-viewer-step], [data-viewer-go], [data-carousel-step], [data-carousel-slide], [data-date-day], [data-password-toggle], [data-combobox-option], [data-combobox-clear], [data-combobox-mode], [data-sort-button], [role="tab"]');
     if (!el) return;
-    if (el.hasAttribute('data-password-toggle')) {
+    if (el.hasAttribute('data-combobox-option')) {
+      if (el.closest('[data-multiple]')) toggleMulti(el);
+      else pickOption(el);
+    } else if (el.hasAttribute('data-combobox-mode')) {
+      var modeBox = el.closest('[data-combobox]');
+      var modeValues = (modeBox.getAttribute('data-values') || '').split(' ').filter(Boolean);
+      sameKey(modeBox).forEach(function (b) { syncMulti(b, modeValues, el.getAttribute('data-combobox-mode')); });
+      var modeForm = modeBox.closest('[data-filter]');
+      if (modeForm) applyFilter(modeForm);
+    } else if (el.hasAttribute('data-combobox-clear')) {
+      // A clear button puts every combobox with that data-key back to its default (a multi-select to nothing).
+      document.querySelectorAll('[data-combobox][data-key="' + el.getAttribute('data-combobox-clear') + '"]').forEach(function (b) {
+        resetCombobox(b);
+      });
+      var cleared = el.closest('[data-filter]');
+      if (cleared) applyFilter(cleared);
+    } else if (el.hasAttribute('data-sort-button')) {
+      // Sortable column (spec M2-08 round 3 review): aria-sort on the th, descending first, then ascending.
+      var th = el.closest('th');
+      var dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
+      th.closest('tr').querySelectorAll('th[aria-sort]').forEach(function (h) { h.setAttribute('aria-sort', 'none'); });
+      th.setAttribute('aria-sort', dir);
+    } else if (el.hasAttribute('data-password-toggle')) {
       // Show or hide password (spec M2-08 AC-1): flips aria-pressed and the type of the input named by aria-controls.
       var show = el.getAttribute('aria-pressed') !== 'true';
       el.setAttribute('aria-pressed', String(show));
@@ -160,6 +182,92 @@
       if (opener && el.hasAttribute('data-return-focus')) opener.focus();
     }
   });
+
+  // Combobox (spec M2-08 round 3 review; shadcn Popover + Command in the app): [data-combobox] holds a
+  // [data-disclosure][data-menu] trigger, an optional [data-combobox-search] input and [data-combobox-option] buttons
+  // with data-value and a [data-option-label]. Typing hides the options that do not match (data-match) and flips
+  // data-results on the combobox; Arrow keys move between options, Enter in the search picks the first match. Picking
+  // sets aria-selected, data-value and data-set (value differs from data-default) on the combobox and on every
+  // combobox with the same data-key, copies the option's label into [data-combobox-label], closes the popover and
+  // refilters a [data-filter] form.
+  function setCombobox(box, value) {
+    box.setAttribute('data-value', value);
+    box.setAttribute('data-set', String(value !== (box.getAttribute('data-default') || '')));
+    var picked = null;
+    box.querySelectorAll('[data-combobox-option]').forEach(function (o) {
+      var on = o.getAttribute('data-value') === value;
+      o.setAttribute('aria-selected', String(on));
+      if (on) picked = o;
+    });
+    var label = box.querySelector('[data-combobox-label]');
+    if (picked && label) label.innerHTML = picked.querySelector('[data-option-label]').innerHTML;
+  }
+  function pickOption(option) {
+    var box = option.closest('[data-combobox]');
+    var key = box.getAttribute('data-key');
+    var value = option.getAttribute('data-value');
+    (key ? document.querySelectorAll('[data-combobox][data-key="' + key + '"]') : [box]).forEach(function (b) {
+      setCombobox(b, value);
+    });
+    var trigger = box.querySelector('[aria-controls]');
+    setOpen(trigger, false);
+    trigger.focus();
+    var form = box.closest('[data-filter]');
+    if (form) applyFilter(form);
+  }
+  function searchCombobox(input) {
+    var box = input.closest('[data-combobox]');
+    var query = input.value.trim().toLowerCase();
+    var shown = 0;
+    box.querySelectorAll('[data-combobox-option]').forEach(function (o) {
+      var match = o.textContent.toLowerCase().indexOf(query) > -1;
+      o.setAttribute('data-match', String(match));
+      if (match) shown++;
+    });
+    box.setAttribute('data-results', shown ? 'some' : 'none');
+  }
+  // Multi-select combobox ([data-multiple], spec M2-08 round 3 review): options toggle and the popover stays open;
+  // data-values holds the picked values, data-mode is include or exclude ([data-combobox-mode] buttons), and
+  // data-pick is off, in or out for the trigger's look. The label shows the first pick's data-name and "+n".
+  function sameKey(box) {
+    var key = box.getAttribute('data-key');
+    return key ? document.querySelectorAll('[data-combobox][data-key="' + key + '"]') : [box];
+  }
+  function syncMulti(box, values, mode) {
+    box.setAttribute('data-values', values.join(' '));
+    box.setAttribute('data-mode', mode);
+    box.setAttribute('data-pick', values.length ? (mode === 'exclude' ? 'out' : 'in') : 'off');
+    var names = [];
+    box.querySelectorAll('[data-combobox-option]').forEach(function (o) {
+      var on = values.indexOf(o.getAttribute('data-value')) > -1;
+      o.setAttribute('aria-selected', String(on));
+      if (on) names.push(o.getAttribute('data-name'));
+    });
+    box.querySelectorAll('[data-combobox-mode]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-combobox-mode') === mode));
+    });
+    var label = box.querySelector('[data-combobox-label]');
+    if (label) label.textContent = names.length ? names[0] + (names.length > 1 ? ' +' + (names.length - 1) : '') : (box.getAttribute('data-placeholder') || '');
+  }
+  function toggleMulti(option) {
+    var box = option.closest('[data-combobox]');
+    var values = (box.getAttribute('data-values') || '').split(' ').filter(Boolean);
+    var value = option.getAttribute('data-value');
+    var at = values.indexOf(value);
+    if (at > -1) values.splice(at, 1);
+    else values.push(value);
+    var mode = box.getAttribute('data-mode') || 'include';
+    sameKey(box).forEach(function (b) { syncMulti(b, values, mode); });
+    var form = box.closest('[data-filter]');
+    if (form) applyFilter(form);
+  }
+  function resetCombobox(box) {
+    if (box.hasAttribute('data-multiple')) syncMulti(box, [], 'include');
+    else setCombobox(box, box.getAttribute('data-default') || '');
+  }
+  function visibleOptions(box) {
+    return Array.prototype.filter.call(box.querySelectorAll('[data-combobox-option]'), function (o) { return o.offsetParent !== null; });
+  }
 
   // Indexed dialog: the photo viewer and the quick-quote dialog (mockup only; shadcn Dialog, with Carousel
   // for photos, in the app). A list [data-viewer-gallery="#dialog"] holds [data-viewer-open="n"] buttons.
@@ -233,6 +341,24 @@
       stepCarousel(cardCarousel, event.key === 'ArrowRight' ? 1 : -1);
       return;
     }
+    var box = event.target.closest && event.target.closest('[data-combobox]');
+    if (box && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      var trigger = box.querySelector('[aria-controls]');
+      if (event.target === trigger && trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
+      var options = visibleOptions(box);
+      var at = options.indexOf(event.target);
+      var down = event.key === 'ArrowDown';
+      if (options.length) options[at < 0 ? (down ? 0 : options.length - 1) : (at + (down ? 1 : options.length - 1)) % options.length].focus();
+      event.preventDefault();
+      return;
+    }
+    if (box && event.key === 'Enter' && event.target.hasAttribute('data-combobox-search')) {
+      var first = visibleOptions(box)[0];
+      if (first && box.hasAttribute('data-multiple')) toggleMulti(first);
+      else if (first) pickOption(first);
+      event.preventDefault();
+      return;
+    }
     var tab = event.target.closest && event.target.closest('[role="tab"]');
     if (tab && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
       var tabs = Array.prototype.slice.call(tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'));
@@ -266,16 +392,49 @@
     form.querySelectorAll('select[data-filter-select]').forEach(function (select) {
       if (select.value) tags.push(select.value);
     });
+    // Every tag is a group of one; a multi-select adds one group of its values that an item must hit (include) or
+    // miss (exclude). Comboboxes with data-filter-combobox count once per data-key.
+    var groups = tags.map(function (t) { return { values: [t], out: false }; });
+    var keys = {};
+    var changed = 0;
+    form.querySelectorAll('[data-combobox][data-filter-combobox]').forEach(function (box) {
+      var key = box.getAttribute('data-key');
+      if (keys[key]) return;
+      keys[key] = true;
+      if (box.hasAttribute('data-multiple')) {
+        var values = (box.getAttribute('data-values') || '').split(' ').filter(Boolean);
+        if (values.length) {
+          groups.push({ values: values, out: box.getAttribute('data-mode') === 'exclude' });
+          changed++;
+        }
+        return;
+      }
+      var value = box.getAttribute('data-value') || '';
+      if (value) groups.push({ values: [value], out: false });
+      if (value !== (box.getAttribute('data-default') || '')) changed++;
+    });
+    form.querySelectorAll('[data-filter-count]').forEach(function (c) {
+      c.textContent = String(changed);
+      c.setAttribute('data-count', String(changed));
+    });
+    // data-changed: something differs from the first view button, an empty search or the default comboboxes.
+    var viewChanged = Array.prototype.some.call(form.querySelectorAll('[data-filter-group]'), function (g) {
+      var firstView = g.querySelector('[data-filter-value]');
+      return firstView && firstView.getAttribute('aria-pressed') !== 'true';
+    });
+    form.setAttribute('data-changed', String(changed > 0 || viewChanged || query !== ''));
     var shown = 0;
     results.querySelectorAll('[data-tags]').forEach(function (item) {
       var itemTags = item.getAttribute('data-tags').split(' ');
-      var match = tags.every(function (t) { return itemTags.indexOf(t) > -1; }) &&
-        (item.getAttribute('data-text') || '').indexOf(query) > -1;
+      var match = groups.every(function (g) {
+        var hit = g.values.some(function (v) { return itemTags.indexOf(v) > -1; });
+        return g.out ? !hit : hit;
+      }) && (item.getAttribute('data-text') || '').indexOf(query) > -1;
       item.setAttribute('data-match', String(match));
       if (match) shown++;
     });
     results.setAttribute('data-results', shown ? 'some' : 'none');
-    form.setAttribute('data-active', String(tags.length > 0 || query !== ''));
+    form.setAttribute('data-active', String(groups.length > 0 || query !== ''));
   }
 
   // Phone field (spec M0-17 AC-3): select[data-other-code] flips data-other="true|false" on its [data-phone]
@@ -286,7 +445,12 @@
   });
 
   document.addEventListener('input', function (event) {
+    if (event.target.hasAttribute && event.target.hasAttribute('data-combobox-search')) { searchCombobox(event.target); return; }
     var form = event.target.closest && event.target.closest('[data-filter]');
+    // Several search boxes in one filter form (layout options) share their text.
+    if (form && event.target.hasAttribute('data-filter-search')) {
+      form.querySelectorAll('[data-filter-search]').forEach(function (i) { if (i !== event.target) i.value = event.target.value; });
+    }
     if (form) applyFilter(form);
   });
   document.addEventListener('submit', function (event) {
@@ -302,6 +466,7 @@
         b.setAttribute('aria-pressed', String(n === 0));
       });
     });
+    form.querySelectorAll('[data-combobox]').forEach(resetCombobox);
     setTimeout(function () { applyFilter(form); }, 0);
   });
 
