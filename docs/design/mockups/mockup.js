@@ -41,7 +41,8 @@
     '@utility auto-rows-* { grid-auto-rows: --spacing(--value(integer)); }' +
     '@utility grid-cols-footer { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }' +
     '@utility grid-cols-feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }' +
-    '@utility scrollbar-none { scrollbar-width: none; }';
+    '@utility scrollbar-none { scrollbar-width: none; }' +
+    '@utility min-w-trigger { min-width: var(--radix-popover-trigger-width); max-width: var(--radix-popover-content-available-width); }';
   var tw = document.createElement('style');
   tw.setAttribute('type', 'text/tailwindcss');
   tw.textContent = '@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));' +

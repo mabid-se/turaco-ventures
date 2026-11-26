@@ -1,15 +1,20 @@
 import PhoneField from '@/app/_components/shared/form/PhoneField'
 import { PHONE_COUNTRY_CODES } from '@/lib/constants'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-describe('PhoneField (spec M1-02 AC-4)', () => {
-  it('lists the country codes with Pakistan first', () => {
-    render(<PhoneField label="Phone" options={PHONE_COUNTRY_CODES} required />)
+const pakistan = { value: 'pk', onChange: vi.fn() }
 
-    const select = screen.getByRole('combobox', { name: 'Country code' })
-    expect(select).toHaveValue('pk')
+describe('PhoneField (spec M1-02 AC-4, M2-13 AC-10)', () => {
+  it('lists the country codes with Pakistan first, in a searchable dropdown', async () => {
+    const user = userEvent.setup()
+    render(<PhoneField label="Phone" options={PHONE_COUNTRY_CODES} country={pakistan} required />)
+
+    const code = screen.getByRole('combobox', { name: 'Country code' })
+    expect(code).toHaveTextContent('Pakistan +92')
+    await user.click(code)
+    expect(screen.getByRole('combobox', { name: 'Search country code' })).toHaveFocus()
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Pakistan +92',
       'UAE +971',
@@ -30,6 +35,7 @@ describe('PhoneField (spec M1-02 AC-4)', () => {
         description="Pakistani or international number. We reply on it."
         error="Enter a phone number, for example 300 1234567"
         options={PHONE_COUNTRY_CODES}
+        country={pakistan}
         required
         numberProps={{ placeholder: '300 1234567' }}
       />,
@@ -45,19 +51,37 @@ describe('PhoneField (spec M1-02 AC-4)', () => {
     )
   })
 
+  it('puts the code and the number in one box, marked invalid as a whole with one message (AC-10)', () => {
+    const error = 'Enter a phone number, for example 300 1234567'
+    const { rerender } = render(<PhoneField label="Phone" options={PHONE_COUNTRY_CODES} country={pakistan} />)
+
+    const box = screen.getByRole('group', { name: 'Phone' })
+    expect(within(box).getByRole('combobox', { name: 'Country code' })).toBeInTheDocument()
+    expect(within(box).getByRole('textbox', { name: 'Phone' })).toBeInTheDocument()
+    expect(box).toHaveAttribute('data-invalid', 'false')
+
+    rerender(<PhoneField label="Phone" options={PHONE_COUNTRY_CODES} country={pakistan} error={error} />)
+    expect(box).toHaveAttribute('data-invalid', 'true')
+    expect(screen.getAllByText(error)).toHaveLength(1)
+  })
+
   it('shows the code input for Other countries', async () => {
+    const user = userEvent.setup()
     const onChange = vi.fn()
-    const { rerender } = render(<PhoneField label="Phone" options={PHONE_COUNTRY_CODES} countryProps={{ onChange }} />)
+    const { rerender } = render(
+      <PhoneField label="Phone" options={PHONE_COUNTRY_CODES} country={{ value: 'pk', onChange }} />,
+    )
     expect(screen.queryByRole('textbox', { name: 'Country code' })).not.toBeInTheDocument()
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Country code' }), 'Other countries')
-    expect(onChange).toHaveBeenCalled()
+    await user.click(screen.getByRole('combobox', { name: 'Country code' }))
+    await user.click(screen.getByRole('option', { name: 'Other countries' }))
+    expect(onChange).toHaveBeenCalledWith('other')
 
     rerender(
       <PhoneField
         label="Phone"
         options={PHONE_COUNTRY_CODES}
-        countryProps={{ onChange }}
+        country={{ value: 'other', onChange }}
         otherCode={{ error: 'Enter a country code, for example +49' }}
       />,
     )

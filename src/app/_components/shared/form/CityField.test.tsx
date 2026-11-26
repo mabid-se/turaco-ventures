@@ -1,27 +1,38 @@
 import CityField from '@/app/_components/shared/form/CityField'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useForm, useWatch } from 'react-hook-form'
-import { describe, expect, it } from 'vitest'
+import { Controller, useForm, useWatch } from 'react-hook-form'
+import { describe, expect, it, vi } from 'vitest'
 
 /** The field as a form uses it: "Which city?" shows only for "Other city". */
 const Harness = () => {
   const { register, control } = useForm({ defaultValues: { pickup: 'Islamabad', otherCity: '' } })
   const pickup = useWatch({ control, name: 'pickup' })
   const otherCity = pickup === 'other' ? { inputProps: register('otherCity') } : undefined
-  return <CityField label="Pickup city" selectProps={register('pickup')} otherCity={otherCity} />
+  return (
+    <Controller
+      control={control}
+      name="pickup"
+      render={({ field }) => (
+        <CityField label="Pickup city" value={field.value} onChange={field.onChange} otherCity={otherCity} />
+      )}
+    />
+  )
 }
 
-describe('CityField (spec M1-06 Decision Q5)', () => {
-  it('lists the shared cities, Karachi included, then Other city, with the hint', () => {
+describe('CityField (spec M1-06 Decision Q5, M2-13)', () => {
+  it('lists the shared cities, Karachi included, then Other city, with the hint', async () => {
+    const user = userEvent.setup()
     render(<Harness />)
 
-    const select = screen.getByRole('combobox', { name: 'Pickup city' })
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual([
+    const city = screen.getByRole('combobox', { name: 'Pickup city' })
+    expect(city).toHaveTextContent('Islamabad')
+    expect(city).toHaveAccessibleDescription('We can start from any city in Pakistan.')
+    expect(screen.queryByRole('textbox', { name: 'Which city?' })).not.toBeInTheDocument()
+
+    await user.click(city)
+    expect(screen.getByRole('combobox', { name: 'Search pickup city' })).toHaveFocus()
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Islamabad',
       'Rawalpindi',
       'Lahore',
@@ -32,27 +43,27 @@ describe('CityField (spec M1-06 Decision Q5)', () => {
       'Quetta',
       'Other city',
     ])
-    expect(select).toHaveValue('Islamabad')
-    expect(select).toHaveAccessibleDescription('We can start from any city in Pakistan.')
-    expect(screen.queryByRole('textbox', { name: 'Which city?' })).not.toBeInTheDocument()
   })
 
   it('asks "Which city?" for Other city', async () => {
+    const user = userEvent.setup()
     render(<Harness />)
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Pickup city' }), 'Other city')
+    await user.click(screen.getByRole('combobox', { name: 'Pickup city' }))
+    await user.click(screen.getByRole('option', { name: 'Other city' }))
 
     const input = screen.getByRole('textbox', { name: 'Which city?' })
-    await userEvent.type(input, 'Sukkur')
+    await user.type(input, 'Sukkur')
     expect(input).toHaveValue('Sukkur')
   })
 
-  it('shows the errors of the select and of the typed city', () => {
+  it('shows the errors of the dropdown and of the typed city', () => {
     render(
       <CityField
         label="Starting from"
         error="Use at most 120 characters"
-        selectProps={{ name: 'startCity', defaultValue: 'other' }}
+        value="other"
+        onChange={vi.fn()}
         otherCity={{ error: 'Enter your city', inputProps: { name: 'otherCity' } }}
       />,
     )

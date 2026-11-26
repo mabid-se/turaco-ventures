@@ -19,7 +19,8 @@ tags:
           timeout: 15000
 - assertVisible: 'Request a quote'
 - assertVisible: 'What do you need\?'
-# A native select's options are not on the page: focus the select and type the option's first letters.
+# The searchable dropdown (spec M2-13): tap it, type, Enter. With the API's list (8 or more options) the typing
+# searches and Enter picks the first match; without it (2 options, no search box) the first letter moves to the option.
 - scrollUntilVisible:
     element:
       id: 'quote-destination'

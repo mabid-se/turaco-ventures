@@ -1,10 +1,10 @@
 'use client'
 
-import FormAlert from '@/app/_components/shared/FormAlert'
 import QuoteDetailsFields from '@/app/(public)/_components/quote-dialog/QuoteDetailsFields'
 import ItemNeedFields from '@/app/(public)/request-quote/_components/ItemNeedFields'
 import TripNeedFields from '@/app/(public)/request-quote/_components/TripNeedFields'
 import ChoiceField from '@/app/_components/shared/form/ChoiceField'
+import FormAlert from '@/app/_components/shared/FormAlert'
 import { Button } from '@/app/_components/ui/button'
 import type { QuoteFormState } from '@/hooks/use-quote-form'
 import { QUOTE_NEED_ITEMS } from '@/lib/constants'
@@ -112,6 +112,7 @@ export const StepTwo = ({ quote, headingRef }: StepProps) => {
           register={(name) => form.register(name)}
           errors={errors}
           country={country}
+          onCountryChange={(value) => form.setValue('country', value, { shouldDirty: true })}
           turnstile={quote.turnstile}
           city={() => form.register('city')}
           phoneHint="Pakistani or international number. We reply on it."

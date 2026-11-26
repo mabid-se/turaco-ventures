@@ -1,6 +1,6 @@
 'use client'
 
-import SelectField from '@/app/_components/shared/form/SelectField'
+import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import { Button } from '@/app/_components/ui/button'
 import { CUSTOM_TRIP_ITEM, TRIP_CATEGORY_ITEMS, TRIP_DATE_OPTIONS } from '@/lib/constants'
 import type { ListCategory, TripDates, TripFilterState, TripSort } from '@/lib/trips'
@@ -122,12 +122,12 @@ const TripFilterCard = (props: TripFilterCardProps) => {
             </fieldset>
             <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
               <div className="w-full sm:w-56">
-                <SelectField
+                <ComboboxField
                   id="trip-sort"
                   label="Sort by"
                   options={sortOptions}
                   value={filter.sort}
-                  onValueChange={(value) =>
+                  onChange={(value) =>
                     onSortChange(sortOptions.find((option) => option.value === value)?.value ?? 'departure')
                   }
                 />

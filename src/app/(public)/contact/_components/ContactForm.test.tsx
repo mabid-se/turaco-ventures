@@ -47,7 +47,7 @@ describe('ContactForm fields (spec M1-02 AC-4)', () => {
     for (const name of ['Your name', 'Phone', 'Email (optional)', 'Your city (optional)', 'Message (optional)']) {
       expect(within(form).getByRole('textbox', { name })).toBeInTheDocument()
     }
-    expect(within(form).getByRole('combobox', { name: 'Country code' })).toHaveValue('pk')
+    expect(within(form).getByRole('combobox', { name: 'Country code' })).toHaveTextContent('Pakistan +92')
     expect(within(form).getByRole('group', { name: 'How should we contact you?' })).toBeInTheDocument()
     expect(within(form).getByRole('radio', { name: 'WhatsApp' })).toBeChecked()
     expect(within(form).getByRole('textbox', { name: 'Message (optional)' })).toHaveAttribute(
@@ -61,7 +61,8 @@ describe('ContactForm fields (spec M1-02 AC-4)', () => {
   it('shows the code input for Other countries', async () => {
     renderForm()
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Country code' }), 'Other countries')
+    await userEvent.click(screen.getByRole('combobox', { name: 'Country code' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Other countries' }))
 
     expect(screen.getByRole('textbox', { name: 'Country code' })).toBeInTheDocument()
   })

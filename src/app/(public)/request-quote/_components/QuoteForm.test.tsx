@@ -1,6 +1,6 @@
 import { Toaster } from '@/app/_components/ui/sonner'
 import type { components } from '@/lib/api/generated/schema'
-import type { QuoteOptions } from '@/lib/quote-page'
+import { type QuoteOptions, tripLabel, vehicleLabel } from '@/lib/quote-page'
 import { destinationList } from '@/test/handlers/destinations'
 import {
   hotels,
@@ -13,7 +13,6 @@ import {
 } from '@/test/handlers/listings'
 import {
   hunzaListTrip,
-  naranDepartures,
   naranListTrip,
   quoteOptions,
   quoteTripErrorHandler,
@@ -21,8 +20,8 @@ import {
   quoteWithNoteHandler,
 } from '@/test/handlers/quote'
 import { server } from '@/test/msw/server'
-import { stubTurnstile } from '@/test/turnstile'
 import { renderWithQuery } from '@/test/render'
+import { stubTurnstile } from '@/test/turnstile'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
@@ -51,11 +50,18 @@ const show = ({ query = '', options = quoteOptions, siteKey, isProduction = fals
 }
 
 const select = (name: string | RegExp) => screen.getByRole('combobox', { name })
-const choose = (user: User, name: string | RegExp, option: string) => user.selectOptions(select(name), option)
-const optionsOf = (name: string | RegExp) =>
-  within(select(name))
-    .getAllByRole('option')
-    .map((option) => option.textContent)
+/** Opens the searchable dropdown and clicks the option (spec M2-13). */
+const choose = async (user: User, name: string | RegExp, option: string) => {
+  await user.click(select(name))
+  await user.click(screen.getByRole('option', { name: option }))
+}
+/** The dropdown's option labels: opened, read and closed again. */
+const optionsOf = async (user: User, name: string | RegExp) => {
+  await user.click(select(name))
+  const labels = screen.getAllByRole('option').map((option) => option.textContent)
+  await user.keyboard('{Escape}')
+  return labels
+}
 const pickDate = async (user: User, field: string, day: RegExp) => {
   await user.click(screen.getByRole('button', { name: field }))
   const calendar = await screen.findByRole('dialog', { name: new RegExp(`^Choose the ${field.toLowerCase()}`) })
@@ -107,19 +113,19 @@ describe('QuoteFormFromUrl (spec M1-06 AC-2)', () => {
     renderWithQuery(<QuoteFormFromUrl options={quoteOptions} isProduction={false} />)
 
     expect(screen.getByRole('radio', { name: 'A hotel' })).toBeChecked()
-    expect(select(/^Destination/)).toHaveValue('hunza-valley')
+    expect(select(/^Destination/)).toHaveTextContent('Hunza Valley')
   })
 })
 
 describe('QuoteForm step 1, a trip (spec M1-06 AC-3)', () => {
-  it('shows the trip fields with their defaults', () => {
-    show()
+  it('shows the trip fields with their defaults', async () => {
+    const user = show()
 
     expect(screen.getByRole('heading', { name: 'What do you need?' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'A trip' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'A hotel' })).toHaveAccessibleDescription('Rooms only')
     expect(screen.getByRole('radio', { name: 'Transport' })).toHaveAccessibleDescription('A vehicle with a driver')
-    expect(optionsOf(/^Destination/)).toEqual([
+    expect(await optionsOf(user, /^Destination/)).toEqual([
       'Choose a destination',
       'Hunza Valley',
       'Naran & Kaghan Valley',
@@ -127,7 +133,7 @@ describe('QuoteForm step 1, a trip (spec M1-06 AC-3)', () => {
       'Swat Valley',
       'Somewhere else, or not sure yet',
     ])
-    expect(optionsOf('Trip (optional)')).toEqual([
+    expect(await optionsOf(user, 'Trip (optional)')).toEqual([
       'No specific trip',
       'Naran, Kaghan & Babusar Top (3 days)',
       'Swat, Kalam & Malam Jabba (2 days)',
@@ -138,11 +144,14 @@ describe('QuoteForm step 1, a trip (spec M1-06 AC-3)', () => {
     expect(screen.getByRole('spinbutton', { name: /Number of days/ })).toHaveValue(null)
     expect(screen.getByRole('spinbutton', { name: 'Adults' })).toHaveValue(2)
     expect(screen.getByRole('spinbutton', { name: 'Children (under 12)' })).toHaveValue(0)
-    expect(optionsOf('Who is travelling (optional)')).toContain('Custom trip')
-    expect(select('Starting from')).toHaveValue('Islamabad')
-    expect(select('Hotel')).toHaveDisplayValue('Let us choose')
-    expect(within(select('Hotel')).getByRole('group', { name: 'Hunza Valley' })).toBeInTheDocument()
-    expect(select('Transport')).toHaveDisplayValue('Let us choose')
+    expect(await optionsOf(user, 'Who is travelling (optional)')).toContain('Custom trip')
+    expect(select('Starting from')).toHaveTextContent('Islamabad')
+    expect(select('Hotel')).toHaveTextContent('Let us choose')
+    await user.click(select('Hotel'))
+    expect(screen.getByRole('group', { name: 'Hunza Valley' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Let us choose' })).toHaveAttribute('aria-checked', 'true')
+    await user.keyboard('{Escape}')
+    expect(select('Transport')).toHaveTextContent('Let us choose')
   })
 
   it('shows Where would you like to go for Somewhere else', async () => {
@@ -170,11 +179,11 @@ describe('QuoteForm step 1, a trip (spec M1-06 AC-3)', () => {
   it('fills the destination, days and city from a chosen trip, and asks Which city when it is not listed', async () => {
     const user = show()
 
-    await choose(user, 'Trip (optional)', hunzaListTrip.slug)
+    await choose(user, 'Trip (optional)', tripLabel(hunzaListTrip))
 
-    expect(select(/^Destination/)).toHaveValue('hunza-valley')
+    expect(select(/^Destination/)).toHaveTextContent('Hunza Valley')
     expect(screen.getByRole('spinbutton', { name: /Number of days/ })).toHaveValue(5)
-    expect(select('Starting from')).toHaveValue('other')
+    expect(select('Starting from')).toHaveTextContent('Other city')
     expect(screen.getByRole('textbox', { name: 'Which city?' })).toHaveValue('Gilgit')
   })
 
@@ -194,23 +203,23 @@ describe('QuoteForm step 1, a trip (spec M1-06 AC-3)', () => {
     expect(screen.queryByRole('heading', { name: 'Your details' })).not.toBeInTheDocument()
   })
 
-  it('shows the partial-options line when a list failed', () => {
-    show({ options: { ...quoteOptions, trips: null } })
+  it('shows the partial-options line when a list failed', async () => {
+    const user = show({ options: { ...quoteOptions, trips: null } })
 
     expect(
       screen.getByText('We could not load every option. Tell us in the notes, or ask on WhatsApp.'),
     ).toBeInTheDocument()
-    expect(optionsOf('Trip (optional)')).toEqual(['No specific trip'])
+    expect(await optionsOf(user, 'Trip (optional)')).toEqual(['No specific trip'])
   })
 })
 
 describe('QuoteForm departures (spec M1-06 AC-4, Decision Q3)', () => {
   it('lists open departures, hides the start date while one is chosen and shows it for Other dates', async () => {
     const user = show()
-    await choose(user, 'Trip (optional)', naranListTrip.slug)
+    await choose(user, 'Trip (optional)', tripLabel(naranListTrip))
 
     await waitFor(() => expect(select('Departure date')).toBeEnabled())
-    expect(optionsOf('Departure date')).toEqual([
+    expect(await optionsOf(user, 'Departure date')).toEqual([
       'Choose a date',
       'October 29th, 2026 (Thursday)',
       'November 12th, 2026 (Thursday)',
@@ -236,17 +245,17 @@ describe('QuoteForm departures (spec M1-06 AC-4, Decision Q3)', () => {
     )
     const user = show()
 
-    await choose(user, 'Trip (optional)', naranListTrip.slug)
+    await choose(user, 'Trip (optional)', tripLabel(naranListTrip))
 
     expect(select('Departure date')).toBeDisabled()
-    expect(select('Departure date')).toHaveDisplayValue('Loading dates…')
+    expect(select('Departure date')).toHaveTextContent('Loading dates…')
   })
 
   it('chooses the departure from the link', async () => {
     show({ query: `need=trip&trip=${naranListTrip.slug}&departure=2026-10-29` })
 
-    await waitFor(() => expect(select('Departure date')).toHaveValue(naranDepartures[0]!.id))
-    expect(select(/^Destination/)).toHaveValue('naran-kaghan-valley')
+    await waitFor(() => expect(select('Departure date')).toHaveTextContent('October 29th, 2026 (Thursday)'))
+    expect(select(/^Destination/)).toHaveTextContent('Naran & Kaghan Valley')
   })
 
   it('keeps an unmatched date as the start date with the hint', async () => {
@@ -257,7 +266,7 @@ describe('QuoteForm departures (spec M1-06 AC-4, Decision Q3)', () => {
         'We could not find a departure on November 5th, 2026. We kept it as your start date and will confirm the dates with you.',
       ),
     ).toBeInTheDocument()
-    expect(select('Departure date')).toHaveValue('')
+    expect(select('Departure date')).toHaveTextContent('Choose a date')
     expect(screen.getByRole('button', { name: 'Start date' })).toHaveTextContent('November 5th, 2026')
   })
 
@@ -265,7 +274,7 @@ describe('QuoteForm departures (spec M1-06 AC-4, Decision Q3)', () => {
     server.use(quoteTripErrorHandler)
     const user = show()
 
-    await choose(user, 'Trip (optional)', naranListTrip.slug)
+    await choose(user, 'Trip (optional)', tripLabel(naranListTrip))
 
     expect(
       await screen.findByText('We could not load the dates of this trip. Choose a start date, or ask on WhatsApp.'),
@@ -280,43 +289,51 @@ describe('QuoteForm step 1, a hotel or transport (spec M1-06 AC-5)', () => {
     const user = show({ query: 'need=hotel&destination=hunza-valley' })
 
     expect(screen.getByRole('radio', { name: 'A hotel' })).toBeChecked()
-    expect(select(/^Destination/)).toHaveValue('hunza-valley')
-    expect(optionsOf('Hotel')).toEqual(['Let us choose a hotel', 'Apricot Garden Hotel', 'Attabad Lakeside Huts'])
+    expect(select(/^Destination/)).toHaveTextContent('Hunza Valley')
+    expect(await optionsOf(user, 'Hotel')).toEqual([
+      'Let us choose a hotel',
+      'Apricot Garden Hotel',
+      'Attabad Lakeside Huts',
+    ])
     expect(screen.queryByRole('combobox', { name: 'Room type' })).not.toBeInTheDocument()
 
     await choose(user, 'Hotel', 'Apricot Garden Hotel')
-    expect(optionsOf('Room type')).toEqual(['Let us choose', 'Standard double (2 people)', 'Family room (4 people)'])
+    expect(await optionsOf(user, 'Room type')).toEqual([
+      'Let us choose',
+      'Standard double (2 people)',
+      'Family room (4 people)',
+    ])
   })
 
-  it('offers only Let us choose a hotel where none are listed', () => {
-    show({ query: 'need=hotel&destination=skardu' })
+  it('offers only Let us choose a hotel where none are listed', async () => {
+    const user = show({ query: 'need=hotel&destination=skardu' })
 
-    expect(optionsOf('Hotel')).toEqual(['Let us choose a hotel'])
+    expect(await optionsOf(user, 'Hotel')).toEqual(['Let us choose a hotel'])
     expect(screen.getByText('We have no listed hotels here yet. We will find one for you.')).toBeInTheDocument()
   })
 
   it('clears a hotel of another destination', async () => {
     const user = show({ query: `need=hotel&hotel=${apricot.id}` })
-    expect(select('Hotel')).toHaveValue(apricot.id)
+    expect(select('Hotel')).toHaveTextContent(apricot.name)
 
     await choose(user, /^Destination/, 'Swat Valley')
 
-    expect(select('Hotel')).toHaveValue('')
+    expect(select('Hotel')).toHaveTextContent('Let us choose a hotel')
   })
 
-  it('keeps the hotel request working when the hotels failed', () => {
-    show({ query: 'need=hotel&destination=hunza-valley', options: { ...quoteOptions, hotels: null } })
+  it('keeps the hotel request working when the hotels failed', async () => {
+    const user = show({ query: 'need=hotel&destination=hunza-valley', options: { ...quoteOptions, hotels: null } })
 
-    expect(optionsOf('Hotel')).toEqual(['Let us choose a hotel'])
+    expect(await optionsOf(user, 'Hotel')).toEqual(['Let us choose a hotel'])
     expect(screen.getByRole('button', { name: 'Continue' })).not.toHaveAttribute('aria-disabled')
   })
 
   it('shows the vehicle select and requires a vehicle', async () => {
     const user = show({ query: 'need=transport' })
 
-    expect(optionsOf(/^Vehicle/)[0]).toBe('Choose a vehicle')
-    expect(optionsOf(/^Vehicle/)).toContain('Toyota Corolla (Car, up to 3)')
-    expect(select('Pickup city')).toHaveValue('Islamabad')
+    expect((await optionsOf(user, /^Vehicle/))[0]).toBe('Choose a vehicle')
+    expect(await optionsOf(user, /^Vehicle/)).toContain('Toyota Corolla (Car, up to 3)')
+    expect(select('Pickup city')).toHaveTextContent('Islamabad')
     await next(user)
 
     await waitFor(() => expect(select(/^Vehicle/)).toHaveAccessibleDescription('Choose a vehicle'))
@@ -339,12 +356,12 @@ describe('QuoteForm step 1, a hotel or transport (spec M1-06 AC-5)', () => {
     const user = show()
     await choose(user, /^Destination/, 'Skardu')
     await user.click(screen.getByRole('radio', { name: 'Transport' }))
-    await choose(user, /^Vehicle/, corolla.id)
+    await choose(user, /^Vehicle/, vehicleLabel(corolla))
 
     await user.click(screen.getByRole('radio', { name: 'A trip' }))
-    expect(select(/^Destination/)).toHaveValue('skardu')
+    expect(select(/^Destination/)).toHaveTextContent('Skardu')
     await user.click(screen.getByRole('radio', { name: 'Transport' }))
-    expect(select(/^Vehicle/)).toHaveValue(corolla.id)
+    expect(select(/^Vehicle/)).toHaveTextContent(vehicleLabel(corolla))
   })
 })
 
@@ -368,7 +385,7 @@ describe('QuoteForm steps (spec M1-06 AC-6, AC-7)', () => {
     await user.type(screen.getByRole('textbox', { name: 'Your name' }), 'Ayesha Khan')
     await user.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByRole('heading', { name: 'What do you need?' })).toHaveFocus()
-    expect(select(/^Destination/)).toHaveValue('hunza-valley')
+    expect(select(/^Destination/)).toHaveTextContent('Hunza Valley')
 
     await next(user)
     expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveValue('Ayesha Khan')
@@ -458,7 +475,7 @@ describe('QuoteForm sends one request (spec M1-06 AC-8, AC-9)', () => {
   it('shows the add-on note only when the API sends it', async () => {
     server.use(quoteWithNoteHandler())
     const user = show()
-    await choose(user, 'Transport', corolla.id)
+    await choose(user, 'Transport', vehicleLabel(corolla))
 
     await sendTrip(user)
 
@@ -507,7 +524,7 @@ describe('QuoteForm sends one request (spec M1-06 AC-8, AC-9)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Send another request' }))
     expect(screen.getByRole('heading', { name: 'What do you need?' })).toHaveFocus()
-    expect(select(/^Destination/)).toHaveValue('')
+    expect(select(/^Destination/)).toHaveTextContent('Choose a destination')
     await sendTrip(user)
     await screen.findByRole('heading', { name: 'Thank you, we have your request' })
     expect(keys[2]).not.toBe(keys[0])
@@ -530,7 +547,7 @@ describe('QuoteForm other answers (spec M1-06 AC-10)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Change details' }))
     expect(screen.getByRole('heading', { name: 'What do you need?' })).toHaveFocus()
-    expect(select(/^Destination/)).toHaveValue('hunza-valley')
+    expect(select(/^Destination/)).toHaveTextContent('Hunza Valley')
   })
 
   it('shows the 429 alert and keeps the values', async () => {

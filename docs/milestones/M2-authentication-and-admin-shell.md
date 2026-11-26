@@ -22,13 +22,16 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-02-social-login`: Google and Facebook. Carried from M2-00: the redirect URIs `https://turacoventures.vercel.app/api/auth/callback/google` and `.../facebook`. Done, implemented November 24th, 2026 (pull request #47; Google and Facebook sign-in checked on the live site)
 - `M2-03-route-protection-and-role-menu`: /admin and /account guards, 403 page, role-aware sidebar. Waits for API `M2-10-admin-role-and-lead-visibility`
 - `M2-04-admin-dashboard-v1`
-- `M2-05-website-leads-inbox`: list, detail, status, assignee, notes. Waits for API `M2-10-admin-role-and-lead-visibility`
-- `M2-06-staff-management`: invite, cancel invite, role, deactivate and reactivate (super admin)
-- `M2-07-profile-page`
+- `M2-05-website-leads-inbox`: list, detail, status, assignee, notes; lead number, sorting, include and exclude filters (decision 32). Waits for API `M2-10-admin-role-and-lead-visibility` (built) and API `M2-13-leads-inbox-support` (owner, November 26th, 2026); the DESIGN.md part of `M2-12` comes first; reuses the shared searchable dropdown from web `M2-13-searchable-selects`
+- `M2-06-staff-management`: invite, cancel invite, role, deactivate and reactivate (super admin); role and status filters with include and exclude. Waits for the multi-value staff filters in API `M2-14-profile-fields-and-avatars`
+- `M2-07-profile-page`: the profile fields and read-only account facts of decision 35, "Confirm new password". Waits for API `M2-14-profile-fields-and-avatars`
 - `M2-08-m2-mockups`: the batch 2 HTML mockups in four rounds (Tests: n/a, mockup): round 1 the sign-in pages and the header menu, round 2 the admin shell, dashboard and 403, round 3 the leads inbox and lead detail (waits for API `M2-10`), round 4 staff and profile. Approved November 16th, 2026; round 1 approved by the owner on November 17th, 2026 (frame: split on desktop, glass on phones; verify page: countdown); round 2 on November 18th, 2026 (layout A); rounds 3 and 4 on November 26th, 2026. Implemented November 26th, 2026
 - `M2-09-admin-role-requirements-alignment`: the new admin role and lead visibility written into the requirements of both repos (Tests: n/a, docs). Done, implemented November 16th, 2026
 - `M2-10-account-email-privacy-note`: after API `M2-11-gmail-api-auth-email`, the privacy page names Gmail (Google) for account emails (verification and password reset), and `docs/reference/deployment.md` links the API guide `gmail-api-email-setup.md` (decision 31)
 - `M2-11-social-sign-in-privacy-note`: the privacy page says that Google and Facebook sign-in gives us the name, email address and profile picture (owner, November 23rd, 2026, M2-02 Q2 B; later, its own spec)
+- `M2-12-premium-ux-direction`: DESIGN.md gets the premium, modern direction, motion rules and the searchable Combobox for every select (decision 34), and the earlier mockups (`m1-01` to `m1-11`, `m2-01` to `m2-08`) are refreshed to it (Tests: n/a, design docs and mockups; owner, November 26th, 2026). Blocks nothing; its DESIGN.md part comes before `M2-05`
+- `M2-13-searchable-selects`: the built `SelectField` and `NativeSelectField` become one shared searchable dropdown (shadcn Combobox), and the phone country code joins the number in one field (strict TDD). Built from the approved `m2-10` and `m2-12` mockups before `M2-12` and before `M2-05` (owner, November 26th, 2026). Spec approved November 26th, 2026
+- `M2-14-motion-on-built-screens`: the built screens get the motion (strict TDD). Split out of `M2-13` (owner, November 26th, 2026); waits for the motion rules of `M2-12`
 
 ---
 
@@ -54,7 +57,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 **Notes**
 - API dependency (owner, November 26th, 2026; decision 35): `M2-07` waits for API `M2-14-profile-fields-and-avatars` (second phone, city, preferred contact, emergency contact, date of birth, last sign-in, sign-in methods, and the photo on person references); the photo-or-initials avatar applies to every screen.
 - API dependency (owner, November 26th, 2026; decision 32): `M2-05` also waits for API `M2-13-leads-inbox-support` (lead number, sorting, multi-value include and exclude filters, search by lead number, `travelEndDate` on list rows, `GET /admin/staff/options`); it starts after the API's current slice `M3-05`.
-- API dependency: the admin role, leads scoped to the assignee for sales and dashboard counts per person come from API `M2-10-admin-role-and-lead-visibility` (decision 29). It is not built yet; mockup round 3, `M2-03` and `M2-05` wait for it, and the web then runs `npm run generate:type`.
+- API dependency: the admin role, leads scoped to the assignee for sales and dashboard counts per person come from API `M2-10-admin-role-and-lead-visibility` (decision 29). Built; mockup round 3 and `M2-03` used it, and the web ran `npm run generate:type`.
 - API dependency: in production, verification and reset emails reach only the Resend account owner until API `M2-11-gmail-api-auth-email` ships (decision 31). Until then a live sign-up on `/register` gets no email unless it uses that address.
 - Decisions on the screens (Q1 to Q16) live in spec `M2-08-m2-mockups`; the build slices follow them.
 
