@@ -63,7 +63,7 @@ Mock up each batch just before its milestone.
 
 **Tone:** friendly, trustworthy, family-oriented, adventurous. Northern Pakistan landscapes are the likely hero imagery.
 
-**Dashboard quality reference (owner, November 25th, 2026):** admin and customer dashboard screens aim for the clean, interactive, modern level of https://demo.codeandchill.store/tendly/home (polish and interaction only; the Basecamp design system still applies). See `docs/design/DESIGN.md`, "Dashboard and admin pages: quality reference". The next admin mockups apply it, and the earlier drafted admin mockups are revised to match at the same time.
+**Dashboard quality reference (owner, November 25th, 2026):** admin and customer dashboard screens aim for the clean, interactive, modern level of https://demo.codeandchill.store/tendly/ (polish and interaction only; the Basecamp design system still applies). See `docs/design/DESIGN.md`, "Dashboard and admin pages: quality reference". The next admin mockups apply it, and the earlier drafted admin mockups are revised to match at the same time.
 
 **Design rules:** one primary action per screen; PKR amounts right-aligned in tables; admin tables become card lists on small screens; the staff expense screen is designed phone-first and operable with one thumb.
 

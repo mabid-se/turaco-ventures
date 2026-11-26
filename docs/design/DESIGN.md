@@ -3,6 +3,7 @@
 Status: approved on October 24th, 2026 (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
 Tokens: `docs/design/mockups/mockup.css`, mirrored into `src/app/globals.css` (M0-12, parity test `src/app/globals.test.ts`).
 Live preview: `docs/design/mockups/index.html`. Proof screen: `docs/design/mockups/m1-01-landing.html`.
+Updated: November 27th, 2026, spec `docs/specs/M2-12-premium-ux-direction.spec.md` round 1 (premium direction, motion rules, dropdown rule), waiting for the owner's review.
 
 ## Direction: "Basecamp", in the style of our ads
 
@@ -15,9 +16,20 @@ Customers arrive from our Facebook and Instagram ads, so the website continues t
 
 Light mode is warm "sand paper" (friendly, family). Dark mode is "night in the valley" (the ad creatives). Both themes change only token values; markup stays the same.
 
+### Premium, modern and enjoyable (owner, November 26th, 2026; decision 34)
+
+Guests, customers and staff should enjoy every page, not only get through it. This holds for public, account and admin pages alike: admin swaps photos for data, never polish. Premium here means:
+
+- **Calm space.** Generous padding, one idea per card, few lines. Group with space and soft surfaces, not boxes inside boxes.
+- **Clear hierarchy.** One page title, one primary action, numbers and statuses readable at a glance.
+- **Soft depth.** Cards rest on `--shadow-sm` and lift to `--shadow-md` on hover; overlays use `--shadow-lg` over a dimmed, blurred backdrop.
+- **Quick feedback.** Every press, pick and save answers at once (pressed state, busy button, toast). Content arrives with a short fade, never a jump (see Motion).
+- **Smart controls.** Searchable dropdowns, chips for filters, keyboard paths (Ctrl K palette, arrow keys in lists), helpful empty states.
+- **Never** dense grey grids, the boxed "panel" admin look, tiny text, a dialog on top of a dialog, or animation for decoration.
+
 ### Dashboard and admin pages: quality reference (owner, November 25th, 2026)
 
-The admin dashboard and other dashboard pages (`/admin`, later the customer dashboard) aim for the level of a very clean, interactive, modern dashboard. Reference: https://demo.codeandchill.store/tendly/home. It sets the bar for polish and interaction, not the look: Basecamp tokens, fonts and the rules in this file still apply. Study it when the next admin mockups are drafted (M2-08 round 3), and revise the already drafted admin mockups (`m2-07`, `m2-08`) to the same level at that time.
+Dashboard pages (`/admin`, later the customer dashboard) aim for the level of a very clean, interactive, modern dashboard. Reference: https://demo.codeandchill.store/tendly/. It sets the bar for polish and interaction, not the look: Basecamp tokens, fonts and the rules in this file still apply. The approved admin mockups `m2-09` to `m2-12` meet it; spec M2-12 brings `m2-07` and `m2-08` to it.
 
 ## Tone of voice
 
@@ -170,9 +182,31 @@ Navy-tinted in light, black in dark: `--shadow-sm` (cards at rest), `--shadow-md
 
 Lucide (shadcn's default set, `lucide-react` in the app), 2 px stroke, 16–24 px. Brand glyphs: WhatsApp (Simple Icons), Facebook and Instagram. No emoji as icons.
 
-## Motion
+## Motion (spec M2-12; replaces "only functional motion")
 
-Only functional motion: 150 ms colour transitions, a gentle photo zoom on hover, skeleton pulse. Everything is disabled under `prefers-reduced-motion`.
+Motion explains a change: something opens, arrives, grows, shrinks or answers a press. Nothing moves for decoration, and nothing loops except loading. Admin pages use the same kinds as public pages.
+
+| Kind | Where | Timing | What moves | Classes (Tailwind defaults) |
+| --- | --- | --- | --- | --- |
+| Control feedback | Buttons, chips, rows, links on hover and press | 150 ms | Colour; a slight shrink while pressed | `transition duration-150 active:scale-98` |
+| Popover open | Dropdowns, menus, date picker, filter chips | 150 ms, ease-out | Fades in and grows from 95 % | `origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0` |
+| Overlay open | Dialogs, sheets, command palette, photo viewer | 300 ms, ease-out | Fades in and grows from 95 %; sheets slide in from their edge; the backdrop fades | `transition duration-300 ease-out starting:scale-95 starting:opacity-0` (sheets `starting:translate-y-full` or `starting:-translate-x-full`) |
+| Grow and shrink | Sidebar rail expand, accordions, "More filters", panels that open in place | 300 ms, ease-out | The size grows and shrinks smoothly | `transition-all duration-300 ease-out`; a panel of unknown height uses a named utility added with the first mockup that needs it |
+| Content swap | Preview states, filtered rows, tabs, loaded data replacing skeletons | 300 ms | Fades in | `transition-opacity duration-300 starting:opacity-0` |
+| Scroll reveal | Page sections, each time they come into view | Linked to scrolling | Fades up a little | Named utility, added with the round 2 mockups |
+| Hero parallax | Photo heroes, from 1024 px with a mouse | Linked to scrolling | The photo moves slower than the page | Named utility, added with the round 2 mockups |
+| Photo hover | Cards with photos | 500 ms | Gentle zoom | `transition-transform duration-500 group-hover:scale-105` (existing) |
+| Loading | Skeletons, busy buttons | Loops while loading | Pulse, spinner | `ui-skeleton`, `animate-spin` (existing) |
+| Hero slideshow | Landing hero | 7 s per photo | Cross-fade | Carousel row in Components (existing) |
+
+Rules:
+
+- **Only opacity and transform** (scale, translate), plus size for the grow and shrink kind. Never animate blur, the shadows of many elements, or the layout of a whole page.
+- **Open with ease-out, close quicker.** Closing shrinks back to 95 % in 150 ms or is instant; nothing waits for an animation before it can be used.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): every element above also has `motion-reduce:transition-none` (or `motion-reduce:animate-none`), and the global rule in `mockup.css` and `globals.css` cuts every duration to almost zero. No autoplay, no scroll reveal, no parallax: the end state shows at once.
+- **Weak phones first.** Scroll reveal and parallax use the browser's own scroll-linked CSS, never a scroll listener; a browser without it shows the page still. No parallax below 1024 px or with a touch screen.
+- **Lists stay quick.** List and table rows never reveal on scroll; filtered rows only fade in (content swap).
+- **Hover only adds.** Anything that appears on hover (photo controls on a card) is always shown on touch screens and on keyboard focus.
 
 ## Components (mockup class → shadcn/ui)
 
@@ -183,7 +217,8 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 | `ui-button` | Button | `data-variant`: default, secondary, outline, ghost, link, plus new `inverse`, `outline-inverse`, `whatsapp`. `data-size`: sm, default (44 px), lg, icon. Pill radius. |
 | `ui-input`, `ui-label` | Input, Label (FormField wrapper) | `aria-invalid="true"` turns the border and ring destructive; error text below with an icon. |
 | Date Picker (mockups `m1-06`, `m1-07`, `m1-08`, `index.html`; spec M0-17) | Popover + Calendar (shadcn, on `react-day-picker` 10), shared `DateField` (built in spec M1-05; `src/app/_components/ui/calendar.tsx` and `popover.tsx` trimmed to the Tailwind rules) | A `ui-input`-shaped button with a calendar icon, named by its label: "Choose a date" (`data-empty="true"`, muted) or the date as "November 20th, 2026" (`formatCalendarDate`); `aria-expanded` while open. The popover (`bg-popover`, `rounded-xl`, `shadow-lg`) has the month heading with previous and next month buttons, a weekday row (Su to Sa) and 44 px day buttons: days before today `disabled`, today `aria-current="date"` (bold on `bg-accent`), the chosen day `aria-selected` on its cell (primary fill), days of the next month muted. A day or Escape closes it and focus returns to the button. Never a native `type="date"` input (STANDARDS 13.4) |
-| Searchable dropdown (mockups `m2-10` status and assignee, `m2-12` country code and city; decision 34) | Popover + Command (shadcn, `cmdk`), shared `ComboboxField` (spec M2-13) | Every single-choice select. A `ui-input`-shaped button (`role="combobox"`, chevron; muted while empty, `data-empty`) opens a list at least as wide as the field (`min-w-trigger`, and at least 18rem). From 8 options a search box comes first ("Search" plus the label in lower case, 16 px text, "No matches"); shorter lists have none and move to an option by its first letter. Options are 44 px high, the chosen one has a check (`aria-checked`), groups have headings and hide when nothing in them matches. Arrows move, Enter picks, Escape closes and focus returns to the field. Disabled fields do not open |
+| Searchable dropdown (mockups `m2-10` status and assignee, `m2-12` country code and city; decision 34) | Popover + Command (shadcn, `cmdk`), shared `ComboboxField` (spec M2-13) | Every single-choice select on every screen, public, account and admin; a native `<select>` is never used. A `ui-input`-shaped button (`role="combobox"`, chevron; muted while empty, `data-empty`) opens a list at least as wide as the field (`min-w-trigger`, and at least 18rem). From 8 options a search box comes first ("Search" plus the label in lower case, 16 px text, "No matches"); shorter lists have none and move to an option by its first letter. Options are 44 px high, the chosen one has a check (`aria-checked`), groups have headings and hide when nothing in them matches. Arrows move, Enter picks, Escape closes and focus returns to the field. Disabled fields do not open |
+| Filter chip with Include and Exclude (mockups `m2-09`, `m2-11`; decision 32) | Popover + Command (shadcn, `cmdk`) with several picks, shared component built in spec M2-05 | Every filter on a staff list. A pill chip per filter, dashed until set, then "Source: Website +1" or, when excluding, "Source: not Facebook". It opens the searchable list of the row above with an Include / Exclude toggle at the top (`aria-pressed`) and several options checked (`aria-multiselectable`, `aria-selected`). Below 1280 px it opens as a bottom sheet. "Clear filters" shows once a filter differs from the page's default |
 | Phone field (mockups `m1-06`, `m1-07`, `m1-08`, `m1-10`) | Shared `PhoneField` (spec M1-02, M2-13) | One box: the country code is the searchable dropdown (the `PHONE_COUNTRY_CODES` list, "Pakistan +92" first), joined to the number with one border, one focus ring and one error for the whole box (`data-invalid`). This differs from `m2-12-profile.html`, which shows two boxes; "Other countries" shows a "Country code" input below (placeholder "+49"; mockups flip `data-other` on the field) |
 | City field (mockups `m1-07`, `m1-08`; spec M1-06 Decision Q5) | Shared `CityField` (`ComboboxField` + `TextField`) | The one list of start and pickup cities (Islamabad, Rawalpindi, Lahore, Karachi, Peshawar, Faisalabad, Multan, Quetta) and "Other city", which shows a required "Which city?" input below (up to 120 characters). Islamabad by default; a chosen trip's start city is matched, or typed under "Other city". Used by the quote page's "Starting from" and the transport dialog's "Pickup city" |
 | `ui-card` | Card | Trip card, destination tile, category tile, stat card |
@@ -223,4 +258,4 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 - **Don't** hard-code colours in screens; use tokens.
 - **Don't** use Fraunces below 18 px or for paragraphs.
 - **Don't** put `Logo.png` on navy or photos; use `logo-on-dark.png`.
-- **Don't** add gradients beyond photo scrims, or decorative animation.
+- **Don't** add gradients beyond photo scrims, or motion with no change behind it (see Motion).

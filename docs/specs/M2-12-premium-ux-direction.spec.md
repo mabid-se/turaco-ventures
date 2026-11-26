@@ -71,7 +71,7 @@ When a round is drafted, Then each refreshed screen shows "needs review (M2-12)"
 | Overlay open | Dialogs, sheets, command palette, photo viewer | 300 ms, ease-out | Fade in and grow; sheets slide from their edge |
 | Grow and shrink | Sidebar rail expand, accordions, "More filters", panels that open in place | 300 ms, ease-out | Size grows and shrinks smoothly |
 | Content swap | Preview states, filtered rows, tabs, loaded data | 300 ms | Fade in |
-| Scroll reveal | Page sections, once each (D1) | 500 ms, ease-out | Fade up a little |
+| Scroll reveal | Page sections as they come into view (D1) | Linked to scrolling | Fade up a little |
 | Hero parallax | Photo heroes, from 1024 px with a mouse (D1) | Tied to scroll | The photo moves slower than the page |
 | Photo hover | Cards with photos | 500 ms | Gentle zoom (existing) |
 | Loading | Skeletons, busy buttons | Loops while loading | Pulse, spinner (existing) |
@@ -114,6 +114,8 @@ Not applicable: mockups send and log nothing. Each screen opens with no console 
 
 The owner approves each round before the next starts. The spec is implemented when all three are approved.
 
+Round 1 drafted on November 27th, 2026, waiting for the owner's review: DESIGN.md Direction ("Premium, modern and enjoyable"), the fixed quality reference link, the Motion table and rules, the dropdown rule and the filter chip row, and the Do and Don't line. The scroll reveal and parallax utilities come with round 2.
+
 ## Assumptions
 
 - Durations and easing use Tailwind defaults (`duration-150`, `duration-300`, `duration-500`, `ease-out`, `starting:`, `motion-reduce:`), as in `m2-09`. Scroll reveal and parallax need named utilities (M0-13 rules), added to `mockup.js` and listed in DESIGN.md here, and mirrored into `globals.css` by M2-14.
@@ -123,7 +125,7 @@ The owner approves each round before the next starts. The spec is implemented wh
 
 ## Decisions (owner, November 27th, 2026)
 
-- D1 Scroll motion: C, a one-time fade up per section plus hero parallax. Limits (agent's suggestion, accepted with C): parallax only on photo heroes, from 1024 px with a mouse, never on phones; both off with reduced motion.
+- D1 Scroll motion: C, a fade up per section plus hero parallax. The fade up is linked to scrolling and plays again each time a section comes into view (owner, November 27th, 2026, Q6 A; it was "one-time"). Limits (agent's suggestion, accepted with C): parallax only on photo heroes, from 1024 px with a mouse, never on phones; both off with reduced motion.
 - D2 Admin motion: A, the same kinds as public, including grow and shrink transitions.
 - D3 `m2-07` and `m2-08`: B, three new options; the owner chooses one (AC-8).
 - D4 Page-to-page transitions: not now; looked at again in M7.
@@ -140,7 +142,7 @@ Tests: n/a (design docs and mockups). Evidence per round: screenshots at 375 and
 | AC | Check | Evidence |
 | --- | --- | --- |
 | AC-1, AC-3, AC-5 | Sections present, old Motion line and Don't line gone | Owner review of DESIGN.md (round 1) |
-| AC-2 | No `tendly/home` left in `docs/` | grep |
+| AC-2 | No `codeandchill.store/tendly/home` link left outside this spec and its notes | grep |
 | AC-4 | Reduced motion emulated: computed durations near 0, no autoplay, sections and hero still while scrolling; no parallax at 375 px | Scripted browser check (rounds 2, 3) |
 | AC-6 | No `<select>` in the M1 files; dropdowns open, search and pick; phone box joined | grep and scripted check (round 2) |
 | AC-7, AC-8 | Preview states, switches and layout A work; screenshots match `m2-09` level | Scripted check and screenshots (round 3) |

@@ -29,6 +29,11 @@ Related spec: `docs/specs/M2-12-premium-ux-direction.spec.md`
 
 Spec approved by the owner on November 27th, 2026 ("approved").
 
+6. **Does the scroll fade up run only once? (asked during round 1)**
+   - Question: on the home page, "Popular trips" fades up as you scroll to it; you scroll back to the top and down again. (A) it fades up again each time it comes into view, done by the browser's own scroll-linked CSS with no script, light on cheap phones and never stuck hidden; (B) only the first time, as D1 said, with a small script that marks each section as seen. Recommended A.
+   - Owner response: "a".
+   - Final decision: (A). D1 changes from "one-time" to "plays again each time"; the timing is "linked to scrolling", not 500 ms. Spec Motion kinds and D1; DESIGN.md Motion.
+
 ## Facts found while drafting
 
 - The Tendly reference `https://demo.codeandchill.store/tendly/home` answers 404; `/tendly/` works. The old link is in `docs/design/DESIGN.md`, `docs/PROGRESS.md` (twice) and `docs/reference/mockup-brief.md`.
