@@ -33,8 +33,10 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Accept staff invite | `m2-06-accept-invite.html` | `/accept-invite?token=...` | M2 (M2-08 round 1) | approved (November 17th, 2026) |
 | Admin shell and dashboard (layout A, icon rail, Q16) | `m2-07-admin-dashboard.html` | `/admin` | M2 (M2-08 round 2) | approved (November 18th, 2026; layout A) |
 | No access, 403 (staff and customer, Q9) | `m2-08-forbidden.html` | `/403` | M2 (M2-08 round 2) | approved (November 18th, 2026) |
-| Leads inbox | `m2-09-leads-inbox.html` | `/admin/leads` | M2 (M2-08 round 3) | needs review (drafted November 26th, 2026) |
-| Lead detail | `m2-10-lead-detail.html` | `/admin/leads/[id]` | M2 (M2-08 round 3) | needs review (drafted November 26th, 2026) |
+| Leads inbox | `m2-09-leads-inbox.html` | `/admin/leads` | M2 (M2-08 round 3) | approved (November 26th, 2026; filter design A) |
+| Lead detail | `m2-10-lead-detail.html` | `/admin/leads/[id]` | M2 (M2-08 round 3) | approved (November 26th, 2026) |
+| Staff and invites (super admin) | `m2-11-staff.html` | `/admin/staff` | M2 (M2-08 round 4) | approved (November 26th, 2026) |
+| Profile (customer and staff, Q14) | `m2-12-profile.html` | `/account/profile` | M2 (M2-08 round 4) | approved (November 26th, 2026) |
 
 Auth page frame (Q1), chosen by the owner on November 17th, 2026, for every round 1 screen: the split screen (A) on desktop, from 1024 px, and the glass card over the photo (B) on phones and tablets. The files open in this frame (`data-state="split-glass"` on `#frame`). Options A, B and C are kept in the code, not removed: their "Frame" switch is commented out in each file's mockup bar; uncomment it to preview them again.
 
@@ -52,7 +54,14 @@ Filter design chosen by the owner on November 26th, 2026: A, the smart chips. Op
 
 Third review (owner, November 26th, 2026): calmer table cells (no avatars or chips in the lead cell; the lead number in the info colour beside the phone; the place first in the request cell, then the type and persons; "5 days" under the expected dates), "More filters" in a dialog, and on `m2-10` one "Expected dates" tile, "5 days (Fri-Tue)", icons on the fact tiles, the category as a badge, and one notes search that matches the note text and who added it.
 
-Planned later: privacy and terms (`/privacy`, `/terms`, M1-07); M2-08 round 4 (`m2-11` staff, `m2-12` profile). Their links go to `index.html#planned`.
+Round 3 approved by the owner on November 26th, 2026 (`m2-09` with filter design A, and `m2-10`).
+
+Round 4 (drafted November 26th, 2026, approved by the owner the same day; M2-08 is complete):
+
+- `m2-11` staff, in the layout A shell: Staff and Invites tabs, Role and Status filters as searchable multi-selects with Include and Exclude (section 8), a table from 1280 px and cards below, and a "⋯" menu on each row. Dialogs for invite (the link shown once, with "Copy link" and "Share on WhatsApp", Q15), change role, deactivate, reactivate and cancel invite, each with its own "Mockup" state switch. Switches: Role (other roles see the 403 view), List (ready, loading, no invites, no match, error) and Toast.
+- `m2-12` profile, in the public site frame with "Back to admin" for staff (Q14): Details (contact with a second phone and preferred contact, about you with city and date of birth, emergency contact), a read-only Account card (verified email, member since, last sign-in, sign-in methods) and Change password with "Confirm new password". Switches: Who (customer or staff), Details and Password states. Avatars show the photo when there is one, otherwise the first letters of the first and last names (decision 35); the sample people have no photo.
+
+Planned later: privacy and terms (`/privacy`, `/terms`, M1-07). Their links go to `index.html#planned`.
 
 ## Files
 
