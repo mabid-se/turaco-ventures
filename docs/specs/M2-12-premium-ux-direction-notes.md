@@ -1,0 +1,36 @@
+# M2-12 Premium UX direction - question and answer notes
+
+Date: November 27th, 2026
+Related spec: `docs/specs/M2-12-premium-ux-direction.spec.md`
+
+## Q&A decisions
+
+1. **Scroll motion on public pages**
+   - Question: should anything move as a visitor scrolls (for example, trip cards on the home page fading up as you reach them)? (A) no scroll motion; (B) a one-time fade up per section, public pages only; (C) B plus parallax on the hero photo. Recommended B.
+   - Owner response: "1 c - what's your suggestion".
+   - Agent's suggestion: C works if the parallax is limited: only on photo heroes, from 1024 px with a mouse, never on phones (it stutters and drains the battery there and can upset people who get motion sickness), and both effects off with reduced motion. Lists and table rows never reveal on scroll, so long lists do not feel slow. Built with the browser's own scroll-linked CSS, no script; browsers without it show the page still.
+   - Final decision: (C) with those limits (D1). Spec Motion kinds and Assumptions.
+2. **Motion in admin**
+   - Question: staff use admin all day (for example, Bilal opens 40 leads a day). (A) the same motion kinds as public pages; (B) the same kinds, but no scroll reveal and overlays at 150 ms. Recommended B.
+   - Owner response: "2 a nice grow/shrink tranisitions can also work".
+   - Final decision: (A), plus grow and shrink transitions: dialogs and dropdowns grow in and shrink back, buttons shrink slightly when pressed, and panels that open in place (sidebar rail, accordions, "More filters") grow and shrink smoothly (D2). Admin has no photo heroes, so no parallax. Spec Motion kinds.
+3. **Revising `m2-07` (dashboard) and `m2-08` (403)**
+   - Question: (A) polish the approved layout A in place to the `m2-09` and `m2-10` level; (B) show three new options to choose from. Recommended A.
+   - Owner response: "3 b".
+   - Final decision: (B). A "Design" switch shows three options; after the owner chooses, the others stay in the file with the switch commented out, as in M2-08 (D3). Spec AC-8 and Rounds.
+4. **Page-to-page transitions**
+   - Question: should moving between pages cross-fade (for example, `/trips` to a trip page)? (A) not now, look again in M7; (B) public pages only; (C) every page. Recommended A (browser and Next.js support are still experimental).
+   - Owner response: "4 keep suggestion".
+   - Final decision: (A), looked at again in M7 (D4). Spec Non-goals.
+5. **How far the public refresh goes**
+   - Question: for example, the trip cards on `m1-04`. (A) motion, dropdowns, the joined phone field and small polish (spacing, hover depth); (B) also redesign cards and sections. Recommended A (M1 is live; B means a larger app slice).
+   - Owner response: "5 keep suggestion".
+   - Final decision: (A) (D5). Spec Non-goals and AC-6.
+
+Spec approved by the owner on November 27th, 2026 ("approved").
+
+## Facts found while drafting
+
+- The Tendly reference `https://demo.codeandchill.store/tendly/home` answers 404; `/tendly/` works. The old link is in `docs/design/DESIGN.md`, `docs/PROGRESS.md` (twice) and `docs/reference/mockup-brief.md`.
+- `m2-09` to `m2-12` already use the motion the spec writes down: `starting:` enter transitions at 150 ms (popovers, `ease-out`, from `scale-95`) and 300 ms (content fades), each with `motion-reduce:transition-none`.
+- Native `<select>` elements remain in `m1-03`, `m1-06`, `m1-07`, `m1-08` and `m1-10`; the built app replaced them in M2-13.
