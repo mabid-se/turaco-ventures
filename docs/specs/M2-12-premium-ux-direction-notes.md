@@ -33,6 +33,9 @@ Spec approved by the owner on November 27th, 2026 ("approved").
    - Question: on the home page, "Popular trips" fades up as you scroll to it; you scroll back to the top and down again. (A) it fades up again each time it comes into view, done by the browser's own scroll-linked CSS with no script, light on cheap phones and never stuck hidden; (B) only the first time, as D1 said, with a small script that marks each section as seen. Recommended A.
    - Owner response: "a".
    - Final decision: (A). D1 changes from "one-time" to "plays again each time"; the timing is "linked to scrolling", not 500 ms. Spec Motion kinds and D1; DESIGN.md Motion.
+7. **Round 1 review: the Tendly link**
+   - Owner response: "line 30 the tendly link is just for the reference. you can follow it or refer it. - basically that was provided to take the idea. else everything is approved."
+   - Final decision: the Tendly demo is a source of ideas, to follow or only refer to; not a level to match or a look to copy. DESIGN.md heading renamed "Dashboard and admin pages: idea reference"; `mockup-brief.md`, `PROGRESS.md` and spec AC-2 say the same. Round 1 approved on November 27th, 2026.
 
 ## Facts found while drafting
 

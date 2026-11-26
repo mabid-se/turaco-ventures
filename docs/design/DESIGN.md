@@ -3,7 +3,7 @@
 Status: approved on October 24th, 2026 (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
 Tokens: `docs/design/mockups/mockup.css`, mirrored into `src/app/globals.css` (M0-12, parity test `src/app/globals.test.ts`).
 Live preview: `docs/design/mockups/index.html`. Proof screen: `docs/design/mockups/m1-01-landing.html`.
-Updated: November 27th, 2026, spec `docs/specs/M2-12-premium-ux-direction.spec.md` round 1 (premium direction, motion rules, dropdown rule), waiting for the owner's review.
+Updated: November 27th, 2026, spec `docs/specs/M2-12-premium-ux-direction.spec.md` round 1 (premium direction, motion rules, dropdown rule), approved by the owner on November 27th, 2026.
 
 ## Direction: "Basecamp", in the style of our ads
 
@@ -27,9 +27,9 @@ Guests, customers and staff should enjoy every page, not only get through it. Th
 - **Smart controls.** Searchable dropdowns, chips for filters, keyboard paths (Ctrl K palette, arrow keys in lists), helpful empty states.
 - **Never** dense grey grids, the boxed "panel" admin look, tiny text, a dialog on top of a dialog, or animation for decoration.
 
-### Dashboard and admin pages: quality reference (owner, November 25th, 2026)
+### Dashboard and admin pages: idea reference (owner, November 25th, 2026; clarified November 27th, 2026)
 
-Dashboard pages (`/admin`, later the customer dashboard) aim for the level of a very clean, interactive, modern dashboard. Reference: https://demo.codeandchill.store/tendly/. It sets the bar for polish and interaction, not the look: Basecamp tokens, fonts and the rules in this file still apply. The approved admin mockups `m2-09` to `m2-12` meet it; spec M2-12 brings `m2-07` and `m2-08` to it.
+https://demo.codeandchill.store/tendly/ is a source of ideas for clean, interactive, modern dashboard pages (`/admin`, later the customer dashboard). Follow it or only refer to it, as each screen needs; it is not a level to match or a look to copy. Basecamp tokens, fonts and the rules in this file always apply.
 
 ## Tone of voice
 

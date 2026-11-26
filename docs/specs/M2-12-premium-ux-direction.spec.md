@@ -27,8 +27,8 @@ Given DESIGN.md, When the owner reads "Direction",
 Then it says in plain words what premium means here (calm space, clear hierarchy, soft depth, quick feedback, no dense grey admin grids), for public, account and admin pages alike.
 
 AC-2 (Quality reference)
-Given the dashboard quality reference in DESIGN.md,
-When its link is opened, Then it points to `https://demo.codeandchill.store/tendly/` (not `/tendly/home`, which answers 404), and the same fix is made in `docs/PROGRESS.md` and `docs/reference/mockup-brief.md`.
+Given the dashboard idea reference in DESIGN.md,
+When its link is opened, Then it points to `https://demo.codeandchill.store/tendly/` (not `/tendly/home`, which answers 404) as a source of ideas, not a level to match (owner, November 27th, 2026), and the same fix is made in `docs/PROGRESS.md` and `docs/reference/mockup-brief.md`.
 
 AC-3 (Motion rules)
 Given the Motion section, When it is read,
@@ -80,7 +80,7 @@ Closing shrinks back and is quicker than opening. Nothing else loops. Lists and 
 
 ## Affected modules
 
-- `docs/design/DESIGN.md`: Direction, quality reference, Motion, components table, Do and Don't.
+- `docs/design/DESIGN.md`: Direction, idea reference, Motion, components table, Do and Don't.
 - `docs/design/mockups/`: `m1-01` to `m1-08`, `m1-10`, `m1-11`, `m2-01` to `m2-08`; `README.md` and `index.html` status; `mockup.css` and `mockup.js` only for a shared motion or dropdown helper.
 - `docs/PROGRESS.md`, `docs/reference/mockup-brief.md`, `docs/milestones/M2-authentication-and-admin-shell.md`: the Tendly link and the slice status.
 
@@ -114,7 +114,7 @@ Not applicable: mockups send and log nothing. Each screen opens with no console 
 
 The owner approves each round before the next starts. The spec is implemented when all three are approved.
 
-Round 1 drafted on November 27th, 2026, waiting for the owner's review: DESIGN.md Direction ("Premium, modern and enjoyable"), the fixed quality reference link, the Motion table and rules, the dropdown rule and the filter chip row, and the Do and Don't line. The scroll reveal and parallax utilities come with round 2.
+Round 1 approved by the owner on November 27th, 2026 (drafted the same day): DESIGN.md Direction ("Premium, modern and enjoyable"), the fixed idea reference link, the Motion table and rules, the dropdown rule and the filter chip row, and the Do and Don't line. The scroll reveal and parallax utilities come with round 2.
 
 ## Assumptions
 
