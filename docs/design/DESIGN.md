@@ -3,7 +3,7 @@
 Status: approved on October 24th, 2026 (spec `docs/specs/M0-07-design-system-and-landing-mockup.spec.md`)
 Tokens: `docs/design/mockups/mockup.css`, mirrored into `src/app/globals.css` (M0-12, parity test `src/app/globals.test.ts`).
 Live preview: `docs/design/mockups/index.html`. Proof screen: `docs/design/mockups/m1-01-landing.html`.
-Updated: November 27th, 2026, spec `docs/specs/M2-12-premium-ux-direction.spec.md` round 1 (premium direction, motion rules, dropdown rule), approved by the owner on November 27th, 2026.
+Updated: November 27th, 2026, spec `docs/specs/M2-12-premium-ux-direction.spec.md` round 1 (premium direction, motion rules, dropdown rule), approved by the owner on November 27th, 2026; the mockups follow it since rounds 2 and 3 (approved November 28th, 2026).
 
 ## Direction: "Basecamp", in the style of our ads
 

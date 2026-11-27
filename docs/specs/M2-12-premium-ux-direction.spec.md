@@ -1,10 +1,11 @@
 # M2-12 Premium UX direction, motion rules and mockup refresh
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-08-m2-mockups (rounds 3 and 4 set the new style), M2-13-searchable-selects (the built searchable dropdown), M8-02-motion-on-built-screens (builds these motion rules in `src/`; moved from M2-14, decision 37). Decision 34. Q&A: `M2-12-premium-ux-direction-notes.md`.
 Drafted: November 27th, 2026
 Approved: November 27th, 2026 (owner)
+Implemented: November 28th, 2026; all three rounds approved by the owner (round 1 November 27th, rounds 2 and 3 November 28th, 2026).
 Tests: n/a (design docs and mockups). The mockup checks still run: `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts`.
 
 ## Goal
@@ -119,7 +120,7 @@ Round 1 approved by the owner on November 27th, 2026 (drafted the same day): DES
 
 Round 2 approved by the owner on November 28th, 2026 (drafted November 27th, 2026): the ten M1 screens (AC-6), the `scroll-reveal` and `scroll-parallax` utilities in `mockup.js` (listed in DESIGN.md), the button press in `mockup.css`, and a fix for Escape in an open photo viewer (it threw before). Convention tests green; scripted check at 375, 768 and 1280 px in light and dark clean; reduced motion turns every transition, the reveal and the parallax off; screenshots in `.playwright-mcp/m2-12/`.
 
-Round 3 drafted on November 28th, 2026, waiting for the owner's review: `m2-07` with three dashboard designs (A spotlight, B split, C bento) and `m2-08` with three 403 designs (A card, B guide, C bold), each behind a "Design" switch, with the Role, Menu, Dashboard and Who switches working in each (AC-8); the motion on `m2-01` to `m2-06` and on the admin shell (AC-7). The approved `m2-09` to `m2-12` keep their shell as it is (non-goal), so their user menu and admin menu open without the new motion until M8-02. Convention tests green; scripted check of every preview state at 375, 768 and 1280 px in light and dark clean; reduced motion stops every transition; screenshots in `.playwright-mcp/m2-12/` (`r3-*`).
+Round 3 approved by the owner on November 28th, 2026 (drafted the same day; dashboard B split, 403 B guide, D7 and D8): `m2-07` with three dashboard designs (A spotlight, B split, C bento) and `m2-08` with three 403 designs (A card, B guide, C bold), each behind a "Design" switch, with the Role, Menu, Dashboard and Who switches working in each (AC-8); the motion on `m2-01` to `m2-06` and on the admin shell (AC-7). The approved `m2-09` to `m2-12` keep their shell as it is (non-goal), so their user menu and admin menu open without the new motion until M8-02. Convention tests green; scripted check of every preview state at 375, 768 and 1280 px in light and dark clean; reduced motion stops every transition; screenshots in `.playwright-mcp/m2-12/` (`r3-*`).
 
 ## Assumptions
 

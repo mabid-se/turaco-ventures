@@ -50,7 +50,9 @@ Spec approved by the owner on November 27th, 2026 ("approved").
 11. **Round 3: 403 design**
    - Question: three 403 designs in `m2-08`, for staff and customers: (A) card; (B) guide, the message beside "Pages you can open" for the role; (C) bold, a navy panel with a large 403.
    - Owner response (November 28th, 2026): "for 403 i choose b, but don't delete code of card and bold comment out".
-   - Final decision: (B) guide is the default; A and C stay in the code with their "Design" switch commented out. Spec D8. The richer scroll motion is a new web-only milestone after M7, `M8-interactive-experience` (decision 36), recorded in the milestones README, `AGENTS.md`, `PROGRESS.md` and the API `PROGRESS.md`.
+   - Final decision: (B) guide is the default; A and C stay in the code with their "Design" switch commented out. Spec D8.
+
+Round 3 approved by the owner on November 28th, 2026 ("yes"). M2-12 is implemented. The richer scroll motion is a new web-only milestone after M7, `M8-interactive-experience` (decision 36), recorded in the milestones README, `AGENTS.md`, `PROGRESS.md` and the API `PROGRESS.md`.
 
 ## Facts found while drafting
 
