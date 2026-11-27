@@ -36,6 +36,9 @@ Spec approved by the owner on November 27th, 2026 ("approved").
 7. **Round 1 review: the Tendly link**
    - Owner response: "line 30 the tendly link is just for the reference. you can follow it or refer it. - basically that was provided to take the idea. else everything is approved."
    - Final decision: the Tendly demo is a source of ideas, to follow or only refer to; not a level to match or a look to copy. DESIGN.md heading renamed "Dashboard and admin pages: idea reference"; `mockup-brief.md`, `PROGRESS.md` and spec AC-2 say the same. Round 1 approved on November 27th, 2026.
+8. **Round 2 review: how much motion**
+   - Owner response (November 28th, 2026): "usually when we open a site, we see the interactive contents on scrolling parallax etc. the moving content. My intent was to add such interativeness, obviously not too much and too shakky but to some extent I want to make interactive with these things. But for now, keep it as it. but record it in the docs as a milestone or slice. i think a separate milestone will be good on the last."
+   - Final decision: round 2 stays as drafted and is approved (owner, November 28th, 2026: "yeah approved"). The richer scroll motion is a new web-only milestone after M7, `M8-interactive-experience` (decision 36), recorded in the milestones README, `AGENTS.md`, `PROGRESS.md` and the API `PROGRESS.md`.
 
 ## Facts found while drafting
 

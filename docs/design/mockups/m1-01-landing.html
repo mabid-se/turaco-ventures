@@ -296,7 +296,7 @@
       <a href="#top" class="flex min-h-11 items-center gap-3 rounded-lg" aria-label="Turaco Ventures, home">
         <!-- Original logo only on the solid light header; the dark variant over the hero and in dark mode -->
         <img src="assets/logo/Logo.png" alt=""
-          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
         <img src="assets/logo/logo-on-dark.png" alt=""
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
@@ -346,19 +346,21 @@
           </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
-        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+        <div
+          class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
           <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
             data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
               class="group-data-[state=staff]/header:hidden">AS</span><span
-              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
           <div id="account-menu" data-state="closed"
-            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
             <div class="px-3 py-2">
               <div class="group-data-[state=staff]/header:hidden">
                 <p class="font-semibold">Amna Siddiqui</p>
                 <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
               </div>
-              <div class="hidden group-data-[state=staff]/header:block">
+              <div
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
                     data-variant="info">Sales</span></p>
                 <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
@@ -369,8 +371,9 @@
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
                   </svg>Profile</a></li>
-              <li class="hidden group-data-[state=staff]/header:block"><a
-                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+              <li
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                <a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-layout-dashboard" />
                   </svg>Admin</a></li>
@@ -396,7 +399,7 @@
 
     <!-- Mobile menu (Sheet) -->
     <div id="mobile-menu" data-state="closed"
-      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a data-close="mobile-menu" class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -432,7 +435,7 @@
     <!-- Hero with photo slideshow: cross-fades every 7 seconds, can be paused, static with reduced motion -->
     <section id="top" class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" data-slideshow
       aria-roledescription="carousel" aria-label="Destination photos">
-      <div class="absolute inset-0 -z-20">
+      <div class="absolute inset-0 -z-20 scroll-parallax">
         <img data-slide data-active="true" src="assets/images/web/hero-hunza.jpg"
           srcset="assets/images/web/hero-hunza.jpg 1920w, assets/images/web/hero-hunza-2830.jpg 2830w" sizes="100vw"
           alt="Snow-capped peaks above blossoming apricot trees in Hunza"
@@ -556,7 +559,7 @@
 
     <!-- Who we travel with (photo tiles; photos are placeholders) -->
     <section class="ui-section" aria-labelledby="audience-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Who we travel with</p>
@@ -703,7 +706,7 @@
 
     <!-- Featured trips, with mockup-only state preview -->
     <section id="trips" class="ui-section bg-muted" aria-labelledby="trips-title" data-state-group="#trip-states">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Weekly departures</p>
@@ -723,9 +726,11 @@
 
         <div id="trip-states" data-state="ready" class="group mt-10">
           <!-- Loaded -->
-          <ul class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-4 group-data-[state=ready]:grid">
+          <ul
+            class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-4 group-data-[state=ready]:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <li>
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+              <article
+                class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                 <div class="relative aspect-16/10 overflow-hidden sm:aspect-4/3">
                   <img src="assets/images/web/trip-naran.jpg" alt="Snowfields and a winding road at Babusar Top"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -762,7 +767,8 @@
               </article>
             </li>
             <li>
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+              <article
+                class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                 <div class="relative aspect-16/10 overflow-hidden sm:aspect-4/3">
                   <img src="assets/images/web/trip-neelum.jpg" alt="Wooden mountain huts in Neelum Valley"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -799,7 +805,8 @@
               </article>
             </li>
             <li>
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+              <article
+                class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                 <div class="relative aspect-16/10 overflow-hidden sm:aspect-4/3">
                   <img src="assets/images/web/trip-galyat.jpg" alt="Pine forest trail in Dunga Gali, Galyat"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -835,7 +842,8 @@
               </article>
             </li>
             <li>
-              <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+              <article
+                class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                 <div class="relative aspect-16/10 overflow-hidden sm:aspect-4/3">
                   <img src="assets/images/web/trip-skardu.jpg" alt="Shigar Fort under a dramatic sky near Skardu"
                     class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -872,7 +880,9 @@
           </ul>
 
           <!-- Loading -->
-          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-4 group-data-[state=loading]:grid" aria-busy="true">
+          <div
+            class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-4 group-data-[state=loading]:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+            aria-busy="true">
             <span class="sr-only" role="status">Loading trips</span>
             <div class="ui-card overflow-hidden">
               <div class="ui-skeleton aspect-4/3 rounded-none"></div>
@@ -909,7 +919,8 @@
           </div>
 
           <!-- Empty -->
-          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]:flex">
+          <div
+            class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                 class="size-7" aria-hidden="true">
                 <use href="#i-compass" />
@@ -922,8 +933,9 @@
           </div>
 
           <!-- Error -->
-          <div class="ui-alert hidden items-start group-data-[state=error]:flex" data-variant="destructive"
-            role="alert">
+          <div
+            class="ui-alert hidden items-start group-data-[state=error]:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+            data-variant="destructive" role="alert">
             <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>
@@ -948,7 +960,7 @@
 
     <!-- Featured destinations -->
     <section id="destinations" class="ui-section" aria-labelledby="destinations-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Where we go</p>
@@ -1031,7 +1043,7 @@
 
     <!-- Services: transport and hotels on their own -->
     <section id="services" class="ui-section bg-muted" aria-labelledby="services-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">More than tours</p>
@@ -1042,7 +1054,8 @@
         </div>
         <ul class="mt-10 grid gap-5 lg:grid-cols-2">
           <li>
-            <article class="ui-card flex h-full flex-col overflow-hidden sm:flex-row lg:flex-col xl:flex-row">
+            <article
+              class="ui-card flex h-full flex-col overflow-hidden sm:flex-row lg:flex-col xl:flex-row transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
               <img src="assets/images/web/svc-transport.jpg" alt="A white Toyota Coaster minibus"
                 class="aspect-16/10 w-full object-cover sm:aspect-auto sm:w-2/5 lg:aspect-video lg:w-full xl:aspect-auto xl:w-2/5"
                 loading="lazy" />
@@ -1075,7 +1088,8 @@
             </article>
           </li>
           <li>
-            <article class="ui-card flex h-full flex-col overflow-hidden sm:flex-row lg:flex-col xl:flex-row">
+            <article
+              class="ui-card flex h-full flex-col overflow-hidden sm:flex-row lg:flex-col xl:flex-row transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
               <img src="assets/images/web/svc-hotels.jpg" alt="Hotel lawn with chairs facing the mountains"
                 class="aspect-16/10 w-full object-cover sm:aspect-auto sm:w-2/5 lg:aspect-video lg:w-full xl:aspect-auto xl:w-2/5"
                 loading="lazy" />
@@ -1113,7 +1127,7 @@
 
     <!-- How it works -->
     <section class="ui-section ui-topo bg-inverse text-inverse-foreground" aria-labelledby="how-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <p class="text-xs font-semibold uppercase tracking-eyebrow text-primary">How it works</p>
         <h2 id="how-title" class="mt-2 max-w-2xl text-h2">From first message to the mountains in three steps</h2>
         <ol class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
@@ -1174,7 +1188,7 @@
 
     <!-- Testimonials (placeholder reviews) -->
     <section class="ui-section" aria-labelledby="reviews-title">
-      <div class="ui-container grid items-center gap-10 lg:grid-cols-feature lg:gap-14">
+      <div class="ui-container grid items-center gap-10 lg:grid-cols-feature lg:gap-14 scroll-reveal">
         <figure>
           <img src="assets/images/web/group-skardu.jpg"
             alt="A Turaco Ventures group of about 30 travellers at the Nanga Parbat viewpoint"
@@ -1230,7 +1244,7 @@
 
     <!-- Contact strip -->
     <section id="contact" class="bg-primary py-14 text-primary-foreground sm:py-16" aria-labelledby="contact-title">
-      <div class="ui-container grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div class="ui-container grid gap-10 lg:grid-cols-2 lg:items-center scroll-reveal">
         <div>
           <h2 id="contact-title" class="text-h2">Plan your trip with a real person</h2>
           <p class="mt-3 max-w-lg text-lg">Message us on WhatsApp or call. We answer questions about dates, hotels and

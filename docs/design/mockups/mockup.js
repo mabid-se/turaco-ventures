@@ -42,7 +42,14 @@
     '@utility grid-cols-footer { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }' +
     '@utility grid-cols-feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }' +
     '@utility scrollbar-none { scrollbar-width: none; }' +
-    '@utility min-w-trigger { min-width: var(--radix-popover-trigger-width); max-width: var(--radix-popover-content-available-width); }';
+    '@utility min-w-trigger { min-width: var(--radix-popover-trigger-width); max-width: var(--radix-popover-content-available-width); }' +
+    // Scroll motion (spec M2-12, DESIGN.md "Motion"): linked to scrolling by the browser itself, no script. Off with
+    // reduced motion; browsers without scroll-driven animations show the page still. Parallax only from 1024 px
+    // with a mouse. Mirrored into src/app/globals.css by spec M2-14.
+    '@keyframes scroll-reveal { from { opacity: 0; translate: 0 1.5rem; } }' +
+    '@keyframes scroll-parallax { to { translate: 0 30vh; } }' +
+    '@utility scroll-reveal { @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { animation: scroll-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 50%; } } }' +
+    '@utility scroll-parallax { @media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { animation: scroll-parallax linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } } }';
   var tw = document.createElement('style');
   tw.setAttribute('type', 'text/tailwindcss');
   tw.textContent = '@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));' +
@@ -202,6 +209,13 @@
     });
     var label = box.querySelector('[data-combobox-label]');
     if (picked && label) label.innerHTML = picked.querySelector('[data-option-label]').innerHTML;
+    // A trigger with data-empty shows its placeholder muted until something is picked (spec M2-12).
+    var trigger = box.querySelector('[data-empty]');
+    if (trigger) trigger.setAttribute('data-empty', String(!picked));
+    // data-other-code: "Other countries" or "Other city" flips data-other on the nearest [data-other] wrapper,
+    // which shows the country code or "Which city?" input (spec M0-17 AC-3, M2-12).
+    var holder = box.hasAttribute('data-other-code') && box.closest('[data-other]');
+    if (holder) holder.setAttribute('data-other', String(value === 'other'));
   }
   function pickOption(option) {
     var box = option.closest('[data-combobox]');
@@ -226,6 +240,14 @@
       if (match) shown++;
     });
     box.setAttribute('data-results', shown ? 'some' : 'none');
+    // A group heading hides when none of its options match (DESIGN.md, searchable dropdown).
+    box.querySelectorAll('[data-combobox-group]').forEach(function (h) {
+      var group = h.getAttribute('data-combobox-group');
+      var any = Array.prototype.some.call(box.querySelectorAll('[data-combobox-option][data-group="' + group + '"]'), function (o) {
+        return o.getAttribute('data-match') !== 'false';
+      });
+      h.setAttribute('data-match', String(any));
+    });
   }
   // Multi-select combobox ([data-multiple], spec M2-08 round 3 review): options toggle and the popover stays open;
   // data-values holds the picked values, data-mode is include or exclude ([data-combobox-mode] buttons), and
@@ -330,7 +352,8 @@
     var openDate = openDateTrigger();
     if (openDate && event.key === 'Escape') { setOpen(openDate, false); openDate.focus(); return; }
     if (viewer) {
-      if (event.key === 'Escape') closeViewer();
+      // closeViewer() clears viewer, so stop here (it threw on Escape before spec M2-12).
+      if (event.key === 'Escape') { closeViewer(); return; }
       // Arrow keys move between photos only, so they keep working inside form fields.
       var photos = viewer.querySelector('[data-viewer-go]');
       if (photos && event.key === 'ArrowRight') showPhoto(Number(viewer.getAttribute('data-index')) + 1);
@@ -551,7 +574,8 @@
       var button = document.querySelector('[data-filter-group="' + name + '"] [data-filter-value="' + value + '"]');
       if (button) { button.click(); return; }
       document.querySelectorAll('[data-prefill][name="' + name + '"]').forEach(function (field) {
-        if (field.type === 'radio' || field.type === 'checkbox') field.checked = field.value === value;
+        if (field.hasAttribute('data-combobox')) setCombobox(field, value);
+        else if (field.type === 'radio' || field.type === 'checkbox') field.checked = field.value === value;
         else field.value = value;
       });
     });

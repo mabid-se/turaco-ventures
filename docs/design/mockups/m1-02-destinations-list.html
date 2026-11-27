@@ -183,7 +183,7 @@
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
-          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
         <img src="assets/logo/logo-on-dark.png" alt=""
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
@@ -233,19 +233,21 @@
           </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
-        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+        <div
+          class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
           <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
             data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
               class="group-data-[state=staff]/header:hidden">AS</span><span
-              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
           <div id="account-menu" data-state="closed"
-            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
             <div class="px-3 py-2">
               <div class="group-data-[state=staff]/header:hidden">
                 <p class="font-semibold">Amna Siddiqui</p>
                 <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
               </div>
-              <div class="hidden group-data-[state=staff]/header:block">
+              <div
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
                     data-variant="info">Sales</span></p>
                 <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
@@ -256,8 +258,9 @@
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
                   </svg>Profile</a></li>
-              <li class="hidden group-data-[state=staff]/header:block"><a
-                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+              <li
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                <a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-layout-dashboard" />
                   </svg>Admin</a></li>
@@ -283,7 +286,7 @@
 
     <!-- Mobile menu (Sheet) -->
     <div id="mobile-menu" data-state="closed"
-      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent aria-[current=page]:bg-accent"
@@ -321,7 +324,7 @@
     <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
       <img src="assets/images/web/hero-hunza.jpg"
         srcset="assets/images/web/hero-hunza.jpg 1920w, assets/images/web/hero-hunza-2830.jpg 2830w" sizes="100vw"
-        alt="" class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" />
+        alt="" class="absolute inset-0 -z-20 size-full object-cover scroll-parallax" fetchpriority="high" />
       <div
         class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
       </div>
@@ -385,7 +388,7 @@
 
     <!-- Results, with mockup-only state preview -->
     <section class="ui-section pt-10 sm:pt-12" aria-labelledby="results-title" data-state-group="#destination-states">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <h2 id="results-title" class="sr-only">Destinations</h2>
           <p class="text-sm text-muted-foreground">Sorted by popularity. Prices are on each trip.</p>
@@ -404,11 +407,12 @@
         <div id="destination-states" data-state="ready" class="group/states mt-8">
           <!-- Loaded: data-results flips to "none" when search and region match nothing -->
           <div id="destination-results" data-results="some"
-            class="group/results hidden group-data-[state=ready]/states:block">
+            class="group/results hidden group-data-[state=ready]/states:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <ul class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
               <li data-tags="gb" data-text="hunza valley gilgit-baltistan karimabad baltit fort attabad lake rakaposhi"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-hunza.jpg" alt="Rakaposhi and blossoming orchards in Hunza"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -440,7 +444,8 @@
               <li data-tags="kpk"
                 data-text="naran and kaghan valley khyber pakhtunkhwa saif-ul-malook lake lulusar babusar top shogran"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-naran.jpg"
                       alt="The road through upper Kaghan Valley below green peaks"
@@ -475,7 +480,8 @@
               </li>
               <li data-tags="ajk" data-text="neelum valley azad kashmir keran sharda arang kel saral lake"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-neelum.jpg"
                       alt="Saral Lake surrounded by green slopes in Neelum Valley"
@@ -510,7 +516,8 @@
               </li>
               <li data-tags="gb" data-text="skardu gilgit-baltistan shangrila shigar fort deosai plains"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-skardu.jpg" alt="Skardu town lights under snowy mountains at dusk"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -540,7 +547,8 @@
               </li>
               <li data-tags="kpk" data-text="swat valley khyber pakhtunkhwa kalam malam jabba bahrain swat river"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-swat.jpg" alt="Bahrain bazaar beside the Swat River"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -571,7 +579,8 @@
               </li>
               <li data-tags="gb" data-text="fairy meadows gilgit-baltistan nanga parbat raikot beyal camp"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/slide-fairy-meadows.jpg"
                       alt="Nanga Parbat reflected in a pond at Fairy Meadows"
@@ -603,7 +612,8 @@
               </li>
               <li data-tags="kpk" data-text="kumrat valley khyber pakhtunkhwa jahaz banda panjkora river camping"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-kumrat.jpg" alt="Clear river and pine forest in Kumrat Valley"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -635,7 +645,8 @@
               <li data-tags="kpk"
                 data-text="galyat khyber pakhtunkhwa nathia gali ayubia pipeline mushkpuri top dunga gali"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/trip-galyat.jpg" alt="Pine forest trail in Dunga Gali, Galyat"
                       class="size-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -666,7 +677,8 @@
               </li>
               <li data-tags="punjab" data-text="cholistan punjab desert derawar fort bahawalpur jeep safari"
                 class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <div class="relative aspect-4/3 overflow-hidden">
                     <img src="assets/images/web/dest-cholistan.jpg"
                       alt="Mud-brick bastions of a desert fort under an evening sky in Cholistan"
@@ -700,7 +712,7 @@
 
             <!-- No match for the current search and region (EmptyState) -->
             <div role="status"
-              class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[results=none]/results:flex">
+              class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[results=none]/results:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
               <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                   class="size-7" aria-hidden="true">
                   <use href="#i-search-x" />
@@ -721,7 +733,8 @@
           </div>
 
           <!-- Loading -->
-          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]/states:grid"
+          <div
+            class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]/states:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
             aria-busy="true">
             <span class="sr-only" role="status">Loading destinations</span>
             <div class="ui-card overflow-hidden">
@@ -751,7 +764,8 @@
           </div>
 
           <!-- Empty: nothing published yet -->
-          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex">
+          <div
+            class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                 class="size-7" aria-hidden="true">
                 <use href="#i-compass" />
@@ -764,8 +778,9 @@
           </div>
 
           <!-- Error -->
-          <div class="ui-alert hidden items-start group-data-[state=error]/states:flex" data-variant="destructive"
-            role="alert">
+          <div
+            class="ui-alert hidden items-start group-data-[state=error]/states:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+            data-variant="destructive" role="alert">
             <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>
@@ -785,7 +800,7 @@
 
     <!-- Custom trip call to action -->
     <section class="ui-topo bg-inverse py-14 text-inverse-foreground sm:py-16" aria-labelledby="custom-title">
-      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between scroll-reveal">
         <div class="flex gap-4">
           <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><svg
               class="size-6" aria-hidden="true">

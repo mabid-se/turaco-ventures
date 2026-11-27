@@ -12,6 +12,7 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 | M5        | Customer account and booking requests | Customers view quotes, itineraries, payments; submit booking requests           |
 | M6        | Trip operations and finance           | Trip runs, expense entry (mobile-first), payments ledger, receipts, profit/loss |
 | M7        | Hardening and launch polish           | Performance, accessibility, error tracking, analytics, QA                       |
+| M8        | Interactive experience                | Scroll motion, parallax and delight details (web only, after launch)            |
 
 | Milestone | File                                          |
 | --------- | --------------------------------------------- |
@@ -23,6 +24,7 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 | M5        | `M5-customer-account-and-booking-requests.md` |
 | M6        | `M6-trip-operations-and-finance.md`           |
 | M7        | `M7-hardening-and-launch-polish.md`           |
+| M8        | `M8-interactive-experience.md`                |
 
 **Section numbers in the milestone files** (for example "section 10" or "section 13.8") refer to `docs/requirements-full.md`. The same content lives in:
 
@@ -52,6 +54,7 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 | M5        | API: `/me` endpoints and booking requests                      | Web: customer account                            | Ownership tests on the API come first                                                                                                                        |
 | M6        | API: trip runs, expenses, payments, receipts, reports          | Web: mobile-first expense entry, ledger, reports |                                                                                                                                                              |
 | M7        | Both, in parallel                                              |                                                  | Performance, accessibility, error tracking, QA; security checks on the API                                                                                   |
+| M8        | Web only                                                       |                                                  | Scroll motion and delight details after launch (owner, November 28th, 2026); the API needs no change                                                         |
 
 **Exceptions where the web may go first:** HTML mockups and the design system (they are reference files, not code), pure UI components that need no data (shared components, layouts), and static content pages.
 

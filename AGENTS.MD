@@ -12,7 +12,7 @@ docs/design/mockups/ (reference only).
 ## Project map (read once)
 
 Two repos, no monorepo: `turaco-api` (NestJS) and `turaco-web` (Next.js), side by side on the owner's machine. For every slice the API is built first; the web repo then syncs `openapi.json` and generates its client.
-Milestones: M0 foundations; M1 public website and lead capture (go-live #1); M2 authentication, roles and admin shell; M3 content (destinations, trips, hotels, transport, vendors); M4 leads and quotations (PDF, share link, WhatsApp text); M5 customer account and booking requests; M6 trip operations and finance (expenses, payments, receipts, profit and loss); M7 hardening and launch.
+Milestones: M0 foundations; M1 public website and lead capture (go-live #1); M2 authentication, roles and admin shell; M3 content (destinations, trips, hotels, transport, vendors); M4 leads and quotations (PDF, share link, WhatsApp text); M5 customer account and booking requests; M6 trip operations and finance (expenses, payments, receipts, profit and loss); M7 hardening and launch; M8 interactive experience (web only, after launch: scroll motion, parallax, delight details).
 The current milestone and next task are in docs/PROGRESS.md. Prompts the owner uses: docs/prompts/README.md.
 
 ## Commands (npm only, never pnpm or yarn)

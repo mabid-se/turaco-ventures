@@ -19,6 +19,7 @@ Write the owner's direction (modern, premium and enjoyable for guests, customers
 - No redesign of public cards and sections (D5): only motion, dropdowns, the joined phone and small polish.
 - No change to `m2-09` to `m2-12`: they already follow the new style.
 - No page-to-page transitions; looked at again in M7 (D4).
+- No richer scroll motion (layered parallax, scroll-linked storytelling): milestone M8, after launch (owner, November 28th, 2026; decision 36).
 
 ## Acceptance criteria
 
@@ -115,6 +116,8 @@ Not applicable: mockups send and log nothing. Each screen opens with no console 
 The owner approves each round before the next starts. The spec is implemented when all three are approved.
 
 Round 1 approved by the owner on November 27th, 2026 (drafted the same day): DESIGN.md Direction ("Premium, modern and enjoyable"), the fixed idea reference link, the Motion table and rules, the dropdown rule and the filter chip row, and the Do and Don't line. The scroll reveal and parallax utilities come with round 2.
+
+Round 2 approved by the owner on November 28th, 2026 (drafted November 27th, 2026): the ten M1 screens (AC-6), the `scroll-reveal` and `scroll-parallax` utilities in `mockup.js` (listed in DESIGN.md), the button press in `mockup.css`, and a fix for Escape in an open photo viewer (it threw before). Convention tests green; scripted check at 375, 768 and 1280 px in light and dark clean; reduced motion turns every transition, the reveal and the parallax off; screenshots in `.playwright-mcp/m2-12/`.
 
 ## Assumptions
 

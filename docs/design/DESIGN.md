@@ -163,6 +163,8 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | `min-w-trigger` | at least the Radix popover trigger's width, at most the room available | A popover list at least as wide as its field (the searchable dropdown; spec M2-13) |
 | `bg-topo` | `public/patterns/topo.svg`, cover, centred | Contour lines on navy bands in the app (the mockups' `ui-topo`; spec M1-01). Only in `globals.css`: the mockups keep `ui-topo` with their relative path |
 | `details-marker:` | `::-webkit-details-marker` | Hide the native disclosure marker |
+| `scroll-reveal` | fades up from 1.5rem over the first half of entering the view, linked to scrolling (`animation-timeline: view()`); off with reduced motion or without browser support | Page sections (spec M2-12; mockups only until M2-14 adds it to `globals.css`) |
+| `scroll-parallax` | moves down 30vh over the first 100vh of page scroll (`animation-timeline: scroll(root)`); only from 1024 px with a mouse, off with reduced motion | Hero photos (spec M2-12; mockups only until M2-14) |
 
 ## Radius
 
@@ -193,8 +195,8 @@ Motion explains a change: something opens, arrives, grows, shrinks or answers a 
 | Overlay open | Dialogs, sheets, command palette, photo viewer | 300 ms, ease-out | Fades in and grows from 95 %; sheets slide in from their edge; the backdrop fades | `transition duration-300 ease-out starting:scale-95 starting:opacity-0` (sheets `starting:translate-y-full` or `starting:-translate-x-full`) |
 | Grow and shrink | Sidebar rail expand, accordions, "More filters", panels that open in place | 300 ms, ease-out | The size grows and shrinks smoothly | `transition-all duration-300 ease-out`; a panel of unknown height uses a named utility added with the first mockup that needs it |
 | Content swap | Preview states, filtered rows, tabs, loaded data replacing skeletons | 300 ms | Fades in | `transition-opacity duration-300 starting:opacity-0` |
-| Scroll reveal | Page sections, each time they come into view | Linked to scrolling | Fades up a little | Named utility, added with the round 2 mockups |
-| Hero parallax | Photo heroes, from 1024 px with a mouse | Linked to scrolling | The photo moves slower than the page | Named utility, added with the round 2 mockups |
+| Scroll reveal | Page sections, each time they come into view | Linked to scrolling | Fades up a little | `scroll-reveal` on the section's container |
+| Hero parallax | Photo heroes, from 1024 px with a mouse | Linked to scrolling | The photo moves slower than the page | `scroll-parallax` on the hero photo |
 | Photo hover | Cards with photos | 500 ms | Gentle zoom | `transition-transform duration-500 group-hover:scale-105` (existing) |
 | Loading | Skeletons, busy buttons | Loops while loading | Pulse, spinner | `ui-skeleton`, `animate-spin` (existing) |
 | Hero slideshow | Landing hero | 7 s per photo | Cross-fade | Carousel row in Components (existing) |

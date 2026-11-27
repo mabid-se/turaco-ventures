@@ -336,7 +336,7 @@
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
-          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
         <img src="assets/logo/logo-on-dark.png" alt=""
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
@@ -386,19 +386,21 @@
           </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
-        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+        <div
+          class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
           <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
             data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
               class="group-data-[state=staff]/header:hidden">AS</span><span
-              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
           <div id="account-menu" data-state="closed"
-            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
             <div class="px-3 py-2">
               <div class="group-data-[state=staff]/header:hidden">
                 <p class="font-semibold">Amna Siddiqui</p>
                 <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
               </div>
-              <div class="hidden group-data-[state=staff]/header:block">
+              <div
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
                     data-variant="info">Sales</span></p>
                 <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
@@ -409,8 +411,9 @@
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
                   </svg>Profile</a></li>
-              <li class="hidden group-data-[state=staff]/header:block"><a
-                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+              <li
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                <a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-layout-dashboard" />
                   </svg>Admin</a></li>
@@ -436,7 +439,7 @@
 
     <!-- Mobile menu (Sheet) -->
     <div id="mobile-menu" data-state="closed"
-      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -474,7 +477,8 @@
   <main id="main">
     <!-- Hero (photo, navy overlay) -->
     <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
-      <img src="assets/images/web/group-valley.jpg" alt="" class="absolute inset-0 -z-10 size-full object-cover" />
+      <img src="assets/images/web/group-valley.jpg" alt=""
+        class="absolute inset-0 -z-10 size-full object-cover scroll-parallax" />
       <span class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/75 to-inverse/45"></span>
       <div class="ui-container pb-14 pt-28 lg:pb-20 lg:pt-36">
         <nav aria-label="Breadcrumb">
@@ -497,7 +501,7 @@
 
     <!-- Story (draft copy for the owner to replace) -->
     <section class="ui-section" aria-labelledby="story-title">
-      <div class="ui-container grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div class="ui-container grid items-center gap-10 lg:grid-cols-2 lg:gap-14 scroll-reveal">
         <div>
           <div class="flex flex-wrap items-center gap-3">
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Our story</p>
@@ -525,7 +529,7 @@
 
     <!-- Figures (dummy values; the owner updates them) -->
     <section class="border-y bg-muted" aria-labelledby="figures-title">
-      <div class="ui-container py-12">
+      <div class="ui-container py-12 scroll-reveal">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 id="figures-title" class="text-h3">Turaco Ventures in numbers</h2>
           <span class="ui-badge" data-variant="warning">Placeholder numbers</span>
@@ -553,7 +557,7 @@
 
     <!-- What we offer -->
     <section class="ui-section" aria-labelledby="offer-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">What we offer</p>
         <h2 id="offer-title" class="mt-2 max-w-2xl text-h2">Everything for a trip in Pakistan, in one place</h2>
         <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -616,7 +620,7 @@
 
     <!-- Who we travel with (same tiles as the landing page) -->
     <section class="ui-section bg-muted" aria-labelledby="audience-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Who we travel with</p>
@@ -763,7 +767,7 @@
 
     <!-- Why travel with us (draft copy) -->
     <section class="ui-section ui-topo bg-inverse text-inverse-foreground" aria-labelledby="why-title">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <p class="text-xs font-semibold uppercase tracking-eyebrow text-primary">Why travel with us</p>
         <h2 id="why-title" class="mt-2 max-w-2xl text-h2">A small team that knows the north</h2>
         <ul class="mt-12 grid gap-10 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
@@ -819,7 +823,7 @@
 
     <!-- Call to action -->
     <section class="bg-primary py-14 text-primary-foreground sm:py-16" aria-labelledby="cta-title">
-      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between scroll-reveal">
         <div>
           <h2 id="cta-title" class="text-h2">Tell us where you want to go</h2>
           <p class="mt-3 max-w-lg text-lg">Send a quote request in about two minutes, or message us on WhatsApp.</p>
