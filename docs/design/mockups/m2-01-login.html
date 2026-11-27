@@ -320,14 +320,14 @@
                 </div>
                 <form id="login-form" data-mock-form novalidate>
                   <div
-                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=errors]/s:flex"
+                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=errors]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                     role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                       <use href="#i-alert" />
                     </svg>
                     <div class="min-w-0 flex-1">Please check the marked fields.</div>
                   </div>
                   <div
-                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=wrong]/s:flex"
+                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=wrong]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                     role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                       <use href="#i-alert" />
                     </svg>
@@ -337,7 +337,7 @@
                   </div>
                   <!-- 403 email not verified: Better Auth sends no new link by itself; "Send the link again" calls send-verification-email -->
                   <div
-                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-info/40 bg-info/10 text-foreground group-data-[state=unverified]/s:flex group-data-[state=resent]/s:flex"
+                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-info/40 bg-info/10 text-foreground group-data-[state=unverified]/s:flex group-data-[state=resent]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                     role="alert"><svg class="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true">
                       <use href="#i-mail" />
                     </svg>
@@ -350,7 +350,7 @@
                           <use href="#i-mail" />
                         </svg>Send the link again</button>
                       <p
-                        class="mt-3 hidden items-center gap-2 font-semibold text-success group-data-[state=resent]/s:flex">
+                        class="mt-3 hidden items-center gap-2 font-semibold text-success group-data-[state=resent]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                         <svg class="size-4 shrink-0" aria-hidden="true">
                           <use href="#i-circle-check" />
                         </svg>We sent a new link. It works for one hour.
@@ -358,7 +358,7 @@
                     </div>
                   </div>
                   <div
-                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=deactivated]/s:flex"
+                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=deactivated]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                     role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                       <use href="#i-ban" />
                     </svg>
@@ -369,7 +369,7 @@
                     </div>
                   </div>
                   <div
-                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=toomany]/s:flex"
+                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=toomany]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                     role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                       <use href="#i-clock" />
                     </svg>
@@ -378,7 +378,7 @@
                     </div>
                   </div>
                   <div
-                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=unreachable]/s:flex"
+                    class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=unreachable]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                     role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                       <use href="#i-wifi-off" />
                     </svg>
@@ -398,7 +398,7 @@
                           placeholder="name@example.com" required aria-required="true" aria-describedby="li-email-error"
                           data-invalid-in="errors" aria-invalid="false" class="ui-input" /></div>
                       <p id="li-email-error"
-                        class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex">
+                        class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                         <svg class="size-4 shrink-0" aria-hidden="true">
                           <use href="#i-alert" />
                         </svg>Enter your email, for example name@example.com
@@ -425,7 +425,7 @@
                           </svg></button>
                       </div>
                       <p id="li-password-error"
-                        class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex">
+                        class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                         <svg class="size-4 shrink-0" aria-hidden="true">
                           <use href="#i-alert" />
                         </svg>Enter your password
@@ -438,7 +438,8 @@
                   <div class="mt-5">
                     <button type="submit" class="ui-button w-full group-data-[state=busy]/s:hidden" data-size="lg"
                       data-set-state="busy">Sign in</button>
-                    <button type="button" class="ui-button hidden w-full group-data-[state=busy]/s:inline-flex"
+                    <button type="button"
+                      class="ui-button hidden w-full group-data-[state=busy]/s:inline-flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                       data-size="lg" aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
                         <use href="#i-loader" />
                       </svg>Signing in…</button>

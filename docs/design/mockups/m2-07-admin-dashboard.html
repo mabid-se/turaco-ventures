@@ -17,7 +17,13 @@
              Dashboard (ready, loading, error, no leads yet, and the later preview with Open quotations and Upcoming trip
              runs). Operations and accounts have no lead access, so their M2 dashboard shows a short "Nothing to show
              here yet" card.
-  Notes:     sample data is made up. Status badge tones are placeholders until round 3 (Q12).
+  Design:    spec M2-12 round 3 (AC-8). Chosen by the owner on November 28th, 2026: B split, the default. A and C
+             stay in the code and their "Design" switch is commented out in the mockup bar; uncomment it to
+             preview them again. The three designs:
+             A spotlight (a navy banner with the greeting and the New leads count), B split (count and shortcuts beside
+             the newest leads), C bento (a wide amber count tile beside shortcut tiles). Same content, roles and states in all
+             three; the lead number (decision 32) shows after each name. Motion as DESIGN.md "Motion".
+  Notes:     sample data is made up.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -234,6 +240,19 @@
       <!-- Layout options A, B and C (Q16), kept for reference; uncomment to preview them again.
       <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#shell"><span class="shrink-0 font-semibold">Layout (Q16)</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview admin layout (Q16)"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="true">A Icon rail</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="false">B Floating</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C Top bar</button></div></div>
       -->
+      <p class="text-muted-foreground"><span class="font-semibold text-foreground">Design (M2-12, chosen):</span> B
+        split</p>
+      <!-- Dashboard designs A, B and C (spec M2-12 round 3), kept for reference; uncomment to preview them again.
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#design"><span
+          class="shrink-0 font-semibold">Design (M2-12)</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview dashboard design"><button type="button" class="ui-tabs-trigger whitespace-nowrap"
+            data-set-state="spotlight" aria-pressed="false">A Spotlight</button><button type="button"
+            class="ui-tabs-trigger whitespace-nowrap" data-set-state="split" aria-pressed="true">B Split</button><button
+            type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="bento" aria-pressed="false">C
+            Bento</button></div>
+      </div>
+      -->
       <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#role"><span
           class="shrink-0 font-semibold">Role</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
@@ -280,11 +299,11 @@
             <div id="sidebar" data-state="closed"
               class="group/sheet lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 group-data-[state=b]/shell:lg:p-3 group-data-[state=c]/shell:lg:hidden">
               <div
-                class="fixed inset-0 z-40 hidden bg-inverse/50 backdrop-blur-sm group-data-[state=open]/sheet:max-lg:block"
+                class="fixed inset-0 z-40 hidden bg-inverse/50 backdrop-blur-sm group-data-[state=open]/sheet:max-lg:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                 data-close="sidebar" data-return-focus></div>
               <div id="rail" data-state="closed" class="group/rail lg:h-full">
                 <aside aria-label="Admin menu"
-                  class="fixed inset-y-0 left-0 z-50 hidden w-72 flex-col bg-sidebar text-sidebar-foreground shadow-lg group-data-[state=open]/sheet:flex lg:static lg:flex lg:h-full lg:shadow-none group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:w-18 group-data-[state=a]/shell:group-data-[state=open]/rail:lg:w-64 group-data-[state=a]/shell:lg:border-r group-data-[state=a]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:w-64 group-data-[state=b]/shell:lg:rounded-2xl group-data-[state=b]/shell:lg:border group-data-[state=b]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:shadow-lg">
+                  class="fixed inset-y-0 left-0 z-50 hidden w-72 flex-col bg-sidebar text-sidebar-foreground shadow-lg group-data-[state=open]/sheet:flex lg:static lg:flex lg:h-full lg:shadow-none group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:w-18 group-data-[state=a]/shell:group-data-[state=open]/rail:lg:w-64 group-data-[state=a]/shell:lg:border-r group-data-[state=a]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:w-64 group-data-[state=b]/shell:lg:rounded-2xl group-data-[state=b]/shell:lg:border group-data-[state=b]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:shadow-lg transition-all duration-300 ease-out max-lg:starting:-translate-x-full motion-reduce:transition-none">
                   <div
                     class="flex h-16 shrink-0 items-center gap-3 px-4 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0">
                     <a href="m2-07-admin-dashboard.html" class="flex min-h-11 min-w-0 items-center gap-3">
@@ -318,7 +337,7 @@
                           class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
                           Sales</p>
                         <hr
-                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
                       </div>
                       <ul class="grid gap-1">
                         <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><a
@@ -351,7 +370,7 @@
                           class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
                           Content</p>
                         <hr
-                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
                       </div>
                       <ul class="grid gap-1">
                         <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
@@ -398,7 +417,7 @@
                           class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
                           Operations</p>
                         <hr
-                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
                       </div>
                       <ul class="grid gap-1">
                         <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned" title="Trip runs"
@@ -440,7 +459,7 @@
                           class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
                           Admin</p>
                         <hr
-                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                          class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
                       </div>
                       <ul class="grid gap-1">
                         <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
@@ -530,7 +549,7 @@
                             <use href="#i-chevron-down" />
                           </svg></button>
                         <div id="top-content" data-state="closed"
-                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
                           <ul class="grid gap-1 text-sm font-semibold">
                             <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
                                 class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
@@ -567,7 +586,7 @@
                             <use href="#i-chevron-down" />
                           </svg></button>
                         <div id="top-operations" data-state="closed"
-                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
                           <ul class="grid gap-1 text-sm font-semibold">
                             <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
                                 class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
@@ -604,7 +623,7 @@
                             <use href="#i-chevron-down" />
                           </svg></button>
                         <div id="top-admin" data-state="closed"
-                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
                           <ul class="grid gap-1 text-sm font-semibold">
                             <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
                                 href="index.html#planned"
@@ -665,7 +684,7 @@
                           class="hidden group-data-[state=operations]/role:inline">UT</span><span
                           class="hidden group-data-[state=accounts]/role:inline">HR</span></button>
                       <div id="user-menu" data-state="closed"
-                        class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                        class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
                         <div class="px-3 py-2">
                           <p class="flex flex-wrap items-center gap-2 font-semibold"><span
                               class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha
@@ -711,295 +730,415 @@
               </header>
 
               <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-                <p class="text-sm font-semibold text-muted-foreground">Tuesday, November 17th, 2026</p>
-                <h1 class="mt-1 text-h2">Good morning, <span
-                    class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha</span><span
-                    class="hidden group-data-[state=admin]/role:inline">Zainab</span><span
-                    class="hidden group-data-[state=sales]/role:inline">Bilal</span><span
-                    class="hidden group-data-[state=operations]/role:inline">Usman</span><span
-                    class="hidden group-data-[state=accounts]/role:inline">Hina</span></h1>
-                <p class="mt-2 text-muted-foreground"><span
-                    class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Here
-                    is what came in from the website.</span><span
-                    class="hidden group-data-[state=admin]/role:inline">Here is what came in from the
-                    website.</span><span class="hidden group-data-[state=sales]/role:inline">Here are the leads assigned
-                    to you.</span><span class="hidden group-data-[state=operations]/role:inline">Quotations and trip
-                    runs show here once they are part of the system.</span><span
-                    class="hidden group-data-[state=accounts]/role:inline">Quotations and trip runs show here once they
-                    are part of the system.</span></p>
-
-                <!-- Cards. A (chosen) and C: stat cards on the left, the newest leads beside them. B (not chosen; kept for
-             reference): bento tiles, a tall navy "New leads" tile beside a wide list, the later counts as wide tiles. -->
-                <div
-                  class="mt-6 grid gap-4 group-data-[state=a]/shell:lg:grid-cols-3 group-data-[state=c]/shell:lg:grid-cols-3 group-data-[state=b]/shell:lg:grid-cols-4">
-                  <!-- Super admin, admin and sales: lead cards (sales: only their own leads) -->
+                <!-- Dashboard designs (spec M2-12 AC-8). Chosen by the owner on November 28th, 2026: B split (the default).
+                     A and C stay in the code (the group-data-[state=spotlight|bento]/design classes); their switch is
+                     commented out in the mockup bar. The three: A spotlight, a navy banner that holds the
+                     greeting and the New leads count, the newest leads across the page; B split, the count and shortcuts on
+                     the left, the newest leads on the right; C bento, a wide amber count tile beside shortcut tiles, the newest
+                     leads across the page, the later tiles below. The content is the same in all three. -->
+                <div id="design" data-state="split" class="group/design">
                   <div
-                    class="hidden group-data-[state=super-admin]/role:contents group-data-[state=admin]/role:contents group-data-[state=sales]/role:contents">
-                    <div
-                      class="hidden group-data-[state=ready]/dash:contents group-data-[state=empty]/dash:contents group-data-[state=later]/dash:contents">
+                    class="relative isolate overflow-hidden group-data-[state=spotlight]/design:rounded-2xl group-data-[state=spotlight]/design:bg-inverse group-data-[state=spotlight]/design:p-6 group-data-[state=spotlight]/design:text-inverse-foreground group-data-[state=spotlight]/design:shadow-md group-data-[state=spotlight]/design:sm:p-8 group-data-[state=spotlight]/design:lg:grid group-data-[state=spotlight]/design:lg:grid-cols-end-80 group-data-[state=spotlight]/design:lg:items-end group-data-[state=spotlight]/design:lg:gap-8">
+                    <img src="assets/patterns/topo.svg" alt=""
+                      class="pointer-events-none absolute inset-0 -z-10 hidden size-full object-cover opacity-50 group-data-[state=spotlight]/design:block" />
+                    <div>
+                      <p
+                        class="text-sm font-semibold text-muted-foreground group-data-[state=spotlight]/design:text-inverse-muted">
+                        Tuesday, November 17th, 2026</p>
+                      <h1 class="mt-1 text-h2">Good morning, <span
+                          class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha</span><span
+                          class="hidden group-data-[state=admin]/role:inline">Zainab</span><span
+                          class="hidden group-data-[state=sales]/role:inline">Bilal</span><span
+                          class="hidden group-data-[state=operations]/role:inline">Usman</span><span
+                          class="hidden group-data-[state=accounts]/role:inline">Hina</span></h1>
+                      <p class="mt-2 text-muted-foreground group-data-[state=spotlight]/design:text-inverse-muted"><span
+                          class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Here
+                          is what came in from the website.</span><span
+                          class="hidden group-data-[state=admin]/role:inline">Here is what came in from the
+                          website.</span><span class="hidden group-data-[state=sales]/role:inline">Here are the leads
+                          assigned to you.</span><span
+                          class="hidden group-data-[state=operations]/role:inline">Quotations and trip runs show here
+                          once they are part of the system.</span><span
+                          class="hidden group-data-[state=accounts]/role:inline">Quotations and trip runs show here once
+                          they are part of the system.</span></p>
+                    </div>
+                    <!-- A: the New leads count inside the banner (super admin, admin and sales) -->
+                    <div class="mt-6 hidden lg:mt-0 group-data-[state=spotlight]/design:block">
+                      <div
+                        class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=error]/dash:hidden">
+                        <div
+                          class="hidden group-data-[state=ready]/dash:contents group-data-[state=empty]/dash:contents group-data-[state=later]/dash:contents">
+                          <a href="m2-09-leads-inbox.html?status=new"
+                            class="flex items-center gap-5 rounded-xl bg-inverse-foreground/10 p-4 ring-1 ring-inverse-foreground/15 backdrop-blur-sm transition duration-300 hover:bg-inverse-foreground/15 motion-reduce:transition-none lg:flex-col lg:items-start lg:gap-1 lg:p-5 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                            <span class="text-5xl font-bold tabular-nums text-primary"><span
+                                class="group-data-[state=empty]/dash:hidden"><span
+                                  class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">7</span><span
+                                  class="hidden group-data-[state=admin]/role:inline">7</span><span
+                                  class="hidden group-data-[state=sales]/role:inline">3</span><span
+                                  class="hidden group-data-[state=operations]/role:inline">7</span><span
+                                  class="hidden group-data-[state=accounts]/role:inline">7</span></span><span
+                                class="hidden group-data-[state=empty]/dash:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">0</span></span>
+                            <span class="min-w-0"><span class="block font-semibold"><span
+                                  class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">New
+                                  leads</span><span class="hidden group-data-[state=admin]/role:inline">New
+                                  leads</span><span class="hidden group-data-[state=sales]/role:inline">Your new
+                                  leads</span><span class="hidden group-data-[state=operations]/role:inline">New
+                                  leads</span><span class="hidden group-data-[state=accounts]/role:inline">New
+                                  leads</span></span><span class="block text-sm text-inverse-muted"><span
+                                  class="group-data-[state=empty]/dash:hidden">Not contacted yet</span><span
+                                  class="hidden group-data-[state=empty]/dash:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">Nothing
+                                  waiting for a reply</span></span><span
+                                class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">View new leads<svg
+                                  class="size-4" aria-hidden="true">
+                                  <use href="#i-arrow-right" />
+                                </svg></span></span>
+                          </a>
+                        </div>
+                        <div
+                          class="hidden group-data-[state=loading]/dash:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                          aria-hidden="true">
+                          <div
+                            class="flex items-center gap-5 rounded-xl bg-inverse-foreground/10 p-4 lg:flex-col lg:items-start lg:p-5">
+                            <span
+                              class="block h-12 w-16 animate-pulse rounded-md bg-inverse-foreground/20 motion-reduce:animate-none"></span>
+                            <span
+                              class="block h-4 w-32 animate-pulse rounded-md bg-inverse-foreground/20 motion-reduce:animate-none"></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
-                      <a href="m2-09-leads-inbox.html?status=new"
-                        class="relative isolate flex flex-col overflow-hidden rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition-colors hover:border-primary group-data-[state=b]/shell:border-transparent group-data-[state=b]/shell:bg-inverse group-data-[state=b]/shell:text-inverse-foreground group-data-[state=a]/shell:lg:self-start group-data-[state=c]/shell:lg:self-start group-data-[state=b]/shell:lg:row-span-2">
-                        <img src="assets/patterns/topo.svg" alt=""
-                          class="pointer-events-none absolute inset-0 -z-10 hidden size-full object-cover opacity-60 group-data-[state=b]/shell:block" />
+                  <div class="mt-6 grid gap-4 lg:grid-cols-3 group-data-[state=bento]/design:lg:grid-cols-4">
+                    <!-- Super admin, admin and sales: lead cards (sales: only their own leads) -->
+                    <div
+                      class="hidden group-data-[state=super-admin]/role:contents group-data-[state=admin]/role:contents group-data-[state=sales]/role:contents">
+                      <!-- B and C: the New leads card (B a white card, C a wide amber tile) -->
+                      <div class="contents group-data-[state=spotlight]/design:hidden">
+                        <div
+                          class="hidden group-data-[state=ready]/dash:contents group-data-[state=empty]/dash:contents group-data-[state=later]/dash:contents">
+                          <a href="m2-09-leads-inbox.html?status=new"
+                            class="relative isolate flex flex-col overflow-hidden rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none group-data-[state=split]/design:lg:col-start-1 group-data-[state=split]/design:lg:row-start-1 group-data-[state=bento]/design:lg:col-start-1 group-data-[state=bento]/design:lg:row-start-1 group-data-[state=bento]/design:lg:col-span-2 group-data-[state=bento]/design:border-transparent group-data-[state=bento]/design:bg-primary group-data-[state=bento]/design:text-primary-foreground group-data-[state=bento]/design:p-6">
+                            <img src="assets/patterns/topo.svg" alt=""
+                              class="pointer-events-none absolute inset-0 -z-10 hidden size-full object-cover opacity-15 group-data-[state=bento]/design:block" />
+                            <span class="flex items-center gap-3 text-sm font-semibold"><span
+                                class="grid size-10 place-items-center rounded-full bg-info text-info-foreground group-data-[state=bento]/design:bg-primary-foreground group-data-[state=bento]/design:text-primary"><svg
+                                  class="size-5 shrink-0" aria-hidden="true">
+                                  <use href="#i-inbox" />
+                                </svg></span><span
+                                class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">New
+                                leads</span><span class="hidden group-data-[state=admin]/role:inline">New
+                                leads</span><span class="hidden group-data-[state=sales]/role:inline">Your new
+                                leads</span><span class="hidden group-data-[state=operations]/role:inline">New
+                                leads</span><span class="hidden group-data-[state=accounts]/role:inline">New
+                                leads</span></span>
+                            <span
+                              class="mt-6 text-5xl font-bold tabular-nums group-data-[state=bento]/design:lg:mt-auto"><span
+                                class="group-data-[state=empty]/dash:hidden"><span
+                                  class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">7</span><span
+                                  class="hidden group-data-[state=admin]/role:inline">7</span><span
+                                  class="hidden group-data-[state=sales]/role:inline">3</span><span
+                                  class="hidden group-data-[state=operations]/role:inline">7</span><span
+                                  class="hidden group-data-[state=accounts]/role:inline">7</span></span><span
+                                class="hidden group-data-[state=empty]/dash:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">0</span></span>
+                            <span
+                              class="mt-1 text-sm text-muted-foreground group-data-[state=bento]/design:text-primary-foreground"><span
+                                class="group-data-[state=empty]/dash:hidden">Not contacted yet</span><span
+                                class="hidden group-data-[state=empty]/dash:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">Nothing
+                                waiting for a reply</span></span>
+                            <span class="mt-4 flex items-center gap-1.5 text-sm font-semibold">View new leads<svg
+                                class="size-4" aria-hidden="true">
+                                <use href="#i-arrow-right" />
+                              </svg></span>
+                          </a>
+                        </div>
+                        <div class="hidden group-data-[state=loading]/dash:contents">
+                          <div
+                            class="flex flex-col rounded-2xl border bg-card p-5 shadow-sm group-data-[state=split]/design:lg:col-start-1 group-data-[state=split]/design:lg:row-start-1 group-data-[state=bento]/design:lg:col-start-1 group-data-[state=bento]/design:lg:row-start-1 group-data-[state=bento]/design:lg:col-span-2"
+                            aria-hidden="true">
+                            <span class="flex items-center gap-3"><span
+                                class="ui-skeleton size-10 rounded-full"></span><span
+                                class="ui-skeleton h-4 w-28"></span></span>
+                            <span class="ui-skeleton mt-6 h-12 w-20"></span>
+                            <span class="ui-skeleton mt-3 h-4 w-40"></span>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- B and C: shortcuts to the pages each role uses most -->
+                      <section aria-labelledby="shortcuts-title"
+                        class="hidden rounded-2xl border bg-card p-3 text-card-foreground shadow-sm transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=split]/design:lg:col-start-1 group-data-[state=split]/design:lg:row-start-2 group-data-[state=bento]/design:lg:col-start-3 group-data-[state=bento]/design:lg:row-start-1 group-data-[state=bento]/design:lg:col-span-2 group-data-[state=split]/design:block group-data-[state=bento]/design:block">
+                        <h2 id="shortcuts-title" class="px-3 pb-2 pt-1 font-sans text-base font-semibold">Shortcuts</h2>
+                        <ul
+                          class="grid gap-1 group-data-[state=bento]/design:sm:grid-cols-2 group-data-[state=bento]/design:gap-2">
+                          <li class=""><a href="m2-09-leads-inbox.html"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 group-data-[state=bento]/design:min-h-20 group-data-[state=bento]/design:rounded-xl group-data-[state=bento]/design:bg-muted text-sm font-semibold transition-colors hover:bg-accent focus-visible:bg-accent"><span
+                                class="grid size-8 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                                  class="size-4" aria-hidden="true">
+                                  <use href="#i-inbox" />
+                                </svg></span><span class="flex-1"><span
+                                  class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Leads
+                                  inbox</span><span class="hidden group-data-[state=admin]/role:inline">Leads
+                                  inbox</span><span class="hidden group-data-[state=sales]/role:inline">Your
+                                  leads</span><span class="hidden group-data-[state=operations]/role:inline">Leads
+                                  inbox</span><span class="hidden group-data-[state=accounts]/role:inline">Leads
+                                  inbox</span></span><svg class="size-4 text-muted-foreground" aria-hidden="true">
+                                <use href="#i-arrow-right" />
+                              </svg></a></li>
+                          <li class="hidden group-data-[state=super-admin]/role:block"><a href="m2-11-staff.html"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 group-data-[state=bento]/design:min-h-20 group-data-[state=bento]/design:rounded-xl group-data-[state=bento]/design:bg-muted text-sm font-semibold transition-colors hover:bg-accent focus-visible:bg-accent"><span
+                                class="grid size-8 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                                  class="size-4" aria-hidden="true">
+                                  <use href="#i-users" />
+                                </svg></span><span class="flex-1">Staff and invites</span><svg
+                                class="size-4 text-muted-foreground" aria-hidden="true">
+                                <use href="#i-arrow-right" />
+                              </svg></a></li>
+                          <li class=""><a href="m2-12-profile.html"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 group-data-[state=bento]/design:min-h-20 group-data-[state=bento]/design:rounded-xl group-data-[state=bento]/design:bg-muted text-sm font-semibold transition-colors hover:bg-accent focus-visible:bg-accent"><span
+                                class="grid size-8 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                                  class="size-4" aria-hidden="true">
+                                  <use href="#i-user" />
+                                </svg></span><span class="flex-1">Your profile</span><svg
+                                class="size-4 text-muted-foreground" aria-hidden="true">
+                                <use href="#i-arrow-right" />
+                              </svg></a></li>
+                          <li class=""><a href="m1-01-landing.html"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 group-data-[state=bento]/design:min-h-20 group-data-[state=bento]/design:rounded-xl group-data-[state=bento]/design:bg-muted text-sm font-semibold transition-colors hover:bg-accent focus-visible:bg-accent"><span
+                                class="grid size-8 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                                  class="size-4" aria-hidden="true">
+                                  <use href="#i-external-link" />
+                                </svg></span><span class="flex-1">View website</span><svg
+                                class="size-4 text-muted-foreground" aria-hidden="true">
+                                <use href="#i-arrow-right" />
+                              </svg></a></li>
+                        </ul>
+                      </section>
+                      <section aria-labelledby="newest-title"
+                        class="hidden flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=ready]/dash:flex group-data-[state=empty]/dash:flex group-data-[state=later]/dash:flex lg:col-span-3 group-data-[state=split]/design:lg:col-span-2 group-data-[state=split]/design:lg:col-start-2 group-data-[state=split]/design:lg:row-start-1 group-data-[state=split]/design:lg:row-span-3 group-data-[state=bento]/design:lg:col-span-4 group-data-[state=bento]/design:lg:col-start-1 group-data-[state=bento]/design:lg:row-start-2">
+                        <div class="flex items-center justify-between gap-3 border-b px-5 py-3">
+                          <h2 id="newest-title" class="font-sans text-base font-semibold"><span
+                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Newest
+                              leads</span><span class="hidden group-data-[state=admin]/role:inline">Newest
+                              leads</span><span class="hidden group-data-[state=sales]/role:inline">Your newest
+                              leads</span><span class="hidden group-data-[state=operations]/role:inline">Newest
+                              leads</span><span class="hidden group-data-[state=accounts]/role:inline">Newest
+                              leads</span></h2>
+                          <a href="m2-09-leads-inbox.html"
+                            class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline group-data-[state=empty]/dash:hidden">View
+                            all leads<svg class="size-4" aria-hidden="true">
+                              <use href="#i-arrow-right" />
+                            </svg></a>
+                        </div>
+                        <ul class="divide-y group-data-[state=empty]/dash:hidden">
+                          <li class="group-data-[state=sales]/role:hidden"><a href="m2-10-lead-detail.html"
+                              class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent focus-visible:bg-accent sm:flex-row sm:items-center sm:gap-4">
+                              <span class="flex min-w-0 flex-1 items-center gap-3"><span
+                                  class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+                                  aria-hidden="true">HI</span><span class="min-w-0"><span
+                                    class="block truncate font-semibold">Hamza Iqbal <span
+                                      class="ml-1 text-sm font-normal text-info">TV 2611.58</span></span><span
+                                    class="block truncate text-sm text-muted-foreground">Trip · Naran, Kaghan &amp;
+                                    Babusar Top Tour</span></span></span>
+                              <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
+                                  class="flex flex-wrap items-center gap-2"><span class="ui-badge"
+                                    data-variant="info">New</span><span
+                                    class="group-data-[state=sales]/role:hidden"><span class="ui-badge"
+                                      data-variant="outline">Unassigned</span></span></span><time
+                                  class="text-xs text-muted-foreground">November 17th, 2026, 9:42 AM</time></span>
+                            </a></li>
+                          <li class=""><a href="m2-10-lead-detail.html"
+                              class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent focus-visible:bg-accent sm:flex-row sm:items-center sm:gap-4">
+                              <span class="flex min-w-0 flex-1 items-center gap-3"><span
+                                  class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+                                  aria-hidden="true">MS</span><span class="min-w-0"><span
+                                    class="block truncate font-semibold">Mehwish Siddiqui <span
+                                      class="ml-1 text-sm font-normal text-info">TV 2611.57</span></span><span
+                                    class="block truncate text-sm text-muted-foreground">Hotel · Hunza, 2
+                                    rooms</span></span></span>
+                              <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
+                                  class="flex flex-wrap items-center gap-2"><span class="ui-badge"
+                                    data-variant="info">New</span><span
+                                    class="group-data-[state=sales]/role:hidden"><span
+                                      class="text-muted-foreground">Bilal Ahmed</span></span></span><time
+                                  class="text-xs text-muted-foreground">November 17th, 2026, 8:15 AM</time></span>
+                            </a></li>
+                          <li class=""><a href="m2-10-lead-detail.html"
+                              class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent focus-visible:bg-accent sm:flex-row sm:items-center sm:gap-4">
+                              <span class="flex min-w-0 flex-1 items-center gap-3"><span
+                                  class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+                                  aria-hidden="true">FM</span><span class="min-w-0"><span
+                                    class="block truncate font-semibold">Faisal Mahmood <span
+                                      class="ml-1 text-sm font-normal text-info">TV 2611.55</span></span><span
+                                    class="block truncate text-sm text-muted-foreground">Transport · Hiace from
+                                    Islamabad,
+                                    4 days</span></span></span>
+                              <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
+                                  class="flex flex-wrap items-center gap-2"><span class="ui-badge"
+                                    data-variant="warning">In discussion</span><span
+                                    class="group-data-[state=sales]/role:hidden"><span
+                                      class="text-muted-foreground">Bilal
+                                      Ahmed</span></span></span><time class="text-xs text-muted-foreground">November
+                                  16th,
+                                  2026, 7:30 PM</time></span>
+                            </a></li>
+                          <li class="group-data-[state=sales]/role:hidden"><a href="m2-10-lead-detail.html"
+                              class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent focus-visible:bg-accent sm:flex-row sm:items-center sm:gap-4">
+                              <span class="flex min-w-0 flex-1 items-center gap-3"><span
+                                  class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+                                  aria-hidden="true">RA</span><span class="min-w-0"><span
+                                    class="block truncate font-semibold">Rabia Anwar <span
+                                      class="ml-1 text-sm font-normal text-info">TV 2611.52</span></span><span
+                                    class="block truncate text-sm text-muted-foreground">Trip · Skardu, family of
+                                    5</span></span></span>
+                              <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
+                                  class="flex flex-wrap items-center gap-2"><span class="ui-badge"
+                                    data-variant="secondary">Quoted</span><span
+                                    class="group-data-[state=sales]/role:hidden"><span
+                                      class="text-muted-foreground">Sara
+                                      Malik</span></span></span><time class="text-xs text-muted-foreground">November
+                                  16th,
+                                  2026, 11:05 AM</time></span>
+                            </a></li>
+                          <li class=""><a href="m2-10-lead-detail.html"
+                              class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent focus-visible:bg-accent sm:flex-row sm:items-center sm:gap-4">
+                              <span class="flex min-w-0 flex-1 items-center gap-3"><span
+                                  class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+                                  aria-hidden="true">KS</span><span class="min-w-0"><span
+                                    class="block truncate font-semibold">Kamran Shah <span
+                                      class="ml-1 text-sm font-normal text-info">TV 2611.49</span></span><span
+                                    class="block truncate text-sm text-muted-foreground">Trip · Neelum Valley, 3
+                                    days</span></span></span>
+                              <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
+                                  class="flex flex-wrap items-center gap-2"><span class="ui-badge"
+                                    data-variant="info">New</span><span
+                                    class="group-data-[state=sales]/role:hidden"><span
+                                      class="text-muted-foreground">Bilal Ahmed</span></span></span><time
+                                  class="text-xs text-muted-foreground">November 15th, 2026, 9:42 PM</time></span>
+                            </a></li>
+                        </ul>
+                        <div
+                          class="hidden flex-1 flex-col items-center justify-center px-6 py-12 text-center group-data-[state=empty]/dash:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                          <span class="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground"><svg
+                              class="size-6" aria-hidden="true">
+                              <use href="#i-inbox" />
+                            </svg></span>
+                          <h3 class="mt-4 font-sans text-base font-semibold">No leads yet</h3>
+                          <p class="mt-1 max-w-sm text-sm text-muted-foreground">Requests from the website show up here
+                            as
+                            soon as
+                            they come in.</p>
+                        </div>
+                      </section>
+                      <div
+                        class="hidden flex-col rounded-2xl border bg-card shadow-sm group-data-[state=loading]/dash:flex lg:col-span-3 group-data-[state=split]/design:lg:col-span-2 group-data-[state=split]/design:lg:col-start-2 group-data-[state=split]/design:lg:row-start-1 group-data-[state=split]/design:lg:row-span-3 group-data-[state=bento]/design:lg:col-span-4 group-data-[state=bento]/design:lg:col-start-1 group-data-[state=bento]/design:lg:row-start-2 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                        aria-busy="true" aria-label="Loading the newest leads">
+                        <div class="border-b px-5 py-4"><span class="ui-skeleton block h-5 w-36"></span></div>
+                        <ul class="divide-y">
+                          <li class="flex items-center gap-3 px-5 py-4"><span
+                              class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
+                                class="ui-skeleton block h-4 w-40"></span><span
+                                class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
+                              class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
+                          <li class="flex items-center gap-3 px-5 py-4"><span
+                              class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
+                                class="ui-skeleton block h-4 w-40"></span><span
+                                class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
+                              class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
+                          <li class="flex items-center gap-3 px-5 py-4"><span
+                              class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
+                                class="ui-skeleton block h-4 w-40"></span><span
+                                class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
+                              class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
+                          <li class="flex items-center gap-3 px-5 py-4"><span
+                              class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
+                                class="ui-skeleton block h-4 w-40"></span><span
+                                class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
+                              class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
+                          <li class="flex items-center gap-3 px-5 py-4"><span
+                              class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
+                                class="ui-skeleton block h-4 w-40"></span><span
+                                class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
+                              class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
+                        </ul>
+                      </div>
+                      <div
+                        class="ui-alert hidden col-span-full items-start transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=error]/dash:flex"
+                        data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
+                          <use href="#i-alert" />
+                        </svg>
+                        <div class="min-w-0 flex-1">
+                          <p class="font-semibold">We could not load the dashboard</p>
+                          <p class="mt-1 text-sm">Check your connection and try again.</p>
+                        </div>
+                        <button type="button" class="ui-button shrink-0" data-variant="outline"><svg class=""
+                            aria-hidden="true">
+                            <use href="#i-refresh" />
+                          </svg>Try again</button>
+                      </div>
+                    </div>
+
+                    <!-- Operations and accounts: no lead cards (no lead access, Q10 and Q11) -->
+                    <div
+                      class="hidden group-data-[state=operations]/role:contents group-data-[state=accounts]/role:contents">
+                      <section
+                        class="col-span-full flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center text-card-foreground group-data-[state=later]/dash:hidden">
+                        <span
+                          class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
+                            class="size-7" aria-hidden="true">
+                            <use href="#i-layout-dashboard" />
+                          </svg></span>
+                        <h2 class="mt-5 font-sans text-lg font-semibold">Nothing to show here yet</h2>
+                        <p class="mt-2 max-w-md text-muted-foreground">Open quotations and upcoming trip runs show here
+                          once those
+                          parts of the system are ready. Your profile and the website are one click away.</p>
+                        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                          <a class="ui-button" href="m2-12-profile.html"><svg class="" aria-hidden="true">
+                              <use href="#i-user" />
+                            </svg>Profile</a>
+                          <a class="ui-button" data-variant="outline" href="m1-01-landing.html"><svg class=""
+                              aria-hidden="true">
+                              <use href="#i-external-link" />
+                            </svg>View website</a>
+                        </div>
+                      </section>
+                    </div>
+
+                    <!-- Later (Q8): hidden until M4 and M6 make the counts real; shown here as a preview only -->
+                    <div class="hidden group-data-[state=later]/dash:contents">
+                      <a href="index.html#planned"
+                        class="flex flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none group-data-[state=bento]/design:lg:col-span-2">
                         <span class="flex items-center justify-between gap-3"><span
                             class="flex items-center gap-3 text-sm font-semibold"><span
-                              class="grid size-10 place-items-center rounded-full bg-info text-info-foreground"><svg
+                              class="grid size-10 place-items-center rounded-full bg-warning text-warning-foreground"><svg
                                 class="size-5 shrink-0" aria-hidden="true">
-                                <use href="#i-inbox" />
-                              </svg></span><span
-                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">New
-                              leads</span><span class="hidden group-data-[state=admin]/role:inline">New
-                              leads</span><span class="hidden group-data-[state=sales]/role:inline">Your new
-                              leads</span><span class="hidden group-data-[state=operations]/role:inline">New
-                              leads</span><span class="hidden group-data-[state=accounts]/role:inline">New
-                              leads</span></span></span>
-                        <span class="mt-6 text-5xl font-bold tabular-nums group-data-[state=b]/shell:lg:mt-auto"><span
-                            class="group-data-[state=empty]/dash:hidden"><span
-                              class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">7</span><span
-                              class="hidden group-data-[state=admin]/role:inline">7</span><span
-                              class="hidden group-data-[state=sales]/role:inline">3</span><span
-                              class="hidden group-data-[state=operations]/role:inline">7</span><span
-                              class="hidden group-data-[state=accounts]/role:inline">7</span></span><span
-                            class="hidden group-data-[state=empty]/dash:inline">0</span></span>
-                        <span
-                          class="mt-1 text-sm text-muted-foreground group-data-[state=b]/shell:text-inverse-foreground/80"><span
-                            class="group-data-[state=empty]/dash:hidden">Not contacted yet</span><span
-                            class="hidden group-data-[state=empty]/dash:inline">Nothing waiting for a
-                            reply</span></span>
-                        <span class="mt-4 flex items-center gap-1.5 text-sm font-semibold">View new leads<svg
+                                <use href="#i-file-text" />
+                              </svg></span>Open quotations</span><span class="ui-badge" data-variant="outline">Preview:
+                            M4</span></span>
+                        <span class="mt-6 text-5xl font-bold tabular-nums">12</span>
+                        <span class="mt-1 text-sm text-muted-foreground">Sent and waiting for the customer</span>
+                        <span class="mt-4 flex items-center gap-1.5 text-sm font-semibold">View quotations<svg
+                            class="size-4" aria-hidden="true">
+                            <use href="#i-arrow-right" />
+                          </svg></span>
+                      </a>
+                      <a href="index.html#planned"
+                        class="flex flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none group-data-[state=bento]/design:lg:col-span-2">
+                        <span class="flex items-center justify-between gap-3"><span
+                            class="flex items-center gap-3 text-sm font-semibold"><span
+                              class="grid size-10 place-items-center rounded-full bg-success text-success-foreground"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-compass" />
+                              </svg></span>Upcoming trip runs</span><span class="ui-badge"
+                            data-variant="outline">Preview: M6</span></span>
+                        <span class="mt-6 text-5xl font-bold tabular-nums">4</span>
+                        <span class="mt-1 text-sm text-muted-foreground">Next: Naran, Kaghan &amp; Babusar Top, November
+                          20th, 2026</span>
+                        <span class="mt-4 flex items-center gap-1.5 text-sm font-semibold">View trip runs<svg
                             class="size-4" aria-hidden="true">
                             <use href="#i-arrow-right" />
                           </svg></span>
                       </a>
                     </div>
-                    <div class="hidden group-data-[state=loading]/dash:contents">
-                      <div
-                        class="flex flex-col rounded-2xl border bg-card p-5 shadow-sm group-data-[state=a]/shell:lg:self-start group-data-[state=c]/shell:lg:self-start group-data-[state=b]/shell:lg:row-span-2"
-                        aria-hidden="true">
-                        <span class="flex items-center gap-3"><span
-                            class="ui-skeleton size-10 rounded-full"></span><span
-                            class="ui-skeleton h-4 w-28"></span></span>
-                        <span class="ui-skeleton mt-6 h-12 w-20"></span>
-                        <span class="ui-skeleton mt-3 h-4 w-40"></span>
-                      </div>
-                    </div>
-
-                    <section aria-labelledby="newest-title"
-                      class="hidden flex-col rounded-2xl border bg-card text-card-foreground shadow-sm group-data-[state=ready]/dash:flex group-data-[state=empty]/dash:flex group-data-[state=later]/dash:flex group-data-[state=a]/shell:lg:col-span-2 group-data-[state=a]/shell:lg:row-span-3 group-data-[state=c]/shell:lg:col-span-2 group-data-[state=c]/shell:lg:row-span-3 group-data-[state=b]/shell:lg:col-span-3 group-data-[state=b]/shell:lg:row-span-2">
-                      <div class="flex items-center justify-between gap-3 border-b px-5 py-3">
-                        <h2 id="newest-title" class="font-sans text-base font-semibold"><span
-                            class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Newest
-                            leads</span><span class="hidden group-data-[state=admin]/role:inline">Newest
-                            leads</span><span class="hidden group-data-[state=sales]/role:inline">Your newest
-                            leads</span><span class="hidden group-data-[state=operations]/role:inline">Newest
-                            leads</span><span class="hidden group-data-[state=accounts]/role:inline">Newest leads</span>
-                        </h2>
-                        <a href="m2-09-leads-inbox.html"
-                          class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline group-data-[state=empty]/dash:hidden">View
-                          all leads<svg class="size-4" aria-hidden="true">
-                            <use href="#i-arrow-right" />
-                          </svg></a>
-                      </div>
-                      <ul class="divide-y group-data-[state=empty]/dash:hidden">
-                        <li class="group-data-[state=sales]/role:hidden"><a href="m2-10-lead-detail.html"
-                            class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent sm:flex-row sm:items-center sm:gap-4">
-                            <span class="flex min-w-0 flex-1 items-center gap-3"><span
-                                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-                                aria-hidden="true">HI</span><span class="min-w-0"><span
-                                  class="block truncate font-semibold">Hamza Iqbal</span><span
-                                  class="block truncate text-sm text-muted-foreground">Trip · Naran, Kaghan &amp;
-                                  Babusar Top Tour</span></span></span>
-                            <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
-                                class="flex flex-wrap items-center gap-2"><span class="ui-badge"
-                                  data-variant="info">New</span><span class="group-data-[state=sales]/role:hidden"><span
-                                    class="ui-badge" data-variant="outline">Unassigned</span></span></span><time
-                                class="text-xs text-muted-foreground">November 17th, 2026, 9:42 AM</time></span>
-                          </a></li>
-                        <li class=""><a href="m2-10-lead-detail.html"
-                            class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent sm:flex-row sm:items-center sm:gap-4">
-                            <span class="flex min-w-0 flex-1 items-center gap-3"><span
-                                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-                                aria-hidden="true">MS</span><span class="min-w-0"><span
-                                  class="block truncate font-semibold">Mehwish Siddiqui</span><span
-                                  class="block truncate text-sm text-muted-foreground">Hotel · Hunza, 2
-                                  rooms</span></span></span>
-                            <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
-                                class="flex flex-wrap items-center gap-2"><span class="ui-badge"
-                                  data-variant="info">New</span><span class="group-data-[state=sales]/role:hidden"><span
-                                    class="text-muted-foreground">Bilal Ahmed</span></span></span><time
-                                class="text-xs text-muted-foreground">November 17th, 2026, 8:15 AM</time></span>
-                          </a></li>
-                        <li class=""><a href="m2-10-lead-detail.html"
-                            class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent sm:flex-row sm:items-center sm:gap-4">
-                            <span class="flex min-w-0 flex-1 items-center gap-3"><span
-                                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-                                aria-hidden="true">FM</span><span class="min-w-0"><span
-                                  class="block truncate font-semibold">Faisal Mahmood</span><span
-                                  class="block truncate text-sm text-muted-foreground">Transport · Hiace from Islamabad,
-                                  4 days</span></span></span>
-                            <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
-                                class="flex flex-wrap items-center gap-2"><span class="ui-badge"
-                                  data-variant="warning">In discussion</span><span
-                                  class="group-data-[state=sales]/role:hidden"><span class="text-muted-foreground">Bilal
-                                    Ahmed</span></span></span><time class="text-xs text-muted-foreground">November 16th,
-                                2026, 7:30 PM</time></span>
-                          </a></li>
-                        <li class="group-data-[state=sales]/role:hidden"><a href="m2-10-lead-detail.html"
-                            class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent sm:flex-row sm:items-center sm:gap-4">
-                            <span class="flex min-w-0 flex-1 items-center gap-3"><span
-                                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-                                aria-hidden="true">RA</span><span class="min-w-0"><span
-                                  class="block truncate font-semibold">Rabia Anwar</span><span
-                                  class="block truncate text-sm text-muted-foreground">Trip · Skardu, family of
-                                  5</span></span></span>
-                            <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
-                                class="flex flex-wrap items-center gap-2"><span class="ui-badge"
-                                  data-variant="secondary">Quoted</span><span
-                                  class="group-data-[state=sales]/role:hidden"><span class="text-muted-foreground">Sara
-                                    Malik</span></span></span><time class="text-xs text-muted-foreground">November 16th,
-                                2026, 11:05 AM</time></span>
-                          </a></li>
-                        <li class=""><a href="m2-10-lead-detail.html"
-                            class="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent sm:flex-row sm:items-center sm:gap-4">
-                            <span class="flex min-w-0 flex-1 items-center gap-3"><span
-                                class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-                                aria-hidden="true">KS</span><span class="min-w-0"><span
-                                  class="block truncate font-semibold">Kamran Shah</span><span
-                                  class="block truncate text-sm text-muted-foreground">Trip · Neelum Valley, 3
-                                  days</span></span></span>
-                            <span class="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0"><span
-                                class="flex flex-wrap items-center gap-2"><span class="ui-badge"
-                                  data-variant="info">New</span><span class="group-data-[state=sales]/role:hidden"><span
-                                    class="text-muted-foreground">Bilal Ahmed</span></span></span><time
-                                class="text-xs text-muted-foreground">November 15th, 2026, 9:42 PM</time></span>
-                          </a></li>
-                      </ul>
-                      <div
-                        class="hidden flex-1 flex-col items-center justify-center px-6 py-12 text-center group-data-[state=empty]/dash:flex">
-                        <span class="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground"><svg
-                            class="size-6" aria-hidden="true">
-                            <use href="#i-inbox" />
-                          </svg></span>
-                        <h3 class="mt-4 font-sans text-base font-semibold">No leads yet</h3>
-                        <p class="mt-1 max-w-sm text-sm text-muted-foreground">Requests from the website show up here as
-                          soon as
-                          they come in.</p>
-                      </div>
-                    </section>
-                    <div
-                      class="hidden flex-col rounded-2xl border bg-card shadow-sm group-data-[state=loading]/dash:flex group-data-[state=a]/shell:lg:col-span-2 group-data-[state=a]/shell:lg:row-span-3 group-data-[state=c]/shell:lg:col-span-2 group-data-[state=c]/shell:lg:row-span-3 group-data-[state=b]/shell:lg:col-span-3 group-data-[state=b]/shell:lg:row-span-2"
-                      aria-busy="true" aria-label="Loading the newest leads">
-                      <div class="border-b px-5 py-4"><span class="ui-skeleton block h-5 w-36"></span></div>
-                      <ul class="divide-y">
-                        <li class="flex items-center gap-3 px-5 py-4"><span
-                            class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
-                              class="ui-skeleton block h-4 w-40"></span><span
-                              class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
-                            class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
-                        <li class="flex items-center gap-3 px-5 py-4"><span
-                            class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
-                              class="ui-skeleton block h-4 w-40"></span><span
-                              class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
-                            class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
-                        <li class="flex items-center gap-3 px-5 py-4"><span
-                            class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
-                              class="ui-skeleton block h-4 w-40"></span><span
-                              class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
-                            class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
-                        <li class="flex items-center gap-3 px-5 py-4"><span
-                            class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
-                              class="ui-skeleton block h-4 w-40"></span><span
-                              class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
-                            class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
-                        <li class="flex items-center gap-3 px-5 py-4"><span
-                            class="ui-skeleton size-10 shrink-0 rounded-full"></span><span class="flex-1"><span
-                              class="ui-skeleton block h-4 w-40"></span><span
-                              class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span
-                            class="ui-skeleton hidden h-5 w-16 rounded-full sm:block"></span></li>
-                      </ul>
-                    </div>
-
-                    <div class="ui-alert hidden col-span-full items-start group-data-[state=error]/dash:flex"
-                      data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
-                        <use href="#i-alert" />
-                      </svg>
-                      <div class="min-w-0 flex-1">
-                        <p class="font-semibold">We could not load the dashboard</p>
-                        <p class="mt-1 text-sm">Check your connection and try again.</p>
-                      </div>
-                      <button type="button" class="ui-button shrink-0" data-variant="outline"><svg class=""
-                          aria-hidden="true">
-                          <use href="#i-refresh" />
-                        </svg>Try again</button>
-                    </div>
-                  </div>
-
-                  <!-- Operations and accounts: no lead cards (no lead access, Q10 and Q11) -->
-                  <div
-                    class="hidden group-data-[state=operations]/role:contents group-data-[state=accounts]/role:contents">
-                    <section
-                      class="col-span-full flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center text-card-foreground group-data-[state=later]/dash:hidden">
-                      <span
-                        class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
-                          class="size-7" aria-hidden="true">
-                          <use href="#i-layout-dashboard" />
-                        </svg></span>
-                      <h2 class="mt-5 font-sans text-lg font-semibold">Nothing to show here yet</h2>
-                      <p class="mt-2 max-w-md text-muted-foreground">Open quotations and upcoming trip runs show here
-                        once those
-                        parts of the system are ready. Your profile and the website are one click away.</p>
-                      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-                        <a class="ui-button" href="m2-12-profile.html"><svg class="" aria-hidden="true">
-                            <use href="#i-user" />
-                          </svg>Profile</a>
-                        <a class="ui-button" data-variant="outline" href="m1-01-landing.html"><svg class=""
-                            aria-hidden="true">
-                            <use href="#i-external-link" />
-                          </svg>View website</a>
-                      </div>
-                    </section>
-                  </div>
-
-                  <!-- Later (Q8): hidden until M4 and M6 make the counts real; shown here as a preview only -->
-                  <div class="hidden group-data-[state=later]/dash:contents">
-
-                    <a href="index.html#planned"
-                      class="relative isolate flex flex-col overflow-hidden rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition-colors hover:border-primary  group-data-[state=a]/shell:lg:self-start group-data-[state=c]/shell:lg:self-start group-data-[state=b]/shell:lg:col-span-2">
-
-                      <span class="flex items-center justify-between gap-3"><span
-                          class="flex items-center gap-3 text-sm font-semibold"><span
-                            class="grid size-10 place-items-center rounded-full bg-warning text-warning-foreground"><svg
-                              class="size-5 shrink-0" aria-hidden="true">
-                              <use href="#i-file-text" />
-                            </svg></span>Open quotations</span><span class="ui-badge" data-variant="outline">Preview:
-                          M4</span></span>
-                      <span class="mt-6 text-5xl font-bold tabular-nums group-data-[state=b]/shell:lg:mt-auto">12</span>
-                      <span class="mt-1 text-sm text-muted-foreground ">Sent and waiting for the customer</span>
-                      <span class="mt-4 flex items-center gap-1.5 text-sm font-semibold">View quotations<svg
-                          class="size-4" aria-hidden="true">
-                          <use href="#i-arrow-right" />
-                        </svg></span>
-                    </a>
-
-                    <a href="index.html#planned"
-                      class="relative isolate flex flex-col overflow-hidden rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition-colors hover:border-primary  group-data-[state=a]/shell:lg:self-start group-data-[state=c]/shell:lg:self-start group-data-[state=b]/shell:lg:col-span-2">
-
-                      <span class="flex items-center justify-between gap-3"><span
-                          class="flex items-center gap-3 text-sm font-semibold"><span
-                            class="grid size-10 place-items-center rounded-full bg-success text-success-foreground"><svg
-                              class="size-5 shrink-0" aria-hidden="true">
-                              <use href="#i-compass" />
-                            </svg></span>Upcoming trip runs</span><span class="ui-badge" data-variant="outline">Preview:
-                          M6</span></span>
-                      <span class="mt-6 text-5xl font-bold tabular-nums group-data-[state=b]/shell:lg:mt-auto">4</span>
-                      <span class="mt-1 text-sm text-muted-foreground ">Next: Naran, Kaghan &amp; Babusar Top, November
-                        20th, 2026</span>
-                      <span class="mt-4 flex items-center gap-1.5 text-sm font-semibold">View trip runs<svg
-                          class="size-4" aria-hidden="true">
-                          <use href="#i-arrow-right" />
-                        </svg></span>
-                    </a>
                   </div>
                 </div>
               </main>
@@ -1008,10 +1147,11 @@
 
           <!-- A: command palette (shadcn Command in a Dialog). Ctrl K or the search button opens it; the search box takes
        focus; typing filters the pages the role can open; Escape or the backdrop closes it and focus returns. -->
-          <div id="command" data-state="closed" class="fixed inset-0 z-60 hidden data-[state=open]:block">
+          <div id="command" data-state="closed"
+            class="fixed inset-0 z-60 hidden data-[state=open]:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <div class="absolute inset-0 bg-inverse/40 backdrop-blur-sm" data-close="command" data-return-focus></div>
             <div role="dialog" aria-modal="true" aria-labelledby="command-title"
-              class="relative mx-4 mt-20 overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-lg sm:mx-auto sm:max-w-xl">
+              class="relative mx-4 mt-20 overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-lg sm:mx-auto sm:max-w-xl origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
               <h2 id="command-title" class="sr-only">Search and go to</h2>
               <div class="flex items-center gap-3 border-b px-4"><svg class="size-5 shrink-0 text-muted-foreground"
                   aria-hidden="true">

@@ -163,8 +163,8 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | `min-w-trigger` | at least the Radix popover trigger's width, at most the room available | A popover list at least as wide as its field (the searchable dropdown; spec M2-13) |
 | `bg-topo` | `public/patterns/topo.svg`, cover, centred | Contour lines on navy bands in the app (the mockups' `ui-topo`; spec M1-01). Only in `globals.css`: the mockups keep `ui-topo` with their relative path |
 | `details-marker:` | `::-webkit-details-marker` | Hide the native disclosure marker |
-| `scroll-reveal` | fades up from 1.5rem over the first half of entering the view, linked to scrolling (`animation-timeline: view()`); off with reduced motion or without browser support | Page sections (spec M2-12; mockups only until M2-14 adds it to `globals.css`) |
-| `scroll-parallax` | moves down 30vh over the first 100vh of page scroll (`animation-timeline: scroll(root)`); only from 1024 px with a mouse, off with reduced motion | Hero photos (spec M2-12; mockups only until M2-14) |
+| `scroll-reveal` | fades up from 1.5rem over the first half of entering the view, linked to scrolling (`animation-timeline: view()`); off with reduced motion or without browser support | Page sections (spec M2-12; mockups only until M8-02 adds it to `globals.css`) |
+| `scroll-parallax` | moves down 30vh over the first 100vh of page scroll (`animation-timeline: scroll(root)`); only from 1024 px with a mouse, off with reduced motion | Hero photos (spec M2-12; mockups only until M8-02) |
 
 ## Radius
 
@@ -208,6 +208,7 @@ Rules:
 - **Reduced motion** (`prefers-reduced-motion: reduce`): every element above also has `motion-reduce:transition-none` (or `motion-reduce:animate-none`), and the global rule in `mockup.css` and `globals.css` cuts every duration to almost zero. No autoplay, no scroll reveal, no parallax: the end state shows at once.
 - **Weak phones first.** Scroll reveal and parallax use the browser's own scroll-linked CSS, never a scroll listener; a browser without it shows the page still. No parallax below 1024 px or with a touch screen.
 - **Lists stay quick.** List and table rows never reveal on scroll; filtered rows only fade in (content swap).
+- **Built with the screen.** New screens follow these rules when they are built (owner, November 28th, 2026; decision 37): every screen slice from M2-05 on adds its motion in the same slice. The screens built before (M1, M2-01 to M2-04, the M2-13 fields) get it in `M8-02-motion-on-built-screens`.
 - **Hover only adds.** Anything that appears on hover (photo controls on a card) is always shown on touch screens and on keyboard focus.
 
 ## Components (mockup class → shadcn/ui)

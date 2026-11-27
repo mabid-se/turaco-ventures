@@ -38,7 +38,19 @@ Spec approved by the owner on November 27th, 2026 ("approved").
    - Final decision: the Tendly demo is a source of ideas, to follow or only refer to; not a level to match or a look to copy. DESIGN.md heading renamed "Dashboard and admin pages: idea reference"; `mockup-brief.md`, `PROGRESS.md` and spec AC-2 say the same. Round 1 approved on November 27th, 2026.
 8. **Round 2 review: how much motion**
    - Owner response (November 28th, 2026): "usually when we open a site, we see the interactive contents on scrolling parallax etc. the moving content. My intent was to add such interativeness, obviously not too much and too shakky but to some extent I want to make interactive with these things. But for now, keep it as it. but record it in the docs as a milestone or slice. i think a separate milestone will be good on the last."
-   - Final decision: round 2 stays as drafted and is approved (owner, November 28th, 2026: "yeah approved"). The richer scroll motion is a new web-only milestone after M7, `M8-interactive-experience` (decision 36), recorded in the milestones README, `AGENTS.md`, `PROGRESS.md` and the API `PROGRESS.md`.
+   - Final decision: round 2 stays as drafted and is approved (owner, November 28th, 2026: "yeah approved").
+9. **Where the app motion is built**
+   - Question: M2-12 updates only the mockups; should `M2-14-motion-on-built-screens` build the motion in the app now, or should it move to the M8 milestone? Moving it avoids doing the same components twice (calm motion now, richer motion in M8) and lets M8-01 choose how motion is built; the cost is a live site without the extra motion until M8. Recommended: move it, and let new screens add their motion while they are built.
+   - Owner response (November 28th, 2026): "in round 3 mockups should be as per my requirement. and in a spearate web milestone that you added we update the next components at that time? will it save our time?", then "yeah go ahead, but nothing should be left un-recorded."
+   - Final decision (decision 37): M2-12 is design docs and mockups only (round 3 included). M2-14 moves to M8 as `M8-02-motion-on-built-screens`; the later M8 slices shift by one (`M8-03` to `M8-07`). Screens built from M2-05 on add their motion in their own slice (DESIGN.md "Motion", `AGENTS.md`). Spec D6.
+10. **Round 3: dashboard design**
+   - Question: three dashboard designs in `m2-07`: (A) spotlight, a navy banner with the greeting and the New leads count; (B) split, the count and shortcuts beside the newest leads; (C) bento, a wide amber count tile beside shortcut tiles.
+   - Owner response (November 28th, 2026): "I like the b for dashboard, but don' delete code of spotlight and bento."
+   - Final decision: (B) split is the default; A and C stay in the code with their "Design" switch commented out (as the M2-08 options were kept). Spec D7.
+11. **Round 3: 403 design**
+   - Question: three 403 designs in `m2-08`, for staff and customers: (A) card; (B) guide, the message beside "Pages you can open" for the role; (C) bold, a navy panel with a large 403.
+   - Owner response (November 28th, 2026): "for 403 i choose b, but don't delete code of card and bold comment out".
+   - Final decision: (B) guide is the default; A and C stay in the code with their "Design" switch commented out. Spec D8. The richer scroll motion is a new web-only milestone after M7, `M8-interactive-experience` (decision 36), recorded in the milestones README, `AGENTS.md`, `PROGRESS.md` and the API `PROGRESS.md`.
 
 ## Facts found while drafting
 

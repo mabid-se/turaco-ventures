@@ -137,6 +137,8 @@ Structure (same as the sibling project CaseInvestigation; owner, November 1st, 2
 
 - Give a short plan first for changes that touch more than one file.
 - Reuse components in src/app/_components/shared before creating new ones.
+- A new screen adds its motion in the same slice, as docs/design/DESIGN.md "Motion" says (owner, November 28th, 2026);
+  screens built before that get it in M8-02-motion-on-built-screens.
 - Finish with a 5-line summary: what changed, tests added, what you assumed.
 
 ## MCP servers (docs/reference/mcp-servers.md)

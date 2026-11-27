@@ -45,7 +45,7 @@
     '@utility min-w-trigger { min-width: var(--radix-popover-trigger-width); max-width: var(--radix-popover-content-available-width); }' +
     // Scroll motion (spec M2-12, DESIGN.md "Motion"): linked to scrolling by the browser itself, no script. Off with
     // reduced motion; browsers without scroll-driven animations show the page still. Parallax only from 1024 px
-    // with a mouse. Mirrored into src/app/globals.css by spec M2-14.
+    // with a mouse. Mirrored into src/app/globals.css by spec M8-02-motion-on-built-screens.
     '@keyframes scroll-reveal { from { opacity: 0; translate: 0 1.5rem; } }' +
     '@keyframes scroll-parallax { to { translate: 0 30vh; } }' +
     '@utility scroll-reveal { @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { animation: scroll-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 50%; } } }' +

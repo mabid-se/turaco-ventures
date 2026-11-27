@@ -2,7 +2,7 @@
 
 Status: approved
 Repo: web
-Related spec: M2-08-m2-mockups (rounds 3 and 4 set the new style), M2-13-searchable-selects (the built searchable dropdown), M2-14-motion-on-built-screens (builds these motion rules in `src/`). Decision 34. Q&A: `M2-12-premium-ux-direction-notes.md`.
+Related spec: M2-08-m2-mockups (rounds 3 and 4 set the new style), M2-13-searchable-selects (the built searchable dropdown), M8-02-motion-on-built-screens (builds these motion rules in `src/`; moved from M2-14, decision 37). Decision 34. Q&A: `M2-12-premium-ux-direction-notes.md`.
 Drafted: November 27th, 2026
 Approved: November 27th, 2026 (owner)
 Tests: n/a (design docs and mockups). The mockup checks still run: `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts`.
@@ -13,7 +13,7 @@ Write the owner's direction (modern, premium and enjoyable for guests, customers
 
 ## Non-goals
 
-- No change to `src/`. The built screens get the motion in M2-14; dropdowns were built in M2-13.
+- No change to `src/`. The built screens get the motion in M8-02 (D6); dropdowns were built in M2-13.
 - No new colour, font, radius or shadow token. The palette and the "Basecamp" look stay.
 - No new screens, routes, fields or states. Content and layout of approved screens stay, except `m2-07` and `m2-08` (AC-8).
 - No redesign of public cards and sections (D5): only motion, dropdowns, the joined phone and small polish.
@@ -109,9 +109,9 @@ Not applicable: mockups send and log nothing. Each screen opens with no console 
 
 | Round | What | Unblocks |
 | --- | --- | --- |
-| 1 | DESIGN.md (AC-1 to AC-3, AC-5) | M2-05 and M2-14 build on written rules |
-| 2 | Public mockups (AC-6) | M2-14 for public pages |
-| 3 | Auth, admin shell and 403 mockups (AC-7, AC-8; the owner picks one of three options) | M2-14 for auth and admin pages |
+| 1 | DESIGN.md (AC-1 to AC-3, AC-5) | M2-05 and every later screen build on written rules |
+| 2 | Public mockups (AC-6) | M8-02 for public pages |
+| 3 | Auth, admin shell and 403 mockups (AC-7, AC-8; the owner picks one of three options) | M8-02 for auth and admin pages |
 
 The owner approves each round before the next starts. The spec is implemented when all three are approved.
 
@@ -119,9 +119,11 @@ Round 1 approved by the owner on November 27th, 2026 (drafted the same day): DES
 
 Round 2 approved by the owner on November 28th, 2026 (drafted November 27th, 2026): the ten M1 screens (AC-6), the `scroll-reveal` and `scroll-parallax` utilities in `mockup.js` (listed in DESIGN.md), the button press in `mockup.css`, and a fix for Escape in an open photo viewer (it threw before). Convention tests green; scripted check at 375, 768 and 1280 px in light and dark clean; reduced motion turns every transition, the reveal and the parallax off; screenshots in `.playwright-mcp/m2-12/`.
 
+Round 3 drafted on November 28th, 2026, waiting for the owner's review: `m2-07` with three dashboard designs (A spotlight, B split, C bento) and `m2-08` with three 403 designs (A card, B guide, C bold), each behind a "Design" switch, with the Role, Menu, Dashboard and Who switches working in each (AC-8); the motion on `m2-01` to `m2-06` and on the admin shell (AC-7). The approved `m2-09` to `m2-12` keep their shell as it is (non-goal), so their user menu and admin menu open without the new motion until M8-02. Convention tests green; scripted check of every preview state at 375, 768 and 1280 px in light and dark clean; reduced motion stops every transition; screenshots in `.playwright-mcp/m2-12/` (`r3-*`).
+
 ## Assumptions
 
-- Durations and easing use Tailwind defaults (`duration-150`, `duration-300`, `duration-500`, `ease-out`, `starting:`, `motion-reduce:`), as in `m2-09`. Scroll reveal and parallax need named utilities (M0-13 rules), added to `mockup.js` and listed in DESIGN.md here, and mirrored into `globals.css` by M2-14.
+- Durations and easing use Tailwind defaults (`duration-150`, `duration-300`, `duration-500`, `ease-out`, `starting:`, `motion-reduce:`), as in `m2-09`. Scroll reveal and parallax need named utilities (M0-13 rules), added to `mockup.js` and listed in DESIGN.md here, and mirrored into `globals.css` by M8-02.
 - Scroll reveal and parallax use the browser's own scroll-linked CSS, no script; browsers without it show the page still.
 - The global reduced-motion rule in `mockup.css` stays; each animated element also gets `motion-reduce:transition-none`.
 - A refreshed screen keeps its approved options code (frames, layouts) and its commented-out switches.
@@ -133,6 +135,9 @@ Round 2 approved by the owner on November 28th, 2026 (drafted November 27th, 202
 - D3 `m2-07` and `m2-08`: B, three new options; the owner chooses one (AC-8).
 - D4 Page-to-page transitions: not now; looked at again in M7.
 - D5 Public refresh: motion, dropdowns, the joined phone and small polish (spacing, hover depth); no card or section redesign.
+- D6 App motion (owner, November 28th, 2026; decision 37): M2-12 stays design docs and mockups. M2-14 moves to M8 as `M8-02-motion-on-built-screens`; screens built from M2-05 on add their motion in their own slice.
+- D7 Dashboard design (owner, November 28th, 2026): B split. `m2-07` opens in it; A spotlight and C bento stay in the code with their switch commented out.
+- D8 403 design (owner, November 28th, 2026): B guide. `m2-08` opens in it for staff and customers; A card and C bold stay in the code with their switch commented out.
 
 ## Open questions
 
