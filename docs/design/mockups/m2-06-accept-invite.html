@@ -303,7 +303,9 @@
               class="w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-md sm:p-8 group-data-[state=a]/frame:border-0 group-data-[state=a]/frame:bg-transparent group-data-[state=a]/frame:p-0 group-data-[state=a]/frame:text-foreground group-data-[state=a]/frame:shadow-none group-data-[state=b]/frame:bg-card/85 group-data-[state=b]/frame:shadow-lg group-data-[state=b]/frame:backdrop-blur-xl group-data-[state=split-glass]/frame:max-lg:bg-card/85 group-data-[state=split-glass]/frame:max-lg:shadow-lg group-data-[state=split-glass]/frame:max-lg:backdrop-blur-xl group-data-[state=split-glass]/frame:lg:border-0 group-data-[state=split-glass]/frame:lg:bg-transparent group-data-[state=split-glass]/frame:lg:p-0 group-data-[state=split-glass]/frame:lg:text-foreground group-data-[state=split-glass]/frame:lg:shadow-none">
               <div id="invite-states" data-state="form" class="group/s">
                 <!-- Loading: GET /public/staff-invites/{token} -->
-                <div class="hidden group-data-[state=loading]/s:block" role="status" aria-live="polite">
+                <div
+                  class="hidden group-data-[state=loading]/s:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                  role="status" aria-live="polite">
                   <h1 class="flex items-center gap-3 text-h3"><svg class="size-5 animate-spin" aria-hidden="true">
                       <use href="#i-loader" />
                     </svg>Checking your invite…</h1>
@@ -318,7 +320,7 @@
                 </div>
 
                 <div
-                  class="hidden group-data-[state=form]/s:block group-data-[state=errors]/s:block group-data-[state=saving]/s:block group-data-[state=toomany]/s:block group-data-[state=unreachable]/s:block">
+                  class="hidden group-data-[state=form]/s:block group-data-[state=errors]/s:block group-data-[state=saving]/s:block group-data-[state=toomany]/s:block group-data-[state=unreachable]/s:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Staff invite</p>
                   <h1 id="ai-title" tabindex="-1" class="mt-2 text-h2 outline-none">Join the Turaco team</h1>
                   <p class="mt-2 text-muted-foreground">Choose your name and a password to create your staff account.
@@ -337,14 +339,14 @@
                     </svg>This invite expires on November 23rd, 2026.</p>
                   <form id="invite-form" data-mock-form novalidate class="mt-6">
                     <div
-                      class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=errors]/s:flex"
+                      class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=errors]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                       role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                         <use href="#i-alert" />
                       </svg>
                       <div class="min-w-0 flex-1">Please check the marked fields.</div>
                     </div>
                     <div
-                      class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=toomany]/s:flex"
+                      class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=toomany]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                       role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                         <use href="#i-clock" />
                       </svg>
@@ -353,7 +355,7 @@
                       </div>
                     </div>
                     <div
-                      class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=unreachable]/s:flex"
+                      class="mb-5 hidden items-start gap-2 rounded-md border p-3 text-sm border-destructive/40 text-destructive group-data-[state=unreachable]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                       role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                         <use href="#i-wifi-off" />
                       </svg>
@@ -381,7 +383,7 @@
                             aria-required="true" aria-describedby="ai-name-error" data-invalid-in="errors"
                             aria-invalid="false" class="ui-input" /></div>
                         <p id="ai-name-error"
-                          class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex">
+                          class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                           <svg class="size-4 shrink-0" aria-hidden="true">
                             <use href="#i-alert" />
                           </svg>Enter your name
@@ -406,7 +408,7 @@
                         </div>
                         <p id="ai-password-hint" class="mt-1.5 text-sm text-muted-foreground">8 to 128 characters.</p>
                         <p id="ai-password-error"
-                          class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex">
+                          class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/s:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                           <svg class="size-4 shrink-0" aria-hidden="true">
                             <use href="#i-alert" />
                           </svg>Use 8 to 128 characters
@@ -416,7 +418,8 @@
                     <div class="mt-6">
                       <button type="submit" class="ui-button w-full group-data-[state=saving]/s:hidden" data-size="lg"
                         data-set-state="done" data-focus="#ai-done-title">Create my account</button>
-                      <button type="button" class="ui-button hidden w-full group-data-[state=saving]/s:inline-flex"
+                      <button type="button"
+                        class="ui-button hidden w-full group-data-[state=saving]/s:inline-flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
                         data-size="lg" aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
                           <use href="#i-loader" />
                         </svg>Creating your account…</button>
@@ -425,7 +428,9 @@
                 </div>
 
                 <!-- The API creates the account but does not sign the person in -->
-                <div class="hidden group-data-[state=done]/s:block" role="status">
+                <div
+                  class="hidden group-data-[state=done]/s:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                  role="status">
                   <span class="grid size-12 place-items-center rounded-full bg-success text-success-foreground"><svg
                       class="size-6" aria-hidden="true">
                       <use href="#i-circle-check" />
@@ -437,7 +442,9 @@
                 </div>
 
                 <!-- expired: true in the invite answer -->
-                <div class="hidden group-data-[state=expired]/s:block" role="status">
+                <div
+                  class="hidden group-data-[state=expired]/s:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                  role="status">
                   <span class="grid size-12 place-items-center rounded-full bg-warning text-warning-foreground"><svg
                       class="size-6" aria-hidden="true">
                       <use href="#i-hourglass" />
@@ -450,7 +457,9 @@
                 </div>
 
                 <!-- 404: unknown, cancelled or already used token -->
-                <div class="hidden group-data-[state=invalid]/s:block" role="status">
+                <div
+                  class="hidden group-data-[state=invalid]/s:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                  role="status">
                   <span
                     class="grid size-12 place-items-center rounded-full bg-destructive text-destructive-foreground"><svg
                       class="size-6" aria-hidden="true">

@@ -11,7 +11,7 @@ Every single-choice select on the built screens becomes one shared searchable dr
 
 ## Non-goals
 
-- The motion on built screens: its own slice, `M2-14-motion-on-built-screens`, after the motion rules of M2-12 (Q1 A).
+- The motion on built screens: its own slice, `M2-14-motion-on-built-screens`, after the motion rules of M2-12 (Q1 A); moved to M8 as `M8-02-motion-on-built-screens` (owner, November 28th, 2026; decision 37).
 - The multi-select filter chips with Include and Exclude (leads inbox, staff list): built in M2-05 and M2-06.
 - New selects, new options or changed form rules. Options, defaults and validation stay as they are.
 - Admin screens: none of the built admin screens has a select yet.
@@ -84,7 +84,7 @@ The Combobox in `m2-10-lead-detail.html` (status and assignee) and `m2-12-profil
 
 ## Decisions
 
-- Q1 A: this spec covers selects only; the motion is `M2-14-motion-on-built-screens`, after M2-12 (owner, November 26th, 2026).
+- Q1 A: this spec covers selects only; the motion is `M2-14-motion-on-built-screens`, after M2-12 (owner, November 26th, 2026); moved to M8 as `M8-02-motion-on-built-screens` (owner, November 28th, 2026; decision 37).
 - Q2 A: the shared dropdown is built here first, from the approved mockups; M2-05 reuses it (owner, November 26th, 2026).
 - Q3 A: a search box only from 8 options: Destination, Hotel, Trip, City and Country code get one; Sort by, Room type and Who is travelling do not (owner, November 26th, 2026).
 - Q4 A: the phone country code becomes the dropdown, and code and number act as one field (owner, November 26th, 2026).

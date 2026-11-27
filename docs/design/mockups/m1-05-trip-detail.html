@@ -248,7 +248,7 @@
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
-          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
         <img src="assets/logo/logo-on-dark.png" alt=""
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
@@ -298,19 +298,21 @@
           </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
-        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+        <div
+          class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
           <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
             data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
               class="group-data-[state=staff]/header:hidden">AS</span><span
-              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
           <div id="account-menu" data-state="closed"
-            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
             <div class="px-3 py-2">
               <div class="group-data-[state=staff]/header:hidden">
                 <p class="font-semibold">Amna Siddiqui</p>
                 <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
               </div>
-              <div class="hidden group-data-[state=staff]/header:block">
+              <div
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
                     data-variant="info">Sales</span></p>
                 <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
@@ -321,8 +323,9 @@
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
                   </svg>Profile</a></li>
-              <li class="hidden group-data-[state=staff]/header:block"><a
-                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+              <li
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                <a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-layout-dashboard" />
                   </svg>Admin</a></li>
@@ -348,7 +351,7 @@
 
     <!-- Mobile menu (Sheet) -->
     <div id="mobile-menu" data-state="closed"
-      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -674,7 +677,8 @@
 
           <div id="departure-states" data-state="ready" class="group mt-6">
             <!-- Loaded -->
-            <ul class="hidden gap-3 group-data-[state=ready]:grid">
+            <ul
+              class="hidden gap-3 group-data-[state=ready]:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
               <li class="ui-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div class="flex items-start gap-4">
                   <span
@@ -746,7 +750,9 @@
             </ul>
 
             <!-- Loading -->
-            <div class="hidden gap-3 group-data-[state=loading]:grid" aria-busy="true">
+            <div
+              class="hidden gap-3 group-data-[state=loading]:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+              aria-busy="true">
               <span class="sr-only" role="status">Loading departures</span>
               <div class="ui-card flex items-center gap-4 p-5">
                 <div class="ui-skeleton size-11 rounded-full"></div>
@@ -765,7 +771,8 @@
             </div>
 
             <!-- Empty -->
-            <div class="ui-card hidden flex-col items-center px-6 py-12 text-center group-data-[state=empty]:flex">
+            <div
+              class="ui-card hidden flex-col items-center px-6 py-12 text-center group-data-[state=empty]:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
               <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                   class="size-7" aria-hidden="true">
                   <use href="#i-calendar" />
@@ -778,8 +785,9 @@
             </div>
 
             <!-- Error -->
-            <div class="ui-alert hidden items-start group-data-[state=error]:flex" data-variant="destructive"
-              role="alert">
+            <div
+              class="ui-alert hidden items-start group-data-[state=error]:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+              data-variant="destructive" role="alert">
               <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
                 <use href="#i-alert" />
               </svg>
@@ -811,12 +819,14 @@
           </div>
           <div id="price-states" data-state="public" class="group/price mt-5 border-t pt-5">
             <!-- Price public (MoneyText) -->
-            <div class="hidden group-data-[state=public]/price:block">
+            <div
+              class="hidden group-data-[state=public]/price:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
               <p class="text-sm text-muted-foreground">Per person, from Islamabad</p>
               <p class="mt-1 font-heading text-4xl font-bold tabular-nums">PKR 16,500</p>
             </div>
             <!-- Price flag off -->
-            <div class="hidden group-data-[state=request]/price:block">
+            <div
+              class="hidden group-data-[state=request]/price:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
               <p class="font-heading text-3xl font-bold">Price on request</p>
               <p class="mt-2 text-sm text-muted-foreground">The price depends on your group size and dates. We send it
                 with your quote.</p>
@@ -871,7 +881,7 @@
 
     <!-- Call to action -->
     <section class="ui-topo bg-inverse py-14 text-inverse-foreground sm:py-16" aria-labelledby="cta-title">
-      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between scroll-reveal">
         <div>
           <h2 id="cta-title" class="text-h2">Bringing a group of 10 or more?</h2>
           <p class="mt-2 max-w-xl text-inverse-muted">Schools, offices and big families can have this trip as a private
@@ -969,7 +979,7 @@
   <!-- Photo viewer: slides (shadcn Dialog + Carousel; swipe comes from Embla in the app) -->
   <div id="viewer-slides" data-viewer data-state="closed" data-index="0" role="dialog" aria-modal="true"
     aria-label="Photos of Naran, Kaghan &amp; Babusar Top"
-    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex">
+    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
     <div class="ui-container flex h-16 shrink-0 items-center justify-between gap-4">
       <p class="truncate text-sm font-semibold">Naran, Kaghan &amp; Babusar Top</p>
       <button type="button" class="ui-button" data-variant="outline-inverse" data-size="icon" data-viewer-close

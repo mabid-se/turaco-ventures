@@ -29,9 +29,9 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M2-09-admin-role-requirements-alignment`: the new admin role and lead visibility written into the requirements of both repos (Tests: n/a, docs). Done, implemented November 16th, 2026
 - `M2-10-account-email-privacy-note`: after API `M2-11-gmail-api-auth-email`, the privacy page names Gmail (Google) for account emails (verification and password reset), and `docs/reference/deployment.md` links the API guide `gmail-api-email-setup.md` (decision 31)
 - `M2-11-social-sign-in-privacy-note`: the privacy page says that Google and Facebook sign-in gives us the name, email address and profile picture (owner, November 23rd, 2026, M2-02 Q2 B; later, its own spec)
-- `M2-12-premium-ux-direction`: DESIGN.md gets the premium, modern direction, motion rules and the searchable Combobox for every select (decision 34), and the earlier mockups (`m1-01` to `m1-11`, `m2-01` to `m2-08`) are refreshed to it (Tests: n/a, design docs and mockups; owner, November 26th, 2026). Blocks nothing; its DESIGN.md part comes before `M2-05`
+- `M2-12-premium-ux-direction`: DESIGN.md gets the premium, modern direction, motion rules and the searchable Combobox for every select (decision 34), and the earlier mockups (`m1-01` to `m1-11`, `m2-01` to `m2-08`) are refreshed to it (Tests: n/a, design docs and mockups; owner, November 26th, 2026). Blocks nothing; its DESIGN.md part comes before `M2-05`. Spec approved November 27th, 2026 (three review rounds: DESIGN.md, public mockups, auth and admin mockups). Done, implemented November 28th, 2026 (dashboard design B split, 403 design B guide; design docs and mockups only, the app motion is `M8-02-motion-on-built-screens`)
 - `M2-13-searchable-selects`: the built `SelectField` and `NativeSelectField` become one shared searchable dropdown (shadcn Combobox), and the phone country code joins the number in one field (strict TDD). Built from the approved `m2-10` and `m2-12` mockups before `M2-12` and before `M2-05` (owner, November 26th, 2026). Spec approved November 26th, 2026
-- `M2-14-motion-on-built-screens`: the built screens get the motion (strict TDD). Split out of `M2-13` (owner, November 26th, 2026); waits for the motion rules of `M2-12`
+- `M2-14-motion-on-built-screens`: moved to M8 as `M8-02-motion-on-built-screens` (owner, November 28th, 2026; decision 37). Split out of `M2-13` on November 26th, 2026; M2 no longer builds it
 
 ---
 
@@ -55,6 +55,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/accept-invite`, `/admin`, `/admin/leads`, `/admin/leads/[id]`, `/admin/staff`, `/account/profile`, `/403`
 
 **Notes**
+- Motion (owner, November 28th, 2026; decision 37): M2-12 is design docs and mockups only. M2-05, M2-06 and M2-07 add their own motion as DESIGN.md "Motion" says, in the same slice; the screens built before get it in M8 (`M8-02-motion-on-built-screens`).
 - API dependency (owner, November 26th, 2026; decision 35): `M2-07` waits for API `M2-14-profile-fields-and-avatars` (second phone, city, preferred contact, emergency contact, date of birth, last sign-in, sign-in methods, and the photo on person references); the photo-or-initials avatar applies to every screen.
 - API dependency (owner, November 26th, 2026; decision 32): `M2-05` also waits for API `M2-13-leads-inbox-support` (lead number, sorting, multi-value include and exclude filters, search by lead number, `travelEndDate` on list rows, `GET /admin/staff/options`); it starts after the API's current slice `M3-05`.
 - API dependency: the admin role, leads scoped to the assignee for sales and dashboard counts per person come from API `M2-10-admin-role-and-lead-visibility` (decision 29). Built; mockup round 3 and `M2-03` used it, and the web ran `npm run generate:type`.

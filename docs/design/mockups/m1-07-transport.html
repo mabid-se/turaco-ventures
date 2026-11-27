@@ -277,7 +277,7 @@
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
-          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
         <img src="assets/logo/logo-on-dark.png" alt=""
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
@@ -327,19 +327,21 @@
           </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
-        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+        <div
+          class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
           <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
             data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
               class="group-data-[state=staff]/header:hidden">AS</span><span
-              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
           <div id="account-menu" data-state="closed"
-            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
             <div class="px-3 py-2">
               <div class="group-data-[state=staff]/header:hidden">
                 <p class="font-semibold">Amna Siddiqui</p>
                 <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
               </div>
-              <div class="hidden group-data-[state=staff]/header:block">
+              <div
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
                     data-variant="info">Sales</span></p>
                 <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
@@ -350,8 +352,9 @@
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
                   </svg>Profile</a></li>
-              <li class="hidden group-data-[state=staff]/header:block"><a
-                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+              <li
+                class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                <a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-layout-dashboard" />
                   </svg>Admin</a></li>
@@ -377,7 +380,7 @@
 
     <!-- Mobile menu (Sheet) -->
     <div id="mobile-menu" data-state="closed"
-      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -415,7 +418,7 @@
     <section class="relative isolate overflow-hidden bg-inverse text-inverse-foreground" aria-labelledby="page-title">
       <img src="assets/images/web/dest-naran-jalkhad.jpg" sizes="100vw"
         alt="A jeep on the winding road below a snowy peak at Jalkhad"
-        class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" />
+        class="absolute inset-0 -z-20 size-full object-cover scroll-parallax" fetchpriority="high" />
       <div
         class="absolute inset-0 -z-10 bg-linear-to-t from-inverse via-inverse/70 to-inverse/40 lg:bg-linear-to-r lg:from-inverse/95 lg:via-inverse/60 lg:to-inverse/15">
       </div>
@@ -468,7 +471,7 @@
 
     <!-- Results, with mockup-only state preview -->
     <section class="ui-section pt-10 sm:pt-12" aria-labelledby="results-title" data-state-group="#vehicle-states">
-      <div class="ui-container">
+      <div class="ui-container scroll-reveal">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <h2 id="results-title" class="sr-only">Vehicles</h2>
           <p class="text-sm text-muted-foreground">Prices are a guide. Your quote has the final price for your dates.
@@ -488,11 +491,12 @@
         <div id="vehicle-states" data-state="ready" class="group/states mt-8">
           <!-- Loaded: data-results flips to "none" when the filter matches nothing -->
           <div id="vehicle-results" data-results="some"
-            class="group/results hidden group-data-[state=ready]/states:block">
+            class="group/results hidden group-data-[state=ready]/states:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <ul data-viewer-gallery="#quote-dialog"
               class="grid gap-5 group-data-[results=none]/results:hidden sm:grid-cols-2 lg:grid-cols-3">
               <li data-tags="car" class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
                   <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
                     data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
@@ -578,7 +582,8 @@
                 </article>
               </li>
               <li data-tags="jeep" class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
                   <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
                     data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
@@ -673,7 +678,8 @@
                 </article>
               </li>
               <li data-tags="hiace" class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
                   <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
                     data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
@@ -759,7 +765,8 @@
                 </article>
               </li>
               <li data-tags="coaster" class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
                   <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
                     data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
@@ -854,7 +861,8 @@
                 </article>
               </li>
               <li data-tags="coaster" class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
                   <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
                     data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
@@ -939,7 +947,8 @@
                 </article>
               </li>
               <li data-tags="bus" class="data-[match=false]:hidden">
-                <article class="ui-card group/card flex h-full flex-col overflow-hidden">
+                <article
+                  class="ui-card group/card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none">
                   <!-- Card photo carousel (shadcn Carousel in the app): photos come from the API -->
                   <div class="group/photos relative aspect-4/3 touch-pan-y overflow-hidden bg-muted" data-carousel
                     data-index="0" data-viewer-gallery="#photo-viewer" role="group" aria-roledescription="carousel"
@@ -1036,7 +1045,7 @@
               </li>
             </ul>
             <div role="status"
-              class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[results=none]/results:flex">
+              class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[results=none]/results:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
               <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                   class="size-7" aria-hidden="true">
                   <use href="#i-search-x" />
@@ -1050,7 +1059,8 @@
           </div>
 
           <!-- Loading -->
-          <div class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]/states:grid"
+          <div
+            class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3 group-data-[state=loading]/states:grid transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
             aria-busy="true">
             <span class="sr-only" role="status">Loading vehicles</span>
             <div class="ui-card overflow-hidden">
@@ -1080,7 +1090,8 @@
           </div>
 
           <!-- Empty: nothing published yet -->
-          <div class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex">
+          <div
+            class="ui-card hidden flex-col items-center px-6 py-14 text-center group-data-[state=empty]/states:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
                 class="size-7" aria-hidden="true">
                 <use href="#i-bus" />
@@ -1093,8 +1104,9 @@
           </div>
 
           <!-- Error -->
-          <div class="ui-alert hidden items-start group-data-[state=error]/states:flex" data-variant="destructive"
-            role="alert">
+          <div
+            class="ui-alert hidden items-start group-data-[state=error]/states:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+            data-variant="destructive" role="alert">
             <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>
@@ -1114,7 +1126,7 @@
 
     <!-- Call to action -->
     <section class="ui-topo bg-inverse py-14 text-inverse-foreground sm:py-16" aria-labelledby="cta-title">
-      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="ui-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between scroll-reveal">
         <div>
           <h2 id="cta-title" class="text-h2">Not sure which vehicle fits?</h2>
           <p class="mt-2 max-w-xl text-inverse-muted">Tell us how many people and how much luggage, and where you are
@@ -1212,9 +1224,9 @@
        item; it sends a transport quote request (POST /public/quote-requests). Mockup-only switch previews its states. -->
   <div id="quote-dialog" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog"
     aria-modal="true" aria-labelledby="quote-dialog-title"
-    class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6">
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
     <div
-      class="flex max-h-viewport-xl w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-viewport-lg sm:max-w-2xl sm:rounded-2xl"
+      class="flex max-h-viewport-xl w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-viewport-lg sm:max-w-2xl sm:rounded-2xl transition duration-300 ease-out starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95 sm:starting:opacity-0 motion-reduce:transition-none"
       data-state-group="#qq-states">
       <div class="border-b p-4 sm:p-5">
         <div class="flex items-start justify-between gap-3">
@@ -1308,8 +1320,9 @@
       <div id="qq-states" data-state="form" data-state-initial="form" class="group/qq flex min-h-0 flex-1 flex-col">
         <form id="qq-form" data-mock-form novalidate
           class="min-h-0 flex-1 overflow-y-auto p-4 group-data-[state=sent]/qq:hidden group-data-[state=duplicate]/qq:hidden sm:p-5">
-          <div class="ui-alert mb-5 hidden items-start group-data-[state=failed]/qq:flex" data-variant="destructive"
-            role="alert">
+          <div
+            class="ui-alert mb-5 hidden items-start group-data-[state=failed]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+            data-variant="destructive" role="alert">
             <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>
@@ -1319,13 +1332,13 @@
                 on WhatsApp.</p>
             </div>
           </div>
-          <p class="mb-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/qq:flex"
+          <p class="mb-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
             role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg>Please check the marked fields.</p>
           <!-- Too many requests: the API answers 429 (more than five forms an hour from one connection). The details stay
                and the send button stays available (spec M0-17 AC-5). -->
-          <p class="mb-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/qq:flex"
+          <p class="mb-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
             role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
               <use href="#i-alert" />
             </svg><span>You have sent several requests in the last hour. Please try again later, or send your request on
@@ -1342,17 +1355,112 @@
             <div>
               <label for="qq-pickup" class="ui-label">Pickup city</label>
               <div class="mt-2">
-                <div class="relative"><select id="qq-pickup" class="ui-input cursor-pointer appearance-none pr-10">
-                    <option>Islamabad</option>
-                    <option>Rawalpindi</option>
-                    <option>Lahore</option>
-                    <option>Peshawar</option>
-                    <option>Other (say in notes)</option>
-                  </select><svg
-                    class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true">
-                    <use href="#i-chevron-down" />
-                  </svg></div>
+                <div class="group/other" data-other="false">
+                  <div id="qq-pickup-box" class="group/cb relative" data-combobox data-value="islamabad"
+                    data-default="islamabad" data-set="false" data-other-code><button type="button" id="qq-pickup"
+                      data-disclosure data-menu aria-controls="qq-pickup-list" aria-expanded="false"
+                      aria-haspopup="listbox" data-empty="false"
+                      class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><span
+                        data-combobox-label class="min-w-0 truncate">Islamabad</span><svg
+                        class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></button>
+                    <div id="qq-pickup-list" data-state="closed"
+                      class="absolute left-0 top-full z-40 mt-2 hidden w-full min-w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                      <div class="flex items-center gap-2 border-b px-3"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-search" />
+                        </svg><input type="text" data-combobox-search data-autofocus placeholder="Search cities"
+                          aria-label="Search cities" autocomplete="off"
+                          class="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+                      </div>
+                      <ul role="listbox" aria-label="Cities" class="max-h-72 overflow-y-auto p-1.5">
+                        <li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option
+                            data-value="islamabad" data-name="Islamabad"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Islamabad</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="rawalpindi" data-name="Rawalpindi"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Rawalpindi</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="lahore" data-name="Lahore"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Lahore</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="karachi" data-name="Karachi"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Karachi</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="peshawar" data-name="Peshawar"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Peshawar</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="faisalabad" data-name="Faisalabad"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Faisalabad</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="multan" data-name="Multan"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Multan</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="quetta" data-name="Quetta"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Quetta</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="other" data-name="Other city"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Other city</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                      </ul>
+                      <p
+                        class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                        No matches</p>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 hidden group-data-[other=true]/other:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                    <label for="qq-pickup-other" class="ui-label">Which city? <span class="text-destructive"
+                        aria-hidden="true">*</span></label><input id="qq-pickup-other" maxlength="120" required
+                      aria-required="true" placeholder="For example Sialkot" autocomplete="address-level2"
+                      class="ui-input mt-2" /></div>
+                </div>
               </div>
             </div>
             <div class="col-span-2 sm:col-span-1">
@@ -1362,7 +1470,8 @@
                     class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                     <use href="#i-calendar" />
                   </svg><span data-date-value class="min-w-0 truncate">Choose a date</span></button></div>
-              <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+              <p
+                class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <svg class="size-4 shrink-0" aria-hidden="true">
                   <use href="#i-alert" />
                 </svg>Choose a date from today on
@@ -1394,7 +1503,7 @@
                 <div class="mt-2"><input id="qq-name" type="text" autocomplete="name"
                     class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
                 <p
-                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
                   </svg>Enter your name
@@ -1402,41 +1511,125 @@
               </div>
               <div class="group/phone" data-phone data-other="false">
                 <label for="qq-phone" class="ui-label">Phone</label>
-                <div class="mt-2 flex gap-2">
+                <div role="group" aria-label="Phone"
+                  class="mt-2 flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 group-data-[state=errors]/qq:border-destructive group-data-[state=errors]/qq:ring-3 group-data-[state=errors]/qq:ring-destructive/20">
                   <label for="qq-country" class="sr-only">Country code</label>
-                  <div class="relative w-36 shrink-0"><select id="qq-country" data-other-code
-                      class="ui-input cursor-pointer appearance-none pr-9">
-                      <option value="pk">Pakistan +92</option>
-                      <option value="ae">UAE +971</option>
-                      <option value="sa">Saudi Arabia +966</option>
-                      <option value="qa">Qatar +974</option>
-                      <option value="om">Oman +968</option>
-                      <option value="uk">UK +44</option>
-                      <option value="us">USA +1</option>
-                      <option value="ca">Canada +1</option>
-                      <option value="other">Other countries</option>
-                    </select><svg
-                      class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden="true">
-                      <use href="#i-chevron-down" />
-                    </svg></div>
-                  <input id="qq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567"
-                    aria-describedby="qq-phone-hint" class="ui-input group-data-[state=errors]/qq:border-destructive" />
+                  <div id="qq-country-box" class="group/cb relative h-full w-36 shrink-0" data-combobox data-value="pk"
+                    data-default="pk" data-set="false" data-other-code><button type="button" id="qq-country"
+                      data-disclosure data-menu aria-controls="qq-country-list" aria-expanded="false"
+                      aria-haspopup="listbox" data-empty="false"
+                      class="group/trig flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-l-md border-r border-input bg-transparent px-3.5 text-left text-base transition-colors focus-visible:bg-accent focus-visible:outline-none aria-expanded:bg-accent"><span
+                        data-combobox-label class="min-w-0 truncate">Pakistan +92</span><svg
+                        class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none"
+                        aria-hidden="true">
+                        <use href="#i-chevron-down" />
+                      </svg></button>
+                    <div id="qq-country-list" data-state="closed"
+                      class="absolute left-0 top-full z-40 mt-2 hidden w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                      <div class="flex items-center gap-2 border-b px-3"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-search" />
+                        </svg><input type="text" data-combobox-search data-autofocus placeholder="Search countries"
+                          aria-label="Search countries" autocomplete="off"
+                          class="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+                      </div>
+                      <ul role="listbox" aria-label="Countries" class="max-h-72 overflow-y-auto p-1.5">
+                        <li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option
+                            data-value="pk" data-name="Pakistan +92"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Pakistan +92</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="ae" data-name="UAE +971"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">UAE +971</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="sa" data-name="Saudi Arabia +966"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Saudi Arabia +966</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="qa" data-name="Qatar +974"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Qatar +974</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="om" data-name="Oman +968"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Oman +968</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="uk" data-name="UK +44"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">UK +44</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="us" data-name="USA +1"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">USA +1</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="ca" data-name="Canada +1"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Canada +1</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
+                            data-value="other" data-name="Other countries"
+                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                              data-option-label class="min-w-0 flex-1">Other countries</span><svg
+                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                              aria-hidden="true">
+                              <use href="#i-check" />
+                            </svg></button></li>
+                      </ul>
+                      <p
+                        class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                        No matches</p>
+                    </div>
+                  </div><input id="qq-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567"
+                    aria-describedby="qq-phone-hint"
+                    class="h-full min-w-0 flex-1 rounded-r-md bg-transparent px-3.5 text-base placeholder:text-muted-foreground focus-visible:outline-none" />
                 </div>
                 <p id="qq-phone-hint" class="mt-1.5 text-sm text-muted-foreground">We reply on this number.</p>
                 <p
-                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                  class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
                   </svg>Enter a phone number, for example 300 1234567
                 </p>
                 <!-- "Other countries" shows the country code input (spec M0-17 AC-3; PhoneField in the app) -->
-                <div class="mt-4 hidden group-data-[other=true]/phone:block">
+                <div
+                  class="mt-4 hidden group-data-[other=true]/phone:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <label for="qq-code" class="ui-label">Country code</label>
                   <div class="mt-2"><input id="qq-code" type="text" inputmode="tel" autocomplete="tel-country-code"
                       placeholder="+49" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
                   <p
-                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex">
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                     <svg class="size-4 shrink-0" aria-hidden="true">
                       <use href="#i-alert" />
                     </svg>Enter a country code, for example +49
@@ -1486,7 +1679,7 @@
 
         <!-- Sent -->
         <div
-          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=sent]/qq:flex"
+          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=sent]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
           role="status">
           <span class="grid size-14 place-items-center rounded-full bg-success text-success-foreground"><svg
               class="size-7" aria-hidden="true">
@@ -1503,7 +1696,7 @@
         <!-- Already requested: the API answers 409 (same phone, same item, same date, and the
              earlier request is still open). Nothing new is saved; the text only repeats what the visitor typed. -->
         <div
-          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=duplicate]/qq:flex"
+          class="hidden flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center group-data-[state=duplicate]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
           role="status">
           <span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg
               class="size-7" aria-hidden="true">
@@ -1527,14 +1720,16 @@
             data-size="lg" data-set-state="sent">Send request <svg aria-hidden="true">
               <use href="#i-arrow-right" />
             </svg></button>
-          <button type="button" class="ui-button hidden group-data-[state=sending]/qq:inline-flex" data-size="lg"
-            aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
+          <button type="button"
+            class="ui-button hidden group-data-[state=sending]/qq:inline-flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+            data-size="lg" aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
               <use href="#i-loader" />
             </svg>Sending…</button>
-          <button type="button" class="ui-button hidden w-full group-data-[state=duplicate]/qq:inline-flex sm:w-auto"
+          <button type="button"
+            class="ui-button hidden w-full group-data-[state=duplicate]/qq:inline-flex sm:w-auto transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
             data-variant="ghost" data-size="lg" data-set-state="form" data-focus="#qq-vehicles">Change details</button>
           <button type="button"
-            class="ui-button hidden w-full group-data-[state=sent]/qq:inline-flex group-data-[state=duplicate]/qq:inline-flex sm:ml-auto sm:w-auto"
+            class="ui-button hidden w-full group-data-[state=sent]/qq:inline-flex group-data-[state=duplicate]/qq:inline-flex sm:ml-auto sm:w-auto transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
             data-variant="outline" data-size="lg" data-viewer-close>Close</button>
         </div>
       </div>
@@ -1546,7 +1741,7 @@
        photos only, on the photo the card shows. -->
   <div id="photo-viewer" data-viewer data-state="closed" data-index="0" data-group="" role="dialog" aria-modal="true"
     aria-label="Photos"
-    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex">
+    class="fixed inset-0 z-50 hidden flex-col bg-inverse/95 text-inverse-foreground backdrop-blur data-[state=open]:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
     <div class="ui-container flex h-16 shrink-0 items-center justify-between gap-4">
       <div class="min-w-0">
         <p data-group="toyota-corolla" data-in-group="false"

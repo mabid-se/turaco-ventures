@@ -338,7 +338,7 @@
       <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
         aria-label="Turaco Ventures, home">
         <img src="assets/logo/Logo.png" alt=""
-          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden" />
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
         <img src="assets/logo/logo-on-dark.png" alt=""
           class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
         <span class="flex flex-col leading-none">
@@ -388,19 +388,19 @@
           </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
         <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
         <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
-        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block">
+        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
           <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
             data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
               class="group-data-[state=staff]/header:hidden">AS</span><span
-              class="hidden group-data-[state=staff]/header:inline">BA</span></button>
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
           <div id="account-menu" data-state="closed"
-            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
             <div class="px-3 py-2">
               <div class="group-data-[state=staff]/header:hidden">
                 <p class="font-semibold">Amna Siddiqui</p>
                 <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
               </div>
-              <div class="hidden group-data-[state=staff]/header:block">
+              <div class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                 <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
                     data-variant="info">Sales</span></p>
                 <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
@@ -411,7 +411,7 @@
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
                   </svg>Profile</a></li>
-              <li class="hidden group-data-[state=staff]/header:block"><a
+              <li class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a
                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-layout-dashboard" />
@@ -438,7 +438,7 @@
 
     <!-- Mobile menu (Sheet) -->
     <div id="mobile-menu" data-state="closed"
-      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden">
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
       <nav aria-label="Mobile" class="ui-container py-4">
         <ul class="grid gap-1 text-lg font-semibold">
           <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
@@ -519,13 +519,13 @@
             <h2 id="form-title" tabindex="-1" class="text-h3 outline-none">Send us a message</h2>
             <p class="mt-1 text-sm text-muted-foreground">We reply on WhatsApp or by phone. We never share your number.
             </p>
-            <p class="mt-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/c:flex"
+            <p class="mt-5 hidden items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=errors]/c:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
               role="alert"><svg class="size-4 shrink-0" aria-hidden="true">
                 <use href="#i-alert" />
               </svg>Please check the marked fields.</p>
             <!-- Too many requests: the API answers 429 (more than five forms an hour from one connection). The details stay
                  and the send button stays available (spec M0-17 AC-5). -->
-            <p class="mt-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/c:flex"
+            <p class="mt-5 hidden items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive group-data-[state=toomany]/c:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
               role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                 <use href="#i-alert" />
               </svg><span>You have sent several messages in the last hour. Please try again later, or send your message
@@ -537,7 +537,7 @@
                     aria-hidden="true">*</span></label>
                 <div class="mt-2"><input id="ct-name" type="text" autocomplete="name" required aria-required="true"
                     class="ui-input group-data-[state=errors]/c:border-destructive" /></div>
-                <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
+                <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
                   </svg>Enter your name
@@ -546,42 +546,22 @@
               <div class="col-span-2 sm:col-span-1 group/phone" data-phone data-other="false">
                 <label for="ct-phone" class="ui-label">Phone <span class="text-destructive"
                     aria-hidden="true">*</span></label>
-                <div class="mt-2 flex gap-2">
-                  <label for="ct-country" class="sr-only">Country code</label>
-                  <div class="relative w-36 shrink-0"><select id="ct-country" data-other-code
-                      class="ui-input cursor-pointer appearance-none pr-9">
-                      <option value="pk">Pakistan +92</option>
-                      <option value="ae">UAE +971</option>
-                      <option value="sa">Saudi Arabia +966</option>
-                      <option value="qa">Qatar +974</option>
-                      <option value="om">Oman +968</option>
-                      <option value="uk">UK +44</option>
-                      <option value="us">USA +1</option>
-                      <option value="ca">Canada +1</option>
-                      <option value="other">Other countries</option>
-                    </select><svg
-                      class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden="true">
-                      <use href="#i-chevron-down" />
-                    </svg></div>
-                  <input id="ct-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567" required
-                    aria-required="true" aria-describedby="ct-phone-hint"
-                    class="ui-input group-data-[state=errors]/c:border-destructive" />
-                </div>
+                <div role="group" aria-label="Phone" class="mt-2 flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 group-data-[state=errors]/c:border-destructive group-data-[state=errors]/c:ring-3 group-data-[state=errors]/c:ring-destructive/20"><label for="ct-country" class="sr-only">Country code</label><div id="ct-country-box" class="group/cb relative h-full w-36 shrink-0" data-combobox data-value="pk" data-default="pk" data-set="false" data-other-code><button type="button" id="ct-country" data-disclosure data-menu aria-controls="ct-country-list" aria-expanded="false" aria-haspopup="listbox" data-empty="false" class="group/trig flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-l-md border-r border-input bg-transparent px-3.5 text-left text-base transition-colors focus-visible:bg-accent focus-visible:outline-none aria-expanded:bg-accent"><span data-combobox-label class="min-w-0 truncate">Pakistan +92</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="ct-country-list" data-state="closed" class="absolute left-0 top-full z-40 mt-2 hidden w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search countries" aria-label="Search countries" autocomplete="off" class="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="Countries" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option data-value="pk" data-name="Pakistan +92" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">Pakistan +92</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="ae" data-name="UAE +971" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">UAE +971</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="sa" data-name="Saudi Arabia +966" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">Saudi Arabia +966</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="qa" data-name="Qatar +974" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">Qatar +974</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="om" data-name="Oman +968" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">Oman +968</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="uk" data-name="UK +44" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">UK +44</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="us" data-name="USA +1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">USA +1</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="ca" data-name="Canada +1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">Canada +1</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="other" data-name="Other countries" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span data-option-label class="min-w-0 flex-1">Other countries</span><svg class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">No matches</p></div></div><input id="ct-phone" type="tel" autocomplete="tel-national" placeholder="300 1234567" required
+                    aria-required="true" aria-describedby="ct-phone-hint" class="h-full min-w-0 flex-1 rounded-r-md bg-transparent px-3.5 text-base placeholder:text-muted-foreground focus-visible:outline-none" /></div>
                 <p id="ct-phone-hint" class="mt-1.5 text-sm text-muted-foreground">Pakistani or international number. We
                   reply on it.</p>
-                <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
+                <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
                   </svg>Enter a phone number, for example 300 1234567
                 </p>
                 <!-- "Other countries" shows the country code input (spec M0-17 AC-3; PhoneField in the app) -->
-                <div class="mt-4 hidden group-data-[other=true]/phone:block">
+                <div class="mt-4 hidden group-data-[other=true]/phone:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <label for="ct-code" class="ui-label">Country code</label>
                   <div class="mt-2"><input id="ct-code" type="text" inputmode="tel" autocomplete="tel-country-code"
                       placeholder="+49" class="ui-input group-data-[state=errors]/c:border-destructive" /></div>
                   <p
-                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
+                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                     <svg class="size-4 shrink-0" aria-hidden="true">
                       <use href="#i-alert" />
                     </svg>Enter a country code, for example +49
@@ -610,7 +590,7 @@
                     class="font-normal text-muted-foreground">(optional)</span></label>
                 <div class="mt-2"><input id="ct-email" type="email" autocomplete="email"
                     class="ui-input group-data-[state=errors]/c:border-destructive" /></div>
-                <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex">
+                <p class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/c:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                   <svg class="size-4 shrink-0" aria-hidden="true">
                     <use href="#i-alert" />
                   </svg>Enter a valid email, for example name@example.com
@@ -644,7 +624,7 @@
                 data-set-state="sent" data-focus="#contact-sent-title">Send message <svg aria-hidden="true">
                   <use href="#i-arrow-right" />
                 </svg></button>
-              <button type="button" class="ui-button hidden group-data-[state=sending]/c:inline-flex" data-size="lg"
+              <button type="button" class="ui-button hidden group-data-[state=sending]/c:inline-flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-size="lg"
                 aria-disabled="true"><svg class="animate-spin" aria-hidden="true">
                   <use href="#i-loader" />
                 </svg>Sending…</button>
@@ -652,7 +632,7 @@
           </form>
 
           <!-- Sent: the form is replaced in place; focus moves to the heading. "Send another message" clears the form. -->
-          <div class="hidden p-4 sm:p-6 group-data-[state=sent]/c:block" role="status">
+          <div class="hidden p-4 sm:p-6 group-data-[state=sent]/c:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
             <div class="flex flex-col items-start gap-4 sm:flex-row">
               <span
                 class="grid size-12 shrink-0 place-items-center rounded-full bg-success text-success-foreground"><svg
@@ -678,7 +658,7 @@
 
           <!-- Error toast (shadcn Sonner in the app) -->
           <div role="alert"
-            class="fixed inset-x-4 bottom-24 z-40 hidden items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg group-data-[state=failed]/c:flex sm:inset-x-auto sm:right-6 sm:w-96">
+            class="fixed inset-x-4 bottom-24 z-40 hidden items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg group-data-[state=failed]/c:flex sm:inset-x-auto sm:right-6 sm:w-96 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
             <svg class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true">
               <use href="#i-alert" />
             </svg>

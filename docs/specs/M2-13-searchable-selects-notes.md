@@ -8,7 +8,7 @@ Related spec: `docs/specs/M2-13-searchable-selects.spec.md`
 1. **Motion in this slice**
    - Question: the milestone called the slice "searchable selects and motion", but DESIGN.md has no motion rules until web `M2-12-premium-ux-direction` is written (for example, nothing yet says how a trip card on `/trips` should appear). (A) this spec covers selects only; the motion becomes its own slice after M2-12; (B) keep motion here and wait for M2-12. Recommended A.
    - Owner response: "a".
-   - Final decision: (A). The motion is `M2-14-motion-on-built-screens`, waiting for the motion rules of M2-12. The spec is renamed `M2-13-searchable-selects`. Spec Non-goals.
+   - Final decision: (A). The motion is `M2-14-motion-on-built-screens`, waiting for the motion rules of M2-12 (moved to M8 as `M8-02-motion-on-built-screens` (owner, November 28th, 2026; decision 37)). The spec is renamed `M2-13-searchable-selects`. Spec Non-goals.
 2. **Order against M2-12 and M2-05**
    - Question: M2-12 has no spec yet, and PROGRESS said M2-05 (leads inbox) builds the shared Combobox. (A) build the shared dropdown here first from the approved `m2-10` and `m2-12` mockups, and M2-05 reuses it; (B) wait for M2-12 and M2-05. Recommended A.
    - Owner response: "a".

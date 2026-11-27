@@ -297,7 +297,12 @@
       background-color 150ms,
       color 150ms,
       border-color 150ms,
-      box-shadow 150ms;
+      box-shadow 150ms,
+      scale 150ms;
+  }
+  /* Control feedback (spec M2-12, DESIGN.md Motion): a slight shrink while pressed. */
+  .ui-button:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.98;
   }
   .ui-button:hover {
     background-color: color-mix(in oklch, var(--primary) 88%, var(--foreground));

@@ -12,7 +12,7 @@ docs/design/mockups/ (reference only).
 ## Project map (read once)
 
 Two repos, no monorepo: `turaco-api` (NestJS) and `turaco-web` (Next.js), side by side on the owner's machine. For every slice the API is built first; the web repo then syncs `openapi.json` and generates its client.
-Milestones: M0 foundations; M1 public website and lead capture (go-live #1); M2 authentication, roles and admin shell; M3 content (destinations, trips, hotels, transport, vendors); M4 leads and quotations (PDF, share link, WhatsApp text); M5 customer account and booking requests; M6 trip operations and finance (expenses, payments, receipts, profit and loss); M7 hardening and launch.
+Milestones: M0 foundations; M1 public website and lead capture (go-live #1); M2 authentication, roles and admin shell; M3 content (destinations, trips, hotels, transport, vendors); M4 leads and quotations (PDF, share link, WhatsApp text); M5 customer account and booking requests; M6 trip operations and finance (expenses, payments, receipts, profit and loss); M7 hardening and launch; M8 interactive experience (web only, after launch: scroll motion, parallax, delight details).
 The current milestone and next task are in docs/PROGRESS.md. Prompts the owner uses: docs/prompts/README.md.
 
 ## Commands (npm only, never pnpm or yarn)
@@ -137,6 +137,8 @@ Structure (same as the sibling project CaseInvestigation; owner, November 1st, 2
 
 - Give a short plan first for changes that touch more than one file.
 - Reuse components in src/app/_components/shared before creating new ones.
+- A new screen adds its motion in the same slice, as docs/design/DESIGN.md "Motion" says (owner, November 28th, 2026);
+  screens built before that get it in M8-02-motion-on-built-screens.
 - Finish with a 5-line summary: what changed, tests added, what you assumed.
 
 ## MCP servers (docs/reference/mcp-servers.md)
