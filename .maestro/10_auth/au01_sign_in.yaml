@@ -1,7 +1,7 @@
 # AU-01 — a customer signs in, sees the account menu and signs out (spec M2-01 AC-2, AC-9).
 # Needs a running API with a seeded, verified customer: CUSTOMER_EMAIL and CUSTOMER_PASSWORD in .maestro/env/env.
 # Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
-# Inputs are matched by their name attribute through `id:` (Maestro reads id, aria-label, name, title, for).
+# Inputs are reached through their labels: their id is generated, and Maestro reads id before name.
 url: ${APP_URL}/login
 tags:
   - full
@@ -16,13 +16,13 @@ tags:
       - extendedWaitUntil:
           visible: 'Welcome back to Turaco Ventures\.'
           timeout: 15000
-- tapOn:
-    id: 'email'
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
 - inputText: ${CUSTOMER_EMAIL}
-- tapOn:
-    id: 'password'
+- tapOn: 'Password'
 - inputText: ${CUSTOMER_PASSWORD}
-- tapOn: 'Sign in'
+# Enter submits the form; a tap on 'Sign in' can hit the page heading of the same name.
+- pressKey: Enter
 # A customer lands on the home page with the account menu in the header.
 - extendedWaitUntil:
     visible:
