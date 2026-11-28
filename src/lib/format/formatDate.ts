@@ -19,3 +19,11 @@ export function formatDateTime(isoInstant: string): string {
 
   return `${day}, ${format(new Date(isoInstant), 'h:mm a', { in: KARACHI })}`
 }
+
+/** An instant as the Pakistan clock time, "9:42 AM" (spec M2-05: "Website (9:42 AM)"). */
+export function formatTime(isoInstant: string): string {
+  const date = new Date(isoInstant)
+  if (!isoInstant || Number.isNaN(date.getTime())) return 'N/A'
+
+  return format(date, 'h:mm a', { in: KARACHI })
+}

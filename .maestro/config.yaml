@@ -13,6 +13,7 @@ flows:
   - '08_request_quote/**'
   - '09_legal/**'
   - '10_auth/**'
+  - '11_admin/**'
 
 excludeTags:
   - pending

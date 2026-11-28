@@ -16,6 +16,10 @@ export const VERIFY_EMAIL_PAGE_LINK = '/verify-email'
 export const ACCEPT_INVITE_PAGE_LINK = '/accept-invite'
 export const ADMIN_PAGE_LINK = '/admin'
 export const PROFILE_PAGE_LINK = '/account/profile'
+export const LEADS_PAGE_LINK = '/admin/leads'
+
+/** One lead's page (spec M2-05 AC-8). */
+export const leadPageLink = (id: string) => `${LEADS_PAGE_LINK}/${encodeURIComponent(id)}`
 
 export const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Super admin',
@@ -63,6 +67,9 @@ const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
 /** The one place that says which role may open which admin area. The API still decides every request. */
 export const canSee = (role: Role, area: AdminArea) => AREA_ROLES[area].includes(role)
 
+/** Who may assign a lead and filter by assignee (spec M2-05, API M2-10); sales see only their own leads. */
+export const canAssignLeads = (role: Role) => role === 'super_admin' || role === 'admin'
+
 export type AdminNavItem = {
   name: string
   link: string
@@ -71,9 +78,10 @@ export type AdminNavItem = {
   section: 'Home' | 'Sales' | 'Content' | 'Operations' | 'Admin'
 }
 
-/** Built admin pages only, never greyed-out items (M2-08 Q7). Leads comes with M2-05, Staff with M2-06. */
+/** Built admin pages only, never greyed-out items (M2-08 Q7). Staff comes with M2-06. */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Dashboard', link: ADMIN_PAGE_LINK, area: 'dashboard', section: 'Home' },
+  { name: 'Leads', link: LEADS_PAGE_LINK, area: 'leads', section: 'Sales' },
 ]
 
 export const adminNavFor = (role: Role) => ADMIN_NAV_ITEMS.filter((item) => canSee(role, item.area))

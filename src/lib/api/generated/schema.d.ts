@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/staff/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active sales, admin and super admin users, for assigning leads */
+        get: operations["listStaffOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/staff/{id}": {
         parameters: {
             query?: never;
@@ -614,6 +631,217 @@ export interface paths {
         patch: operations["updateHotelRate"];
         trace?: never;
     };
+    "/api/v1/admin/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and filter trips */
+        get: operations["listAdminTrips"];
+        put?: never;
+        /** Create a trip */
+        post: operations["createTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one trip with destinations and images */
+        get: operations["getAdminTrip"];
+        put?: never;
+        post?: never;
+        /** Archive a trip */
+        delete: operations["archiveTrip"];
+        options?: never;
+        head?: never;
+        /** Update, publish or unpublish a trip */
+        patch: operations["updateTrip"];
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace ordered trip images */
+        put: operations["replaceTripImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the itinerary: ordered days, each with its timed stops */
+        put: operations["replaceTripDays"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/inclusions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the included and excluded lines */
+        put: operations["replaceTripInclusions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/departures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a departure date to a trip */
+        post: operations["createTripDeparture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/departures/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a departure date, seats, price or status */
+        patch: operations["updateTripDeparture"];
+        trace?: never;
+    };
+    "/api/v1/admin/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and filter vehicles */
+        get: operations["listAdminVehicles"];
+        put?: never;
+        /** Create a vehicle */
+        post: operations["createVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one vehicle with images and rates */
+        get: operations["getAdminVehicle"];
+        put?: never;
+        post?: never;
+        /** Archive a vehicle */
+        delete: operations["archiveVehicle"];
+        options?: never;
+        head?: never;
+        /** Update, publish or unpublish a vehicle */
+        patch: operations["updateVehicle"];
+        trace?: never;
+    };
+    "/api/v1/admin/vehicles/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace ordered vehicle images */
+        put: operations["replaceVehicleImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicles/{id}/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a day rate to a vehicle */
+        post: operations["createVehicleRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-rates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Archive a vehicle rate */
+        delete: operations["archiveVehicleRate"];
+        options?: never;
+        head?: never;
+        /** Change a vehicle rate */
+        patch: operations["updateVehicleRate"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -860,7 +1088,19 @@ export interface components {
             type: "scheduled" | "flexible" | "both";
             /** @example 3 */
             durationDays: number;
-            /** @example Islamabad */
+            /**
+             * @description Pickup cities in order; the first is the main one
+             * @example [
+             *       "Lahore",
+             *       "Islamabad"
+             *     ]
+             */
+            departureCities: string[];
+            /**
+             * @deprecated
+             * @description The first of departureCities; use departureCities instead
+             * @example Lahore
+             */
             startCity: string;
             /** @example Every Thursday */
             scheduleLabel: string | null;
@@ -1039,7 +1279,19 @@ export interface components {
             type: "scheduled" | "flexible" | "both";
             /** @example 5 */
             durationDays: number;
-            /** @example Islamabad */
+            /**
+             * @description Pickup cities in order; the first is the main one
+             * @example [
+             *       "Lahore",
+             *       "Islamabad"
+             *     ]
+             */
+            departureCities: string[];
+            /**
+             * @deprecated
+             * @description The first of departureCities; use departureCities instead
+             * @example Lahore
+             */
             startCity: string;
             /** @example Every Thursday */
             scheduleLabel: string | null;
@@ -1357,6 +1609,21 @@ export interface components {
             data: components["schemas"]["StaffMemberResponseDto"][];
             meta: components["schemas"]["StaffPaginationMetaDto"];
         };
+        StaffOptionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Bilal Ahmed */
+            name: string;
+            /**
+             * @example sales
+             * @enum {string}
+             */
+            role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
+        };
+        StaffOptionsResponseDto: {
+            /** @description Active assignable staff, A to Z by name */
+            data: components["schemas"]["StaffOptionDto"][];
+        };
         UpdateStaffDto: {
             /**
              * @description A staff role. `customer` is refused; only invites grant that.
@@ -1426,6 +1693,11 @@ export interface components {
         LeadListItemDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description TV + Pakistan year and month received + serial
+             * @example TV 2611.58
+             */
+            leadNumber: string;
             /** @example Ayesha Khan */
             name: string;
             /** @example +923001234567 */
@@ -1458,6 +1730,8 @@ export interface components {
             destinationText: string | null;
             /** @example 2026-12-04 */
             travelStartDate: string | null;
+            /** @example 2026-12-08 */
+            travelEndDate: string | null;
             /** @example 2 */
             adults: number;
             /** @example 1 */
@@ -1523,6 +1797,12 @@ export interface components {
             id: string;
             /** @example Called the customer. */
             text: string;
+            /**
+             * @description `history` for notes the API writes (status, assignee, duplicates), `staff` for typed notes
+             * @example staff
+             * @enum {string}
+             */
+            kind: "history" | "staff";
             /** @description Null for a system note */
             author: components["schemas"]["LeadPersonRefDto"] | null;
             /** @example 2026-11-12T10:00:00.000Z */
@@ -1531,6 +1811,11 @@ export interface components {
         LeadDetailResponseDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description TV + Pakistan year and month received + serial
+             * @example TV 2611.58
+             */
+            leadNumber: string;
             /** @example Ayesha Khan */
             name: string;
             /** @example +923001234567 */
@@ -1621,6 +1906,11 @@ export interface components {
             id: string;
             /** @example Called, will confirm dates tomorrow. */
             text: string;
+            /**
+             * @example staff
+             * @enum {string}
+             */
+            kind: "history" | "staff";
             author: components["schemas"]["LeadPersonRefDto"];
             /** @example 2026-11-12T10:05:00.000Z */
             createdAt: string;
@@ -2422,6 +2712,635 @@ export interface components {
             /** @example Summer peak */
             seasonLabel?: string | null;
         };
+        /** @enum {string} */
+        TripCategory: "students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom";
+        /** @enum {string} */
+        TripType: "scheduled" | "flexible" | "both";
+        TripDestinationRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran & Kaghan */
+            name: string;
+        };
+        AdminTripListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran Kaghan Family Getaway */
+            title: string;
+            /** @example naran-kaghan-family-getaway */
+            slug: string;
+            categories: components["schemas"]["TripCategory"][];
+            /** @example scheduled */
+            type: components["schemas"]["TripType"];
+            /** @example 4 */
+            durationDays: number;
+            /**
+             * @description Default sell price, whole PKR
+             * @example 45000
+             */
+            basePrice: number;
+            /** @example false */
+            isPricePublic: boolean;
+            /** @example false */
+            isPublished: boolean;
+            /** @example false */
+            isFeatured: boolean;
+            /** @example 0 */
+            sortOrder: number;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-26T09:30:00.000Z */
+            updatedAt: string;
+            /** @example https://images.example.com/naran.jpg */
+            coverImageUrl: string | null;
+            /** @description Active linked destinations */
+            destinations: components["schemas"]["TripDestinationRefDto"][];
+        };
+        AdminTripListResponseDto: {
+            data: components["schemas"]["AdminTripListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        TripDestinationDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran & Kaghan */
+            name: string;
+            /** @example naran-kaghan */
+            slug: string;
+            /** @example true */
+            isPublished: boolean;
+        };
+        AdminTripImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://images.example.com/naran.jpg */
+            url: string;
+            /** @example Saif-ul-Malook at dawn */
+            caption: string | null;
+            /** @example 0 */
+            sortOrder: number;
+        };
+        /** @enum {string} */
+        TripMeal: "breakfast" | "lunch" | "dinner";
+        AdminTripDayStopDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 0 */
+            sortOrder: number;
+            /**
+             * @description `HH:mm`, Pakistan local time
+             * @example 07:30
+             */
+            time: string;
+            /** @example Pickup in Islamabad */
+            label: string;
+        };
+        AdminTripDayDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            dayNumber: number;
+            /** @example Islamabad to Naran */
+            title: string;
+            /** @example Drive through Balakot and Kaghan. */
+            details: string;
+            /**
+             * @example [
+             *       "dinner"
+             *     ]
+             */
+            meals: components["schemas"]["TripMeal"][];
+            /** @example Naran */
+            overnightPlace: string | null;
+            /** @example About 7 hours on the road */
+            travelTime: string | null;
+            /** @description In the order staff gave them */
+            stops: components["schemas"]["AdminTripDayStopDto"][];
+        };
+        /** @enum {string} */
+        TripInclusionKind: "included" | "excluded";
+        AdminTripInclusionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example included */
+            kind: components["schemas"]["TripInclusionKind"];
+            /** @example Transport in a Hiace */
+            text: string;
+            /** @example 0 */
+            sortOrder: number;
+        };
+        /** @enum {string} */
+        DepartureStatus: "scheduled" | "cancelled" | "completed";
+        AdminDepartureDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tripId: string;
+            /**
+             * Format: date
+             * @example 2027-04-10
+             */
+            startDate: string;
+            /** @example 25 */
+            seatsTotal: number;
+            /**
+             * @description Entered by staff; never more than seatsTotal
+             * @example 6
+             */
+            seatsTaken: number;
+            /**
+             * @description Whole PKR
+             * @example 42000
+             */
+            priceOverride: number | null;
+            /** @example scheduled */
+            status: components["schemas"]["DepartureStatus"];
+            /** @example 2026-11-26T09:30:00.000Z */
+            updatedAt: string;
+        };
+        AdminTripDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Naran Kaghan Family Getaway */
+            title: string;
+            /** @example naran-kaghan-family-getaway */
+            slug: string;
+            categories: components["schemas"]["TripCategory"][];
+            /** @example scheduled */
+            type: components["schemas"]["TripType"];
+            /** @example 4 */
+            durationDays: number;
+            /**
+             * @description Default sell price, whole PKR
+             * @example 45000
+             */
+            basePrice: number;
+            /** @example false */
+            isPricePublic: boolean;
+            /** @example false */
+            isPublished: boolean;
+            /** @example false */
+            isFeatured: boolean;
+            /** @example 0 */
+            sortOrder: number;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-26T09:30:00.000Z */
+            updatedAt: string;
+            /**
+             * @example [
+             *       "Lahore",
+             *       "Islamabad"
+             *     ]
+             */
+            departureCities: string[];
+            /** @example Four days by the lakes of Naran. */
+            description: string;
+            /** @example Every Thursday */
+            scheduleLabel: string | null;
+            /** @example May to Sep */
+            bestSeason: string | null;
+            /** @example Custom groups of 10 or more */
+            cardNote: string | null;
+            /**
+             * @example [
+             *       "Saif-ul-Malook",
+             *       "Babusar"
+             *     ]
+             */
+            highlights: string[];
+            /** @description Active linked destinations, by name */
+            destinations: components["schemas"]["TripDestinationDetailDto"][];
+            /** @description Active images; the first is the cover */
+            images: components["schemas"]["AdminTripImageDto"][];
+            /** @description The itinerary by day number (M3-06) */
+            days: components["schemas"]["AdminTripDayDto"][];
+            /** @description Included and excluded lines in order */
+            inclusions: components["schemas"]["AdminTripInclusionDto"][];
+            /** @description Every departure, past, cancelled and completed too, by start date */
+            departures: components["schemas"]["AdminDepartureDto"][];
+            /** @example 2026-11-26T09:30:00.000Z */
+            createdAt: string;
+        };
+        CreateTripDto: {
+            /** @example Naran Kaghan Family Getaway */
+            title: string;
+            /**
+             * @description Made from the title when left out
+             * @example naran-kaghan-family-getaway
+             */
+            slug?: string;
+            /**
+             * @description `custom` is for leads only and is refused
+             * @example [
+             *       "families",
+             *       "visitors_from_abroad"
+             *     ]
+             */
+            categories: components["schemas"]["TripCategory"][];
+            /** @example scheduled */
+            type: components["schemas"]["TripType"];
+            /** @example 4 */
+            durationDays: number;
+            /**
+             * @description Pickup cities in order; the first is the main one; each city once
+             * @example [
+             *       "Lahore",
+             *       "Islamabad"
+             *     ]
+             */
+            departureCities: string[];
+            /** @example Four days by the lakes of Naran. */
+            description: string;
+            /**
+             * @description Default sell price, whole PKR
+             * @example 45000
+             */
+            basePrice: number;
+            /** @description Active destinations (unpublished allowed) */
+            destinationIds: string[];
+            /** @example Every Thursday */
+            scheduleLabel?: string | null;
+            /** @example May to Sep */
+            bestSeason?: string | null;
+            /** @example Custom groups of 10 or more */
+            cardNote?: string | null;
+            /**
+             * @example [
+             *       "Saif-ul-Malook",
+             *       "Babusar"
+             *     ]
+             */
+            highlights?: string[];
+            /**
+             * @default false
+             * @example false
+             */
+            isPublished: boolean;
+            /**
+             * @default false
+             * @example false
+             */
+            isFeatured: boolean;
+            /**
+             * @description Show the price publicly
+             * @default false
+             * @example false
+             */
+            isPricePublic: boolean;
+            /**
+             * @default 0
+             * @example 0
+             */
+            sortOrder: number;
+        };
+        UpdateTripDto: {
+            /** @example Naran Kaghan Family Getaway */
+            title?: string;
+            /** @example naran-kaghan-family-getaway */
+            slug?: string;
+            categories?: components["schemas"]["TripCategory"][];
+            /** @example flexible */
+            type?: components["schemas"]["TripType"];
+            /** @example 4 */
+            durationDays?: number;
+            /**
+             * @example [
+             *       "Lahore"
+             *     ]
+             */
+            departureCities?: string[];
+            /** @example Four days by the lakes. */
+            description?: string;
+            /** @example 45000 */
+            basePrice?: number;
+            destinationIds?: string[];
+            scheduleLabel?: string | null;
+            bestSeason?: string | null;
+            cardNote?: string | null;
+            /** @description [] clears the list */
+            highlights?: string[];
+            /** @example true */
+            isPublished?: boolean;
+            /** @example true */
+            isFeatured?: boolean;
+            /** @example true */
+            isPricePublic?: boolean;
+            /** @example 0 */
+            sortOrder?: number;
+        };
+        ReplaceTripImagesDto: {
+            images: components["schemas"]["ImageInputDto"][];
+        };
+        TripImageListResponseDto: {
+            data: components["schemas"]["AdminTripImageDto"][];
+        };
+        TripDayStopInputDto: {
+            /**
+             * @description `HH:mm` from 00:00 to 23:59, Pakistan time
+             * @example 07:30
+             */
+            time: string;
+            /** @example Pickup in Islamabad */
+            label: string;
+        };
+        TripDayInputDto: {
+            /** @example Islamabad to Naran */
+            title: string;
+            /** @example Drive through Balakot and Kaghan. */
+            details: string;
+            meals?: components["schemas"]["TripMeal"][];
+            /** @example Naran */
+            overnightPlace?: string | null;
+            /** @example About 7 hours */
+            travelTime?: string | null;
+            stops?: components["schemas"]["TripDayStopInputDto"][];
+        };
+        ReplaceTripDaysDto: {
+            days: components["schemas"]["TripDayInputDto"][];
+        };
+        TripDayListResponseDto: {
+            data: components["schemas"]["AdminTripDayDto"][];
+        };
+        TripInclusionInputDto: {
+            /** @example included */
+            kind: components["schemas"]["TripInclusionKind"];
+            /** @example Transport in a Hiace */
+            text: string;
+        };
+        ReplaceTripInclusionsDto: {
+            inclusions: components["schemas"]["TripInclusionInputDto"][];
+        };
+        TripInclusionListResponseDto: {
+            data: components["schemas"]["AdminTripInclusionDto"][];
+        };
+        CreateDepartureDto: {
+            /**
+             * Format: date
+             * @description Pakistan calendar day, today or later
+             * @example 2027-04-10
+             */
+            startDate: string;
+            /** @example 25 */
+            seatsTotal: number;
+            /**
+             * @description Entered by staff; never more than seatsTotal
+             * @example 0
+             */
+            seatsTaken?: number;
+            /** @description Whole PKR instead of the trip base price; null uses the base price */
+            priceOverride?: number | null;
+        };
+        UpdateDepartureDto: {
+            /**
+             * Format: date
+             * @description Pakistan calendar day, today or later
+             * @example 2027-04-10
+             */
+            startDate?: string;
+            /** @example 25 */
+            seatsTotal?: number;
+            /**
+             * @description Entered by staff; never more than seatsTotal
+             * @example 6
+             */
+            seatsTaken?: number;
+            /** @description Whole PKR instead of the trip base price; null uses the base price */
+            priceOverride?: number | null;
+            status?: components["schemas"]["DepartureStatus"];
+        };
+        /** @enum {string} */
+        VehicleType: "car" | "van" | "jeep" | "coaster" | "bus";
+        VehicleVendorRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Northern Wheels */
+            name: string;
+        };
+        AdminVehicleListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Toyota Prado */
+            name: string;
+            /** @example jeep */
+            type: components["schemas"]["VehicleType"];
+            /**
+             * @description Passenger seats
+             * @example 6
+             */
+            capacity: number;
+            /** @example false */
+            isPublished: boolean;
+            /** @example false */
+            isPricePublic: boolean;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-25T09:30:00.000Z */
+            updatedAt: string;
+            vendor: components["schemas"]["VehicleVendorRefDto"] | null;
+            /** @example https://images.example.com/prado.jpg */
+            coverImageUrl: string | null;
+            /**
+             * @description Active rates
+             * @example 2
+             */
+            rateCount: number;
+        };
+        AdminVehicleListResponseDto: {
+            data: components["schemas"]["AdminVehicleListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        VehicleVendorDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Northern Wheels */
+            name: string;
+            /** @example VN-0007 */
+            code: string;
+        };
+        AdminVehicleImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example https://images.example.com/prado.jpg */
+            url: string;
+            /** @example Front view */
+            caption: string | null;
+            /** @example 0 */
+            sortOrder: number;
+        };
+        AdminVehicleRateDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Sell price per day, PKR
+             * @example 22000
+             */
+            pricePerDay: number;
+            /**
+             * @description Only present for the super admin; the key is missing for everyone else
+             * @example 17000
+             */
+            costPrice?: number | null;
+            /**
+             * Format: date
+             * @example 2026-06-01
+             */
+            validFrom: string | null;
+            /**
+             * Format: date
+             * @example 2026-08-31
+             */
+            validTo: string | null;
+            /** @example Summer peak */
+            seasonLabel: string | null;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-25T09:30:00.000Z */
+            updatedAt: string;
+        };
+        AdminVehicleDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Toyota Prado */
+            name: string;
+            /** @example jeep */
+            type: components["schemas"]["VehicleType"];
+            /**
+             * @description Passenger seats
+             * @example 6
+             */
+            capacity: number;
+            /** @example false */
+            isPublished: boolean;
+            /** @example false */
+            isPricePublic: boolean;
+            /** @example null */
+            archivedAt: string | null;
+            /** @example 2026-11-25T09:30:00.000Z */
+            updatedAt: string;
+            /** @example Four by four for the northern areas */
+            description: string;
+            /**
+             * @example [
+             *       "AC",
+             *       "Roof rack"
+             *     ]
+             */
+            features: string[];
+            vendor: components["schemas"]["VehicleVendorDetailDto"] | null;
+            /** @description Active images; the first is the cover */
+            images: components["schemas"]["AdminVehicleImageDto"][];
+            /** @description Active rates: always-valid first, then by start date */
+            rates: components["schemas"]["AdminVehicleRateDto"][];
+            /** @example 2026-11-25T09:30:00.000Z */
+            createdAt: string;
+        };
+        CreateVehicleDto: {
+            /** @example Toyota Prado */
+            name: string;
+            /** @example jeep */
+            type: components["schemas"]["VehicleType"];
+            /**
+             * @description Passenger seats
+             * @example 6
+             */
+            capacity: number;
+            /** @example Four by four for the northern areas */
+            description: string;
+            /**
+             * @example [
+             *       "AC",
+             *       "Roof rack"
+             *     ]
+             */
+            features?: string[];
+            /**
+             * Format: uuid
+             * @description An active vendor with the transport type
+             */
+            vendorId?: string | null;
+            /**
+             * @default false
+             * @example false
+             */
+            isPublished: boolean;
+            /**
+             * @description Show the "From" price
+             * @default false
+             * @example false
+             */
+            isPricePublic: boolean;
+        };
+        UpdateVehicleDto: {
+            /** @example Toyota Prado */
+            name?: string;
+            /** @example jeep */
+            type?: components["schemas"]["VehicleType"];
+            /** @example 6 */
+            capacity?: number;
+            /** @example Four by four */
+            description?: string;
+            /**
+             * @example [
+             *       "AC",
+             *       "Roof rack"
+             *     ]
+             */
+            features?: string[];
+            /** Format: uuid */
+            vendorId?: string | null;
+            /** @example true */
+            isPublished?: boolean;
+            /** @example true */
+            isPricePublic?: boolean;
+        };
+        ReplaceVehicleImagesDto: {
+            images: components["schemas"]["ImageInputDto"][];
+        };
+        VehicleImageListResponseDto: {
+            data: components["schemas"]["AdminVehicleImageDto"][];
+        };
+        CreateVehicleRateDto: {
+            /**
+             * @description Sell price, PKR
+             * @example 22000
+             */
+            pricePerDay: number;
+            /** @description What the transport vendor charges us. Only the super admin may send it; anyone else gets 403. */
+            costPrice?: number | null;
+            /**
+             * Format: date
+             * @description Pakistan calendar day. Send both dates, or neither for an always-valid rate.
+             * @example 2026-06-01
+             */
+            validFrom?: string | null;
+            /**
+             * Format: date
+             * @description Pakistan calendar day. Send both dates, or neither for an always-valid rate.
+             * @example 2026-08-31
+             */
+            validTo?: string | null;
+            /** @example Summer peak */
+            seasonLabel?: string | null;
+        };
+        UpdateVehicleRateDto: {
+            /** @example 22000 */
+            pricePerDay?: number;
+            /** @description What the transport vendor charges us. Only the super admin may send it; anyone else gets 403. */
+            costPrice?: number | null;
+            /**
+             * Format: date
+             * @example 2026-06-01
+             */
+            validFrom?: string | null;
+            /**
+             * Format: date
+             * @example 2026-08-31
+             */
+            validTo?: string | null;
+            /** @example Summer peak */
+            seasonLabel?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -3089,6 +4008,68 @@ export interface operations {
             };
         };
     };
+    listStaffOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every active assignable staff member (id, name, role), A to Z, not paged */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOptionsResponseDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     updateStaff: {
         parameters: {
             query?: never;
@@ -3270,11 +4251,25 @@ export interface operations {
                 pageSize?: number;
                 /** @description One or more statuses; any of them matches */
                 status?: ("new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid")[];
-                source?: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
-                requestType?: "trip" | "hotel" | "transport" | "general";
-                /** @description `me`, `none` or a user id */
-                assignee?: string;
-                /** @description Matches the lead name or email, case-insensitively, or the phone digits */
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
+                /** @description One or more sources; any of them matches */
+                source?: ("website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                sourceMode?: "include" | "exclude";
+                /** @description One or more request types; any of them matches */
+                requestType?: ("trip" | "hotel" | "transport" | "general")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                requestTypeMode?: "include" | "exclude";
+                /** @description One or more of `me`, `none` (unassigned) or a user id; any of them matches */
+                assignee?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                assigneeMode?: "include" | "exclude";
+                /** @description Sort by received on (default), name or travel dates */
+                sort?: "received_on" | "name" | "travel_dates";
+                /** @description Sort order. Default: newest first for received on, A to Z and soonest first otherwise */
+                order?: "asc" | "desc";
+                /** @description Matches the lead name or email, case-insensitively, the phone digits, or the lead number (`TV 2611.58`, `2611.58`) */
                 q?: string;
                 /** @description The lead's own city (where the customer lives), contains, any case */
                 city?: string;
@@ -5835,6 +6830,1565 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminHotelRateDto"];
+                };
+            };
+            /** @description Invalid price or dates, or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Rate not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A second always-valid rate, or dates that share a day with another rate */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAdminTrips: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Any part of the title or slug */
+                q?: string;
+                category?: components["schemas"]["TripCategory"];
+                type?: components["schemas"]["TripType"];
+                /** @description Trips linked to this destination */
+                destinationId?: string;
+                published?: boolean;
+                featured?: boolean;
+                /** @description true lists only archived trips */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paged trips */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTripListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTripDto"];
+            };
+        };
+        responses: {
+            /** @description Created trip detail */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTripDetailDto"];
+                };
+            };
+            /** @description Invalid fields, categories, cities or destinations */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description This slug is already used by another trip */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAdminTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trip detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTripDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived trip detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTripDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTripDto"];
+            };
+        };
+        responses: {
+            /** @description Updated trip detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTripDetailDto"];
+                };
+            };
+            /** @description Invalid fields or destinations, or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This slug is already used by another trip */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceTripImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceTripImagesDto"];
+            };
+        };
+        responses: {
+            /** @description Active images in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripImageListResponseDto"];
+                };
+            };
+            /** @description Invalid image list or row */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceTripDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceTripDaysDto"];
+            };
+        };
+        responses: {
+            /** @description The itinerary by day number */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDayListResponseDto"];
+                };
+            };
+            /** @description Invalid day or stop, or not one day per trip day */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceTripInclusions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceTripInclusionsDto"];
+            };
+        };
+        responses: {
+            /** @description The lines in order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripInclusionListResponseDto"];
+                };
+            };
+            /** @description Invalid line, or the same line twice in one kind */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createTripDeparture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDepartureDto"];
+            };
+        };
+        responses: {
+            /** @description The new departure */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDepartureDto"];
+                };
+            };
+            /** @description Invalid fields, a past date, seats or a flexible trip */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This trip already has a departure on this date */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTripDeparture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDepartureDto"];
+            };
+        };
+        responses: {
+            /** @description The updated departure */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDepartureDto"];
+                };
+            };
+            /** @description Invalid fields, a past date, seats or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Departure not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This trip already has a departure on this date */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAdminVehicles: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Any part of the name */
+                q?: string;
+                type?: components["schemas"]["VehicleType"];
+                vendorId?: string;
+                published?: boolean;
+                /** @description true lists only archived vehicles */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paged vehicles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVehicleDto"];
+            };
+        };
+        responses: {
+            /** @description Created vehicle detail */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleDetailDto"];
+                };
+            };
+            /** @description Invalid fields or vendor */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getAdminVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vehicle detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vehicle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived vehicle detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vehicle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVehicleDto"];
+            };
+        };
+        responses: {
+            /** @description Updated vehicle detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleDetailDto"];
+                };
+            };
+            /** @description Invalid fields or vendor, or an empty body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vehicle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceVehicleImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceVehicleImagesDto"];
+            };
+        };
+        responses: {
+            /** @description Active images in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleImageListResponseDto"];
+                };
+            };
+            /** @description Invalid image list or row */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vehicle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createVehicleRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVehicleRateDto"];
+            };
+        };
+        responses: {
+            /** @description The new rate */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleRateDto"];
+                };
+            };
+            /** @description Invalid price or dates */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Vehicle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A second always-valid rate, or dates that share a day with another rate */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveVehicleRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived rate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleRateDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Rate not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateVehicleRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVehicleRateDto"];
+            };
+        };
+        responses: {
+            /** @description Updated rate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVehicleRateDto"];
                 };
             };
             /** @description Invalid price or dates, or an empty body */

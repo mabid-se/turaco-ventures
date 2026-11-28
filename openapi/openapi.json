@@ -1137,6 +1137,117 @@
         ]
       }
     },
+    "/api/v1/admin/staff/options": {
+      "get": {
+        "operationId": "listStaffOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every active assignable staff member (id, name, role), A to Z, not paged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOptionsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Active sales, admin and super admin users, for assigning leads",
+        "tags": [
+          "Admin Staff"
+        ]
+      }
+    },
     "/api/v1/admin/staff/{id}": {
       "patch": {
         "operationId": "updateStaff",
@@ -1418,19 +1529,53 @@
             }
           },
           {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
             "name": "source",
             "required": false,
             "in": "query",
+            "description": "One or more sources; any of them matches",
             "schema": {
-              "example": "website",
+              "example": [
+                "website"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "website",
+                  "whatsapp",
+                  "call",
+                  "walk_in",
+                  "facebook",
+                  "instagram"
+                ]
+              }
+            }
+          },
+          {
+            "name": "sourceMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "website",
-                "whatsapp",
-                "call",
-                "walk_in",
-                "facebook",
-                "instagram"
+                "include",
+                "exclude"
               ]
             }
           },
@@ -1438,14 +1583,34 @@
             "name": "requestType",
             "required": false,
             "in": "query",
+            "description": "One or more request types; any of them matches",
             "schema": {
-              "example": "trip",
+              "example": [
+                "trip"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "trip",
+                  "hotel",
+                  "transport",
+                  "general"
+                ]
+              }
+            }
+          },
+          {
+            "name": "requestTypeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "trip",
-                "hotel",
-                "transport",
-                "general"
+                "include",
+                "exclude"
               ]
             }
           },
@@ -1453,17 +1618,66 @@
             "name": "assignee",
             "required": false,
             "in": "query",
-            "description": "`me`, `none` or a user id",
+            "description": "One or more of `me`, `none` (unassigned) or a user id; any of them matches",
             "schema": {
-              "example": "me",
-              "type": "string"
+              "example": [
+                "me",
+                "none"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "assigneeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort by received on (default), name or travel dates",
+            "schema": {
+              "example": "received_on",
+              "type": "string",
+              "enum": [
+                "received_on",
+                "name",
+                "travel_dates"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Sort order. Default: newest first for received on, A to Z and soonest first otherwise",
+            "schema": {
+              "example": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
             }
           },
           {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Matches the lead name or email, case-insensitively, or the phone digits",
+            "description": "Matches the lead name or email, case-insensitively, the phone digits, or the lead number (`TV 2611.58`, `2611.58`)",
             "schema": {
               "maxLength": 100,
               "example": "ayesha",
@@ -5947,6 +6161,2632 @@
           "Admin Hotels"
         ]
       }
+    },
+    "/api/v1/admin/trips": {
+      "get": {
+        "operationId": "listAdminTrips",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Any part of the title or slug",
+            "schema": {
+              "maxLength": 100,
+              "example": "naran",
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TripType"
+            }
+          },
+          {
+            "name": "destinationId",
+            "required": false,
+            "in": "query",
+            "description": "Trips linked to this destination",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "true lists only archived trips",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged trips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List and filter trips",
+        "tags": [
+          "Admin Trips"
+        ]
+      },
+      "post": {
+        "operationId": "createTrip",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTripDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields, categories, cities or destinations"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This slug is already used by another trip"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}": {
+      "get": {
+        "operationId": "getAdminTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Read one trip with destinations and images",
+        "tags": [
+          "Admin Trips"
+        ]
+      },
+      "patch": {
+        "operationId": "updateTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTripDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or destinations, or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          },
+          "409": {
+            "description": "This slug is already used by another trip"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Update, publish or unpublish a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived trip detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTripDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/images": {
+      "put": {
+        "operationId": "replaceTripImages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTripImagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Active images in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripImageListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image list or row"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace ordered trip images",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/days": {
+      "put": {
+        "operationId": "replaceTripDays",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTripDaysDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The itinerary by day number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDayListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid day or stop, or not one day per trip day"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace the itinerary: ordered days, each with its timed stops",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/inclusions": {
+      "put": {
+        "operationId": "replaceTripInclusions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTripInclusionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The lines in order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripInclusionListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid line, or the same line twice in one kind"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace the included and excluded lines",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/departures": {
+      "post": {
+        "operationId": "createTripDeparture",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDepartureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new departure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDepartureDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields, a past date, seats or a flexible trip"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          },
+          "409": {
+            "description": "This trip already has a departure on this date"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add a departure date to a trip",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/departures/{id}": {
+      "patch": {
+        "operationId": "updateTripDeparture",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDepartureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated departure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDepartureDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields, a past date, seats or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Departure not found"
+          },
+          "409": {
+            "description": "This trip already has a departure on this date"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change a departure date, seats, price or status",
+        "tags": [
+          "Admin Trips"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles": {
+      "get": {
+        "operationId": "listAdminVehicles",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Any part of the name",
+            "schema": {
+              "maxLength": 100,
+              "example": "prado",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VehicleType"
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "true lists only archived vehicles",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged vehicles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List and filter vehicles",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      },
+      "post": {
+        "operationId": "createVehicle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVehicleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created vehicle detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or vendor"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a vehicle",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}": {
+      "get": {
+        "operationId": "getAdminVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vehicle detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Read one vehicle with images and rates",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      },
+      "patch": {
+        "operationId": "updateVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVehicleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated vehicle detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or vendor, or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Update, publish or unpublish a vehicle",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived vehicle detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a vehicle",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}/images": {
+      "put": {
+        "operationId": "replaceVehicleImages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceVehicleImagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Active images in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleImageListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image list or row"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Replace ordered vehicle images",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}/rates": {
+      "post": {
+        "operationId": "createVehicleRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVehicleRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleRateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid price or dates"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found"
+          },
+          "409": {
+            "description": "A second always-valid rate, or dates that share a day with another rate"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add a day rate to a vehicle",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-rates/{id}": {
+      "patch": {
+        "operationId": "updateVehicleRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVehicleRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleRateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid price or dates, or an empty body"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rate not found"
+          },
+          "409": {
+            "description": "A second always-valid rate, or dates that share a day with another rate"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change a vehicle rate",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      },
+      "delete": {
+        "operationId": "archiveVehicleRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVehicleRateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rate not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Archive a vehicle rate",
+        "tags": [
+          "Admin Vehicles"
+        ]
+      }
     }
   },
   "info": {
@@ -6525,9 +9365,22 @@
             "type": "number",
             "example": 3
           },
+          "departureCities": {
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "description": "Pickup cities in order; the first is the main one",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "startCity": {
             "type": "string",
-            "example": "Islamabad"
+            "example": "Lahore",
+            "deprecated": true,
+            "description": "The first of departureCities; use departureCities instead"
           },
           "scheduleLabel": {
             "type": "string",
@@ -6620,6 +9473,7 @@
           "categories",
           "type",
           "durationDays",
+          "departureCities",
           "startCity",
           "scheduleLabel",
           "highlights",
@@ -6925,9 +9779,22 @@
             "type": "number",
             "example": 5
           },
+          "departureCities": {
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "description": "Pickup cities in order; the first is the main one",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "startCity": {
             "type": "string",
-            "example": "Islamabad"
+            "example": "Lahore",
+            "deprecated": true,
+            "description": "The first of departureCities; use departureCities instead"
           },
           "scheduleLabel": {
             "type": "string",
@@ -7009,6 +9876,7 @@
           "categories",
           "type",
           "durationDays",
+          "departureCities",
           "startCity",
           "scheduleLabel",
           "highlights",
@@ -7712,6 +10580,50 @@
           "meta"
         ]
       },
+      "StaffOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bilal Ahmed"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "sales",
+              "operations",
+              "accounts"
+            ],
+            "example": "sales"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "StaffOptionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Active assignable staff, A to Z by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffOptionDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "UpdateStaffDto": {
         "type": "object",
         "properties": {
@@ -7882,6 +10794,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "leadNumber": {
+            "type": "string",
+            "example": "TV 2611.58",
+            "description": "TV + Pakistan year and month received + serial"
+          },
           "name": {
             "type": "string",
             "example": "Ayesha Khan"
@@ -7968,6 +10885,11 @@
             "nullable": true,
             "example": "2026-12-04"
           },
+          "travelEndDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-08"
+          },
           "adults": {
             "type": "number",
             "example": 2
@@ -7992,6 +10914,7 @@
         },
         "required": [
           "id",
+          "leadNumber",
           "name",
           "phone",
           "preferredContact",
@@ -8003,6 +10926,7 @@
           "destination",
           "destinationText",
           "travelStartDate",
+          "travelEndDate",
           "adults",
           "children",
           "assignedTo",
@@ -8191,6 +11115,15 @@
             "type": "string",
             "example": "Called the customer."
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "history",
+              "staff"
+            ],
+            "example": "staff",
+            "description": "`history` for notes the API writes (status, assignee, duplicates), `staff` for typed notes"
+          },
           "author": {
             "nullable": true,
             "description": "Null for a system note",
@@ -8209,6 +11142,7 @@
         "required": [
           "id",
           "text",
+          "kind",
           "author",
           "createdAt"
         ]
@@ -8219,6 +11153,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "leadNumber": {
+            "type": "string",
+            "example": "TV 2611.58",
+            "description": "TV + Pakistan year and month received + serial"
           },
           "name": {
             "type": "string",
@@ -8405,6 +11344,7 @@
         },
         "required": [
           "id",
+          "leadNumber",
           "name",
           "phone",
           "preferredContact",
@@ -8485,6 +11425,14 @@
             "type": "string",
             "example": "Called, will confirm dates tomorrow."
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "history",
+              "staff"
+            ],
+            "example": "staff"
+          },
           "author": {
             "$ref": "#/components/schemas/LeadPersonRefDto"
           },
@@ -8496,6 +11444,7 @@
         "required": [
           "id",
           "text",
+          "kind",
           "author",
           "createdAt"
         ]
@@ -10326,6 +13275,1627 @@
             "minimum": 0,
             "maximum": 10000000,
             "description": "What the hotel charges us. Only the super admin may send it; anyone else gets 403."
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-06-01"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-08-31"
+          },
+          "seasonLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60,
+            "example": "Summer peak"
+          }
+        }
+      },
+      "TripCategory": {
+        "type": "string",
+        "enum": [
+          "students",
+          "families",
+          "honeymoon",
+          "friends_and_solo",
+          "corporate",
+          "visitors_from_abroad",
+          "custom"
+        ]
+      },
+      "TripType": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "flexible",
+          "both"
+        ]
+      },
+      "TripDestinationRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Naran & Kaghan"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminTripListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "description": "Default sell price, whole PKR"
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://images.example.com/naran.jpg"
+          },
+          "destinations": {
+            "description": "Active linked destinations",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDestinationRefDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "categories",
+          "type",
+          "durationDays",
+          "basePrice",
+          "isPricePublic",
+          "isPublished",
+          "isFeatured",
+          "sortOrder",
+          "archivedAt",
+          "updatedAt",
+          "coverImageUrl",
+          "destinations"
+        ]
+      },
+      "AdminTripListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TripDestinationDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Naran & Kaghan"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "isPublished"
+        ]
+      },
+      "AdminTripImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://images.example.com/naran.jpg"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "example": "Saif-ul-Malook at dawn"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "caption",
+          "sortOrder"
+        ]
+      },
+      "TripMeal": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ]
+      },
+      "AdminTripDayStopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "time": {
+            "type": "string",
+            "example": "07:30",
+            "description": "`HH:mm`, Pakistan local time"
+          },
+          "label": {
+            "type": "string",
+            "example": "Pickup in Islamabad"
+          }
+        },
+        "required": [
+          "id",
+          "sortOrder",
+          "time",
+          "label"
+        ]
+      },
+      "AdminTripDayDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Islamabad to Naran"
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive through Balakot and Kaghan."
+          },
+          "meals": {
+            "type": "array",
+            "example": [
+              "dinner"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TripMeal"
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "example": "Naran"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "About 7 hours on the road"
+          },
+          "stops": {
+            "description": "In the order staff gave them",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripDayStopDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "dayNumber",
+          "title",
+          "details",
+          "meals",
+          "overnightPlace",
+          "travelTime",
+          "stops"
+        ]
+      },
+      "TripInclusionKind": {
+        "type": "string",
+        "enum": [
+          "included",
+          "excluded"
+        ]
+      },
+      "AdminTripInclusionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "example": "included",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripInclusionKind"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "example": "Transport in a Hiace"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "sortOrder"
+        ]
+      },
+      "DepartureStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "cancelled",
+          "completed"
+        ]
+      },
+      "AdminDepartureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-04-10"
+          },
+          "seatsTotal": {
+            "type": "number",
+            "example": 25
+          },
+          "seatsTaken": {
+            "type": "number",
+            "example": 6,
+            "description": "Entered by staff; never more than seatsTotal"
+          },
+          "priceOverride": {
+            "type": "number",
+            "nullable": true,
+            "example": 42000,
+            "description": "Whole PKR"
+          },
+          "status": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DepartureStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "tripId",
+          "startDate",
+          "seatsTotal",
+          "seatsTaken",
+          "priceOverride",
+          "status",
+          "updatedAt"
+        ]
+      },
+      "AdminTripDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "description": "Default sell price, whole PKR"
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          },
+          "departureCities": {
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "example": "Four days by the lakes of Naran."
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Every Thursday"
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "example": "May to Sep"
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "example": "Custom groups of 10 or more"
+          },
+          "highlights": {
+            "example": [
+              "Saif-ul-Malook",
+              "Babusar"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "destinations": {
+            "description": "Active linked destinations, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDestinationDetailDto"
+            }
+          },
+          "images": {
+            "description": "Active images; the first is the cover",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripImageDto"
+            }
+          },
+          "days": {
+            "description": "The itinerary by day number (M3-06)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripDayDto"
+            }
+          },
+          "inclusions": {
+            "description": "Included and excluded lines in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripInclusionDto"
+            }
+          },
+          "departures": {
+            "description": "Every departure, past, cancelled and completed too, by start date",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDepartureDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-26T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "categories",
+          "type",
+          "durationDays",
+          "basePrice",
+          "isPricePublic",
+          "isPublished",
+          "isFeatured",
+          "sortOrder",
+          "archivedAt",
+          "updatedAt",
+          "departureCities",
+          "description",
+          "scheduleLabel",
+          "bestSeason",
+          "cardNote",
+          "highlights",
+          "destinations",
+          "images",
+          "days",
+          "inclusions",
+          "departures",
+          "createdAt"
+        ]
+      },
+      "CreateTripDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway",
+            "maxLength": 80,
+            "description": "Made from the title when left out"
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "example": [
+              "families",
+              "visitors_from_abroad"
+            ],
+            "description": "`custom` is for leads only and is refused",
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "scheduled",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "departureCities": {
+            "minItems": 1,
+            "maxItems": 5,
+            "example": [
+              "Lahore",
+              "Islamabad"
+            ],
+            "description": "Pickup cities in order; the first is the main one; each city once",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "example": "Four days by the lakes of Naran.",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "minimum": 1,
+            "description": "Default sell price, whole PKR"
+          },
+          "destinationIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "Active destinations (unpublished allowed)",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Every Thursday"
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40,
+            "example": "May to Sep"
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "example": "Custom groups of 10 or more"
+          },
+          "highlights": {
+            "maxItems": 10,
+            "example": [
+              "Saif-ul-Malook",
+              "Babusar"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false,
+            "default": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false,
+            "default": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Show the price publicly"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 9999,
+            "default": 0
+          }
+        },
+        "required": [
+          "title",
+          "categories",
+          "type",
+          "durationDays",
+          "departureCities",
+          "description",
+          "basePrice",
+          "destinationIds"
+        ]
+      },
+      "UpdateTripDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Naran Kaghan Family Getaway",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan-family-getaway",
+            "maxLength": 80
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/TripCategory"
+            }
+          },
+          "type": {
+            "example": "flexible",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripType"
+              }
+            ]
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "departureCities": {
+            "minItems": 1,
+            "maxItems": 5,
+            "example": [
+              "Lahore"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "example": "Four days by the lakes.",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "basePrice": {
+            "type": "number",
+            "example": 45000,
+            "minimum": 1
+          },
+          "destinationIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "scheduleLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "bestSeason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "cardNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "highlights": {
+            "maxItems": 10,
+            "description": "[] clears the list",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": true
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 9999
+          }
+        }
+      },
+      "ReplaceTripImagesDto": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageInputDto"
+            }
+          }
+        },
+        "required": [
+          "images"
+        ]
+      },
+      "TripImageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripImageDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TripDayStopInputDto": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "example": "07:30",
+            "description": "`HH:mm` from 00:00 to 23:59, Pakistan time"
+          },
+          "label": {
+            "type": "string",
+            "example": "Pickup in Islamabad",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "time",
+          "label"
+        ]
+      },
+      "TripDayInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Islamabad to Naran",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "details": {
+            "type": "string",
+            "example": "Drive through Balakot and Kaghan.",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripMeal"
+            }
+          },
+          "overnightPlace": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Naran"
+          },
+          "travelTime": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "About 7 hours"
+          },
+          "stops": {
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDayStopInputDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "details"
+        ]
+      },
+      "ReplaceTripDaysDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDayInputDto"
+            }
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "TripDayListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripDayDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TripInclusionInputDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "example": "included",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripInclusionKind"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "example": "Transport in a Hiace",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
+      "ReplaceTripInclusionsDto": {
+        "type": "object",
+        "properties": {
+          "inclusions": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripInclusionInputDto"
+            }
+          }
+        },
+        "required": [
+          "inclusions"
+        ]
+      },
+      "TripInclusionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTripInclusionDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateDepartureDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-04-10",
+            "description": "Pakistan calendar day, today or later"
+          },
+          "seatsTotal": {
+            "type": "number",
+            "example": 25,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "seatsTaken": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 500,
+            "description": "Entered by staff; never more than seatsTotal"
+          },
+          "priceOverride": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Whole PKR instead of the trip base price; null uses the base price"
+          }
+        },
+        "required": [
+          "startDate",
+          "seatsTotal"
+        ]
+      },
+      "UpdateDepartureDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-04-10",
+            "description": "Pakistan calendar day, today or later"
+          },
+          "seatsTotal": {
+            "type": "number",
+            "example": 25,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "seatsTaken": {
+            "type": "number",
+            "example": 6,
+            "minimum": 0,
+            "maximum": 500,
+            "description": "Entered by staff; never more than seatsTotal"
+          },
+          "priceOverride": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Whole PKR instead of the trip base price; null uses the base price"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DepartureStatus"
+              }
+            ]
+          }
+        }
+      },
+      "VehicleType": {
+        "type": "string",
+        "enum": [
+          "car",
+          "van",
+          "jeep",
+          "coaster",
+          "bus"
+        ]
+      },
+      "VehicleVendorRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Northern Wheels"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminVehicleListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Toyota Prado"
+          },
+          "type": {
+            "example": "jeep",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VehicleType"
+              }
+            ]
+          },
+          "capacity": {
+            "type": "number",
+            "example": 6,
+            "description": "Passenger seats"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-25T09:30:00.000Z"
+          },
+          "vendor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VehicleVendorRefDto"
+              }
+            ]
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://images.example.com/prado.jpg"
+          },
+          "rateCount": {
+            "type": "number",
+            "example": 2,
+            "description": "Active rates"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "capacity",
+          "isPublished",
+          "isPricePublic",
+          "archivedAt",
+          "updatedAt",
+          "vendor",
+          "coverImageUrl",
+          "rateCount"
+        ]
+      },
+      "AdminVehicleListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVehicleListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "VehicleVendorDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Northern Wheels"
+          },
+          "code": {
+            "type": "string",
+            "example": "VN-0007"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code"
+        ]
+      },
+      "AdminVehicleImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://images.example.com/prado.jpg"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "example": "Front view"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "caption",
+          "sortOrder"
+        ]
+      },
+      "AdminVehicleRateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pricePerDay": {
+            "type": "number",
+            "example": 22000,
+            "description": "Sell price per day, PKR"
+          },
+          "costPrice": {
+            "type": "number",
+            "nullable": true,
+            "example": 17000,
+            "description": "Only present for the super admin; the key is missing for everyone else"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-06-01"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-08-31"
+          },
+          "seasonLabel": {
+            "type": "string",
+            "nullable": true,
+            "example": "Summer peak"
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-25T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "pricePerDay",
+          "validFrom",
+          "validTo",
+          "seasonLabel",
+          "archivedAt",
+          "updatedAt"
+        ]
+      },
+      "AdminVehicleDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Toyota Prado"
+          },
+          "type": {
+            "example": "jeep",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VehicleType"
+              }
+            ]
+          },
+          "capacity": {
+            "type": "number",
+            "example": 6,
+            "description": "Passenger seats"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-25T09:30:00.000Z"
+          },
+          "description": {
+            "type": "string",
+            "example": "Four by four for the northern areas"
+          },
+          "features": {
+            "example": [
+              "AC",
+              "Roof rack"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vendor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VehicleVendorDetailDto"
+              }
+            ]
+          },
+          "images": {
+            "description": "Active images; the first is the cover",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVehicleImageDto"
+            }
+          },
+          "rates": {
+            "description": "Active rates: always-valid first, then by start date",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVehicleRateDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-25T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "capacity",
+          "isPublished",
+          "isPricePublic",
+          "archivedAt",
+          "updatedAt",
+          "description",
+          "features",
+          "vendor",
+          "images",
+          "rates",
+          "createdAt"
+        ]
+      },
+      "CreateVehicleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Toyota Prado",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "type": {
+            "example": "jeep",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VehicleType"
+              }
+            ]
+          },
+          "capacity": {
+            "type": "number",
+            "example": 6,
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Passenger seats"
+          },
+          "description": {
+            "type": "string",
+            "example": "Four by four for the northern areas",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "features": {
+            "maxItems": 20,
+            "example": [
+              "AC",
+              "Roof rack"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An active vendor with the transport type"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": false,
+            "default": false
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Show the \"From\" price"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "capacity",
+          "description"
+        ]
+      },
+      "UpdateVehicleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Toyota Prado",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "type": {
+            "example": "jeep",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VehicleType"
+              }
+            ]
+          },
+          "capacity": {
+            "type": "number",
+            "example": 6,
+            "minimum": 1,
+            "maximum": 60
+          },
+          "description": {
+            "type": "string",
+            "example": "Four by four",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "features": {
+            "maxItems": 20,
+            "example": [
+              "AC",
+              "Roof rack"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "isPublished": {
+            "type": "boolean",
+            "example": true
+          },
+          "isPricePublic": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "ReplaceVehicleImagesDto": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageInputDto"
+            }
+          }
+        },
+        "required": [
+          "images"
+        ]
+      },
+      "VehicleImageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVehicleImageDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateVehicleRateDto": {
+        "type": "object",
+        "properties": {
+          "pricePerDay": {
+            "type": "number",
+            "example": 22000,
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Sell price, PKR"
+          },
+          "costPrice": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "What the transport vendor charges us. Only the super admin may send it; anyone else gets 403."
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-06-01",
+            "description": "Pakistan calendar day. Send both dates, or neither for an always-valid rate."
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-08-31",
+            "description": "Pakistan calendar day. Send both dates, or neither for an always-valid rate."
+          },
+          "seasonLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60,
+            "example": "Summer peak"
+          }
+        },
+        "required": [
+          "pricePerDay"
+        ]
+      },
+      "UpdateVehicleRateDto": {
+        "type": "object",
+        "properties": {
+          "pricePerDay": {
+            "type": "number",
+            "example": 22000,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "costPrice": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "What the transport vendor charges us. Only the super admin may send it; anyone else gets 403."
           },
           "validFrom": {
             "type": "string",
