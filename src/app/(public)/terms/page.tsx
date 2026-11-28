@@ -1,5 +1,5 @@
 import LegalPage from '@/app/(public)/_components/LegalPage'
-import { TERMS_SECTIONS } from '@/app/(public)/terms/_components/TermsSections'
+import { TERMS_SECTIONS, TERMS_UPDATED_ON } from '@/app/(public)/terms/_components/TermsSections'
 import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 
@@ -12,6 +12,7 @@ const TermsPage = () => (
     title="Terms and conditions"
     crumb="Terms"
     intro="The rules for quotes, bookings and travelling with Turaco Ventures. Please read them before you register."
+    updatedOn={TERMS_UPDATED_ON}
     sections={TERMS_SECTIONS}
   />
 )

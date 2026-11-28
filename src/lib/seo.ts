@@ -91,7 +91,7 @@ export const PAGE_SEO = {
   privacy: {
     title: 'Privacy Policy | Turaco Ventures',
     description:
-      'How Turaco Ventures collects, uses and protects the details you send with a quote request or a message, and how to ask us to change or delete them.',
+      'How Turaco Ventures collects, uses and protects details you send with a quote request, a message or your account, and how to ask us to change or delete them.',
     path: PRIVACY_PAGE_LINK,
   },
   terms: {
