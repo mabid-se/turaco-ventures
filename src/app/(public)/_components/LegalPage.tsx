@@ -12,15 +12,10 @@ import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/**
- * The day the owner approved the privacy and terms text (spec M1-07 Decision Q1), shown as "Last updated". Change it
- * whenever PrivacySections or TermsSections change.
- */
-export const LEGAL_UPDATED_ON = '2026-11-15'
-
 export type LegalSection = { id: string; heading: string; content: ReactNode }
 
-type LegalPageProps = { title: string; crumb: string; intro: string; sections: LegalSection[] }
+/** updatedOn: the day the owner approved this page's text, as YYYY-MM-DD (each page its own, spec M2-10-11 Q2 B). */
+type LegalPageProps = { title: string; crumb: string; intro: string; updatedOn: string; sections: LegalSection[] }
 
 const QUESTIONS = { id: 'questions', heading: 'Questions?' }
 const ICON = 'mt-0.5 size-5 shrink-0 text-primary'
@@ -67,7 +62,7 @@ const QuestionsBlock = () => (
  * The frame of /privacy and /terms (spec M1-07 AC-9, AC-10): the contact page's navy title band with the last updated
  * date, an "On this page" list, the sections as h2 regions and the Questions block. Static: no API call.
  */
-const LegalPage = ({ title, crumb, intro, sections }: LegalPageProps) => (
+const LegalPage = ({ title, crumb, intro, updatedOn, sections }: LegalPageProps) => (
   <>
     <section aria-labelledby="page-title" className="bg-inverse bg-topo text-inverse-foreground">
       <div className="mx-auto w-full max-w-page px-gutter pt-28 pb-10 lg:pt-32 lg:pb-12">
@@ -76,7 +71,7 @@ const LegalPage = ({ title, crumb, intro, sections }: LegalPageProps) => (
           {title}
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-inverse-foreground/90">{intro}</p>
-        <p className="mt-3 text-sm text-inverse-foreground/80">Last updated: {formatCalendarDate(LEGAL_UPDATED_ON)}</p>
+        <p className="mt-3 text-sm text-inverse-foreground/80">Last updated: {formatCalendarDate(updatedOn)}</p>
       </div>
     </section>
     <div className="mx-auto grid w-full max-w-page gap-10 px-gutter pt-10 pb-section lg:grid-cols-start-64 lg:gap-14">

@@ -3,10 +3,13 @@ import CancellationTable from '@/app/(public)/terms/_components/CancellationTabl
 import { PRIVACY_PAGE_LINK, REQUEST_QUOTE_PAGE_LINK } from '@/lib/constants'
 import Link from 'next/link'
 
+/** The day the owner approved the terms text, shown as "Last updated" (spec M1-07 Decision Q1, M2-10-11 AC-8). */
+export const TERMS_UPDATED_ON = '2026-11-15'
+
 /**
  * The terms and conditions (spec M1-07 AC-10, terms outline; Decisions Q1, Q2 and Q6): the owner's printed terms
  * (docs/reference/trip-terms-original.md) in plain English with the same meaning, plus the website parts. Change
- * LEGAL_UPDATED_ON in LegalPage.tsx whenever this text changes.
+ * TERMS_UPDATED_ON whenever this text changes.
  */
 export const TERMS_SECTIONS: LegalSection[] = [
   {

@@ -9,10 +9,18 @@ const SECTIONS = [
 ]
 
 const renderPage = () =>
-  render(<LegalPage title="Terms and conditions" crumb="Terms" intro="The rules for trips." sections={SECTIONS} />)
+  render(
+    <LegalPage
+      title="Terms and conditions"
+      crumb="Terms"
+      intro="The rules for trips."
+      updatedOn="2026-05-12"
+      sections={SECTIONS}
+    />,
+  )
 
 describe('LegalPage (spec M1-07 AC-9, AC-10)', () => {
-  it('shows the band with breadcrumb, h1 and the last updated date', () => {
+  it('shows the band with breadcrumb, h1 and the last updated date it is given (spec M2-10-11 AC-8)', () => {
     renderPage()
 
     const band = screen.getByRole('region', { name: 'Terms and conditions' })
@@ -21,7 +29,7 @@ describe('LegalPage (spec M1-07 AC-9, AC-10)', () => {
     expect(within(breadcrumb).getByText('Terms')).toHaveAttribute('aria-current', 'page')
     expect(within(band).getByRole('heading', { level: 1, name: 'Terms and conditions' })).toBeInTheDocument()
     expect(within(band).getByText('The rules for trips.')).toBeInTheDocument()
-    expect(within(band).getByText('Last updated: November 15th, 2026')).toBeInTheDocument()
+    expect(within(band).getByText('Last updated: May 12th, 2026')).toBeInTheDocument()
   })
 
   it('links On this page to every section', () => {

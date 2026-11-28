@@ -9,7 +9,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
   it('exports the privacy metadata', () => {
     expect(metadata.title).toBe('Privacy Policy | Turaco Ventures')
     expect(metadata.description).toBe(
-      'How Turaco Ventures collects, uses and protects the details you send with a quote request or a message, and how to ask us to change or delete them.',
+      'How Turaco Ventures collects, uses and protects details you send with a quote request, a message or your account, and how to ask us to change or delete them.',
     )
     expect(metadata.alternates?.canonical).toBe('/privacy')
     expect(metadata.openGraph).toMatchObject({ url: '/privacy', images: [DEFAULT_OG_IMAGE] })
@@ -49,5 +49,84 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
       'href',
       'mailto:turacoventures@gmail.com',
     )
+  })
+
+  it('shows the new last updated date (spec M2-10-11 AC-7)', () => {
+    render(<PrivacyPage />)
+
+    expect(screen.getByText('Last updated: November 28th, 2026')).toBeInTheDocument()
+  })
+
+  it('names Gmail for account emails (spec M2-10-11 AC-1)', () => {
+    render(<PrivacyPage />)
+
+    const sees = screen.getByRole('region', { name: 'Who sees your details' })
+    expect(
+      within(sees).getByText(
+        'WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your account, such as confirming your email or resetting your password.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(sees).queryByText('WhatsApp (Meta) and Gmail (Google), when you message or email us.')).toBeNull()
+  })
+
+  it('says what Google and Facebook sign-in gives us (spec M2-10-11 AC-2)', () => {
+    render(<PrivacyPage />)
+
+    const collect = screen.getByRole('region', { name: 'What we collect' })
+    expect(
+      within(collect).getByText(
+        'if you sign in with Google or Facebook, we receive your name, email address and profile picture from them.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('lists the account and sign-in details (spec M2-10-11 AC-3)', () => {
+    render(<PrivacyPage />)
+
+    const collect = screen.getByRole('region', { name: 'What we collect' })
+    expect(
+      within(collect).getByText(
+        'On this website we collect what you type into our forms and, if you create an account, what your account needs:',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(collect).getByText(
+        'your account, if you create one: your name, email address, password and, if you add it, your phone number. We keep your password only in a scrambled form that cannot be turned back into the password;',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(collect).getByText(
+        'when you sign in: the time, your internet address (IP address) and your type of browser and device, to keep your account safe;',
+      ),
+    ).toBeInTheDocument()
+    expect(within(collect).queryByText(/only collect what you type into our forms/)).toBeNull()
+  })
+
+  it('explains the sign-in cookie (spec M2-10-11 AC-4)', () => {
+    render(<PrivacyPage />)
+
+    const cookies = screen.getByRole('region', { name: 'Cookies and spam protection' })
+    expect(
+      within(cookies).getByText(
+        'When you sign in, we keep a sign-in cookie in your browser so you stay signed in. Your account needs it to work, and it is removed when you sign out.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(cookies).getByText(/no analytics or advertising trackers/)).toBeInTheDocument()
+  })
+
+  it('says how long the account is kept (spec M2-10-11 AC-5)', () => {
+    render(<PrivacyPage />)
+
+    const keep = screen.getByRole('region', { name: 'How long we keep your details' })
+    expect(
+      within(keep)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'a request that does not become a booking: up to 2 years, then we delete it;',
+      'a booking, its payments and the signed undertaking form with the ID copy: as long as our accounts and the law need them;',
+      'your account and its sign-in records: until you ask us to delete it;',
+      'sooner if you ask us, where the law allows.',
+    ])
   })
 })

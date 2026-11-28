@@ -2,10 +2,13 @@
 
 Draft text for `/privacy` (`src/app/(public)/privacy/_components/PrivacySections.tsx`), written November 21st, 2026
 after a review of the live page. The owner approves the wording, and a lawyer reads it with the legal review in
-`docs/reference/open-items.md`. Changing the page is code, so each part ships with a spec, and `LEGAL_UPDATED_ON` in
-`LegalPage.tsx` changes with it. The quoted text below is what visitors would read.
+`docs/reference/open-items.md`. Changing the page is code, so each part ships with a spec, and the page's "Last updated" date
+(`PRIVACY_UPDATED_ON` in `PrivacySections.tsx`, its own since spec M2-10-11 Q2 B) changes with it. The quoted text below is what visitors would read.
 
 ## 1. Gaps in the live page today
+
+Shipped November 28th, 2026 with spec `M2-10-11-privacy-notes` (Q1 B: all of this section; Q3 A: account and sign-in
+records are kept until the person asks us to delete the account). Kept here as the record of the wording.
 
 The live page says "On this website we only collect what you type into our forms". Accounts (M2-01) made that untrue:
 

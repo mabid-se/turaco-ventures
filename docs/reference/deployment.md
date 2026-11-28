@@ -142,7 +142,9 @@ The Google and Facebook redirect URIs follow `BETTER_AUTH_URL`:
 `https://turacoventures.vercel.app/api/auth/callback/google` and
 `.../callback/facebook`. Email verification and password reset links open on
 the website's domain too. Steps: API repo `docs/reference/oauth-setup.md` and
-`docs/reference/auth-email-setup.md`.
+`docs/reference/auth-email-setup.md`. Account emails (verification, password
+reset, staff invite) go out from one Gmail account through the Gmail API
+(decision 31): API repo `docs/reference/gmail-api-email-setup.md`.
 
 Vercel previews (owner decision November 15th, 2026, option A): previews are for
 looking at screens. Email and password sign-in works on a preview only if that

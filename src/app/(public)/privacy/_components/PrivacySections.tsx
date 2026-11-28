@@ -2,9 +2,13 @@ import { LEGAL_LINK, LEGAL_LIST, type LegalSection } from '@/app/(public)/_compo
 import { CONTACT_EMAIL, OFFICE_ADDRESS, TERMS_PAGE_LINK } from '@/lib/constants'
 import Link from 'next/link'
 
+/** The day the owner approved the privacy text, shown as "Last updated" (spec M2-10-11 AC-7). */
+export const PRIVACY_UPDATED_ON = '2026-11-28'
+
 /**
  * The privacy policy text (spec M1-07 AC-9, privacy outline; Decisions Q1 and Q3), drafted in plain English for the
- * owner to approve. Change LEGAL_UPDATED_ON in LegalPage.tsx whenever this text changes.
+ * owner to approve; accounts, account emails and social sign-in added by spec M2-10-11. Change PRIVACY_UPDATED_ON
+ * whenever this text changes.
  */
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
@@ -22,13 +26,27 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: 'What we collect',
     content: (
       <>
-        <p>On this website we only collect what you type into our forms:</p>
+        <p>
+          On this website we collect what you type into our forms and, if you create an account, what your account
+          needs:
+        </p>
         <ul className={LEGAL_LIST}>
           <li>
             the quote request form and the hotel and vehicle quote forms: your name, phone number, how you prefer to be
             contacted, email (optional), city, travel dates, number of travellers, what you need and your notes;
           </li>
-          <li>the contact form: your name, phone number, how you prefer to be contacted, email, city and message.</li>
+          <li>the contact form: your name, phone number, how you prefer to be contacted, email, city and message;</li>
+          <li>
+            your account, if you create one: your name, email address, password and, if you add it, your phone number.
+            We keep your password only in a scrambled form that cannot be turned back into the password;
+          </li>
+          <li>
+            when you sign in: the time, your internet address (IP address) and your type of browser and device, to keep
+            your account safe;
+          </li>
+          <li>
+            if you sign in with Google or Facebook, we receive your name, email address and profile picture from them.
+          </li>
         </ul>
         <p>We never ask for and do not keep any payment information on this website: no card or bank details.</p>
         <p>
@@ -76,7 +94,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
           the services that run this website: Vercel (the website), Render (our server), Neon (our database) and
           Cloudflare Turnstile (the spam check on our forms);
         </li>
-        <li>WhatsApp (Meta) and Gmail (Google), when you message or email us.</li>
+        <li>
+          WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your
+          account, such as confirming your email or resetting your password.
+        </li>
       </ul>
     ),
   },
@@ -89,6 +110,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         <p>
           Our forms use Cloudflare Turnstile, which checks your browser to tell people from bots. If you choose the
           light or dark look, that choice is kept in your own browser only.
+        </p>
+        <p>
+          When you sign in, we keep a sign-in cookie in your browser so you stay signed in. Your account needs it to
+          work, and it is removed when you sign out.
         </p>
       </>
     ),
@@ -103,6 +128,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
           a booking, its payments and the signed undertaking form with the ID copy: as long as our accounts and the law
           need them;
         </li>
+        <li>your account and its sign-in records: until you ask us to delete it;</li>
         <li>sooner if you ask us, where the law allows.</li>
       </ul>
     ),

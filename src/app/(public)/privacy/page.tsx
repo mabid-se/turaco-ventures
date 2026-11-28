@@ -1,5 +1,5 @@
 import LegalPage from '@/app/(public)/_components/LegalPage'
-import { PRIVACY_SECTIONS } from '@/app/(public)/privacy/_components/PrivacySections'
+import { PRIVACY_SECTIONS, PRIVACY_UPDATED_ON } from '@/app/(public)/privacy/_components/PrivacySections'
 import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 
@@ -12,6 +12,7 @@ const PrivacyPage = () => (
     title="Privacy policy"
     crumb="Privacy policy"
     intro="What we collect when you ask us for a quote or travel with us, why, who sees it and how to change or delete it."
+    updatedOn={PRIVACY_UPDATED_ON}
     sections={PRIVACY_SECTIONS}
   />
 )
