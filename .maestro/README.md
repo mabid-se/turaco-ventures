@@ -47,7 +47,7 @@ maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
 - One numbered folder per feature (`01_home`, later `02_request_quote`), one journey per file with a prefix and number
   (`hm01_home_smoke.yaml`). Add new folders to `config.yaml`.
 - Shared steps (for example a login) go in `utils/` and are used with `- runFlow: ../utils/<name>.yaml`.
-- Tags: `smoke` runs in CI on pull requests and on `main`; `pending` marks stubs and is excluded.
+- Tags: `smoke` runs in CI on pull requests (not on `main`, spec M2-16); `pending` marks stubs and is excluded.
 - Start every flow with the start-up guard: `launchApp` (clearState) and the first `extendedWaitUntil` inside `retry` (maxRetries 2), as in `hm01_home_smoke.yaml`. With clearState, Maestro web swaps the browser window and the first check can hit the old one; only the start is retried, so a real failure still fails the flow. Wait with `extendedWaitUntil` or `assertVisible`, never a
   fixed sleep. Prefer visible text and accessible names; use `data-testid` only when neither works.
 - On web, `text:` (and a bare string) matches only an element's own text, not text in child elements and not `aria-label`. Match an `aria-label` with `id:` (Maestro reads the id, then aria-label, name, title, for, data-testid). Selectors are regular expressions: escape `+ . ( ) ?` (`'WhatsApp, \+92'`).

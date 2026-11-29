@@ -10,8 +10,9 @@ The web app runs on **Vercel**. The API runs on **Render** with a Neon database
 | any other branch/PR | Preview            | a unique URL per push, shown on the PR |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs lint, format check, typecheck,
-tests and build on every push. Vercel builds independently; keep `main` merges
-behind a green `ci` run.
+tests and build on pull requests and `main`, and the Maestro smoke flows on pull
+requests (spec M2-16). Docs-only changes skip CI. Vercel builds independently;
+keep `main` merges behind a green `ci` run.
 
 ## One-time setup
 
