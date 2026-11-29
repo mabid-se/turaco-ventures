@@ -56,7 +56,7 @@ Then the same list shows again; unknown or malformed values in the URL are dropp
 
 AC-8 Links
 Given an inbox row or card, or the built dashboard (M2-04)
-When someone clicks a row or card, or presses Enter on it
+When someone clicks a row or card, or presses Enter on its name link or card
 Then its lead opens; inbox phones are plain text. The dashboard count card opens the inbox on New, its rows their lead, "View all leads" the inbox.
 
 AC-9 Inbox states
@@ -198,6 +198,7 @@ No new logging. No lead names, phones, emails, note text or search text in logs 
 
 - Types generated from the API's `main` `openapi.json` (the API's working copy holds unmerged M2-14 changes); fixtures gained `leadNumber`, `travelEndDate` and the M3 `departureCities`.
 - The All tab writes `?status=all`, because no status in the URL means Open (AC-3).
+- Keyboard (AC-8): Enter works on the row's name link and on the card; the row itself is no tab stop, so each lead is one stop.
 - New shared `FilterChip` (include or exclude multi-select, reused by M2-06); `DataTable` gained `isRefreshing`, `onRowClick` and centred columns.
 - API follow-up: `openapi.json` types `UpdateLeadDto.assignedToId` as an object, not a uuid string; the web casts it with a comment until the API fixes the DTO.
 
@@ -212,7 +213,7 @@ No new logging. No lead names, phones, emails, note text or search text in logs 
 | AC-5 | Component (MSW) | several values; Exclude mode sent; chip labels "+1" and "not"; Me, Unassigned and the team |
 | AC-6 | Component (MSW) | header and menu sort sent; rows per page; "Showing 21 to 40 of 134"; busy while loading |
 | AC-7 | Page | URL state read back; unknown values dropped |
-| AC-8 | Component | row click and Enter open the lead; phone is plain text; dashboard links |
+| AC-8 | Component | row click, name link and card open the lead; Enter on the name link; phone is plain text; dashboard links |
 | AC-9 | Component (MSW) | skeletons; both empty texts; no match; 500 and network with "Try again"; 401 to `/login` |
 | AC-10 | Component (MSW) | header, Request and Contact facts; empty facts hidden; contact links |
 | AC-11 | Component (MSW) | nothing sent before Save; only changed fields sent; "No changes yet" |
@@ -221,9 +222,9 @@ No new logging. No lead names, phones, emails, note text or search text in logs 
 | AC-14 | Component | history lines and staff cards, oldest first; search by text and by name; no match |
 | AC-15 | Component (MSW) | one request; busy; toast; over 2000 sends nothing; failure keeps the text |
 | AC-16 | Component (MSW) | skeleton; 404 and 403 not found; 500 with "Try again" |
-| AC-17 | Component | motion classes with the reduced-motion fallback on chips, dialog, toast and content swap |
+| AC-17 | Component | motion classes with the reduced-motion fallback on chips, More filters dialog, toast and content swap |
 | AC-1, AC-4, AC-11 | Maestro | super admin opens Leads, filters New, opens a lead, changes its status |
 
-Red (before the code): every new test file failed for the missing behaviour: the lib files (`TypeError: leadPlace is not a function`, `formatCalendarWeekdayShort is not a function`, `lead-inbox` not found; 25 tests), the menu (`expected [Dashboard] to deeply equal [Dashboard, Leads]`), `DataTable` (`aria-busy` missing, `onRowClick` not called), the hooks, `FilterChip`, both page tests and `LeadDetail` (module not found), and the dashboard links (`Unable to find role="link"`). Exception: `LeadsInbox.test.tsx` was written before its code but not run red in between.
+Red (before the code): every new test file failed for the missing behaviour: the lib files (`TypeError: leadPlace is not a function`, `formatCalendarWeekdayShort is not a function`, `lead-inbox` not found; 25 tests), the menu (`expected [Dashboard] to deeply equal [Dashboard, Leads]`), `DataTable` (`aria-busy` missing, `onRowClick` not called), the hooks, `FilterChip`, both page tests and `LeadDetail` (module not found), and the dashboard links (`Unable to find role="link"`). Exception: `LeadsInbox.test.tsx` was written before its code but not run red in between. Added on November 29th, 2026 for gaps: the More filters motion test (seen red with `motion-reduce:animate-none` taken out) and the Enter-on-name-link test (behaviour already built).
 
-Green: 176 test files, 1030 tests passing (937 before this slice). `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm run build` clean. Maestro flow `.maestro/11_admin/ad01_leads_inbox.yaml` written, not run (needs the test API).
+Green: 176 test files, 1032 tests passing (937 before this slice). `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm run build` clean. Maestro flow `.maestro/11_admin/ad01_leads_inbox.yaml` written, not run (needs the test API).

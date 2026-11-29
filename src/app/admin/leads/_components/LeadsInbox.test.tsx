@@ -176,6 +176,23 @@ describe('LeadsInbox, search and filters (spec M2-05 AC-4, AC-5)', () => {
     expect(lastQuery(leads.requests).get('destination')).toBe('Hunza')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('opens More filters with motion that reduced motion turns off (AC-17)', async () => {
+    renderInbox()
+    await screen.findByText('134 leads')
+
+    const trigger = screen.getByRole('button', { name: 'More filters' })
+    expect(trigger).toHaveClass('active:scale-95', 'motion-reduce:transition-none')
+
+    await userEvent.click(trigger)
+
+    expect(screen.getByRole('dialog', { name: 'More filters' })).toHaveClass(
+      'data-open:animate-in',
+      'data-open:zoom-in-95',
+      'duration-300',
+      'motion-reduce:animate-none',
+    )
+  })
 })
 
 describe('LeadsInbox, sort and pages (spec M2-05 AC-6)', () => {
@@ -247,6 +264,22 @@ describe('LeadsInbox, links (spec M2-05 AC-8)', () => {
       .getAllByRole('link')
       .filter((link) => /^(tel:|https:\/\/wa\.me)/.test(link.getAttribute('href') ?? ''))
     expect(callLinks).toEqual([])
+  })
+
+  it('opens the lead with Enter on its name link, one tab stop per row', async () => {
+    renderInbox()
+    await screen.findByText('134 leads')
+    const row = within(table()).getAllByRole('row')[1]!
+    const nameLink = within(row).getByRole('link', { name: 'Hamza Iqbal' })
+    const opened = vi.fn((event: MouseEvent) => event.preventDefault())
+    nameLink.addEventListener('click', opened)
+
+    nameLink.focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(nameLink).toHaveFocus()
+    expect(opened).toHaveBeenCalledTimes(1)
+    expect(row).not.toHaveAttribute('tabindex')
   })
 })
 
