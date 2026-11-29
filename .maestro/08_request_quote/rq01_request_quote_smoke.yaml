@@ -52,17 +52,9 @@ tags:
     element:
       text: 'Send request.*'
 - tapOn: 'Send request.*'
-# The security check can finish after the first press: the form then refuses with "Complete the security check"
-# and clears it once the token arrives, without sending. Wait for that and press Send request again.
-- runFlow:
-    when:
-      visible: 'Complete the security check'
-    commands:
-      - extendedWaitUntil:
-          notVisible: 'Complete the security check'
-          timeout: 15000
-      - tapOn: 'Send request.*'
 # CI has no API, so the send fails and the toast shows; with the local API the thank-you message replaces the form.
+# Wait for it straight away: the failure toast closes after about 4 s, and any check placed before this wait (a
+# `runFlow: when: visible:` looks for up to about 7 s when the text is absent) lets it go before the wait starts.
 - extendedWaitUntil:
     visible: '(Thank you, we have your request|We could not send your request|We already have this request)'
     timeout: 20000
