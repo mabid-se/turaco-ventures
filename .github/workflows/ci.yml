@@ -1,11 +1,34 @@
 name: ci
 
-# Quality gates for every push and pull request. Deployment is done by Vercel's
-# GitHub integration (main -> production, other branches -> previews); see
-# docs/reference/deployment.md.
+# Quality gates for pull requests and `main`. Deployment is done by Vercel's GitHub integration (main -> production,
+# other branches -> previews); see docs/reference/deployment.md.
+# Spec M2-16 (owner, November 30th, 2026), to save Actions minutes:
+# - Pull requests and `main` only. A branch push without a pull request runs nothing (the Husky hooks check each
+#   commit), and a push to a branch with a pull request starts one run, not two.
+# - Changes to docs (Markdown, docs/ and .claude/) skip CI. The mockups stay included: the unit tests read them.
+#   Later patterns override earlier ones; '.*' and '.*/**' name dot folders (.github, .maestro) in case '**' skips them.
 on:
   push:
+    branches: [main]
+    paths:
+      - '**'
+      - '.*'
+      - '.*/**'
+      - '!*.md'
+      - '!**/*.md'
+      - '!docs/**'
+      - 'docs/design/mockups/**'
+      - '!.claude/**'
   pull_request:
+    paths:
+      - '**'
+      - '.*'
+      - '.*/**'
+      - '!*.md'
+      - '!**/*.md'
+      - '!docs/**'
+      - 'docs/design/mockups/**'
+      - '!.claude/**'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,56 +42,68 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
+  # One job, so the smoke flows reuse the install and the build (spec M2-16 AC-4). The smoke flows run on pull requests
+  # only (spec M0-06; owner, November 30th, 2026): the pull request already ran them on the code that `main` gets.
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MAESTRO_VERSION: 2.12.0
+      APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Next.js build cache (node_modules/next/dist/docs/01-app/02-guides/ci-build-caching.md). Restored before
+      # `npm ci`, so the source hash does not read node_modules.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.css') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          # Cloudflare's always-pass test site key (public, not a secret), so the contact form shows a working widget in
+          # the Maestro flows (spec M1-02 Decision 3; planned by M0-15 for the first form flow).
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
 
-  # Spec M0-06: Maestro smoke flows against a production build. Pull requests and main only (owner,
-  # November 1st, 2026), to save Actions minutes; other branch pushes still run the quality gates.
-  e2e:
-    name: E2E smoke (Maestro)
-    needs: quality
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      MAESTRO_VERSION: 2.12.0
-      APP_URL: http://localhost:3000
-      # Cloudflare's always-pass test site key (public, not a secret), so the contact form shows a working widget in the
-      # Maestro flows (spec M1-02 Decision 3; planned by M0-15 for the first form flow).
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Spec M0-06: Maestro smoke flows against the production build above.
+      - name: Restore Maestro
+        id: maestro-cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache@v4
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          path: |
+            ~/.maestro
+            !~/.maestro/tests
+          key: ${{ runner.os }}-maestro-${{ env.MAESTRO_VERSION }}
       - uses: actions/setup-java@v4
+        if: github.event_name == 'pull_request'
         with:
           distribution: temurin
           java-version: '17'
       - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - run: maestro --version
+        if: github.event_name == 'pull_request' && steps.maestro-cache.outputs.cache-hit != 'true'
+        run: curl -fsSL "https://get.maestro.mobile.dev" | bash
+      - name: Add Maestro to the path
+        if: github.event_name == 'pull_request'
+        run: echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - if: github.event_name == 'pull_request'
+        run: maestro --version
       - name: Start the app
+        if: github.event_name == 'pull_request'
         run: nohup npm run start > next-start.log 2>&1 &
       - name: Wait for the app
+        if: github.event_name == 'pull_request'
         run: |
           for attempt in $(seq 1 60); do
             curl -fsS "$APP_URL" > /dev/null && exit 0
@@ -78,11 +113,12 @@ jobs:
           cat next-start.log
           exit 1
       - name: Run smoke flows
+        if: github.event_name == 'pull_request'
         run: >
           maestro test .maestro --headless --screen-size 1280x800 --include-tags=smoke -e APP_URL="$APP_URL"
           --format junit --output maestro-report.xml --debug-output maestro-debug
       - name: Upload Maestro report
-        if: failure()
+        if: failure() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-report

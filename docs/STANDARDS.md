@@ -236,7 +236,7 @@ Rules of thumb: do not create a file for 2 or 3 lines of code; keep small helper
 - **Selectors:** prefer visible text and accessible labels, which also keeps the UI accessible. Agree on an id convention during the spike if text is not enough.
 - **Test data:** the API's test environment is seeded with known users (one per role) and known content. Flows never depend on production data.
 - **Critical flows:** quote request, login (each role), create quotation, add expense, record payment. Write each flow file before the screens it covers are finished; run the flows at the end of a slice and at milestone end, because they are slower than unit tests.
-- **Tag flows** as `smoke` (fast, run on every push) or `full` (run at milestone end and nightly).
+- **Tag flows** as `smoke` (fast, run on every pull request) or `full` (run at milestone end and nightly).
 
 ### 13.9 Review checklist for every slice
 
