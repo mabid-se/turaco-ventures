@@ -225,7 +225,7 @@ The web repo keeps its own committed copy of `openapi.json`, so it builds withou
 - Utilities with tests written first: `formatPKR`, `formatDate` and `formatCalendarDate` (`May 12th, 2026`), slugify
 - Environment config for local, preview and production
 - Maestro spike: one end-to-end flow running locally and in CI (section 13.8)
-- CI: `npm ci`, lint, format check, type-check, tests, build on every push; automatic deploy of main branch
+- CI: `npm ci`, lint, format check, type-check, tests, build on pull requests and `main` (docs-only changes skip CI, spec M2-16); automatic deploy of main branch
 
 **Acceptance criteria**
 
@@ -1089,7 +1089,7 @@ Mockups are exempt from test-first; the spec says "Tests: n/a (mockup)".
 
 - TypeScript strict mode, ESLint (zero warnings) with `jsx-a11y`, `testing-library` and `vitest` plugins plus the custom rules in section 13.5 to 13.7, and Prettier with the Tailwind plugin.
 - Husky + lint-staged on commit (Prettier, ESLint, related tests), whole-project typecheck on commit, commitlint on the commit message, full tests on push (section 13.3).
-- GitHub Actions: `npm ci`, lint, format check, typecheck, tests with coverage, build on every push; Maestro smoke flows on every push, full flows at milestone end.
+- GitHub Actions: `npm ci`, lint, format check, typecheck, tests with coverage, build on pull requests and `main`; Maestro smoke flows on pull requests, full flows at milestone end (spec M2-16).
 
 ### 12.8 Definition of done for every agent-built slice
 
@@ -1341,7 +1341,7 @@ Rules of thumb: do not create a file for 2 or 3 lines of code; keep small helper
 - **Selectors:** prefer visible text and accessible labels, which also keeps the UI accessible. Agree on an id convention during the spike if text is not enough.
 - **Test data:** the API's test environment is seeded with known users (one per role) and known content. Flows never depend on production data.
 - **Critical flows:** quote request, login (each role), create quotation, add expense, record payment. Write each flow file before the screens it covers are finished; run the flows at the end of a slice and at milestone end, because they are slower than unit tests.
-- **Tag flows** as `smoke` (fast, run on every push) or `full` (run at milestone end and nightly).
+- **Tag flows** as `smoke` (fast, run on every pull request) or `full` (run at milestone end and nightly).
 
 ### 13.9 Review checklist for every slice
 

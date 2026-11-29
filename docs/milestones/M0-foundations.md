@@ -47,7 +47,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Utilities with tests written first: `formatPKR`, `formatDate` and `formatCalendarDate` (`May 12th, 2026`), slugify
 - Environment config for local, preview and production
 - Maestro spike: one end-to-end flow running locally and in CI (section 13.8)
-- CI: `npm ci`, lint, format check, type-check, tests, build on every push; automatic deploy of main branch
+- CI: `npm ci`, lint, format check, type-check, tests, build on pull requests and `main` (docs-only changes skip CI, spec M2-16); automatic deploy of main branch
 
 **Acceptance criteria**
 

@@ -1,8 +1,9 @@
 # M2-16 Fewer CI minutes
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: M0-08-ci-and-deploy, M0-06-maestro-spike; API `M3-08-ci-minutes` (same changes in the API repo, Q4)
+Approved: November 30th, 2026 (owner in chat: "go for implementation")
 
 Tests: n/a (CI configuration). Evidence is GitHub Actions runs and their durations.
 
@@ -42,7 +43,7 @@ Cut the GitHub Actions minutes that `ci.yml` uses on each pull request and merge
 ## Affected modules
 
 - `.github/workflows/ci.yml`
-- Docs that say "every push": `docs/requirements-full.md`, `docs/STANDARDS.md`, `docs/milestones/M0-foundations.md`, `docs/reference/deployment.md`, `docs/prompts/README.md` (M0-08 row), `.claude/skills/maestro-e2e/SKILL.md`
+- Docs that say "every push": `docs/requirements-full.md`, `docs/STANDARDS.md`, `docs/milestones/M0-foundations.md`, `docs/reference/deployment.md`, `docs/prompts/README.md` (M0-08 row), `.claude/skills/maestro-e2e/SKILL.md`, `.maestro/README.md`
 - `docs/PROGRESS.md`, `docs/milestones/M2-authentication-and-admin-shell.md`
 
 ## API contract
@@ -100,4 +101,11 @@ Tests: n/a (CI configuration, test-first exempt). Planned checks:
 | AC-9 | No "every push" left in the listed docs | `grep` |
 | All | Before (owner check 4) and after minutes for one pull request | Pull request text |
 
-Local checks before the pull request: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, and the workflow file parses as YAML.
+Local checks (November 30th, 2026): lint exit 0; format check clean; typecheck exit 0 (after `npx next typegen` cleared stale `.next/types` from the M2-06 branch); `npm test` 176 files, 1032 tests passed; `ci.yml` parses as YAML (one job, 18 steps, `timeout-minutes: 20`). The Actions checks in the table wait for this slice's pull request.
+
+## Implementation notes
+
+- The smoke flow steps run only on `pull_request`; the Turnstile test key moved to the build step, since one build now serves both.
+- The path filter lists `.*` and `.*/**` as well as `**`. GitHub's docs do not say whether `**` matches dot folders such as `.maestro`.
+- The Next.js cache key follows the Next.js CI caching guide and is computed before `npm ci`, so it never hashes `node_modules`.
+- The Maestro cache keeps `~/.maestro` except its `tests` logs, keyed by `MAESTRO_VERSION`; on a hit the install step is skipped.
