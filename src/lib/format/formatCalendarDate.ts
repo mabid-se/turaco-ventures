@@ -1,5 +1,5 @@
 import { tz } from '@date-fns/tz'
-import { addDays, format } from 'date-fns'
+import { addDays, differenceInCalendarDays, format } from 'date-fns'
 
 const CALENDAR_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -48,4 +48,19 @@ export function dateFromCalendarDate(value: string): Date | null {
 /** The local calendar date of a Date from the date picker, as `YYYY-MM-DD`. */
 export function calendarDateFromDate(date: Date): string {
   return format(date, 'yyyy-MM-dd')
+}
+
+/** "Fri" for a date-only value (spec M2-05: "5 days (Fri-Tue)"). */
+export function formatCalendarWeekdayShort(value: string): string {
+  const date = parseCalendarDate(value)
+  return date ? format(date, 'EEE') : 'N/A'
+}
+
+/** The days of a date range with both ends counted (December 4th to 8th is 5); null when invalid or reversed. */
+export function countCalendarDays(start: string, end: string): number | null {
+  const from = parseCalendarDate(start)
+  const to = parseCalendarDate(end)
+  if (!from || !to) return null
+  const days = differenceInCalendarDays(to, from) + 1
+  return days > 0 ? days : null
 }

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   addCalendarDays,
   calendarDateFromDate,
+  countCalendarDays,
   dateFromCalendarDate,
   formatCalendarDate,
   formatCalendarWeekday,
+  formatCalendarWeekdayShort,
   pakistanToday,
 } from './formatCalendarDate'
 
@@ -75,5 +77,23 @@ describe('dateFromCalendarDate and calendarDateFromDate (spec M1-05 AC-7, the da
   it('returns null for an empty or impossible value', () => {
     expect(dateFromCalendarDate('')).toBeNull()
     expect(dateFromCalendarDate('2026-02-30')).toBeNull()
+  })
+})
+
+describe('formatCalendarWeekdayShort and countCalendarDays (spec M2-05 UI states)', () => {
+  it('gives the short weekday of a date-only value', () => {
+    expect(formatCalendarWeekdayShort('2026-12-04')).toBe('Fri')
+    expect(formatCalendarWeekdayShort('bad')).toBe('N/A')
+  })
+
+  it('counts the days of a range with both ends included', () => {
+    expect(countCalendarDays('2026-12-04', '2026-12-08')).toBe(5)
+    expect(countCalendarDays('2026-12-31', '2027-01-01')).toBe(2)
+    expect(countCalendarDays('2026-12-04', '2026-12-04')).toBe(1)
+  })
+
+  it('has no count for a missing, invalid or reversed range', () => {
+    expect(countCalendarDays('2026-12-08', '2026-12-04')).toBeNull()
+    expect(countCalendarDays('2026-12-04', 'bad')).toBeNull()
   })
 })

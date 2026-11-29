@@ -109,13 +109,11 @@ describe('DashboardLeads (spec M2-04)', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?next=%2Fadmin'))
   })
 
-  it('has no links until the leads pages exist (AC-9, Q1 B)', async () => {
+  it('opens the inbox filtered to New from the count card (spec M2-05 AC-8)', async () => {
     server.use(dashboardHandler().handler, leadsHandler().handler)
 
     renderWithQuery(<DashboardLeads copy={copy} />)
 
-    expect(await screen.findByText('Hamza Iqbal')).toBeInTheDocument()
-    expect(screen.queryAllByRole('link')).toHaveLength(0)
-    expect(screen.queryByText('View new leads')).not.toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /New leads/ })).toHaveAttribute('href', '/admin/leads?status=new')
   })
 })

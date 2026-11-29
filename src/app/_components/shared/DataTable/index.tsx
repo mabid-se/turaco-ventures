@@ -19,8 +19,8 @@ export type DataTableColumn<Row> = {
   id: string
   header: string
   cell: (row: Row) => ReactNode
-  /** Money and counts: right-aligned with tabular figures. */
-  align?: 'end'
+  /** Money and counts: right-aligned with tabular figures; badges may be centred (spec M2-05 "Status centred"). */
+  align?: 'end' | 'center'
   /** The API can sort by this column. */
   sortable?: boolean
 }
@@ -43,6 +43,10 @@ type DataTableProps<Row> = {
   rows: readonly Row[]
   getRowId: (row: Row) => string
   isLoading?: boolean
+  /** The rows stay, marked busy, while the next page or sort loads (spec M2-05 AC-6). */
+  isRefreshing?: boolean
+  /** Opens a row on click; the row also needs a link inside it for the keyboard (spec M2-05 AC-8). */
+  onRowClick?: (row: Row) => void
   hasError?: boolean
   errorMessage?: string
   onRetry?: () => void
@@ -58,7 +62,8 @@ type DataTableProps<Row> = {
  * props; the table never reorders or slices the rows it gets.
  */
 const DataTable = <Row extends RowData>(props: DataTableProps<Row>) => {
-  const { caption, columns, rows, isLoading, hasError, empty, sorting = null, onSortingChange } = props
+  const { caption, columns, rows, isLoading, isRefreshing, hasError, empty, sorting = null, onSortingChange } = props
+  const { onRowClick } = props
 
   const columnDefs = useMemo<ColumnDef<typeof features, Row>[]>(
     () =>
@@ -85,7 +90,7 @@ const DataTable = <Row extends RowData>(props: DataTableProps<Row>) => {
 
   return (
     <div>
-      <Table aria-busy={isLoading || undefined}>
+      <Table aria-busy={isLoading || isRefreshing || undefined}>
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader>
           {table.getHeaderGroups().map((group) => (
@@ -117,7 +122,12 @@ const DataTable = <Row extends RowData>(props: DataTableProps<Row>) => {
         ) : (
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                data-clickable={Boolean(onRowClick) || undefined}
+                onClick={onRowClick && (() => onRowClick(row.original))}
+                className="data-[clickable=true]:cursor-pointer"
+              >
                 {row.getAllCells().map((cell) => (
                   <TableCell key={cell.id} data-align={byId.get(cell.column.id)?.align}>
                     <table.FlexRender cell={cell} />

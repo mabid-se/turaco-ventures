@@ -118,4 +118,22 @@ describe('DataTable', () => {
     )
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('Page 2 of 5')
   })
+
+  it('keeps the rows, marked busy, while the next page loads (spec M2-05 AC-6)', () => {
+    renderTable({ isRefreshing: true })
+
+    const table = screen.getByRole('table', { name: 'Hotels' })
+    expect(table).toHaveAttribute('aria-busy', 'true')
+    expect(within(table).getByText('Pine Lodge')).toBeInTheDocument()
+  })
+
+  it('opens a row on click when the feature asks (spec M2-05 AC-8)', async () => {
+    const onRowClick = vi.fn()
+    renderTable({ onRowClick })
+
+    await userEvent.click(screen.getByText('Naran'))
+
+    expect(onRowClick).toHaveBeenCalledWith(ROWS[0])
+    expect(screen.getAllByRole('row')[1]).toHaveAttribute('data-clickable', 'true')
+  })
 })

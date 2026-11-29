@@ -104,6 +104,7 @@ const PublicTripListItemDto = z
     ),
     type: z.enum(['scheduled', 'flexible', 'both']),
     durationDays: z.number(),
+    departureCities: z.array(z.string()),
     startCity: z.string(),
     scheduleLabel: z.string().nullable(),
     highlights: z.array(z.string()),
@@ -180,6 +181,7 @@ const PublicTripDetailDto = z
     ),
     type: z.enum(['scheduled', 'flexible', 'both']),
     durationDays: z.number(),
+    departureCities: z.array(z.string()),
     startCity: z.string(),
     scheduleLabel: z.string().nullable(),
     highlights: z.array(z.string()),
@@ -340,6 +342,18 @@ const StaffListResponseDto = z
   .object({ data: z.array(StaffMemberResponseDto), meta: StaffPaginationMetaDto })
   .strict()
   .passthrough()
+const StaffOptionDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']),
+  })
+  .strict()
+  .passthrough()
+const StaffOptionsResponseDto = z
+  .object({ data: z.array(StaffOptionDto) })
+  .strict()
+  .passthrough()
 const UpdateStaffDto = z
   .object({ role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']), isActive: z.boolean() })
   .partial()
@@ -371,6 +385,7 @@ const LeadPersonRefDto = z.object({ id: z.string().uuid(), name: z.string() }).s
 const LeadListItemDto = z
   .object({
     id: z.string().uuid(),
+    leadNumber: z.string(),
     name: z.string(),
     phone: z.string(),
     preferredContact: z.enum(['whatsapp', 'call']),
@@ -392,6 +407,7 @@ const LeadListItemDto = z
     destination: LeadDestinationRefDto.nullable(),
     destinationText: z.string().nullable(),
     travelStartDate: z.string().nullable(),
+    travelEndDate: z.string().nullable(),
     adults: z.number(),
     children: z.number(),
     assignedTo: LeadPersonRefDto.nullable(),
@@ -424,12 +440,19 @@ const LeadAccountRefDto = z
   .strict()
   .passthrough()
 const LeadNoteDto = z
-  .object({ id: z.string().uuid(), text: z.string(), author: LeadPersonRefDto.nullable(), createdAt: z.string() })
+  .object({
+    id: z.string().uuid(),
+    text: z.string(),
+    kind: z.enum(['history', 'staff']),
+    author: LeadPersonRefDto.nullable(),
+    createdAt: z.string(),
+  })
   .strict()
   .passthrough()
 const LeadDetailResponseDto = z
   .object({
     id: z.string().uuid(),
+    leadNumber: z.string(),
     name: z.string(),
     phone: z.string(),
     preferredContact: z.enum(['whatsapp', 'call']),
@@ -494,7 +517,13 @@ const CreateLeadNoteDto = z
   .strict()
   .passthrough()
 const LeadNoteResponseDto = z
-  .object({ id: z.string().uuid(), text: z.string(), author: LeadPersonRefDto, createdAt: z.string() })
+  .object({
+    id: z.string().uuid(),
+    text: z.string(),
+    kind: z.enum(['history', 'staff']),
+    author: LeadPersonRefDto,
+    createdAt: z.string(),
+  })
   .strict()
   .passthrough()
 const MeResponseDto = z
@@ -905,6 +934,342 @@ const UpdateHotelRateDto = z
   .partial()
   .strict()
   .passthrough()
+const TripCategory = z.enum([
+  'students',
+  'families',
+  'honeymoon',
+  'friends_and_solo',
+  'corporate',
+  'visitors_from_abroad',
+  'custom',
+])
+const TripType = z.enum(['scheduled', 'flexible', 'both'])
+const TripDestinationRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const AdminTripListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    slug: z.string(),
+    categories: z.array(TripCategory),
+    type: TripType,
+    durationDays: z.number(),
+    basePrice: z.number(),
+    isPricePublic: z.boolean(),
+    isPublished: z.boolean(),
+    isFeatured: z.boolean(),
+    sortOrder: z.number(),
+    archivedAt: z.string().nullable(),
+    updatedAt: z.string(),
+    coverImageUrl: z.string().nullable(),
+    destinations: z.array(TripDestinationRefDto),
+  })
+  .strict()
+  .passthrough()
+const AdminTripListResponseDto = z
+  .object({ data: z.array(AdminTripListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const CreateTripDto = z
+  .object({
+    title: z.string().min(1).max(120),
+    slug: z.string().max(80).optional(),
+    categories: z.array(TripCategory).min(1).max(6),
+    type: TripType,
+    durationDays: z.number().gte(1).lte(30),
+    departureCities: z.array(z.string()).min(1).max(5),
+    description: z.string().min(1).max(10000),
+    basePrice: z.number().gte(1),
+    destinationIds: z.array(z.string().uuid()).min(1).max(10),
+    scheduleLabel: z.string().max(80).nullish(),
+    bestSeason: z.string().max(40).nullish(),
+    cardNote: z.string().max(120).nullish(),
+    highlights: z.array(z.string()).max(10).optional(),
+    isPublished: z.boolean().optional().default(false),
+    isFeatured: z.boolean().optional().default(false),
+    isPricePublic: z.boolean().optional().default(false),
+    sortOrder: z.number().gte(0).lte(9999).optional().default(0),
+  })
+  .strict()
+  .passthrough()
+const TripDestinationDetailDto = z
+  .object({ id: z.string().uuid(), name: z.string(), slug: z.string(), isPublished: z.boolean() })
+  .strict()
+  .passthrough()
+const AdminTripImageDto = z
+  .object({ id: z.string().uuid(), url: z.string(), caption: z.string().nullable(), sortOrder: z.number() })
+  .strict()
+  .passthrough()
+const TripMeal = z.enum(['breakfast', 'lunch', 'dinner'])
+const AdminTripDayStopDto = z
+  .object({ id: z.string().uuid(), sortOrder: z.number(), time: z.string(), label: z.string() })
+  .strict()
+  .passthrough()
+const AdminTripDayDto = z
+  .object({
+    id: z.string().uuid(),
+    dayNumber: z.number(),
+    title: z.string(),
+    details: z.string(),
+    meals: z.array(TripMeal),
+    overnightPlace: z.string().nullable(),
+    travelTime: z.string().nullable(),
+    stops: z.array(AdminTripDayStopDto),
+  })
+  .strict()
+  .passthrough()
+const TripInclusionKind = z.enum(['included', 'excluded'])
+const AdminTripInclusionDto = z
+  .object({ id: z.string().uuid(), kind: TripInclusionKind, text: z.string(), sortOrder: z.number() })
+  .strict()
+  .passthrough()
+const DepartureStatus = z.enum(['scheduled', 'cancelled', 'completed'])
+const AdminDepartureDto = z
+  .object({
+    id: z.string().uuid(),
+    tripId: z.string().uuid(),
+    startDate: z.string(),
+    seatsTotal: z.number(),
+    seatsTaken: z.number(),
+    priceOverride: z.number().nullable(),
+    status: DepartureStatus,
+    updatedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const AdminTripDetailDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    slug: z.string(),
+    categories: z.array(TripCategory),
+    type: TripType,
+    durationDays: z.number(),
+    basePrice: z.number(),
+    isPricePublic: z.boolean(),
+    isPublished: z.boolean(),
+    isFeatured: z.boolean(),
+    sortOrder: z.number(),
+    archivedAt: z.string().nullable(),
+    updatedAt: z.string(),
+    departureCities: z.array(z.string()),
+    description: z.string(),
+    scheduleLabel: z.string().nullable(),
+    bestSeason: z.string().nullable(),
+    cardNote: z.string().nullable(),
+    highlights: z.array(z.string()),
+    destinations: z.array(TripDestinationDetailDto),
+    images: z.array(AdminTripImageDto),
+    days: z.array(AdminTripDayDto),
+    inclusions: z.array(AdminTripInclusionDto),
+    departures: z.array(AdminDepartureDto),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const UpdateTripDto = z
+  .object({
+    title: z.string().min(1).max(120),
+    slug: z.string().max(80),
+    categories: z.array(TripCategory).min(1).max(6),
+    type: TripType,
+    durationDays: z.number().gte(1).lte(30),
+    departureCities: z.array(z.string()).min(1).max(5),
+    description: z.string().min(1).max(10000),
+    basePrice: z.number().gte(1),
+    destinationIds: z.array(z.string().uuid()).min(1).max(10),
+    scheduleLabel: z.string().max(80).nullable(),
+    bestSeason: z.string().max(40).nullable(),
+    cardNote: z.string().max(120).nullable(),
+    highlights: z.array(z.string()).max(10),
+    isPublished: z.boolean(),
+    isFeatured: z.boolean(),
+    isPricePublic: z.boolean(),
+    sortOrder: z.number().gte(0).lte(9999),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const ReplaceTripImagesDto = z
+  .object({ images: z.array(ImageInputDto).max(20) })
+  .strict()
+  .passthrough()
+const TripImageListResponseDto = z
+  .object({ data: z.array(AdminTripImageDto) })
+  .strict()
+  .passthrough()
+const TripDayStopInputDto = z
+  .object({ time: z.string(), label: z.string().min(1).max(120) })
+  .strict()
+  .passthrough()
+const TripDayInputDto = z
+  .object({
+    title: z.string().min(1).max(120),
+    details: z.string().min(1).max(5000),
+    meals: z.array(TripMeal).optional(),
+    overnightPlace: z.string().max(80).nullish(),
+    travelTime: z.string().max(80).nullish(),
+    stops: z.array(TripDayStopInputDto).max(15).optional(),
+  })
+  .strict()
+  .passthrough()
+const ReplaceTripDaysDto = z
+  .object({ days: z.array(TripDayInputDto).max(30) })
+  .strict()
+  .passthrough()
+const TripDayListResponseDto = z
+  .object({ data: z.array(AdminTripDayDto) })
+  .strict()
+  .passthrough()
+const TripInclusionInputDto = z
+  .object({ kind: TripInclusionKind, text: z.string().min(1).max(200) })
+  .strict()
+  .passthrough()
+const ReplaceTripInclusionsDto = z
+  .object({ inclusions: z.array(TripInclusionInputDto).max(40) })
+  .strict()
+  .passthrough()
+const TripInclusionListResponseDto = z
+  .object({ data: z.array(AdminTripInclusionDto) })
+  .strict()
+  .passthrough()
+const CreateDepartureDto = z
+  .object({
+    startDate: z.string(),
+    seatsTotal: z.number().gte(1).lte(500),
+    seatsTaken: z.number().gte(0).lte(500).optional(),
+    priceOverride: z.number().gte(1).lte(10000000).nullish(),
+  })
+  .strict()
+  .passthrough()
+const UpdateDepartureDto = z
+  .object({
+    startDate: z.string(),
+    seatsTotal: z.number().gte(1).lte(500),
+    seatsTaken: z.number().gte(0).lte(500),
+    priceOverride: z.number().gte(1).lte(10000000).nullable(),
+    status: DepartureStatus,
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const VehicleType = z.enum(['car', 'van', 'jeep', 'coaster', 'bus'])
+const VehicleVendorRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const AdminVehicleListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    type: VehicleType,
+    capacity: z.number(),
+    isPublished: z.boolean(),
+    isPricePublic: z.boolean(),
+    archivedAt: z.string().nullable(),
+    updatedAt: z.string(),
+    vendor: VehicleVendorRefDto.nullable(),
+    coverImageUrl: z.string().nullable(),
+    rateCount: z.number(),
+  })
+  .strict()
+  .passthrough()
+const AdminVehicleListResponseDto = z
+  .object({ data: z.array(AdminVehicleListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const CreateVehicleDto = z
+  .object({
+    name: z.string().min(1).max(120),
+    type: VehicleType,
+    capacity: z.number().gte(1).lte(60),
+    description: z.string().min(1).max(1000),
+    features: z.array(z.string()).max(20).optional(),
+    vendorId: z.string().uuid().nullish(),
+    isPublished: z.boolean().optional().default(false),
+    isPricePublic: z.boolean().optional().default(false),
+  })
+  .strict()
+  .passthrough()
+const VehicleVendorDetailDto = z
+  .object({ id: z.string().uuid(), name: z.string(), code: z.string() })
+  .strict()
+  .passthrough()
+const AdminVehicleImageDto = z
+  .object({ id: z.string().uuid(), url: z.string(), caption: z.string().nullable(), sortOrder: z.number() })
+  .strict()
+  .passthrough()
+const AdminVehicleRateDto = z
+  .object({
+    id: z.string().uuid(),
+    pricePerDay: z.number(),
+    costPrice: z.number().nullish(),
+    validFrom: z.string().nullable(),
+    validTo: z.string().nullable(),
+    seasonLabel: z.string().nullable(),
+    archivedAt: z.string().nullable(),
+    updatedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const AdminVehicleDetailDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    type: VehicleType,
+    capacity: z.number(),
+    isPublished: z.boolean(),
+    isPricePublic: z.boolean(),
+    archivedAt: z.string().nullable(),
+    updatedAt: z.string(),
+    description: z.string(),
+    features: z.array(z.string()),
+    vendor: VehicleVendorDetailDto.nullable(),
+    images: z.array(AdminVehicleImageDto),
+    rates: z.array(AdminVehicleRateDto),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const UpdateVehicleDto = z
+  .object({
+    name: z.string().min(1).max(120),
+    type: VehicleType,
+    capacity: z.number().gte(1).lte(60),
+    description: z.string().min(1).max(1000),
+    features: z.array(z.string()).max(20),
+    vendorId: z.string().uuid().nullable(),
+    isPublished: z.boolean(),
+    isPricePublic: z.boolean(),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const ReplaceVehicleImagesDto = z
+  .object({ images: z.array(ImageInputDto).max(20) })
+  .strict()
+  .passthrough()
+const VehicleImageListResponseDto = z
+  .object({ data: z.array(AdminVehicleImageDto) })
+  .strict()
+  .passthrough()
+const CreateVehicleRateDto = z
+  .object({
+    pricePerDay: z.number().gte(1).lte(10000000),
+    costPrice: z.number().gte(0).lte(10000000).nullish(),
+    validFrom: z.string().nullish(),
+    validTo: z.string().nullish(),
+    seasonLabel: z.string().max(60).nullish(),
+  })
+  .strict()
+  .passthrough()
+const UpdateVehicleRateDto = z
+  .object({
+    pricePerDay: z.number().gte(1).lte(10000000),
+    costPrice: z.number().gte(0).lte(10000000).nullable(),
+    validFrom: z.string().nullable(),
+    validTo: z.string().nullable(),
+    seasonLabel: z.string().max(60).nullable(),
+  })
+  .partial()
+  .strict()
+  .passthrough()
 
 export const schemas = {
   HealthResponseDto,
@@ -950,6 +1315,8 @@ export const schemas = {
   CreatedStaffInviteResponseDto,
   StaffMemberResponseDto,
   StaffListResponseDto,
+  StaffOptionDto,
+  StaffOptionsResponseDto,
   UpdateStaffDto,
   PublicStaffInviteResponseDto,
   AcceptStaffInviteDto,
@@ -1013,6 +1380,48 @@ export const schemas = {
   UpdateHotelRoomTypeDto,
   CreateHotelRateDto,
   UpdateHotelRateDto,
+  TripCategory,
+  TripType,
+  TripDestinationRefDto,
+  AdminTripListItemDto,
+  AdminTripListResponseDto,
+  CreateTripDto,
+  TripDestinationDetailDto,
+  AdminTripImageDto,
+  TripMeal,
+  AdminTripDayStopDto,
+  AdminTripDayDto,
+  TripInclusionKind,
+  AdminTripInclusionDto,
+  DepartureStatus,
+  AdminDepartureDto,
+  AdminTripDetailDto,
+  UpdateTripDto,
+  ReplaceTripImagesDto,
+  TripImageListResponseDto,
+  TripDayStopInputDto,
+  TripDayInputDto,
+  ReplaceTripDaysDto,
+  TripDayListResponseDto,
+  TripInclusionInputDto,
+  ReplaceTripInclusionsDto,
+  TripInclusionListResponseDto,
+  CreateDepartureDto,
+  UpdateDepartureDto,
+  VehicleType,
+  VehicleVendorRefDto,
+  AdminVehicleListItemDto,
+  AdminVehicleListResponseDto,
+  CreateVehicleDto,
+  VehicleVendorDetailDto,
+  AdminVehicleImageDto,
+  AdminVehicleRateDto,
+  AdminVehicleDetailDto,
+  UpdateVehicleDto,
+  ReplaceVehicleImagesDto,
+  VehicleImageListResponseDto,
+  CreateVehicleRateDto,
+  UpdateVehicleRateDto,
 }
 
 // Same endpoint list as the default template, without the Zodios client:
@@ -1049,6 +1458,66 @@ export const endpoints = [
           })
           .strict()
           .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/departures/:id',
+    alias: 'updateTripDeparture',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateDepartureDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminDepartureDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid fields, a past date, seats or an empty body`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Departure not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This trip already has a departure on this date`,
+        schema: z.void(),
       },
     ],
   },
@@ -1983,19 +2452,49 @@ export const endpoints = [
           .optional(),
       },
       {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
         name: 'source',
         type: 'Query',
-        schema: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']).optional(),
+        schema: z.array(z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram'])).optional(),
+      },
+      {
+        name: 'sourceMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'requestType',
         type: 'Query',
-        schema: z.enum(['trip', 'hotel', 'transport', 'general']).optional(),
+        schema: z.array(z.enum(['trip', 'hotel', 'transport', 'general'])).optional(),
+      },
+      {
+        name: 'requestTypeMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'assignee',
         type: 'Query',
-        schema: z.string().optional(),
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'assigneeMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'sort',
+        type: 'Query',
+        schema: z.enum(['received_on', 'name', 'travel_dates']).optional(),
+      },
+      {
+        name: 'order',
+        type: 'Query',
+        schema: z.enum(['asc', 'desc']).optional(),
       },
       {
         name: 'q',
@@ -2682,6 +3181,1069 @@ You do not have permission to do this`,
       {
         status: 409,
         description: `This invite was already accepted`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/staff/options',
+    alias: 'listStaffOptions',
+    requestFormat: 'json',
+    response: StaffOptionsResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trips',
+    alias: 'listAdminTrips',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'category',
+        type: 'Query',
+        schema: z
+          .enum([
+            'students',
+            'families',
+            'honeymoon',
+            'friends_and_solo',
+            'corporate',
+            'visitors_from_abroad',
+            'custom',
+          ])
+          .optional(),
+      },
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.enum(['scheduled', 'flexible', 'both']).optional(),
+      },
+      {
+        name: 'destinationId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'published',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'featured',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'archived',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: AdminTripListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trips',
+    alias: 'createTrip',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateTripDto,
+      },
+    ],
+    response: AdminTripDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid fields, categories, cities or destinations`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 409,
+        description: `This slug is already used by another trip`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trips/:id',
+    alias: 'getAdminTrip',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminTripDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/trips/:id',
+    alias: 'updateTrip',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateTripDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminTripDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid fields or destinations, or an empty body`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This slug is already used by another trip`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/trips/:id',
+    alias: 'archiveTrip',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminTripDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'put',
+    path: '/api/v1/admin/trips/:id/days',
+    alias: 'replaceTripDays',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReplaceTripDaysDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripDayListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid day or stop, or not one day per trip day`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trips/:id/departures',
+    alias: 'createTripDeparture',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateDepartureDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminDepartureDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid fields, a past date, seats or a flexible trip`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This trip already has a departure on this date`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'put',
+    path: '/api/v1/admin/trips/:id/images',
+    alias: 'replaceTripImages',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReplaceTripImagesDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripImageListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid image list or row`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'put',
+    path: '/api/v1/admin/trips/:id/inclusions',
+    alias: 'replaceTripInclusions',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReplaceTripInclusionsDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripInclusionListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid line, or the same line twice in one kind`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/vehicle-rates/:id',
+    alias: 'updateVehicleRate',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateVehicleRateDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminVehicleRateDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid price or dates, or an empty body`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Rate not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `A second always-valid rate, or dates that share a day with another rate`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/vehicle-rates/:id',
+    alias: 'archiveVehicleRate',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminVehicleRateDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Rate not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/vehicles',
+    alias: 'listAdminVehicles',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.enum(['car', 'van', 'jeep', 'coaster', 'bus']).optional(),
+      },
+      {
+        name: 'vendorId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'published',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'archived',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: AdminVehicleListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/vehicles',
+    alias: 'createVehicle',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateVehicleDto,
+      },
+    ],
+    response: AdminVehicleDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid fields or vendor`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/vehicles/:id',
+    alias: 'getAdminVehicle',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminVehicleDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Vehicle not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/vehicles/:id',
+    alias: 'updateVehicle',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateVehicleDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminVehicleDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid fields or vendor, or an empty body`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Vehicle not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/vehicles/:id',
+    alias: 'archiveVehicle',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminVehicleDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Vehicle not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'put',
+    path: '/api/v1/admin/vehicles/:id/images',
+    alias: 'replaceVehicleImages',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReplaceVehicleImagesDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: VehicleImageListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid image list or row`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Vehicle not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/vehicles/:id/rates',
+    alias: 'createVehicleRate',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateVehicleRateDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminVehicleRateDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid price or dates`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Vehicle not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `A second always-valid rate, or dates that share a day with another rate`,
         schema: z.void(),
       },
     ],

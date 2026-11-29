@@ -1,6 +1,6 @@
 # DS-01 — the destinations list shows its band, then the filter and cards or the error, then the call to action
 # (spec M1-03 AC-11). CI has no API, so the page shows "We could not load destinations"; with the local API and its
-# starter content the filter and the cards show instead.
+# starter content the filter and the cards show instead, and with none published the empty state.
 # On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
 url: ${APP_URL}/destinations
 tags:
@@ -20,7 +20,7 @@ tags:
 - assertVisible: 'Where we go'
 - assertVisible: 'Destinations across Pakistan'
 - extendedWaitUntil:
-    visible: '(Search destinations|We could not load destinations)'
+    visible: '(Search destinations|We could not load destinations|Destinations are on their way)'
     timeout: 15000
 - runFlow:
     when:
@@ -32,7 +32,8 @@ tags:
     when:
       notVisible: 'Search destinations'
     commands:
-      - assertVisible: 'We could not load destinations'
+      # No API (CI) shows the error; an API with no published destinations shows the empty state.
+      - assertVisible: '(We could not load destinations|Destinations are on their way)'
 - scrollUntilVisible:
     element:
       text: 'Somewhere else in mind\?'

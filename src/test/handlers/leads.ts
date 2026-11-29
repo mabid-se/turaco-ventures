@@ -9,6 +9,7 @@ type Answer = () => Response | Promise<Response>
 /** A website lead as `GET /admin/leads` lists it (spec M2-04); override the fields a test is about. */
 export const leadItem = (overrides: Partial<LeadListItem> = {}): LeadListItem => ({
   id: '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+  leadNumber: 'TV 2611.58',
   name: 'Hamza Iqbal',
   phone: '+923001234567',
   preferredContact: 'whatsapp',
@@ -20,6 +21,7 @@ export const leadItem = (overrides: Partial<LeadListItem> = {}): LeadListItem =>
   destination: null,
   destinationText: null,
   travelStartDate: '2026-12-04',
+  travelEndDate: '2026-12-08',
   adults: 2,
   children: 0,
   assignedTo: null,
@@ -87,4 +89,7 @@ export function leadsHandler(answer: Answer = () => HttpResponse.json(leadList(n
   return { handler, requests }
 }
 
-export const leadList = (data: LeadListItem[]) => ({ data, meta: { page: 1, pageSize: 5, total: data.length } })
+export const leadList = (data: LeadListItem[], meta: { page?: number; pageSize?: number; total?: number } = {}) => ({
+  data,
+  meta: { page: 1, pageSize: 5, total: data.length, ...meta },
+})

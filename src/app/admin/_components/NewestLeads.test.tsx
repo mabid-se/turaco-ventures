@@ -54,10 +54,13 @@ describe('NewestLeads (spec M2-04)', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('has no links until the leads pages exist (AC-9, Q1 B)', () => {
+  it('opens each lead from its row, and the inbox from "View all leads" (spec M2-05 AC-8)', () => {
     render(<NewestLeads title="Newest leads" leads={newestLeads} showAssignee />)
 
-    expect(screen.queryAllByRole('link')).toHaveLength(0)
-    expect(screen.queryByText('View all leads')).not.toBeInTheDocument()
+    expect(within(rows()[0]!).getByRole('link', { name: /Hamza Iqbal/ })).toHaveAttribute(
+      'href',
+      `/admin/leads/${newestLeads[0]!.id}`,
+    )
+    expect(screen.getByRole('link', { name: 'View all leads' })).toHaveAttribute('href', '/admin/leads')
   })
 })

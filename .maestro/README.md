@@ -39,6 +39,7 @@ maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
 
 - `APP_URL` - Application URL.
 - `CUSTOMER_EMAIL`, `CUSTOMER_PASSWORD` - a seeded, verified customer on the test API, for `10_auth` (spec M2-01).
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` - a seeded super admin on the test API with at least one New lead, for `11_admin` (spec M2-05).
 
 ## Conventions
 

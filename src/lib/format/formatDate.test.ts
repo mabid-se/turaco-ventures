@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime } from './formatDate'
+import { formatDate, formatDateTime, formatTime } from './formatDate'
 
 describe('formatDateTime (spec M2-04 AC-3)', () => {
   it('formats an instant as the Pakistan date and time', () => {
@@ -52,5 +52,16 @@ describe('formatDate', () => {
 
   it('returns N/A for an empty date input', () => {
     expect(formatDate('')).toBe('N/A')
+  })
+})
+
+describe('formatTime (spec M2-05 UI states)', () => {
+  it('gives the Pakistan clock time of an instant', () => {
+    expect(formatTime('2026-11-17T04:42:00.000Z')).toBe('9:42 AM')
+    expect(formatTime('2026-11-17T14:30:00.000Z')).toBe('7:30 PM')
+  })
+
+  it('returns N/A for an invalid instant', () => {
+    expect(formatTime('nope')).toBe('N/A')
   })
 })

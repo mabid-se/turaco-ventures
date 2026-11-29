@@ -2,6 +2,7 @@ import type { z } from 'zod'
 
 import type { StatusTone } from '@/app/_components/shared/StatusBadge'
 import type { StaffRole } from '@/lib/auth'
+import { CUSTOM_TRIP_ITEM, TRIP_CATEGORY_ITEMS, type TripCategory } from '@/lib/constants'
 import type { schemas } from '@/types/schemas'
 
 // Lead texts and lookups shared by the dashboard (spec M2-04) and, from M2-05, the leads pages.
@@ -19,6 +20,21 @@ export const LEAD_STATUS_ITEMS: Record<LeadStatus, { label: string; tone: Status
   not_interested: { label: 'Not interested', tone: 'outline' },
   cancelled: { label: 'Cancelled', tone: 'destructive' },
   invalid: { label: 'Invalid', tone: 'destructive' },
+}
+
+/** Still being worked on, "No response" included (API M2-13 Q2 A); the inbox opens on these (spec M2-05 AC-3). */
+export const OPEN_LEAD_STATUSES: readonly LeadStatus[] = ['new', 'in_discussion', 'quoted', 'postponed', 'no_response']
+export const FINISHED_LEAD_STATUSES: readonly LeadStatus[] = ['confirmed', 'not_interested', 'cancelled', 'invalid']
+
+export type LeadSource = LeadListItem['source']
+
+export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
+  website: 'Website',
+  whatsapp: 'WhatsApp',
+  call: 'Call',
+  walk_in: 'Walk-in',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
 }
 
 /** What a lead asked for; a contact form message is `general` (spec M2-04 Q3 A). */
@@ -59,3 +75,34 @@ export function leadRequestLine(lead: RequestedLead): string {
   const place = lead.trip?.title ?? lead.destination?.name ?? lead.destinationText
   return [LEAD_REQUEST_TYPE_LABELS[lead.requestType], place].filter(Boolean).join(' · ')
 }
+
+/** The place a lead asked about, as the inbox's first request line (spec M2-05 UI states). */
+export function leadPlace(lead: RequestedLead): string {
+  const place = lead.trip?.title ?? lead.destination?.name ?? lead.destinationText
+  if (place) return place
+  return lead.requestType === 'general' ? 'Contact form message' : 'Place not given'
+}
+
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+
+/** "2 adults, 1 child"; no children part when there are none. */
+export const personsLabel = (adults: number, children: number) =>
+  [plural(adults, 'adult', 'adults'), children > 0 && plural(children, 'child', 'children')].filter(Boolean).join(', ')
+
+/** The inbox's second request line: "Trip · 2 adults, 1 child" (spec M2-05 UI states). */
+export const leadPartyLine = (lead: Pick<LeadListItem, 'requestType' | 'adults' | 'children'>) =>
+  `${LEAD_REQUEST_TYPE_LABELS[lead.requestType]} · ${personsLabel(lead.adults, lead.children)}`
+
+/** The trip category badge on the detail, with the landing's names (spec M2-05 UI states). */
+export function leadCategoryLabel(category: TripCategory): string {
+  return [...TRIP_CATEGORY_ITEMS, CUSTOM_TRIP_ITEM].find((item) => item.value === category)?.name ?? category
+}
+
+/** "+92 300 1234567" for a Pakistani mobile number; any other number as the API gives it. */
+export function displayPhone(phone: string): string {
+  const match = /^\+92(\d{3})(\d{7})$/.exec(phone)
+  return match ? `+92 ${match[1]} ${match[2]}` : phone
+}
+
+/** The number as a WhatsApp chat link (spec M2-05 AC-10). */
+export const whatsappLinkOf = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`

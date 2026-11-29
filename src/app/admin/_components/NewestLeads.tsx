@@ -1,9 +1,11 @@
 import StatusBadge from '@/app/_components/shared/StatusBadge'
 import { Skeleton } from '@/app/_components/ui/skeleton'
+import { LEADS_PAGE_LINK, leadPageLink } from '@/lib/auth'
 import { formatDateTime } from '@/lib/format/formatDate'
 import { LEAD_STATUS_ITEMS, type LeadListItem, leadRequestLine } from '@/lib/leads'
 import { initialsOf } from '@/lib/utils'
-import { Inbox } from 'lucide-react'
+import { ArrowRight, Inbox } from 'lucide-react'
+import Link from 'next/link'
 
 type NewestLeadsProps = {
   title: string
@@ -15,8 +17,8 @@ type NewestLeadsProps = {
 const CARD = 'flex flex-col rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-span-2 lg:row-span-3'
 
 /**
- * The dashboard's newest leads (spec M2-04 AC-3 to AC-5, mockup `m2-07`), in the API's order (newest first). The rows
- * are not links until the leads pages exist (AC-9, Q1 B).
+ * The dashboard's newest leads (spec M2-04 AC-3 to AC-5, mockup `m2-07`), in the API's order (newest first). Each row
+ * opens its lead and "View all leads" the inbox (spec M2-05 AC-8).
  */
 const NewestLeads = ({ title, leads, showAssignee }: NewestLeadsProps) => (
   <section aria-labelledby="newest-leads-title" className={CARD}>
@@ -31,34 +33,46 @@ const NewestLeads = ({ title, leads, showAssignee }: NewestLeadsProps) => (
         ))}
       </ul>
     )}
+    <Link
+      href={LEADS_PAGE_LINK}
+      className="mt-auto inline-flex min-h-12 items-center justify-center gap-1.5 border-t px-5 text-sm font-semibold text-primary hover:bg-accent/40"
+    >
+      View all leads
+      <ArrowRight aria-hidden="true" className="size-4" />
+    </Link>
   </section>
 )
 
 const LeadRow = ({ lead, showAssignee }: { lead: LeadListItem; showAssignee: boolean }) => {
   const status = LEAD_STATUS_ITEMS[lead.status]
   return (
-    <li className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
-      <span className="flex min-w-0 flex-1 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-        >
-          {initialsOf(lead.name)}
+    <li>
+      <Link
+        href={leadPageLink(lead.id)}
+        className="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-4"
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+          >
+            {initialsOf(lead.name)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-semibold">{lead.name}</span>
+            <span className="block truncate text-sm text-muted-foreground">{leadRequestLine(lead)}</span>
+          </span>
         </span>
-        <span className="min-w-0">
-          <span className="block truncate font-semibold">{lead.name}</span>
-          <span className="block truncate text-sm text-muted-foreground">{leadRequestLine(lead)}</span>
+        <span className="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0">
+          <span className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone={status.tone} label={status.label} status={lead.status} />
+            {showAssignee && <Assignee name={lead.assignedTo?.name ?? null} />}
+          </span>
+          <time dateTime={lead.createdAt} className="text-xs text-muted-foreground">
+            {formatDateTime(lead.createdAt)}
+          </time>
         </span>
-      </span>
-      <span className="flex flex-col gap-1.5 pl-13 text-sm sm:shrink-0 sm:items-end sm:pl-0">
-        <span className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={status.tone} label={status.label} status={lead.status} />
-          {showAssignee && <Assignee name={lead.assignedTo?.name ?? null} />}
-        </span>
-        <time dateTime={lead.createdAt} className="text-xs text-muted-foreground">
-          {formatDateTime(lead.createdAt)}
-        </time>
-      </span>
+      </Link>
     </li>
   )
 }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { ApiError, toNetworkError } from '@/lib/api'
 import {
   adminNavFor,
+  canAssignLeads,
   canSee,
   failureOf,
   forgetRememberedEmail,
@@ -16,6 +17,8 @@ import {
   socialFailureOf,
   withNext,
 } from '.'
+
+const STAFF_ROLE_LIST = ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'] as const
 
 afterEach(() => sessionStorage.clear())
 
@@ -160,11 +163,21 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('staff')).toEqual(['super_admin'])
   })
 
-  it('lists only built items: Dashboard for every staff role, nothing for a customer', () => {
-    for (const role of ['super_admin', 'admin', 'sales', 'operations', 'accounts'] as const) {
+  it('lists only built items: Dashboard for every staff role, Leads for lead roles, nothing for a customer (M2-05 AC-1)', () => {
+    for (const role of ['super_admin', 'admin', 'sales'] as const) {
+      expect(adminNavFor(role).map((item) => [item.name, item.link, item.section])).toEqual([
+        ['Dashboard', '/admin', 'Home'],
+        ['Leads', '/admin/leads', 'Sales'],
+      ])
+    }
+    for (const role of ['operations', 'accounts'] as const) {
       expect(adminNavFor(role).map((item) => item.name)).toEqual(['Dashboard'])
     }
     expect(adminNavFor('customer')).toEqual([])
+  })
+
+  it('lets only the super admin and admins assign leads (spec M2-05 Authorization behavior)', () => {
+    expect(STAFF_ROLE_LIST.filter(canAssignLeads)).toEqual(['super_admin', 'admin'])
   })
 
   it('marks Dashboard only on /admin and other items on their nested pages', () => {
