@@ -31,7 +31,7 @@ beforeEach(() => {
 })
 
 type Lead = ReturnType<typeof leadDetail>
-const BILAL = { id: staffOptions[1]!.id, name: 'Bilal Ahmed' }
+const BILAL = { id: staffOptions[1]!.id, name: 'Bilal Ahmed', image: null }
 const SALES_ME = { id: BILAL.id, name: BILAL.name, role: 'sales' as const }
 
 function renderDetail({ lead = leadDetail(), me = { ...ME } }: { lead?: Lead; me?: typeof SALES_ME | typeof ME } = {}) {
@@ -192,7 +192,7 @@ describe('LeadDetail, update with Save (spec M2-05 AC-11 to AC-13)', () => {
         HttpResponse.json(
           leadDetail({
             status: 'in_discussion',
-            assignedTo: { id: ME.id, name: ME.name },
+            assignedTo: { id: ME.id, name: ME.name, image: null },
             notes: [
               leadNote({
                 id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',

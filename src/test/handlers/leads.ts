@@ -38,7 +38,7 @@ export const newestLeads: LeadListItem[] = [
     requestType: 'hotel',
     trip: null,
     destination: { id: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e', name: 'Hunza', slug: 'hunza' },
-    assignedTo: { id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f', name: 'Bilal Ahmed' },
+    assignedTo: { id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f', name: 'Bilal Ahmed', image: null },
     createdAt: '2026-11-17T03:15:00.000Z',
   }),
   leadItem({
@@ -48,14 +48,14 @@ export const newestLeads: LeadListItem[] = [
     status: 'in_discussion',
     trip: null,
     destinationText: 'Skardu and Shigar',
-    assignedTo: { id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f', name: 'Bilal Ahmed' },
+    assignedTo: { id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f', name: 'Bilal Ahmed', image: null },
     createdAt: '2026-11-16T14:30:00.000Z',
   }),
   leadItem({
     id: '0f4b5a6c-7d8e-4f9a-9b0c-2d3e4f5a6b7c',
     name: 'Rabia Anwar',
     status: 'quoted',
-    assignedTo: { id: '4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f8a', name: 'Sara Malik' },
+    assignedTo: { id: '4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f8a', name: 'Sara Malik', image: null },
     createdAt: '2026-11-16T06:05:00.000Z',
   }),
   leadItem({

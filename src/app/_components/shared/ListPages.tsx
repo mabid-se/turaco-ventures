@@ -2,20 +2,19 @@
 
 import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import { Button } from '@/app/_components/ui/button'
-import { PAGE_SIZES, type PageSize } from '@/lib/lead-inbox'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-type LeadPagesProps = {
+type ListPagesProps = {
   page: number
   pageCount: number
-  pageSize: PageSize
+  pageSize: number
   total: number
   isPaging: boolean
   onPageChange: (page: number) => void
-  onPageSizeChange: (pageSize: PageSize) => void
+  /** The rows-per-page choices; without them and `onPageSizeChange` the list has a fixed page size. */
+  pageSizes?: readonly number[]
+  onPageSizeChange?: (pageSize: number) => void
 }
-
-const SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))
 
 /** The first, last, current and its neighbours, with a gap where pages are left out: 1 … 4 5 6 … 7. */
 function pageNumbers(page: number, pageCount: number): (number | 'gap')[] {
@@ -28,23 +27,26 @@ function pageNumbers(page: number, pageCount: number): (number | 'gap')[] {
 }
 
 /**
- * Where the list is and how to move (spec M2-05 AC-6): "Showing 21 to 40 of 134", rows per page (10, 20 or 50) and
- * numbered pages. The total and the page count come from the API.
+ * Where a server-paged list is and how to move (spec M2-05 AC-6, M2-06 AC-4): "Showing 21 to 40 of 134", rows per page
+ * when the list offers them, and numbered pages. The total and the page count come from the API.
  */
-const LeadPages = ({ page, pageCount, pageSize, total, isPaging, onPageChange, onPageSizeChange }: LeadPagesProps) => {
+const ListPages = (props: ListPagesProps) => {
+  const { page, pageCount, pageSize, total, isPaging, onPageChange, pageSizes, onPageSizeChange } = props
   const first = (page - 1) * pageSize + 1
   const last = Math.min(page * pageSize, total)
   return (
     <div className="flex flex-col gap-4 border-t px-4 py-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-end gap-4">
-        <div className="w-28">
-          <ComboboxField
-            label="Rows per page"
-            options={SIZE_OPTIONS}
-            value={String(pageSize)}
-            onChange={(value) => onPageSizeChange(Number(value) as PageSize)}
-          />
-        </div>
+        {pageSizes && onPageSizeChange && (
+          <div className="w-28">
+            <ComboboxField
+              label="Rows per page"
+              options={pageSizes.map((size) => ({ value: String(size), label: String(size) }))}
+              value={String(pageSize)}
+              onChange={(value) => onPageSizeChange(Number(value))}
+            />
+          </div>
+        )}
         <p className="pb-3 text-sm text-muted-foreground tabular-nums" aria-live="polite">
           Showing {first} to {last} of {total}
           {isPaging && <span className="sr-only">, loading page {page}</span>}
@@ -99,4 +101,4 @@ const LeadPages = ({ page, pageCount, pageSize, total, isPaging, onPageChange, o
   )
 }
 
-export default LeadPages
+export default ListPages

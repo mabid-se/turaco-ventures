@@ -10,7 +10,7 @@ import {
   CommandList,
 } from '@/app/_components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover'
-import { Ban, Check, ChevronDown, CirclePlus } from 'lucide-react'
+import { Ban, Check, ChevronDown, CirclePlus, X } from 'lucide-react'
 import { useState } from 'react'
 
 /** An option, with a muted hint after its name (a person's role). */
@@ -143,5 +143,17 @@ const FilterChip = ({ name, label, searchLabel, noMatch, options, value, onChang
     </Popover>
   )
 }
+
+/** "Clear filters" beside a list's filters, shown once anything is set (spec M2-05 AC-4, M2-06 AC-3). */
+export const ClearFilters = ({ onClear }: { onClear: () => void }) => (
+  <button
+    type="button"
+    onClick={onClear}
+    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground motion-reduce:transition-none starting:opacity-0"
+  >
+    <X aria-hidden="true" className="size-4" />
+    Clear filters
+  </button>
+)
 
 export default FilterChip

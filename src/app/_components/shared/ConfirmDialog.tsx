@@ -10,6 +10,9 @@ import {
   AlertDialogTitle,
 } from '@/app/_components/ui/alert-dialog'
 import { Button } from '@/app/_components/ui/button'
+import type { ReactNode } from 'react'
+
+import FormAlert from './FormAlert'
 
 type ConfirmDialogProps = {
   open: boolean
@@ -17,6 +20,12 @@ type ConfirmDialogProps = {
   title: string
   description: string
   confirmLabel: string
+  /** The button that closes without acting, "Cancel" unless the mockup names it ("Keep active"). */
+  cancelLabel?: string
+  /** More text under the description, for example who is affected. */
+  children?: ReactNode
+  /** Why the last try failed; the dialog stays open so the person can try again. */
+  error?: string
   /** Shown on the confirm button while the action runs, for example "Deleting...". */
   pendingLabel?: string
   destructive?: boolean
@@ -29,6 +38,7 @@ type ConfirmDialogProps = {
 /** Confirmation for actions that are hard to undo (spec M0-05 AC-8). */
 const ConfirmDialog = (props: ConfirmDialogProps) => {
   const { open, onOpenChange, title, description, confirmLabel, pendingLabel, isPending = false } = props
+  const { cancelLabel = 'Cancel', children, error } = props
   const variant = props.destructive ? 'destructive' : 'default'
 
   function handleOpenChange(next: boolean) {
@@ -43,8 +53,10 @@ const ConfirmDialog = (props: ConfirmDialogProps) => {
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children && <div className="text-sm">{children}</div>}
+        {error && <FormAlert>{error}</FormAlert>}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
           <Button
             type="button"
             variant={variant}

@@ -23,6 +23,8 @@ export type DataTableColumn<Row> = {
   align?: 'end' | 'center'
   /** The API can sort by this column. */
   sortable?: boolean
+  /** The header is read by screen readers only, for example "Actions" over the row menus (spec M2-06). */
+  hideHeader?: boolean
 }
 
 /** Single-column sort, as the API takes it (for example `?sort=rooms&order=desc`). */
@@ -107,6 +109,7 @@ const DataTable = <Row extends RowData>(props: DataTableProps<Row>) => {
                   >
                     <HeaderLabel
                       label={column?.header ?? ''}
+                      hidden={column?.hideHeader ?? false}
                       canSort={canSort}
                       sort={sort}
                       onToggle={() => onSortingChange?.(nextSort(sorting, header.column.id))}
@@ -145,9 +148,10 @@ const DataTable = <Row extends RowData>(props: DataTableProps<Row>) => {
   )
 }
 
-type HeaderLabelProps = { label: string; canSort: boolean; sort: SortState; onToggle: () => void }
+type HeaderLabelProps = { label: string; hidden: boolean; canSort: boolean; sort: SortState; onToggle: () => void }
 
-const HeaderLabel = ({ label, canSort, sort, onToggle }: HeaderLabelProps) => {
+const HeaderLabel = ({ label, hidden, canSort, sort, onToggle }: HeaderLabelProps) => {
+  if (hidden) return <span className="sr-only">{label}</span>
   if (!canSort) return <>{label}</>
   return <SortableHeader label={label} sort={sort} onToggle={onToggle} />
 }

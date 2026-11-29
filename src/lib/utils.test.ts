@@ -18,6 +18,7 @@ import {
   summarizeTrips,
   summarizeTripsByDestination,
   type SummaryTrip,
+  toSearchParams,
   type TripSummary,
 } from './utils'
 
@@ -252,5 +253,14 @@ describe('initialsOf (spec M2-01 AC-9, M2-03 AC-5)', () => {
     expect(initialsOf('Amna Siddiqui')).toBe('AS')
     expect(initialsOf('  bilal  ahmed khan ')).toBe('BA')
     expect(initialsOf('Hina')).toBe('H')
+  })
+})
+
+describe('toSearchParams (spec M2-05 AC-7, M2-06 AC-4)', () => {
+  it('keeps repeated keys and skips empty ones', () => {
+    const params = toSearchParams({ role: ['sales', 'admin'], q: 'khan', page: undefined })
+
+    expect(params.getAll('role')).toEqual(['sales', 'admin'])
+    expect(params.toString()).toBe('role=sales&role=admin&q=khan')
   })
 })

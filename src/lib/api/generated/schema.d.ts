@@ -360,7 +360,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the signed-in user's own name and/or phone */
+        /** Change the signed-in user's own profile (name, phones, city, contact, birth date) */
         patch: operations["updateMe"];
         trace?: never;
     };
@@ -840,6 +840,23 @@ export interface paths {
         head?: never;
         /** Change a vehicle rate */
         patch: operations["updateVehicleRate"];
+        trace?: never;
+    };
+    "/api/v1/admin/uploads/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute link to upload one destination, trip, hotel or vehicle photo */
+        post: operations["presignUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -1596,6 +1613,11 @@ export interface components {
             /** @example +923001234567 */
             phone: string | null;
             /**
+             * @description Photo URL (Google or Facebook picture); the web shows initials when null
+             * @example https://lh3.googleusercontent.com/a/photo
+             */
+            image: string | null;
+            /**
              * @example sales
              * @enum {string}
              */
@@ -1614,6 +1636,11 @@ export interface components {
             id: string;
             /** @example Bilal Ahmed */
             name: string;
+            /**
+             * @description Photo URL (Google or Facebook picture); the web shows initials when null
+             * @example https://lh3.googleusercontent.com/a/photo
+             */
+            image: string | null;
             /**
              * @example sales
              * @enum {string}
@@ -1689,6 +1716,11 @@ export interface components {
             id: string;
             /** @example Bilal (Sales) */
             name: string;
+            /**
+             * @description Photo URL (Google or Facebook picture); the web shows initials when null
+             * @example null
+             */
+            image: string | null;
         };
         LeadListItemDto: {
             /** Format: uuid */
@@ -1915,6 +1947,12 @@ export interface components {
             /** @example 2026-11-12T10:05:00.000Z */
             createdAt: string;
         };
+        EmergencyContactDto: {
+            /** @example Usman Khan */
+            name: string;
+            /** @example +923001112223 */
+            phone: string;
+        };
         MeResponseDto: {
             /** Format: uuid */
             id: string;
@@ -1928,6 +1966,33 @@ export interface components {
             image: string | null;
             /** @example +923001234567 */
             phone: string | null;
+            /** @example +923217654321 */
+            secondPhone: string | null;
+            /** @example Lahore */
+            city: string | null;
+            /**
+             * @example whatsapp
+             * @enum {string|null}
+             */
+            preferredContact: "whatsapp" | "call" | null;
+            emergencyContact: components["schemas"]["EmergencyContactDto"] | null;
+            /**
+             * @description A calendar day (YYYY-MM-DD), no time
+             * @example 1994-05-12
+             */
+            dateOfBirth: string | null;
+            /**
+             * @description The newest sign-in (usually the current one)
+             * @example 2026-11-28T09:30:00.000Z
+             */
+            lastSignInAt: string | null;
+            /**
+             * @example [
+             *       "email",
+             *       "google"
+             *     ]
+             */
+            signInMethods: ("email" | "google" | "facebook")[];
             /**
              * @example sales
              * @enum {string}
@@ -1937,6 +2002,17 @@ export interface components {
             isActive: boolean;
             /** @example 2026-11-11T09:30:00.000Z */
             createdAt: string;
+        };
+        EmergencyContactInputDto: {
+            /**
+             * @description Trimmed first, then 1 to 100 characters
+             * @example Usman Khan
+             */
+            name?: string;
+            /** @example +92 */
+            countryCode?: string;
+            /** @example 0300 1112223 */
+            phoneNumber?: string;
         };
         UpdateMeDto: {
             /**
@@ -1954,6 +2030,33 @@ export interface components {
              * @example 0300 1234567
              */
             phoneNumber?: string | null;
+            /**
+             * @description Country code of the second phone. Required when secondPhoneNumber is a string.
+             * @example +92
+             */
+            secondCountryCode?: string;
+            /**
+             * @description Second local number. `null` removes the second phone.
+             * @example 0321 7654321
+             */
+            secondPhoneNumber?: string | null;
+            /**
+             * @description Trimmed first, then 1 to 100 characters. `null` clears it.
+             * @example Lahore
+             */
+            city?: string | null;
+            /**
+             * @example whatsapp
+             * @enum {string|null}
+             */
+            preferredContact?: "whatsapp" | "call" | null;
+            /** @description Name and phone together. `null` clears both. */
+            emergencyContact?: components["schemas"]["EmergencyContactInputDto"] | null;
+            /**
+             * @description A calendar day `YYYY-MM-DD`, from 1900 up to today. `null` clears it.
+             * @example 1994-05-12
+             */
+            dateOfBirth?: string | null;
         };
         AdminDashboardResponseDto: {
             /**
@@ -3341,6 +3444,43 @@ export interface components {
             /** @example Summer peak */
             seasonLabel?: string | null;
         };
+        PresignUploadDto: {
+            /**
+             * @description What the photo is for
+             * @example trip
+             * @enum {string}
+             */
+            purpose: "destination" | "trip" | "hotel" | "vehicle";
+            /**
+             * @description The file type; the upload must send the same Content-Type
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp";
+            /**
+             * @description The exact file size in bytes, 1 to 5,242,880 (5 MB)
+             * @example 812000
+             */
+            sizeBytes: number;
+        };
+        PresignUploadResponseDto: {
+            /**
+             * @description Send the file here with PUT, the same Content-Type and the file as the body. Works once, for 5 minutes.
+             * @example https://account-id.r2.cloudflarestorage.com/turaco-images/trip/2026/7b0c1c3e-3f7a-4d8e-9a51-2f4b6c8d0e12.jpg?X-Amz-Expires=300
+             */
+            uploadUrl: string;
+            /**
+             * @description The public address of the photo; save it in the image list after the upload
+             * @example https://images.example.com/trip/2026/7b0c1c3e-3f7a-4d8e-9a51-2f4b6c8d0e12.jpg
+             */
+            fileUrl: string;
+            /**
+             * Format: date-time
+             * @description When uploadUrl stops working (UTC)
+             * @example 2026-11-29T10:05:00.000Z
+             */
+            expiresAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -3936,9 +4076,14 @@ export interface operations {
                 page?: number;
                 /** @description Rows per page */
                 pageSize?: number;
-                role?: "super_admin" | "admin" | "sales" | "operations" | "accounts";
-                /** @description Only active or only deactivated staff */
-                isActive?: boolean;
+                /** @description One or more staff roles; any of them matches */
+                role?: ("super_admin" | "admin" | "sales" | "operations" | "accounts")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                roleMode?: "include" | "exclude";
+                /** @description `active`, `deactivated` or both; any of them matches */
+                status?: ("active" | "deactivated")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
                 /** @description Matches the name or the email, case-insensitively */
                 q?: string;
             };
@@ -4680,7 +4825,7 @@ export interface operations {
                     "application/json": components["schemas"]["MeResponseDto"];
                 };
             };
-            /** @description Empty body, bad name, half a phone pair or a refused phone number */
+            /** @description Empty body, bad name or city, half a phone pair, a refused phone, half an emergency contact or a bad date of birth */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8449,6 +8594,94 @@ export interface operations {
             };
             /** @description A second always-valid rate, or dates that share a day with another rate */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    presignUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignUploadDto"];
+            };
+        };
+        responses: {
+            /** @description The upload link and the public address of the photo */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignUploadResponseDto"];
+                };
+            };
+            /** @description Unknown purpose, a type other than JPEG, PNG or WebP, or a size over 5 MB */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description Not signed in
+             *
+             *     Not signed in, or the account is deactivated (Please sign in to continue)
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /**
+             * @description Only operations and the super admin upload photos
+             *
+             *     You do not have permission to do this
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File storage is not set up on this server */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

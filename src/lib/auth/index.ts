@@ -17,6 +17,7 @@ export const ACCEPT_INVITE_PAGE_LINK = '/accept-invite'
 export const ADMIN_PAGE_LINK = '/admin'
 export const PROFILE_PAGE_LINK = '/account/profile'
 export const LEADS_PAGE_LINK = '/admin/leads'
+export const STAFF_PAGE_LINK = '/admin/staff'
 
 /** One lead's page (spec M2-05 AC-8). */
 export const leadPageLink = (id: string) => `${LEADS_PAGE_LINK}/${encodeURIComponent(id)}`
@@ -78,10 +79,11 @@ export type AdminNavItem = {
   section: 'Home' | 'Sales' | 'Content' | 'Operations' | 'Admin'
 }
 
-/** Built admin pages only, never greyed-out items (M2-08 Q7). Staff comes with M2-06. */
+/** Built admin pages only, never greyed-out items (M2-08 Q7). */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Dashboard', link: ADMIN_PAGE_LINK, area: 'dashboard', section: 'Home' },
   { name: 'Leads', link: LEADS_PAGE_LINK, area: 'leads', section: 'Sales' },
+  { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]
 
 export const adminNavFor = (role: Role) => ADMIN_NAV_ITEMS.filter((item) => canSee(role, item.area))

@@ -1,0 +1,61 @@
+# AD-02 — the super admin opens Staff, invites a sales person and changes a role, then puts it back (spec M2-06 AC-1,
+# AC-6, AC-8). Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD) and a seeded sales person
+# who is not the super admin (STAFF_SALES_NAME), all in .maestro/env/env. It creates an invite and changes that
+# person's role on the test API, so run it only there, never against production.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Fstaff
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+# The header counts the whole team (Q2 A).
+- extendedWaitUntil:
+    visible: '.*on the team.*'
+    timeout: 30000
+# Invite: a new address each run, so the API never answers "An account with this email already exists".
+- tapOn: 'Invite staff'
+- tapOn: 'Email'
+- inputText: ${'maestro.invite.' + Date.now() + '@example.com'}
+- tapOn: 'Send invite'
+- extendedWaitUntil:
+    visible: 'Invite sent to .*'
+    timeout: 15000
+- assertVisible: 'This link is shown only once. Share it if the email does not arrive.'
+- tapOn: 'Done'
+# Change role: find the sales person, move them to Admin, then back to Sales.
+- tapOn: 'Search staff'
+- inputText: ${STAFF_SALES_NAME}
+- pressKey: Enter
+- tapOn:
+    text: 'Actions for ${STAFF_SALES_NAME}'
+    index: 0
+- tapOn: 'Change role'
+- tapOn: 'Admin'
+- tapOn: 'Save role'
+- extendedWaitUntil:
+    visible: '.* is now Admin\.'
+    timeout: 15000
+- tapOn:
+    text: 'Actions for ${STAFF_SALES_NAME}'
+    index: 0
+- tapOn: 'Change role'
+- tapOn: 'Sales'
+- tapOn: 'Save role'
+- extendedWaitUntil:
+    visible: '.* is now Sales\.'
+    timeout: 15000
