@@ -332,6 +332,7 @@ const StaffMemberResponseDto = z
     name: z.string(),
     email: z.string(),
     phone: z.string().nullable(),
+    image: z.string().nullable(),
     role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']),
     isActive: z.boolean(),
     createdAt: z.string(),
@@ -346,6 +347,7 @@ const StaffOptionDto = z
   .object({
     id: z.string().uuid(),
     name: z.string(),
+    image: z.string().nullable(),
     role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']),
   })
   .strict()
@@ -381,7 +383,10 @@ const LeadDestinationRefDto = z
   .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
   .strict()
   .passthrough()
-const LeadPersonRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadPersonRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
 const LeadListItemDto = z
   .object({
     id: z.string().uuid(),
@@ -526,6 +531,7 @@ const LeadNoteResponseDto = z
   })
   .strict()
   .passthrough()
+const EmergencyContactDto = z.object({ name: z.string(), phone: z.string() }).strict().passthrough()
 const MeResponseDto = z
   .object({
     id: z.string().uuid(),
@@ -534,14 +540,36 @@ const MeResponseDto = z
     emailVerified: z.boolean(),
     image: z.string().nullable(),
     phone: z.string().nullable(),
+    secondPhone: z.string().nullable(),
+    city: z.string().nullable(),
+    preferredContact: z.enum(['whatsapp', 'call']).nullable(),
+    emergencyContact: EmergencyContactDto.nullable(),
+    dateOfBirth: z.string().nullable(),
+    lastSignInAt: z.string().nullable(),
+    signInMethods: z.array(z.enum(['email', 'google', 'facebook'])),
     role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer']),
     isActive: z.boolean(),
     createdAt: z.string(),
   })
   .strict()
   .passthrough()
+const EmergencyContactInputDto = z
+  .object({ name: z.string(), countryCode: z.string(), phoneNumber: z.string() })
+  .partial()
+  .strict()
+  .passthrough()
 const UpdateMeDto = z
-  .object({ name: z.string(), countryCode: z.string(), phoneNumber: z.string().nullable() })
+  .object({
+    name: z.string(),
+    countryCode: z.string(),
+    phoneNumber: z.string().nullable(),
+    secondCountryCode: z.string(),
+    secondPhoneNumber: z.string().nullable(),
+    city: z.string().nullable(),
+    preferredContact: z.enum(['whatsapp', 'call']).nullable(),
+    emergencyContact: EmergencyContactInputDto.nullable(),
+    dateOfBirth: z.string().nullable(),
+  })
   .partial()
   .strict()
   .passthrough()
@@ -1270,6 +1298,18 @@ const UpdateVehicleRateDto = z
   .partial()
   .strict()
   .passthrough()
+const PresignUploadDto = z
+  .object({
+    purpose: z.enum(['destination', 'trip', 'hotel', 'vehicle']),
+    contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+    sizeBytes: z.number().gte(1).lte(5242880),
+  })
+  .strict()
+  .passthrough()
+const PresignUploadResponseDto = z
+  .object({ uploadUrl: z.string(), fileUrl: z.string(), expiresAt: z.string().datetime({ offset: true }) })
+  .strict()
+  .passthrough()
 
 export const schemas = {
   HealthResponseDto,
@@ -1337,7 +1377,9 @@ export const schemas = {
   UpdateLeadDto,
   CreateLeadNoteDto,
   LeadNoteResponseDto,
+  EmergencyContactDto,
   MeResponseDto,
+  EmergencyContactInputDto,
   UpdateMeDto,
   AdminDashboardResponseDto,
   VendorListItemDto,
@@ -1422,6 +1464,8 @@ export const schemas = {
   VehicleImageListResponseDto,
   CreateVehicleRateDto,
   UpdateVehicleRateDto,
+  PresignUploadDto,
+  PresignUploadResponseDto,
 }
 
 // Same endpoint list as the default template, without the Zodios client:
@@ -2919,12 +2963,22 @@ You do not have permission to do this`,
       {
         name: 'role',
         type: 'Query',
-        schema: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']).optional(),
+        schema: z.array(z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts'])).optional(),
       },
       {
-        name: 'isActive',
+        name: 'roleMode',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.array(z.enum(['active', 'deactivated'])).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'q',
@@ -3744,6 +3798,60 @@ You do not have permission to do this`,
       {
         status: 404,
         description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/uploads/presign',
+    alias: 'presignUpload',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: PresignUploadDto,
+      },
+    ],
+    response: PresignUploadResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Unknown purpose, a type other than JPEG, PNG or WebP, or a size over 5 MB`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in
+
+Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `Only operations and the super admin upload photos
+
+You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 503,
+        description: `File storage is not set up on this server`,
         schema: z.void(),
       },
     ],
@@ -4713,7 +4821,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Empty body, bad name, half a phone pair or a refused phone number`,
+        description: `Empty body, bad name or city, half a phone pair, a refused phone, half an emergency contact or a bad date of birth`,
         schema: z.void(),
       },
       {

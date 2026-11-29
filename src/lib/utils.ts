@@ -210,3 +210,7 @@ export function sortDestinations<Item extends { slug: string }>(
     compareNullsLast(summaries[a.slug]?.[key] ?? null, summaries[b.slug]?.[key] ?? null),
   )
 }
+
+/** Next.js search params as URLSearchParams, repeated keys kept (`?status=new&status=quoted`). */
+export const toSearchParams = (record: Record<string, string | string[] | undefined>) =>
+  new URLSearchParams(Object.entries(record).flatMap(([key, value]) => [value ?? []].flat().map((item) => [key, item])))

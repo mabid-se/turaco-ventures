@@ -2,6 +2,7 @@
 
 import EmptyState from '@/app/_components/shared/EmptyState'
 import ErrorState from '@/app/_components/shared/ErrorState'
+import ListPages from '@/app/_components/shared/ListPages'
 import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import { Button } from '@/app/_components/ui/button'
 import { useLeadInbox } from '@/hooks/use-lead-inbox'
@@ -10,6 +11,8 @@ import {
   clearedInbox,
   isFiltered,
   type LeadInboxState,
+  PAGE_SIZES,
+  type PageSize,
   SORT_OPTIONS,
   sortFromValue,
   sortValueOf,
@@ -19,7 +22,6 @@ import { Inbox, SearchX } from 'lucide-react'
 
 import LeadCards from './LeadCards'
 import LeadFilters from './LeadFilters'
-import LeadPages from './LeadPages'
 import LeadTable from './LeadTable'
 
 type LeadsInboxProps = {
@@ -144,14 +146,15 @@ const Results = ({ inbox, canAssign, copy, onClear }: ResultsProps) => {
         <LeadCards {...lists} />
       </div>
       {ready && (
-        <LeadPages
+        <ListPages
           page={state.page}
           pageCount={list.pageCount}
           pageSize={state.pageSize}
           total={list.total}
           isPaging={list.isPaging}
           onPageChange={(page) => update({ ...state, page })}
-          onPageSizeChange={(pageSize) => update({ ...state, pageSize, page: 1 })}
+          pageSizes={PAGE_SIZES}
+          onPageSizeChange={(pageSize) => update({ ...state, pageSize: pageSize as PageSize, page: 1 })}
         />
       )}
     </>

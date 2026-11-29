@@ -56,4 +56,26 @@ describe('ChoiceField (spec M1-02 AC-4)', () => {
     expect(screen.getByRole('radio', { name: 'A hotel' })).toHaveAccessibleDescription('Rooms only')
     expect(screen.getByRole('group', { name: 'What do you need?' })).toHaveAttribute('data-variant', 'card')
   })
+
+  it('stacks the options as a list with visible radios and the legend shown (spec M2-06 AC-6)', () => {
+    render(
+      <ChoiceField
+        legend="Role"
+        variant="list"
+        options={[
+          { value: 'admin', label: 'Admin', line: 'Sees and assigns every lead.' },
+          { value: 'sales', label: 'Sales', line: 'Works the leads assigned to them.' },
+        ]}
+        inputProps={{ name: 'role' }}
+      />,
+    )
+
+    const group = screen.getByRole('group', { name: 'Role' })
+    expect(group).toHaveAttribute('data-variant', 'list')
+    expect(screen.getByText('Role')).not.toHaveClass('sr-only')
+    expect(screen.getByRole('radio', { name: 'Sales' })).toHaveAccessibleDescription(
+      'Works the leads assigned to them.',
+    )
+    expect(screen.getByRole('radio', { name: 'Sales' })).not.toHaveClass('sr-only')
+  })
 })

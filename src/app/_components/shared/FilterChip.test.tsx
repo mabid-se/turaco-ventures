@@ -1,4 +1,4 @@
-import FilterChip, { type ChipValue } from '@/app/_components/shared/FilterChip'
+import FilterChip, { type ChipValue, ClearFilters } from '@/app/_components/shared/FilterChip'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -140,5 +140,16 @@ describe('FilterChip (spec M2-05 AC-5)', () => {
 
     const list = screen.getByRole('dialog', { name: 'Source' })
     expect(list).toHaveClass('origin-top', 'motion-reduce:animate-none')
+  })
+})
+
+describe('ClearFilters (spec M2-05 AC-4, M2-06 AC-3)', () => {
+  it('clears the filters on press', async () => {
+    const onClear = vi.fn()
+    render(<ClearFilters onClear={onClear} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(onClear).toHaveBeenCalledOnce()
   })
 })

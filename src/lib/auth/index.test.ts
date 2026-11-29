@@ -163,8 +163,16 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('staff')).toEqual(['super_admin'])
   })
 
+  it('lists Staff, under Admin, for the super admin only (M2-06 AC-1)', () => {
+    expect(adminNavFor('super_admin').map((item) => [item.name, item.link, item.section])).toEqual([
+      ['Dashboard', '/admin', 'Home'],
+      ['Leads', '/admin/leads', 'Sales'],
+      ['Staff', '/admin/staff', 'Admin'],
+    ])
+  })
+
   it('lists only built items: Dashboard for every staff role, Leads for lead roles, nothing for a customer (M2-05 AC-1)', () => {
-    for (const role of ['super_admin', 'admin', 'sales'] as const) {
+    for (const role of ['admin', 'sales'] as const) {
       expect(adminNavFor(role).map((item) => [item.name, item.link, item.section])).toEqual([
         ['Dashboard', '/admin', 'Home'],
         ['Leads', '/admin/leads', 'Sales'],

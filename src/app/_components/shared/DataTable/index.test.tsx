@@ -136,4 +136,11 @@ describe('DataTable', () => {
     expect(onRowClick).toHaveBeenCalledWith(ROWS[0])
     expect(screen.getAllByRole('row')[1]).toHaveAttribute('data-clickable', 'true')
   })
+
+  it('keeps a column name for screen readers only when asked (spec M2-06 AC-2)', () => {
+    renderTable({ columns: [...COLUMNS, { id: 'actions', header: 'Actions', hideHeader: true, cell: () => null }] })
+
+    const actions = screen.getByRole('columnheader', { name: 'Actions' })
+    expect(within(actions).getByText('Actions')).toHaveClass('sr-only')
+  })
 })

@@ -1,10 +1,11 @@
 # M2-06 Staff management
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-03 (guard, menu), M2-05 (`FilterChip`, `DataTable`). API: M2-03 (staff and invites), M2-10 (admin role, leads unassigned on a role change), M2-14 (multi-value staff filters, `image`), all built.
 Drafted: November 29th, 2026. Notes: `M2-06-staff-management-notes.md`.
 Approved: November 29th, 2026 (owner)
+Implemented: November 29th, 2026. Still open: the Maestro run and the 375 and 1280 px visual check (both need the test API and a seeded super admin).
 
 ## Goal
 
@@ -139,6 +140,14 @@ No new logging. No names, emails, phones or invite links in logs or the console;
 - Q3 A: WhatsApp text "Join Turaco Ventures as Sales. Set up your account here: <link> (works until December 3rd, 2026)".
 - Q4 A: invite offers four roles as the mockup; someone becomes super admin later with "Change role".
 
+## Implementation notes
+
+- Types generated from the API's committed `openapi.json` (it also brings M2-14 `/me` fields and M3-07 uploads); test fixtures gained those fields and `image: null` on person references.
+- Reused and widened shared parts: `SearchBox`, `ListPages` (moved out of the leads inbox), `ClearFilters` (now in `FilterChip`), `toSearchParams` (`lib/utils`); `ConfirmDialog` gained a cancel label, a body and an error line; `DataTable` a hidden header; `ChoiceField` a `list` layout.
+- Photos use `next/image` with `unoptimized`: Google and Facebook hosts are not in `IMAGE_HOSTS`.
+- "Save role" is off until another role is picked. The lead sentences in deactivate and reactivate show only for roles that hold leads.
+- The Invites tab badge counts pending and expired invites (the list's total); the header counts pending only (Q2 A).
+
 ## Test evidence
 
 | AC | Level | Main tests |
@@ -156,3 +165,7 @@ No new logging. No names, emails, phones or invite links in logs or the console;
 | AC-11 | Component (MSW) | skeletons; only you; no match; no invites; 500 with "Try again"; dialog failure keeps values; 401 to `/login` |
 | AC-12 | Component | motion classes with the reduced-motion fallback on chips, menus, dialogs and toasts |
 | AC-1, AC-6, AC-8 | Maestro | super admin opens Staff, invites a sales person, changes a role |
+
+Red (before the code): `src/lib/staff.test.ts` failed to load (`./staff` missing); the menu test `expected [ …(2) ] to deeply equal [ …(3) ]`; `ConfirmDialog` (no "Keep active" button) and `DataTable` (header not `sr-only`); `ClearFilters` (`Element type is invalid … got: undefined`); `ChoiceField` (no radio named "Sales"); `toSearchParams is not a function`; `SearchBox`, `ListPages`, `StaffManager`, the three dialogs and the page (module not found); the dialog wiring test (no dialog "Invite staff").
+
+Green: 184 test files, 1099 tests passing (1032 before this slice). `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm run build` clean. Maestro flow `.maestro/11_admin/ad02_staff.yaml` written, not run (needs the test API).

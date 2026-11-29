@@ -65,4 +65,18 @@ describe('ConfirmDialog', () => {
 
     expect(screen.getByRole('button', { name: 'Send' })).toHaveAttribute('data-variant', 'default')
   })
+
+  it('takes its own cancel label, a longer body and an error line (spec M2-06 Error behavior)', () => {
+    renderDialog({
+      cancelLabel: 'Keep active',
+      description: 'Deactivating signs them out everywhere.',
+      children: 'Bilal Ahmed is signed out at once.',
+      error: 'We could not deactivate this account. Try again.',
+    })
+
+    const dialog = screen.getByRole('alertdialog')
+    expect(within(dialog).getByRole('button', { name: 'Keep active' })).toBeInTheDocument()
+    expect(within(dialog).getByText('Bilal Ahmed is signed out at once.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('We could not deactivate this account. Try again.')
+  })
 })

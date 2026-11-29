@@ -11,8 +11,15 @@ export const salesUser = {
   emailVerified: true,
   image: null,
   phone: '+923001234567',
+  secondPhone: null,
+  city: null,
+  preferredContact: null,
+  emergencyContact: null,
+  dateOfBirth: null,
   role: 'sales',
   isActive: true,
+  lastSignInAt: '2026-11-17T04:00:00.000Z',
+  signInMethods: ['email'],
   createdAt: '2026-11-11T09:30:00.000Z',
 } satisfies components['schemas']['MeResponseDto']
 
