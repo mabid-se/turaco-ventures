@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { parseStaffPage } from '@/lib/staff'
-import { invites, invitesHandler, page, staffListHandler, SUPER_ADMIN_ID, team } from '@/test/handlers/staff'
+import { BILAL, invites, invitesHandler, page, staffListHandler, SUPER_ADMIN_ID, team } from '@/test/handlers/staff'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -95,16 +95,39 @@ describe('StaffManager, the list (spec M2-06 AC-2)', () => {
 })
 
 describe('StaffManager, search and filters (spec M2-06 AC-3)', () => {
+  it('hints that the box finds a name, email or phone (spec M2-15 AC-1)', async () => {
+    renderStaff()
+    await screen.findByRole('row', { name: /Bilal Ahmed/ })
+
+    expect(screen.getByRole('searchbox', { name: 'Search staff' })).toHaveAttribute(
+      'placeholder',
+      'Name, email or phone',
+    )
+  })
+
   it('searches on Enter from page 1, by name or email', async () => {
     const { list } = renderStaff({ search: 'page=2' })
     await screen.findByRole('row', { name: /Bilal Ahmed/ })
 
-    const box = screen.getByRole('searchbox', { name: 'Search staff' })
-    expect(box).toHaveAttribute('placeholder', 'Name or email')
-    await userEvent.type(box, 'bilal{Enter}')
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search staff' }), 'bilal{Enter}')
 
     await waitFor(() => expect(listQueries(list.requests).at(-1)?.get('q')).toBe('bilal'))
     expect(listQueries(list.requests).at(-1)?.get('page')).toBe('1')
+  })
+
+  it('searches by a phone as typed, from page 1, and shows the match (spec M2-15 AC-2)', async () => {
+    const { list } = renderStaff({
+      search: 'page=2',
+      staff: (request) => HttpResponse.json(page(new URL(request.url).searchParams.get('q') ? [BILAL] : team)),
+    })
+    await screen.findByRole('row', { name: /Ayesha Khan/ })
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search staff' }), '0333 4445566{Enter}')
+
+    await waitFor(() => expect(listQueries(list.requests).at(-1)?.get('q')).toBe('0333 4445566'))
+    expect(listQueries(list.requests).at(-1)?.get('page')).toBe('1')
+    await waitFor(() => expect(within(table()).queryByRole('row', { name: /Ayesha Khan/ })).not.toBeInTheDocument())
+    expect(rowOf('Bilal Ahmed')).toHaveTextContent('+92 333 4445566')
   })
 
   it('sends several roles and Exclude, and labels the chips', async () => {
@@ -204,11 +227,11 @@ describe('StaffManager, states (spec M2-06 AC-11)', () => {
     expect(screen.getByRole('row', { name: /Ayesha Khan/ })).toBeInTheDocument()
   })
 
-  it('says nobody matches a filtered list, with Clear filters', async () => {
+  it('says nobody matches a filtered list, with Clear filters (spec M2-15 AC-3)', async () => {
     renderStaff({ search: 'q=zz', staff: () => HttpResponse.json(page([])) })
 
     expect(await screen.findByText('Nobody matches these filters')).toBeInTheDocument()
-    expect(screen.getByText('Try another name or email, or clear the filters.')).toBeInTheDocument()
+    expect(screen.getByText('Try another name, email or phone, or clear the filters.')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Clear filters' }).length).toBeGreaterThan(0)
   })
 

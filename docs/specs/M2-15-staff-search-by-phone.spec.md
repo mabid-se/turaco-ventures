@@ -1,10 +1,11 @@
 # M2-15 Staff search by phone
 
-Status: approved
+Status: implemented
 Repo: web
-Related spec: M2-06 (staff list, `SearchBox`). API: `M2-15-staff-search-by-phone` (not yet specified or built).
+Related spec: M2-06 (staff list, `SearchBox`). API: `M2-15-staff-search-by-phone` (built, pull request #60).
 Drafted: November 30th, 2026. Notes: `M2-15-staff-search-by-phone-notes.md`.
-Approved: November 30th, 2026 (owner). The build waits for API `M2-15-staff-search-by-phone`.
+Approved: November 30th, 2026 (owner)
+Implemented: December 1st, 2026. Still open: the Maestro run (needs the test API).
 
 ## Goal
 
@@ -76,4 +77,11 @@ No new logging. The typed phone never goes to logs or the console.
 | AC-3 | Component (MSW) | `StaffManager.test.tsx` | no-match line names phone |
 | AC-2 | Maestro | `.maestro/11_admin/ad02_staff.yaml` | search the sales person by phone, then open their actions |
 
-Red and green results come after the build.
+Red: `StaffManager.test.tsx` 2 failed, 18 passed. AC-1: the hint was "Name or email"; AC-3: no text "Try another name, email or phone, …". The AC-2 test passed before the code: the web already sent `q` as typed, and only the API changed.
+
+Green: staff tests 46 passed; full run 189 test files, 1150 tests. `npm run lint`, `npm run typecheck` and `npm run format:check` clean. Maestro `ad02_staff.yaml` now searches by `STAFF_SALES_PHONE`; not run (needs the test API).
+
+## Implementation notes
+
+- Types generated from the API's `main` `openapi.json` (the local API checkout was on M4-03, without pull request #60). It also brings API M4-01 and M4-02 changes; the lead test fixture gained `archivedAt: null`.
+- The Maestro flow finds the sales person by phone instead of by name; `STAFF_SALES_PHONE` is in `env.example` and `.maestro/README.md`.

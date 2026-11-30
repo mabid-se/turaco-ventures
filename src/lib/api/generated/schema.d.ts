@@ -304,7 +304,8 @@ export interface paths {
         /** List leads with filters, search and pagination */
         get: operations["listLeads"];
         put?: never;
-        post?: never;
+        /** Add a lead by hand (call, WhatsApp, walk-in, Facebook, Instagram) */
+        post: operations["createLead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -322,10 +323,11 @@ export interface paths {
         get: operations["getLead"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Archive a lead (it keeps its number) */
+        delete: operations["archiveLead"];
         options?: never;
         head?: never;
-        /** Change a lead status and/or assignee (one history note per change) */
+        /** Change a lead status, assignee and/or details (history notes for each change) */
         patch: operations["updateLead"];
         trace?: never;
     };
@@ -1695,6 +1697,92 @@ export interface components {
              */
             role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
         };
+        CreateLeadDto: {
+            /** @example ayesha@example.com */
+            email?: string | null;
+            /** @example Lahore */
+            city?: string | null;
+            /** Format: uuid */
+            tripId?: string | null;
+            /** Format: uuid */
+            departureId?: string | null;
+            /** Format: uuid */
+            destinationId?: string | null;
+            /** @example Hunza Valley */
+            destinationText?: string | null;
+            /** @example Islamabad */
+            startCity?: string | null;
+            /** @example 2026-05-12 */
+            travelStartDate?: string | null;
+            /** @example 2026-05-17 */
+            travelEndDate?: string | null;
+            /**
+             * @description Worked out from both travel dates when they are given
+             * @example 5
+             */
+            days?: number | null;
+            /**
+             * @example families
+             * @enum {string|null}
+             */
+            category?: "students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom" | null;
+            /**
+             * @description The customer's own words (`message` in the lead detail)
+             * @example Wants a quiet hotel.
+             */
+            notes?: string | null;
+            /**
+             * @description Rooms for a hotel request that names no hotel. Send rooms inside hotels[] when a hotel is chosen.
+             * @example 2
+             */
+            rooms?: number | null;
+            /** @example Hamza Ali */
+            name: string;
+            /** @example +92 */
+            countryCode: string;
+            /** @example 0300 1112233 */
+            phoneNumber: string;
+            /**
+             * @description Never `website` (Q3 A)
+             * @example call
+             * @enum {string}
+             */
+            source: "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            requestType: "trip" | "hotel" | "transport" | "general";
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            preferredContact?: "whatsapp" | "call";
+            /**
+             * @default 1
+             * @example 2
+             */
+            adults: number;
+            /**
+             * @default 0
+             * @example 0
+             */
+            children: number;
+            /** @description Room type and rooms are optional */
+            hotels?: components["schemas"]["QuoteHotelItemDto"][];
+            /** @description The vehicle count is optional */
+            vehicles?: components["schemas"]["QuoteVehicleItemDto"][];
+            /**
+             * Format: uuid
+             * @description Super admin and admin only; sales leads are always assigned to their creator
+             */
+            assignedToId?: string | null;
+            /**
+             * Format: uuid
+             * @description A UUID made once per form fill; a repeat returns the first lead
+             */
+            submissionKey?: string;
+        };
         LeadTripRefDto: {
             /** Format: uuid */
             id: string;
@@ -1703,6 +1791,12 @@ export interface components {
             /** @example naran-kaghan-5-days */
             slug: string;
         };
+        LeadDepartureRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2026-12-04 */
+            startDate: string;
+        };
         LeadDestinationRefDto: {
             /** Format: uuid */
             id: string;
@@ -1710,77 +1804,6 @@ export interface components {
             name: string;
             /** @example naran */
             slug: string;
-        };
-        LeadPersonRefDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Bilal (Sales) */
-            name: string;
-            /**
-             * @description Photo URL (Google or Facebook picture); the web shows initials when null
-             * @example null
-             */
-            image: string | null;
-        };
-        LeadListItemDto: {
-            /** Format: uuid */
-            id: string;
-            /**
-             * @description TV + Pakistan year and month received + serial
-             * @example TV 2611.58
-             */
-            leadNumber: string;
-            /** @example Ayesha Khan */
-            name: string;
-            /** @example +923001234567 */
-            phone: string;
-            /**
-             * @example whatsapp
-             * @enum {string}
-             */
-            preferredContact: "whatsapp" | "call";
-            /**
-             * @example trip
-             * @enum {string}
-             */
-            requestType: "trip" | "hotel" | "transport" | "general";
-            /**
-             * @example website
-             * @enum {string}
-             */
-            source: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
-            /**
-             * @example new
-             * @enum {string}
-             */
-            status: "new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid";
-            /** @example Lahore */
-            city: string | null;
-            trip: components["schemas"]["LeadTripRefDto"] | null;
-            destination: components["schemas"]["LeadDestinationRefDto"] | null;
-            /** @example Naran and Kaghan */
-            destinationText: string | null;
-            /** @example 2026-12-04 */
-            travelStartDate: string | null;
-            /** @example 2026-12-08 */
-            travelEndDate: string | null;
-            /** @example 2 */
-            adults: number;
-            /** @example 1 */
-            children: number;
-            assignedTo: components["schemas"]["LeadPersonRefDto"] | null;
-            /** @example 2026-11-12T09:30:00.000Z */
-            createdAt: string;
-        };
-        LeadListResponseDto: {
-            data: components["schemas"]["LeadListItemDto"][];
-            meta: components["schemas"]["PaginationMetaDto"];
-        };
-        LeadDepartureRefDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example 2026-12-04 */
-            startDate: string;
         };
         LeadHotelRefDto: {
             /** Format: uuid */
@@ -1823,6 +1846,17 @@ export interface components {
             name: string;
             /** @example ayesha@example.com */
             email: string;
+        };
+        LeadPersonRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Bilal (Sales) */
+            name: string;
+            /**
+             * @description Photo URL (Google or Facebook picture); the web shows initials when null
+             * @example null
+             */
+            image: string | null;
         };
         LeadNoteDto: {
             /** Format: uuid */
@@ -1912,8 +1946,105 @@ export interface components {
             createdAt: string;
             /** @example 2026-11-12T10:05:00.000Z */
             updatedAt: string;
+            /**
+             * @description Set when the lead was archived (only in the archive answer)
+             * @example null
+             */
+            archivedAt: string | null;
+        };
+        LeadListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description TV + Pakistan year and month received + serial
+             * @example TV 2611.58
+             */
+            leadNumber: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example +923001234567 */
+            phone: string;
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            preferredContact: "whatsapp" | "call";
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            requestType: "trip" | "hotel" | "transport" | "general";
+            /**
+             * @example website
+             * @enum {string}
+             */
+            source: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+            /**
+             * @example new
+             * @enum {string}
+             */
+            status: "new" | "in_discussion" | "quoted" | "postponed" | "confirmed" | "no_response" | "not_interested" | "cancelled" | "invalid";
+            /** @example Lahore */
+            city: string | null;
+            trip: components["schemas"]["LeadTripRefDto"] | null;
+            destination: components["schemas"]["LeadDestinationRefDto"] | null;
+            /** @example Naran and Kaghan */
+            destinationText: string | null;
+            /** @example 2026-12-04 */
+            travelStartDate: string | null;
+            /** @example 2026-12-08 */
+            travelEndDate: string | null;
+            /** @example 2 */
+            adults: number;
+            /** @example 1 */
+            children: number;
+            assignedTo: components["schemas"]["LeadPersonRefDto"] | null;
+            /** @example 2026-11-12T09:30:00.000Z */
+            createdAt: string;
+        };
+        LeadListResponseDto: {
+            data: components["schemas"]["LeadListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
         };
         UpdateLeadDto: {
+            /** @example ayesha@example.com */
+            email?: string | null;
+            /** @example Lahore */
+            city?: string | null;
+            /** Format: uuid */
+            tripId?: string | null;
+            /** Format: uuid */
+            departureId?: string | null;
+            /** Format: uuid */
+            destinationId?: string | null;
+            /** @example Hunza Valley */
+            destinationText?: string | null;
+            /** @example Islamabad */
+            startCity?: string | null;
+            /** @example 2026-05-12 */
+            travelStartDate?: string | null;
+            /** @example 2026-05-17 */
+            travelEndDate?: string | null;
+            /**
+             * @description Worked out from both travel dates when they are given
+             * @example 5
+             */
+            days?: number | null;
+            /**
+             * @example families
+             * @enum {string|null}
+             */
+            category?: "students" | "families" | "honeymoon" | "friends_and_solo" | "corporate" | "visitors_from_abroad" | "custom" | null;
+            /**
+             * @description The customer's own words (`message` in the lead detail)
+             * @example Wants a quiet hotel.
+             */
+            notes?: string | null;
+            /**
+             * @description Rooms for a hotel request that names no hotel. Send rooms inside hotels[] when a hotel is chosen.
+             * @example 2
+             */
+            rooms?: number | null;
             /**
              * @example in_discussion
              * @enum {string}
@@ -1925,6 +2056,42 @@ export interface components {
              * @example 6f1c2f7e-3b7a-4b2c-9f3e-1d2c3b4a5e6f
              */
             assignedToId?: Record<string, never> | null;
+            /** @example Hamza Ali */
+            name?: string;
+            /**
+             * @description Sent together with phoneNumber
+             * @example +92
+             */
+            countryCode?: string;
+            /**
+             * @description Sent together with countryCode
+             * @example 0300 1112233
+             */
+            phoneNumber?: string;
+            /**
+             * @description Never `website`; a website lead keeps `website`
+             * @example whatsapp
+             * @enum {string}
+             */
+            source?: "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+            /**
+             * @example hotel
+             * @enum {string}
+             */
+            requestType?: "trip" | "hotel" | "transport" | "general";
+            /**
+             * @example call
+             * @enum {string}
+             */
+            preferredContact?: "whatsapp" | "call";
+            /** @example 2 */
+            adults?: number;
+            /** @example 0 */
+            children?: number;
+            /** @description Replaces the chosen hotels; `[]` removes them */
+            hotels?: components["schemas"]["QuoteHotelItemDto"][];
+            /** @description Replaces the chosen vehicles; `[]` removes them */
+            vehicles?: components["schemas"]["QuoteVehicleItemDto"][];
         };
         CreateLeadNoteDto: {
             /**
@@ -4084,7 +4251,7 @@ export interface operations {
                 status?: ("active" | "deactivated")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 statusMode?: "include" | "exclude";
-                /** @description Matches the name or the email, case-insensitively */
+                /** @description Matches the name or the email (case-insensitive), or the main phone however it is typed (`0300 1112233`, `+92 300 1112233`) */
                 q?: string;
             };
             header?: never;
@@ -4495,6 +4662,83 @@ export interface operations {
             };
         };
     };
+    createLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeadDto"];
+            };
+        };
+        responses: {
+            /** @description The new lead, or the first one for a repeated submissionKey */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponseDto"];
+                };
+            };
+            /** @description Missing or wrong field, or an ineligible assignee */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /**
+             * @description A sales user sending `assignedToId`: You do not have permission to change who a lead is assigned to
+             *
+             *     You do not have permission to do this
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     getLead: {
         parameters: {
             query?: never;
@@ -4507,6 +4751,84 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The lead */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponseDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The archived lead */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4597,7 +4919,7 @@ export interface operations {
                     "application/json": components["schemas"]["LeadDetailResponseDto"];
                 };
             };
-            /** @description Empty body, unknown status, ineligible assignee or a non-UUID id */
+            /** @description Empty body, a wrong field, an ineligible assignee or a non-UUID id */
             400: {
                 headers: {
                     [name: string]: unknown;

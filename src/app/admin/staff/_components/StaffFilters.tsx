@@ -38,7 +38,7 @@ const StaffFilters = ({ state, onChange }: StaffFiltersProps) => {
     >
       <SearchBox
         label="Search staff"
-        placeholder="Name or email"
+        placeholder="Name, email or phone"
         value={state.q}
         onSearch={(q, how) => change({ q }, how)}
       />

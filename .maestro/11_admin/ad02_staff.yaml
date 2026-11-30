@@ -1,6 +1,7 @@
-# AD-02 — the super admin opens Staff, invites a sales person and changes a role, then puts it back (spec M2-06 AC-1,
-# AC-6, AC-8). Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD) and a seeded sales person
-# who is not the super admin (STAFF_SALES_NAME), all in .maestro/env/env. It creates an invite and changes that
+# AD-02 — the super admin opens Staff, invites a sales person, finds them by phone and changes a role, then puts it back
+# (spec M2-06 AC-1, AC-6, AC-8; spec M2-15 AC-2). Needs a running API with a seeded super admin (ADMIN_EMAIL,
+# ADMIN_PASSWORD) and a seeded sales person who is not the super admin (STAFF_SALES_NAME, with their main phone in
+# STAFF_SALES_PHONE), all in .maestro/env/env. It creates an invite and changes that
 # person's role on the test API, so run it only there, never against production.
 # Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
 url: ${APP_URL}/login?next=%2Fadmin%2Fstaff
@@ -37,9 +38,9 @@ tags:
     timeout: 15000
 - assertVisible: 'This link is shown only once. Share it if the email does not arrive.'
 - tapOn: 'Done'
-# Change role: find the sales person, move them to Admin, then back to Sales.
+# Change role: find the sales person by their main phone (M2-15), move them to Admin, then back to Sales.
 - tapOn: 'Search staff'
-- inputText: ${STAFF_SALES_NAME}
+- inputText: ${STAFF_SALES_PHONE}
 - pressKey: Enter
 - tapOn:
     text: 'Actions for ${STAFF_SALES_NAME}'
