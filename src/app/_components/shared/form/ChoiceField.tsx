@@ -40,7 +40,6 @@ const radio = cva('size-4 accent-primary', {
 
 const ChoiceText = ({ option, variant, id }: { option: ChoiceOption; variant: ChoiceVariant; id: string }) => {
   if (variant === 'chip') {
-    console.log('')
     return (
       <>
         {option.icon}

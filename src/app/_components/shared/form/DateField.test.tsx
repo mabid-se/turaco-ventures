@@ -91,6 +91,58 @@ describe('DateField (spec M1-05 AC-7, Decision Q1)', () => {
     expect(button).toHaveAccessibleDescription('Choose a check-in date')
   })
 
+  it('disables the days after the latest date (spec M2-07, date of birth up to today)', async () => {
+    render(<DateField label="Date of birth" value="" onChange={() => {}} max="2026-11-20" month="2026-11-01" />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Date of birth' }))
+    const calendar = await screen.findByRole('dialog', { name: 'Choose the date of birth' })
+
+    expect(within(calendar).getByRole('button', { name: /November 20th, 2026/ })).toBeEnabled()
+    expect(within(calendar).getByRole('button', { name: /November 21st, 2026/ })).toBeDisabled()
+  })
+
+  it('moves to a month and year from the caption dropdowns, between the earliest and latest years (spec M2-07)', async () => {
+    const onChange = vi.fn()
+    const Birth = () => {
+      const [value, setValue] = useState('')
+      return (
+        <DateField
+          label="Date of birth"
+          value={value}
+          min="1900-01-01"
+          max="2026-11-30"
+          month="2000-01-01"
+          pickYear
+          onChange={(next) => {
+            setValue(next)
+            onChange(next)
+          }}
+        />
+      )
+    }
+    render(<Birth />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Date of birth' }))
+    const calendar = await screen.findByRole('dialog', { name: 'Choose the date of birth' })
+    expect(within(calendar).getByRole('combobox', { name: 'Month' })).toHaveTextContent('January')
+    expect(within(calendar).getByRole('combobox', { name: 'Year' })).toHaveTextContent('2000')
+
+    await userEvent.click(within(calendar).getByRole('combobox', { name: 'Year' }))
+    const years = await screen.findByRole('listbox', { name: 'Year' })
+    const yearOptions = within(years).getAllByRole('option')
+    expect(yearOptions[0]).toHaveTextContent('2026')
+    expect(yearOptions.at(-1)).toHaveTextContent('1900')
+    await userEvent.click(within(years).getByRole('option', { name: '1994' }))
+    await userEvent.click(within(calendar).getByRole('combobox', { name: 'Month' }))
+    await userEvent.click(
+      within(await screen.findByRole('listbox', { name: 'Month' })).getByRole('option', { name: 'March' }),
+    )
+
+    expect(within(calendar).getByRole('grid', { name: 'March 1994' })).toBeInTheDocument()
+    await userEvent.click(within(calendar).getByRole('button', { name: /March 14th, 1994/ }))
+    expect(onChange).toHaveBeenCalledWith('1994-03-14')
+  })
+
   it('can be disabled: the button cannot open the calendar (spec M1-06 AC-3, "Not decided yet")', async () => {
     render(<DateField label="Start date" value="" onChange={() => {}} disabled />)
 
