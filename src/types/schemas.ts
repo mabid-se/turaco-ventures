@@ -378,53 +378,44 @@ const AcceptStaffInviteResponseDto = z
   .object({ email: z.string(), role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']) })
   .strict()
   .passthrough()
+const CreateLeadDto = z
+  .object({
+    email: z.string().nullish(),
+    city: z.string().nullish(),
+    tripId: z.string().uuid().nullish(),
+    departureId: z.string().uuid().nullish(),
+    destinationId: z.string().uuid().nullish(),
+    destinationText: z.string().nullish(),
+    startCity: z.string().nullish(),
+    travelStartDate: z.string().nullish(),
+    travelEndDate: z.string().nullish(),
+    days: z.number().int().gte(0).nullish(),
+    category: z
+      .enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom'])
+      .nullish(),
+    notes: z.string().nullish(),
+    rooms: z.number().int().gte(1).nullish(),
+    name: z.string(),
+    countryCode: z.string(),
+    phoneNumber: z.string(),
+    source: z.enum(['whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
+    preferredContact: z.enum(['whatsapp', 'call']).optional(),
+    adults: z.number().gte(1).optional().default(1),
+    children: z.number().gte(0).optional().default(0),
+    hotels: z.array(QuoteHotelItemDto).optional(),
+    vehicles: z.array(QuoteVehicleItemDto).optional(),
+    assignedToId: z.string().uuid().nullish(),
+    submissionKey: z.string().uuid().optional(),
+  })
+  .strict()
+  .passthrough()
 const LeadTripRefDto = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }).strict().passthrough()
+const LeadDepartureRefDto = z.object({ id: z.string().uuid(), startDate: z.string() }).strict().passthrough()
 const LeadDestinationRefDto = z
   .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
   .strict()
   .passthrough()
-const LeadPersonRefDto = z
-  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
-  .strict()
-  .passthrough()
-const LeadListItemDto = z
-  .object({
-    id: z.string().uuid(),
-    leadNumber: z.string(),
-    name: z.string(),
-    phone: z.string(),
-    preferredContact: z.enum(['whatsapp', 'call']),
-    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
-    source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
-    status: z.enum([
-      'new',
-      'in_discussion',
-      'quoted',
-      'postponed',
-      'confirmed',
-      'no_response',
-      'not_interested',
-      'cancelled',
-      'invalid',
-    ]),
-    city: z.string().nullable(),
-    trip: LeadTripRefDto.nullable(),
-    destination: LeadDestinationRefDto.nullable(),
-    destinationText: z.string().nullable(),
-    travelStartDate: z.string().nullable(),
-    travelEndDate: z.string().nullable(),
-    adults: z.number(),
-    children: z.number(),
-    assignedTo: LeadPersonRefDto.nullable(),
-    createdAt: z.string(),
-  })
-  .strict()
-  .passthrough()
-const LeadListResponseDto = z
-  .object({ data: z.array(LeadListItemDto), meta: PaginationMetaDto })
-  .strict()
-  .passthrough()
-const LeadDepartureRefDto = z.object({ id: z.string().uuid(), startDate: z.string() }).strict().passthrough()
 const LeadHotelRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const LeadRoomTypeRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const LeadVehicleRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
@@ -442,6 +433,10 @@ const LeadItemDto = z
   .passthrough()
 const LeadAccountRefDto = z
   .object({ id: z.string().uuid(), name: z.string(), email: z.string() })
+  .strict()
+  .passthrough()
+const LeadPersonRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
   .strict()
   .passthrough()
 const LeadNoteDto = z
@@ -496,11 +491,64 @@ const LeadDetailResponseDto = z
     notes: z.array(LeadNoteDto),
     createdAt: z.string(),
     updatedAt: z.string(),
+    archivedAt: z.string().nullable(),
   })
+  .strict()
+  .passthrough()
+const LeadListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    leadNumber: z.string(),
+    name: z.string(),
+    phone: z.string(),
+    preferredContact: z.enum(['whatsapp', 'call']),
+    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
+    source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+    status: z.enum([
+      'new',
+      'in_discussion',
+      'quoted',
+      'postponed',
+      'confirmed',
+      'no_response',
+      'not_interested',
+      'cancelled',
+      'invalid',
+    ]),
+    city: z.string().nullable(),
+    trip: LeadTripRefDto.nullable(),
+    destination: LeadDestinationRefDto.nullable(),
+    destinationText: z.string().nullable(),
+    travelStartDate: z.string().nullable(),
+    travelEndDate: z.string().nullable(),
+    adults: z.number(),
+    children: z.number(),
+    assignedTo: LeadPersonRefDto.nullable(),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const LeadListResponseDto = z
+  .object({ data: z.array(LeadListItemDto), meta: PaginationMetaDto })
   .strict()
   .passthrough()
 const UpdateLeadDto = z
   .object({
+    email: z.string().nullable(),
+    city: z.string().nullable(),
+    tripId: z.string().uuid().nullable(),
+    departureId: z.string().uuid().nullable(),
+    destinationId: z.string().uuid().nullable(),
+    destinationText: z.string().nullable(),
+    startCity: z.string().nullable(),
+    travelStartDate: z.string().nullable(),
+    travelEndDate: z.string().nullable(),
+    days: z.number().int().gte(0).nullable(),
+    category: z
+      .enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom'])
+      .nullable(),
+    notes: z.string().nullable(),
+    rooms: z.number().int().gte(1).nullable(),
     status: z.enum([
       'new',
       'in_discussion',
@@ -513,6 +561,16 @@ const UpdateLeadDto = z
       'invalid',
     ]),
     assignedToId: z.object({}).partial().strict().passthrough().nullable(),
+    name: z.string(),
+    countryCode: z.string(),
+    phoneNumber: z.string(),
+    source: z.enum(['whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+    requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
+    preferredContact: z.enum(['whatsapp', 'call']),
+    adults: z.number().gte(1),
+    children: z.number().gte(0),
+    hotels: z.array(QuoteHotelItemDto),
+    vehicles: z.array(QuoteVehicleItemDto),
   })
   .partial()
   .strict()
@@ -1361,19 +1419,20 @@ export const schemas = {
   PublicStaffInviteResponseDto,
   AcceptStaffInviteDto,
   AcceptStaffInviteResponseDto,
+  CreateLeadDto,
   LeadTripRefDto,
-  LeadDestinationRefDto,
-  LeadPersonRefDto,
-  LeadListItemDto,
-  LeadListResponseDto,
   LeadDepartureRefDto,
+  LeadDestinationRefDto,
   LeadHotelRefDto,
   LeadRoomTypeRefDto,
   LeadVehicleRefDto,
   LeadItemDto,
   LeadAccountRefDto,
+  LeadPersonRefDto,
   LeadNoteDto,
   LeadDetailResponseDto,
+  LeadListItemDto,
+  LeadListResponseDto,
   UpdateLeadDto,
   CreateLeadNoteDto,
   LeadNoteResponseDto,
@@ -2461,6 +2520,53 @@ export const endpoints = [
     ],
   },
   {
+    method: 'post',
+    path: '/api/v1/admin/leads',
+    alias: 'createLead',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateLeadDto,
+      },
+    ],
+    response: LeadDetailResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Missing or wrong field, or an ineligible assignee`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `A sales user sending &#x60;assignedToId&#x60;: You do not have permission to change who a lead is assigned to
+
+You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
     method: 'get',
     path: '/api/v1/admin/leads',
     alias: 'listLeads',
@@ -2680,7 +2786,7 @@ export const endpoints = [
     errors: [
       {
         status: 400,
-        description: `Empty body, unknown status, ineligible assignee or a non-UUID id`,
+        description: `Empty body, a wrong field, an ineligible assignee or a non-UUID id`,
         schema: z.void(),
       },
       {
@@ -2700,6 +2806,56 @@ export const endpoints = [
         description: `A sales user sending &#x60;assignedToId&#x60;: You do not have permission to change who a lead is assigned to
 
 You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/leads/:id',
+    alias: 'archiveLead',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: LeadDetailResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
         schema: z
           .object({
             statusCode: z.number().int(),

@@ -44,7 +44,7 @@ const StaffList = ({ list, page, filtered, meId, onPageChange, onClear, onRetry,
         <EmptyState
           icon={<SearchX />}
           title="Nobody matches these filters"
-          description="Try another name or email, or clear the filters."
+          description="Try another name, email or phone, or clear the filters."
           action={
             <Button type="button" variant="outline" onClick={onClear}>
               Clear filters

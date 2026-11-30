@@ -54,6 +54,7 @@ export const leadDetail = (overrides: Partial<LeadDetail> = {}): LeadDetail => (
   adults: 2,
   children: 1,
   message: 'Can we get a room with a heater? We are travelling with our 6-year-old son.',
+  archivedAt: null,
   items: [
     {
       id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e70',
