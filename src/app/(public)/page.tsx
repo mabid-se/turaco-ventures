@@ -22,6 +22,8 @@ export const revalidate = 300
 // Spec M1-07 AC-1, AC-11: the search title and description, canonical URL and sharing card.
 export const metadata: Metadata = pageMetadata(PAGE_SEO.home)
 
+console.log('HomePage loaded')
+
 /** The landing page (spec M1-01), from the approved m1-01 mockup. */
 const HomePage = () => (
   <>
