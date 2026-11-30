@@ -1,0 +1,55 @@
+# AU-03 — a customer opens their profile, saves a new city and changes the password (spec M2-07 AC-1, AC-4, AC-8).
+# Needs a running API with the seeded, verified customer of AU-01: CUSTOMER_EMAIL and CUSTOMER_PASSWORD (8 characters
+# or more) in .maestro/env/env. The flow puts everything back: the city returns to Lahore and the "new" password is
+# the same password, with the other devices kept signed in.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Faccount%2Fprofile
+tags:
+  - full
+  - auth
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- tapOn: 'Email'
+- inputText: ${CUSTOMER_EMAIL}
+- tapOn: 'Password'
+- inputText: ${CUSTOMER_PASSWORD}
+- pressKey: Enter
+# Sign-in returns to the profile (the `next` page).
+- extendedWaitUntil:
+    visible: 'Your details'
+    timeout: 30000
+- assertVisible: 'Customer since'
+# AC-4: a new city, saved once; then back to Lahore so the next run starts the same.
+- tapOn: 'City'
+- tapOn: 'Karachi'
+- assertVisible: 'You have unsaved changes'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Details saved'
+    timeout: 15000
+- tapOn: 'City'
+- tapOn: 'Lahore'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Details saved'
+    timeout: 15000
+# AC-8: the same password as the new one, keeping the other devices signed in.
+- tapOn: 'Current password'
+- inputText: ${CUSTOMER_PASSWORD}
+- tapOn: 'New password'
+- inputText: ${CUSTOMER_PASSWORD}
+- tapOn: 'Confirm new password'
+- inputText: ${CUSTOMER_PASSWORD}
+- tapOn: 'Sign out of my other devices'
+- tapOn: 'Change password'
+- extendedWaitUntil:
+    visible: 'Password changed'
+    timeout: 15000

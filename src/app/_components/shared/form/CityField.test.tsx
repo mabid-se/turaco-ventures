@@ -21,6 +21,12 @@ const Harness = () => {
 }
 
 describe('CityField (spec M1-06 Decision Q5, M2-13)', () => {
+  it('can drop the hint, for a city that is not a trip start (spec M2-07 profile "City")', () => {
+    render(<CityField label="City" value="Lahore" onChange={() => {}} description={null} />)
+
+    expect(screen.getByRole('combobox', { name: 'City' })).not.toHaveAccessibleDescription()
+  })
+
   it('lists the shared cities, Karachi included, then Other city, with the hint', async () => {
     const user = userEvent.setup()
     render(<Harness />)

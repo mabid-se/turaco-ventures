@@ -2,7 +2,7 @@ import ChoiceField from '@/app/_components/shared/form/ChoiceField'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm, useWatch } from 'react-hook-form'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 const OPTIONS = [
   { value: 'whatsapp', label: 'WhatsApp' },
@@ -27,6 +27,20 @@ describe('ChoiceField (spec M1-02 AC-4)', () => {
     const group = screen.getByRole('group', { name: 'How should we contact you?' })
     expect(group.tagName).toBe('FIELDSET')
     expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual(['whatsapp', 'call'])
+  })
+
+  it('writes nothing to the console (spec M2-07 Observability: no console output)', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    render(
+      <ChoiceField
+        legend="Preferred contact"
+        options={[{ value: 'call', label: 'Call' }]}
+        inputProps={{ name: 'c' }}
+      />,
+    )
+
+    expect(log).not.toHaveBeenCalled()
+    log.mockRestore()
   })
 
   it('checks WhatsApp by default and works with register()', async () => {

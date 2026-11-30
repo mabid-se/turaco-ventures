@@ -1,10 +1,11 @@
 # M2-07 Profile page
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-03 (account guard, `PROFILE_PAGE_LINK`), M2-13 (searchable fields). API: M2-05 (profile endpoints), M2-14 (profile fields, `lastSignInAt`, `signInMethods`), both built.
 Drafted: November 30th, 2026. Notes: `M2-07-profile-page-notes.md`.
 Approved: November 30th, 2026 (owner)
+Implemented: November 30th, 2026. Still open: the Maestro run and the 375 and 1280 px visual check (both need the test API and a signed-in customer).
 
 ## Goal
 
@@ -125,6 +126,14 @@ No new logging. No names, phones, dates of birth or passwords in logs or the con
 - Q1 A: "Details saved" and "Password changed" show as a panel inside their card, as the mockup (no toast); failures stay inline too.
 - Q2 A: no warning when leaving with unsaved changes; the "You have unsaved changes" line is the warning.
 
+## Implementation notes
+
+- `DateField` gained a latest date, Month and Year dropdowns in the caption, and a label-row control (the "Clear" link that empties the date of birth).
+- `CityField` can drop its trip-start hint. Picking "Other city" and leaving "Which city?" empty clears the city.
+- Removed a stray `console.log('')` from `ChoiceField`'s chip variant (left in M2-06), with a test.
+- "Last signed in" shows "Not yet" when `lastSignInAt` is `null`.
+- `holdAnswer()` in `src/test/render.tsx` holds a mocked answer, so the "Saving" and "Changing" checks do not race the request.
+
 ## Test evidence
 
 | AC | Level | Main tests |
@@ -142,3 +151,7 @@ No new logging. No names, phones, dates of birth or passwords in logs or the con
 | AC-11 | Component (MSW) | both failure alerts; 429 text; 401 to `/login`; motion classes with the reduced-motion fallback |
 | AC-1, AC-4, AC-8 | Maestro | a customer edits the city and saves, then changes the password |
 | `DateField` | Component | latest date respected; month and year dropdowns |
+
+Red (before the code): `DateField` 2 failed (no dialog "Choose the date of birth"; no Month or Year dropdown); `CityField` 1 failed (the hint still described the field); `ChoiceField` 1 failed (`console.log` called); `profile.test.ts`, `DetailsForm`, `PasswordCard`, `ProfileView` and the page failed to load (module not found).
+
+Green: 189 test files, 1148 tests passing (1099 before this slice). `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm run build` clean. Maestro flow `.maestro/10_auth/au03_profile.yaml` written, not run (needs the test API).

@@ -36,3 +36,15 @@ export function renderHookWithQuery<Result>(hook: () => Result) {
   const client = createTestQueryClient()
   return { client, ...renderHook(hook, { wrapper: wrapperFor(client) }) }
 }
+
+/**
+ * A mocked answer that waits until the test releases it, so a busy state ("Saving", "Changing") can be checked before
+ * the request ends, however slow the run (spec M2-07 AC-4, AC-8).
+ */
+export function holdAnswer() {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return { held, release: () => release() }
+}

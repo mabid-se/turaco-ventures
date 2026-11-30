@@ -68,3 +68,40 @@ export function sessionMeHandler(answer: () => Response = meUnauthorized) {
   })
   return { handler, requests }
 }
+
+type MeAnswer = (body: Record<string, unknown>) => Response | Promise<Response>
+
+/**
+ * Answers `PATCH /api/v1/me` on the page's origin (spec M2-07 AC-4) and records each JSON body. By default it answers
+ * the given user with the sent fields applied as the API would (phones as E.164).
+ */
+export function updateMeHandler(answer?: MeAnswer, user: components['schemas']['MeResponseDto'] = customerUser) {
+  const bodies: Record<string, unknown>[] = []
+  const handler = http.patch(pageUrl('/api/v1/me'), async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    bodies.push(body)
+    return answer ? answer(body) : HttpResponse.json({ ...user, ...savedFields(body) })
+  })
+  return { handler, bodies }
+}
+
+const e164 = (code: unknown, number: unknown) => `${String(code)}${String(number).replace(/\D/g, '')}`
+
+/** The `PATCH /me` body as `GET /me` fields (API M2-14 AC-2 to AC-5). */
+function savedFields(body: Record<string, unknown>) {
+  const { countryCode, phoneNumber, secondCountryCode, secondPhoneNumber, emergencyContact, ...rest } = body
+  const emergency = emergencyContact as { name: string; countryCode: string; phoneNumber: string } | null | undefined
+  return {
+    ...rest,
+    ...(phoneNumber !== undefined && { phone: phoneNumber === null ? null : e164(countryCode, phoneNumber) }),
+    ...(secondPhoneNumber !== undefined && {
+      secondPhone: secondPhoneNumber === null ? null : e164(secondCountryCode, secondPhoneNumber),
+    }),
+    ...(emergency !== undefined && {
+      emergencyContact: emergency && {
+        name: emergency.name,
+        phone: e164(emergency.countryCode, emergency.phoneNumber),
+      },
+    }),
+  }
+}
