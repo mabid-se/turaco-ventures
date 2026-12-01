@@ -46,3 +46,17 @@ price) unseen until it is built.
    done in AC-6; "Set as cover" moves the photo first, because the API treats the first image as the cover.
 
 Answers (owner, the same day): "7 a, 8 b, 9 a". Q7 A became web `M3-09-phone-field-all-countries`, recorded in both repos.
+
+## Owner's review of round 3 (December 2nd, 2026)
+
+- Vendor: bank account details in a dialog, the added accounts in a list. Destination: attraction fields in a dialog,
+  the attractions in a list. Trip: itinerary fields in a dialog (designs D and E).
+- "every section has its own post/put or single for complete form - separate will be good my suggestion": already
+  separate (one PATCH or PUT per section, list rows through dialogs); recorded as a decision.
+- "Best Season field: give me 3 more ui mockups ... in glance sections it's not looking great": Q11 B to D; the glance
+  and read view show "May–Sep" with a short line and a slim colour bar.
+- "room types and rates ... 2 3 more mockups": Q12 B to D.
+- "draft 2 more mockups for all these forms, as the forms are getting too long ... UWQHD monitor still seems too long":
+  Q10 B and C on every form (vendor, destination, hotel, vehicle, trip).
+- "variant options like Role, Page ... I have to scroll up the page": a floating "Mockup options" panel at the bottom
+  left on every M3 screen.

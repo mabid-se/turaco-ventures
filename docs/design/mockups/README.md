@@ -81,6 +81,8 @@ Owner's review of round 2 (December 1st, 2026; revised and approved the same day
 
 Spec M3-08 round 3 (drafted December 1st, 2026, waiting for the owner's review): `m3-05` vehicle form (sample Toyota Prado, vendor TVN-003: type, seats, description, features, Transport vendor, photos, day rates with the super admin's cost price) and `m3-06` trip form (sample Naran, Kaghan & Babusar Top as `m1-05`: every trip field, photos, the itinerary, included and not included lines, departures with seats and an own price), both with the At a glance panel; `m3-07` adds Transport and Trips to its Type switch. Q4: the itinerary shows three designs on the "Itinerary design" switch (A all days open as cards, B one day open at a time, C a day list beside the chosen day); `?design=b` or `?design=c` opens one. The sidebar's Transport and Trips now open `m3-07`.
 
+Owner's review of round 3 (December 2nd, 2026; revised the same day, waiting for review): a "Layout" switch on every form (Q10: A long page, B section summaries with "Edit" opening a dialog, C one section at a time), bank accounts and attractions added in a dialog and listed in short rows, itinerary designs D (list and day dialog) and E (timeline and day dialog) beside A to C, four best season designs (Q11) and a calmer season summary, four room types and rates designs (Q12), and the "Mockup only" switches in a floating "Mockup options" panel at the bottom left on every M3 screen. Each section keeps its own Save.
+
 Planned later: privacy and terms (`/privacy`, `/terms`, M1-07). Their links go to `index.html#planned`.
 
 ## Files

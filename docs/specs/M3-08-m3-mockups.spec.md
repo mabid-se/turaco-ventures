@@ -46,6 +46,8 @@ AC-12 (Content list, rounds 2 and 3) Given `m3-07-content-list.html` (`/admin/de
 
 AC-13 (At a glance) Given a vendor, destination, hotel, vehicle or trip page, when opened, then an "At a glance" panel shows the saved key facts (for example code, types, phone with WhatsApp and Call; status, cover photo, public price, season, counts) and, for website content, a "Ready for the website" checklist; from 1280 px it stays in view on the right with the section links, and below 1280 px it is a card above the tabs that opens with a tap.
 
+AC-14 (Owner's review of round 3) Given the vendor, destination, hotel, vehicle and trip forms, when opened, then a "Layout" switch shows three page layouts (Q10), bank accounts and attractions are added and changed in a dialog and listed in short rows, the trip itinerary also shows a list with a day dialog (Q4 D, E), the best season shows four designs (Q11) and room types and rates four (Q12), and the "Mockup only" switches sit in a floating panel that stays in reach while scrolling.
+
 ## Affected modules
 
 - `docs/design/mockups/`: new `m3-01` to `m3-07` (names as in the criteria); edits to `index.html`, `README.md`, and `mockup.js` only for a new toggle (move up or down, upload progress).
@@ -104,6 +106,8 @@ Round 2 approved by the owner on December 1st, 2026 (after one review; unblocks 
 
 Round 3 drafted on December 1st, 2026, waiting for the owner's review (and the Q4 choice): `m3-05`, `m3-06`, `m3-07` (vehicles and trips). Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean.
 
+Owner's review of round 3 (December 2nd, 2026; revised the same day, waiting for review): AC-14 for every form; Q4, Q10, Q11 and Q12 open.
+
 ## Assumptions
 
 - One spec for all three rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.
@@ -125,10 +129,18 @@ Round 3 drafted on December 1st, 2026, waiting for the owner's review (and the Q
 - Q7 A: one phone box everywhere; the built forms change in web `M3-09-phone-field-all-countries` (no API change).
 - Q8 B: the vendor page links and unlinks hotels and vehicles; each link saves through the hotel or vehicle (no API change).
 - Q9 A: one Location field on screen with an OpenStreetMap "Pick on map"; the API keeps the latitude and longitude pair. The map package is asked for at the M3-03 handoff.
+- Saving (owner, December 2nd, 2026): every section keeps its own Save and API call, as built (one PATCH or PUT per section; list rows through their own dialog).
 
 ## Open questions
 
-None. Q7 to Q9 answered on December 1st, 2026 (see Decisions).
+Q10 Page layout (forms are long, even on a wide monitor). Example: Usman changes one hotel rate and scrolls past every field.
+A: today's long page. B: an overview of short section summaries, each "Edit" opens that section in a dialog. C: one section at a time, tabs on every screen. Recommendation: B.
+
+Q11 Best season. A: today's 12 month cards. B: one strip of 12 months, tap to change. C: "Best from / to" plus extra months. D: two rows of month chips (best, closed). Recommendation: B.
+
+Q12 Room types and rates. A: today's card per room type. B: one table of all rates. C: room types as rows that open to their rates. D: room type cards with a rate dialog. Recommendation: C.
+
+Q4 (extended) Itinerary: A to C as before, D a list of days with a day dialog, E a timeline like the trip page with a day dialog. Recommendation: D.
 
 ## Test evidence
 
@@ -144,5 +156,6 @@ Tests: n/a (mockup). Evidence per round: screenshots at 375 and 1280 px in light
 | AC-10 | grep: 0 `style`, 0 `<style>`, 0 hex; header comments; index and README rows |
 | AC-12 | Type switch swaps columns and filters; list states for each type (rounds 2 and 3) |
 | AC-13 | At a glance panel on the right from 1280 px with the section links; a tap-to-open card above the tabs below |
+| AC-14 | Layout, Season, Rooms and Itinerary switches show each option; dialogs for bank accounts, attractions and days; floating mockup panel |
 
 Repo checks after each round: the two convention tests, `npm run format:check`, `npm run lint`, `npm run typecheck`.
