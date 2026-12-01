@@ -5,10 +5,10 @@
   Audience:  Super admin and operations edit (Add vendor, row menu with Open and edit, Archive). Admin, sales and
              accounts read only: a "Read only" badge, no Add button, no row menu (Role switch; decisions 29 and 30).
   API:       GET /admin/vendors (listVendors: page, pageSize, q, type, city, archived), DELETE /admin/vendors/:id
-             (archive). Rows A to Z by name. q matches the code (VN-0007, vn-7, vn7), any part of the name, or the
+             (archive). Rows A to Z by name. q matches the code (TVN-007, tvn-7, tvn7; codes read TVN-001 from API M3-09, owner December 1st, 2026), any part of the name, or the
              phone digits. The Type and City chips take several values and include or exclude them (owner's rule for
-             every staff list, November 26th, 2026); listVendors takes one type and one city today, so this needs an
-             API change before web M3-02 (as the staff filters did for M2-06).
+             every staff list, November 26th, 2026); listVendors takes one type and one city today; API M3-09 adds several values (Q6 A) before
+             web M3-02, as API M2-14 did for the staff filters.
   States:    "Mockup only" switches: Role, List (ready, loading, no vendors yet, no match, error) and Toast (archived).
              The archive dialog has its own small "Mockup" switch (confirm, working, failed). Every row menu opens it
              with the sample vendor Karim Prado Skardu. Search and chips filter the sample rows.
@@ -1238,13 +1238,13 @@
                               </thead>
                               <tbody>
                                 <tr data-tags="type-hotel type-restaurant city-skardu"
-                                  data-text="vn-0001 vn-1 vn1 karim hotel skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
+                                  data-text="tvn-001 tvn-1 tvn1 karim hotel skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Karim
                                       Hotel Skardu</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0001</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-001</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Hotel</span><span class="ui-badge"
                                         data-variant="outline">Restaurant</span></span></td>
@@ -1282,13 +1282,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-guide city-skardu"
-                                  data-text="vn-0002 vn-2 vn2 karim guide skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
+                                  data-text="tvn-002 tvn-2 tvn2 karim guide skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Karim
                                       Guide Skardu</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0002</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-002</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Guide</span></span></td>
                                   <td><span class="block">Karim Baig</span><span
@@ -1325,13 +1325,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-transport city-skardu"
-                                  data-text="vn-0003 vn-3 vn3 karim prado skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
+                                  data-text="tvn-003 tvn-3 tvn3 karim prado skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Karim
                                       Prado Skardu</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0003</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-003</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Transport</span></span></td>
                                   <td><span class="block">Karim Baig</span><span
@@ -1368,13 +1368,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-hotel type-restaurant city-hunza"
-                                  data-text="vn-0004 vn-4 vn4 hunza apricot guest house shah hussain +92 355 4012345 0355 4012345 03554012345 +923554012345"
+                                  data-text="tvn-004 tvn-4 tvn4 hunza apricot guest house shah hussain +92 355 4012345 0355 4012345 03554012345 +923554012345"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Hunza
                                       Apricot Guest House</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0004</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-004</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Hotel</span><span class="ui-badge"
                                         data-variant="outline">Restaurant</span></span></td>
@@ -1413,13 +1413,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-transport city-islamabad"
-                                  data-text="vn-0005 vn-5 vn5 margalla coaster service imtiaz ali +92 333 5550011 0333 5550011 03335550011 +923335550011"
+                                  data-text="tvn-005 tvn-5 tvn5 margalla coaster service imtiaz ali +92 333 5550011 0333 5550011 03335550011 +923335550011"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Margalla
                                       Coaster Service</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0005</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-005</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Transport</span></span></td>
                                   <td><span class="block">Imtiaz Ali</span><span
@@ -1457,13 +1457,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-campsite type-activity city-gilgit"
-                                  data-text="vn-0006 vn-6 vn6 raikot meadow camps rehmat nabi +92 346 7700112 0346 7700112 03467700112 +923467700112"
+                                  data-text="tvn-006 tvn-6 tvn6 raikot meadow camps rehmat nabi +92 346 7700112 0346 7700112 03467700112 +923467700112"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Raikot
                                       Meadow Camps</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0006</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-006</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Campsite</span><span class="ui-badge"
                                         data-variant="outline">Activity</span></span></td>
@@ -1501,13 +1501,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-transport city-naran"
-                                  data-text="vn-0007 vn-7 vn7 babusar jeeps naran tariq swati +92 312 9988776 0312 9988776 03129988776 +923129988776"
+                                  data-text="tvn-007 tvn-7 tvn7 babusar jeeps naran tariq swati +92 312 9988776 0312 9988776 03129988776 +923129988776"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Babusar
                                       Jeeps Naran</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0007</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-007</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Transport</span></span></td>
                                   <td><span class="block">Tariq Swati</span><span
@@ -1544,13 +1544,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-activity city-swat"
-                                  data-text="vn-0008 vn-8 vn8 swat river rafting fazal khan +92 341 2233445 0341 2233445 03412233445 +923412233445"
+                                  data-text="tvn-008 tvn-8 tvn8 swat river rafting fazal khan +92 341 2233445 0341 2233445 03412233445 +923412233445"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Swat
                                       River Rafting</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0008</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-008</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Activity</span></span></td>
                                   <td><span class="block">Fazal Khan</span><span
@@ -1587,13 +1587,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-porter type-guide city-skardu"
-                                  data-text="vn-0009 vn-9 vn9 baltoro porters group ghulam mehdi +92 355 8877665 0355 8877665 03558877665 +923558877665"
+                                  data-text="tvn-009 tvn-9 tvn9 baltoro porters group ghulam mehdi +92 355 8877665 0355 8877665 03558877665 +923558877665"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Baltoro
                                       Porters Group</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0009</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-009</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Porter</span><span class="ui-badge"
                                         data-variant="outline">Guide</span></span></td>
@@ -1632,13 +1632,13 @@
                                   </td>
                                 </tr>
                                 <tr data-tags="type-hotel city-murree"
-                                  data-text="vn-0010 vn-10 vn10 patriata pine rest house asad mehmood +92 321 5566778 0321 5566778 03215566778 +923215566778"
+                                  data-text="tvn-010 tvn-10 tvn10 patriata pine rest house asad mehmood +92 321 5566778 0321 5566778 03215566778 +923215566778"
                                   data-match="true"
                                   class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                   <td><a href="m3-02-vendor-form.html"
                                       class="block min-w-0 font-semibold hover:underline focus-visible:underline">Patriata
                                       Pine Rest House</a><span
-                                      class="block text-xs font-semibold tabular-nums text-info">VN-0010</span></td>
+                                      class="block text-xs font-semibold tabular-nums text-info">TVN-010</span></td>
                                   <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                         data-variant="outline">Hotel</span></span></td>
                                   <td><span class="block">Asad Mehmood</span><span
@@ -1680,7 +1680,7 @@
                           </div>
                           <ul class="divide-y lg:hidden" aria-label="Vendors">
                             <li data-tags="type-hotel type-restaurant city-skardu"
-                              data-text="vn-0001 vn-1 vn1 karim hotel skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
+                              data-text="tvn-001 tvn-1 tvn1 karim hotel skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1691,7 +1691,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Karim Hotel
                                   Skardu</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0001</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-001</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Hotel</span><span class="ui-badge"
                                     data-variant="outline">Restaurant</span></p>
@@ -1726,7 +1726,7 @@
                               </div>
                             </li>
                             <li data-tags="type-guide city-skardu"
-                              data-text="vn-0002 vn-2 vn2 karim guide skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
+                              data-text="tvn-002 tvn-2 tvn2 karim guide skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1737,7 +1737,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Karim Guide
                                   Skardu</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0002</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-002</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Guide</span></p>
                                 <p class="mt-2 text-sm text-muted-foreground">Karim Baig · <span
@@ -1771,7 +1771,7 @@
                               </div>
                             </li>
                             <li data-tags="type-transport city-skardu"
-                              data-text="vn-0003 vn-3 vn3 karim prado skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
+                              data-text="tvn-003 tvn-3 tvn3 karim prado skardu karim baig +92 300 1234567 0300 1234567 03001234567 +923001234567"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1782,7 +1782,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Karim Prado
                                   Skardu</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0003</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-003</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Transport</span></p>
                                 <p class="mt-2 text-sm text-muted-foreground">Karim Baig · <span
@@ -1816,7 +1816,7 @@
                               </div>
                             </li>
                             <li data-tags="type-hotel type-restaurant city-hunza"
-                              data-text="vn-0004 vn-4 vn4 hunza apricot guest house shah hussain +92 355 4012345 0355 4012345 03554012345 +923554012345"
+                              data-text="tvn-004 tvn-4 tvn4 hunza apricot guest house shah hussain +92 355 4012345 0355 4012345 03554012345 +923554012345"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1827,7 +1827,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Hunza
                                   Apricot Guest House</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0004</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-004</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Hotel</span><span class="ui-badge"
                                     data-variant="outline">Restaurant</span></p>
@@ -1862,7 +1862,7 @@
                               </div>
                             </li>
                             <li data-tags="type-transport city-islamabad"
-                              data-text="vn-0005 vn-5 vn5 margalla coaster service imtiaz ali +92 333 5550011 0333 5550011 03335550011 +923335550011"
+                              data-text="tvn-005 tvn-5 tvn5 margalla coaster service imtiaz ali +92 333 5550011 0333 5550011 03335550011 +923335550011"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1873,7 +1873,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Margalla
                                   Coaster Service</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0005</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-005</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Transport</span></p>
                                 <p class="mt-2 text-sm text-muted-foreground">Imtiaz Ali · <span
@@ -1907,7 +1907,7 @@
                               </div>
                             </li>
                             <li data-tags="type-campsite type-activity city-gilgit"
-                              data-text="vn-0006 vn-6 vn6 raikot meadow camps rehmat nabi +92 346 7700112 0346 7700112 03467700112 +923467700112"
+                              data-text="tvn-006 tvn-6 tvn6 raikot meadow camps rehmat nabi +92 346 7700112 0346 7700112 03467700112 +923467700112"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1918,7 +1918,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Raikot
                                   Meadow Camps</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0006</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-006</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Campsite</span><span class="ui-badge"
                                     data-variant="outline">Activity</span></p>
@@ -1953,7 +1953,7 @@
                               </div>
                             </li>
                             <li data-tags="type-transport city-naran"
-                              data-text="vn-0007 vn-7 vn7 babusar jeeps naran tariq swati +92 312 9988776 0312 9988776 03129988776 +923129988776"
+                              data-text="tvn-007 tvn-7 tvn7 babusar jeeps naran tariq swati +92 312 9988776 0312 9988776 03129988776 +923129988776"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -1964,7 +1964,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Babusar
                                   Jeeps Naran</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0007</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-007</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Transport</span></p>
                                 <p class="mt-2 text-sm text-muted-foreground">Tariq Swati · <span
@@ -1998,7 +1998,7 @@
                               </div>
                             </li>
                             <li data-tags="type-activity city-swat"
-                              data-text="vn-0008 vn-8 vn8 swat river rafting fazal khan +92 341 2233445 0341 2233445 03412233445 +923412233445"
+                              data-text="tvn-008 tvn-8 tvn8 swat river rafting fazal khan +92 341 2233445 0341 2233445 03412233445 +923412233445"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -2009,7 +2009,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Swat River
                                   Rafting</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0008</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-008</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Activity</span></p>
                                 <p class="mt-2 text-sm text-muted-foreground">Fazal Khan · <span
@@ -2043,7 +2043,7 @@
                               </div>
                             </li>
                             <li data-tags="type-porter type-guide city-skardu"
-                              data-text="vn-0009 vn-9 vn9 baltoro porters group ghulam mehdi +92 355 8877665 0355 8877665 03558877665 +923558877665"
+                              data-text="tvn-009 tvn-9 tvn9 baltoro porters group ghulam mehdi +92 355 8877665 0355 8877665 03558877665 +923558877665"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -2054,7 +2054,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Baltoro
                                   Porters Group</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0009</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-009</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Porter</span><span class="ui-badge"
                                     data-variant="outline">Guide</span></p>
@@ -2089,7 +2089,7 @@
                               </div>
                             </li>
                             <li data-tags="type-hotel city-murree"
-                              data-text="vn-0010 vn-10 vn10 patriata pine rest house asad mehmood +92 321 5566778 0321 5566778 03215566778 +923215566778"
+                              data-text="tvn-010 tvn-10 tvn10 patriata pine rest house asad mehmood +92 321 5566778 0321 5566778 03215566778 +923215566778"
                               data-match="true"
                               class="flex items-start gap-3 px-4 py-4 data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <span
@@ -2100,7 +2100,7 @@
                               <div class="min-w-0 flex-1">
                                 <a href="m3-02-vendor-form.html" class="block font-semibold hover:underline">Patriata
                                   Pine Rest House</a>
-                                <p class="text-xs font-semibold tabular-nums text-info">VN-0010</p>
+                                <p class="text-xs font-semibold tabular-nums text-info">TVN-010</p>
                                 <p class="mt-2 flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Hotel</span></p>
                                 <p class="mt-2 text-sm text-muted-foreground">Asad Mehmood · <span
@@ -2269,7 +2269,7 @@
                           <tbody>
                             <tr>
                               <td><span class="block font-semibold">Kalam Valley Tours</span><span
-                                  class="block text-xs font-semibold tabular-nums text-muted-foreground">VN-0011</span>
+                                  class="block text-xs font-semibold tabular-nums text-muted-foreground">TVN-011</span>
                               </td>
                               <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Tour operator</span></span></td>
@@ -2278,7 +2278,7 @@
                             </tr>
                             <tr>
                               <td><span class="block font-semibold">Old Town Coaches</span><span
-                                  class="block text-xs font-semibold tabular-nums text-muted-foreground">VN-0012</span>
+                                  class="block text-xs font-semibold tabular-nums text-muted-foreground">TVN-012</span>
                               </td>
                               <td><span class="flex flex-wrap gap-1.5"><span class="ui-badge"
                                     data-variant="outline">Transport</span></span></td>
@@ -2291,14 +2291,14 @@
                       <ul class="divide-y lg:hidden" aria-label="Archived vendors">
                         <li class="px-4 py-4">
                           <p class="font-semibold">Kalam Valley Tours</p>
-                          <p class="text-xs font-semibold tabular-nums text-muted-foreground">VN-0011</p>
+                          <p class="text-xs font-semibold tabular-nums text-muted-foreground">TVN-011</p>
                           <p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><span
                               class="ui-badge" data-variant="outline">Tour operator</span><span>Swat · Archived November
                               20th, 2026</span></p>
                         </li>
                         <li class="px-4 py-4">
                           <p class="font-semibold">Old Town Coaches</p>
-                          <p class="text-xs font-semibold tabular-nums text-muted-foreground">VN-0012</p>
+                          <p class="text-xs font-semibold tabular-nums text-muted-foreground">TVN-012</p>
                           <p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><span
                               class="ui-badge" data-variant="outline">Transport</span><span>Islamabad · Archived
                               November 18th, 2026</span></p>
@@ -2342,7 +2342,7 @@
                       </div>
                       <div id="archive-dialog-body" data-state="confirm" class="group/archiveb">
                         <div class="grid gap-4 p-5">
-                          <p class="text-muted-foreground">Karim Prado Skardu (VN-0003) can no longer be picked for a
+                          <p class="text-muted-foreground">Karim Prado Skardu (TVN-003) can no longer be picked for a
                             hotel or vehicle. Its linked vehicles keep the link, and its bank accounts are kept.
                             Archived vendors cannot be restored yet.</p>
                           <div class="ui-alert items-start text-sm hidden group-data-[state=failed]/archiveb:flex"

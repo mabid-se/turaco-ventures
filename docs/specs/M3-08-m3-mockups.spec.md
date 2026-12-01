@@ -20,7 +20,7 @@ Give the owner a reviewable HTML mockup for every M3 content screen (vendors, de
 
 ## Acceptance criteria
 
-AC-1 (Round 1: vendors list) Given `m3-01-vendors-list.html` (`/admin/vendors`), when opened, then it shows "Vendors" with the total, one "Add vendor" button, search ("Name, code or phone"), Type and City filters as searchable multi-selects, an "Archived" view, a table from 1280 px (code `VN-0007`, name, types as badges, contact person, phone, city) and cards below, pagination, and loading, empty, no match and error versions.
+AC-1 (Round 1: vendors list) Given `m3-01-vendors-list.html` (`/admin/vendors`), when opened, then it shows "Vendors" with the total, one "Add vendor" button, search ("Name, code or phone"), Type and City filters as searchable multi-selects, an "Archived" view, a table from 1280 px (code `TVN-007`, name, types as badges, contact person, phone, city) and cards below, pagination, and loading, empty, no match and error versions.
 
 AC-2 (Round 1: vendor form) Given `m3-02-vendor-form.html` (`/admin/vendors/new` and `/[id]`), when opened, then it shows name, types (one or more), contact person, phone and an optional second contact and phone (M1 joined phone box), city, address and notes; on an existing vendor the code, linked hotels and vehicles, and a "Bank accounts and wallets" list (bank or wallet, title, number, branch, notes; add, reorder, remove; at most 10) saved with its own Save; plus "Archive" behind a confirm dialog.
 
@@ -96,7 +96,7 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 | 2 | `m3-03` destination form, `m3-04` hotel form (first uploader and text editor), `m3-07` list (destinations, hotels) | M3-01 image uploader, M3-03, M3-04 |
 | 3 | `m3-05` vehicle form, `m3-06` trip form, `m3-07` list (vehicles, trips) | M3-05, M3-06, M3-07 |
 
-Round 1 drafted on December 1st, 2026, waiting for the owner's review: `m3-01`, `m3-02`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean (every preview state, no sideways scroll, no console errors). API need: the Type and City chips take several values (owner's list rule); `listVendors` takes one of each today.
+Round 1 approved by the owner on December 1st, 2026 (`m3-01`, `m3-02`); this unblocks M3-02 on the mockup side. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean (every preview state, no sideways scroll, no console errors). API need: the Type and City chips take several values (owner's list rule); `listVendors` takes one of each today.
 
 ## Assumptions
 
@@ -113,6 +113,7 @@ Round 1 drafted on December 1st, 2026, waiting for the owner's review: `m3-01`, 
 - Q4: round 3 shows three itinerary designs (A open cards, B accordion, C day list beside the chosen day); the owner chooses, the others stay in the file with their switch commented out.
 - Every description field uses a text editor (AC-11).
 - Q5 A: the editor saves Markdown; old plain text still shows as paragraphs. The editor and public display packages are asked for at the M3-03 handoff.
+- Q6 A: list filters with several values (include or exclude) come from API `M3-09-vendor-code-and-list-filters`, which also makes vendor codes read `TVN-001` (owner, after round 1).
 
 ## Open questions
 

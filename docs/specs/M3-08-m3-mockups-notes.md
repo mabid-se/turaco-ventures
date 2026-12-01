@@ -22,3 +22,12 @@ price) unseen until it is built.
 - Public pages today show these fields as plain paragraphs (`splitParagraphs`). With Markdown (Q5 A) old text still
   shows the same; with HTML (Q5 B) the API must sanitise it first.
 - The editor and the Markdown display each need a package, asked for at the first handoff (M3-03).
+
+## After round 1 (December 1st, 2026)
+
+- Round 1 approved: "round 1 is approved".
+- Q6 (several values in the vendor Type and City filters): "keep suggestion" (A, an API slice).
+- Vendor code: "for vendor code can we use it like \"TVN-001\"". The API builds the code from `code_number` when it
+  reads a vendor, so this is a format and search change with no migration; recorded in API
+  `M3-09-vendor-code-and-list-filters`. Assumed: three digits, then more after `TVN-999` (`TVN-1000`); old `VN-` searches
+  stop matching.
