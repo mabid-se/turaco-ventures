@@ -31,3 +31,16 @@ price) unseen until it is built.
   reads a vendor, so this is a format and search change with no migration; recorded in API
   `M3-09-vendor-code-and-list-filters`. Assumed: three digits, then more after `TVN-999` (`TVN-1000`); old `VN-` searches
   stop matching.
+
+## Owner's review of round 2 (December 1st, 2026)
+
+1. "add highlights section on right-side so that user can read them on-the-go": the At a glance panel (AC-13) on the
+   vendor, destination and hotel pages; the section links moved into it.
+2. "on selecting the other a new field is shown. it should not work like this. one field is enough": the admin phone
+   boxes list every country in the searchable code list; no "Other countries" and no second box. Scope is Q7.
+3. "vendors form how to link the hotel and vehicles? a dropdown will be shown?": today the hotel or vehicle form picks
+   the vendor (API M3-03 and M3-04 set `vendorId`); the vendor page only lists them. Q8.
+4. "select the location from google map and manual entry both ... on backend in db there should be one field": the
+   API stores `latitude` and `longitude`, both or neither. Q9.
+5. "photos are shown in very big size ... show them in list with small sizes ... enlarged-view ... set any as cover":
+   done in AC-6; "Set as cover" moves the photo first, because the API treats the first image as the cover.

@@ -22,7 +22,7 @@ Give the owner a reviewable HTML mockup for every M3 content screen (vendors, de
 
 AC-1 (Round 1: vendors list) Given `m3-01-vendors-list.html` (`/admin/vendors`), when opened, then it shows "Vendors" with the total, one "Add vendor" button, search ("Name, code or phone"), Type and City filters as searchable multi-selects, an "Archived" view, a table from 1280 px (code `TVN-007`, name, types as badges, contact person, phone, city) and cards below, pagination, and loading, empty, no match and error versions.
 
-AC-2 (Round 1: vendor form) Given `m3-02-vendor-form.html` (`/admin/vendors/new` and `/[id]`), when opened, then it shows name, types (one or more), contact person, phone and an optional second contact and phone (M1 joined phone box), city, address and notes; on an existing vendor the code, linked hotels and vehicles, and a "Bank accounts and wallets" list (bank or wallet, title, number, branch, notes; add, reorder, remove; at most 10) saved with its own Save; plus "Archive" behind a confirm dialog.
+AC-2 (Round 1: vendor form) Given `m3-02-vendor-form.html` (`/admin/vendors/new` and `/[id]`), when opened, then it shows name, types (one or more), contact person, phone and an optional second contact and phone (one phone box: the country code is a searchable list of every country, no second box), city, address and notes; on an existing vendor the code, linked hotels and vehicles, and a "Bank accounts and wallets" list (bank or wallet, title, number, branch, notes; add, reorder, remove; at most 10) saved with its own Save; plus "Archive" behind a confirm dialog.
 
 AC-3 (Round 2: destination form) Given `m3-03-destination-form.html` (`/admin/destinations/new` and `/[id]`), when opened, then it shows name, slug (made from the name, editable, the 409 text "This slug is already used by another destination"), region, summary, description (AC-11), a twelve-month best / possible / closed picker with the built "May–Sep" text, travel tips as lines (up to 20), latitude and longitude, featured, published, sort order, the image uploader (AC-6) and an ordered attractions list (name, description (AC-11), image; up to 30).
 
@@ -30,7 +30,7 @@ AC-4 (Round 2: hotel form) Given `m3-04-hotel-form.html` (`/admin/hotels/new` an
 
 AC-5 (Round 3: vehicle and trip forms) Given `m3-05-vehicle-form.html` (`/admin/transport/new` and `/[id]`) and `m3-06-trip-form.html` (`/admin/trips/new` and `/[id]`), when opened, then the vehicle form has name, type (car, van (Hiace), 4x4 jeep, coaster, bus), capacity, description (AC-11), features, a transport vendor, the two toggles, the uploader and day rates as in AC-4; and the trip form has every M3-05 field (title, slug, categories, type, destinations, duration, departure cities in order, schedule label, best season, card note, highlights, base price, toggles, sort order, description (AC-11), uploader) plus AC-7.
 
-AC-6 (Image uploader, first in round 2) Given any form with images, when its preview switch is used, then it shows drop or pick files, each photo with a progress bar, a caption field ("Shown in the photo viewer and used as alt text"), move earlier / later buttons (and drag on desktop), remove, the first photo marked "Cover", the 20-photo limit, and the errors "Only JPG, PNG or WebP", "Each photo must be 5 MB or less" and "Uploads are not set up yet" (503).
+AC-6 (Image uploader, first in round 2) Given any form with images, when its preview switch is used, then it shows drop or pick files, the photos as a list of small thumbnails (a tap opens the m1-03 photo viewer), a progress bar while uploading, a caption field, "Set as cover" (moves that photo first; the first photo is the cover), move up and down, remove, the 20-photo limit, and the errors "Only JPG, PNG or WebP", "Each photo must be 5 MB or less" and "Uploads are not set up yet" (503).
 
 AC-7 (Round 3: itinerary, inclusions, departures) Given the trip form, when opened, then it shows day cards (title, details (AC-11), timed stops such as "7:00 AM Pickup in Islamabad", meals, overnight place, travel time; add, move, delete) with "This trip has 5 days; the itinerary has 4" when they differ; Included and Excluded lists; and departures (date, seats total and taken, price override, status Scheduled / Cancelled / Completed) hidden for a flexible trip, with the seats and same-date errors.
 
@@ -43,6 +43,8 @@ AC-10 (Repo rules) Given the new files, when reviewed, then each has the header 
 AC-11 (Text editor, first in round 2) Given any description field (destination, attraction, vehicle and trip description, and a day's details), when it is edited, then it is a text editor with a small toolbar (bold, italic, bulleted and numbered list, link), a label, a count against the API limit ("812 / 10,000"), and its error, focus and read-only versions. Vendor notes and short fields (summary, card note) stay plain text boxes.
 
 AC-12 (Content list, rounds 2 and 3) Given `m3-07-content-list.html` (`/admin/destinations`, `/admin/hotels`, `/admin/transport`, `/admin/trips`), when its "Type" switch is used, then the vendors list frame (AC-1) shows that type's columns and filters: cover photo, name, Published and Featured badges, and per type the region, destination and stars, vehicle type and capacity, or categories, days and base price; round 2 adds destinations and hotels, round 3 vehicles and trips.
+
+AC-13 (At a glance) Given a vendor, destination, hotel, vehicle or trip page, when opened, then an "At a glance" panel shows the saved key facts (for example code, types, phone with WhatsApp and Call; status, cover photo, public price, season, counts) and, for website content, a "Ready for the website" checklist; from 1280 px it stays in view on the right with the section links, and below 1280 px it is a card above the tabs that opens with a tap.
 
 ## Affected modules
 
@@ -98,26 +100,37 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 approved by the owner on December 1st, 2026 (`m3-01`, `m3-02`); this unblocks M3-02 on the mockup side. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean (every preview state, no sideways scroll, no console errors). API need: the Type and City chips take several values (owner's list rule); `listVendors` takes one of each today.
 
+Round 2 drafted on December 1st, 2026, waiting for the owner's review: `m3-07` (destinations and hotels), `m3-03`, `m3-04`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean. Owner's review the same day: At a glance panel, small photo list with viewer and "Set as cover", one phone box (also in `m3-02`); Q7 to Q9 open.
+
 ## Assumptions
 
 - One spec for all three rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.
 - New and edit share one file with a "Page" switch (new, edit, read view, loading, not found); the admin shell is copied in, layout A.
-- Map location is two number fields with an "Open in Google Maps" link; no map widget.
+- Map location: as Q9 decides (round 2 still shows the two number fields).
 - Route `/admin/transport` (roles-and-routes) is used for vehicles, though the API path is `/admin/vehicles`.
 
 ## Decisions (owner, December 1st, 2026)
 
 - Q1 C: one shared content list file (`m3-07`) with a Type switch for destinations, hotels, vehicles and trips (AC-12).
-- Q2: tabs (Details, Photos, Attractions…) on phones, one long page with a side section menu from 1280 px; each section has its own Save (one API call). A new item saves Details first, then the other sections open.
+- Q2: tabs (Details, Photos, Attractions…) on phones, one long page from 1280 px with the section links in the At a glance panel (AC-13); each section has its own Save (one API call). A new item saves Details first, then the other sections open.
 - Q3 B: read-only roles get a read view (values as text, a "Read only" badge), not greyed fields.
 - Q4: round 3 shows three itinerary designs (A open cards, B accordion, C day list beside the chosen day); the owner chooses, the others stay in the file with their switch commented out.
 - Every description field uses a text editor (AC-11).
 - Q5 A: the editor saves Markdown; old plain text still shows as paragraphs. The editor and public display packages are asked for at the M3-03 handoff.
 - Q6 A: list filters with several values (include or exclude) come from API `M3-09-vendor-code-and-list-filters`, which also makes vendor codes read `TVN-001` (owner, after round 1).
 
+- Owner's review of round 2: an At a glance panel on vendor, hotel and destination pages (AC-13); photos as small thumbnails with an enlarged view and "Set as cover" (AC-6); one phone box with no second "Country code" box (AC-2).
+
 ## Open questions
 
-None. All answered on December 1st, 2026 (see Decisions).
+Q7 One phone box everywhere? Example: a visitor from Germany on the quote page picks "Other countries" and types +49 in a second box today.
+A: the full country list in every phone field (public forms, profile): a small web slice changes the built phone field. B: only the new admin forms. Recommendation: A.
+
+Q8 Linking hotels and vehicles from the vendor page. Today a hotel or vehicle picks its vendor on its own page; the vendor page only lists them. Example: Usman adds Karim and wants to link Karim Hotel Skardu at once.
+A: keep linking on the hotel and vehicle pages. B: also "Link a hotel" and "Link a vehicle" dropdowns (and Unlink) on the vendor page, saved through the hotel or vehicle, no API change. Recommendation: B.
+
+Q9 Map location. Today two boxes (latitude, longitude); the API keeps the two numbers for the pin on the public page. Example: Usman wants to drop a pin on Kumrat.
+On screen one "Location" field (paste a Google Maps link or "34.9086, 73.6508") or "Pick on map", one at a time. Database: A keep the number pair (no API change); B one text column (API change; pins less exact). Recommendation: A, with an OpenStreetMap picker (free, no key; Google Maps needs a paid key).
 
 ## Test evidence
 
@@ -132,5 +145,6 @@ Tests: n/a (mockup). Evidence per round: screenshots at 375 and 1280 px in light
 | AC-9 | `scrollWidth == innerWidth` at each width and theme; tap targets; labels; no console errors |
 | AC-10 | grep: 0 `style`, 0 `<style>`, 0 hex; header comments; index and README rows |
 | AC-12 | Type switch swaps columns and filters; list states for each type (rounds 2 and 3) |
+| AC-13 | At a glance panel on the right from 1280 px with the section links; a tap-to-open card above the tabs below |
 
 Repo checks after each round: the two convention tests, `npm run format:check`, `npm run lint`, `npm run typecheck`.
