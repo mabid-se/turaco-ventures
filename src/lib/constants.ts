@@ -1,9 +1,8 @@
-import { TZDate } from '@date-fns/tz'
-import type { z } from 'zod'
-
 import type { TripDates, TripSort } from '@/lib/trips'
 import type { DestinationSort } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
+import { TZDate } from '@date-fns/tz'
+import type { z } from 'zod'
 
 // App-wide constants: company details, page links and navigation lists (one place, as in the sibling project).
 // Company details are the same in every environment, so they are constants, not environment variables.

@@ -251,6 +251,14 @@ State is always expressed with `aria-*` or `data-*` attributes, never class swap
 | Header, footer, floating WhatsApp | Public layout (M0-04) | Header turns solid on scroll (`data-scrolled`) |
 | Theme toggle | next-themes + Button | `aria-pressed`; mockups use `data-theme`, the app uses the `.dark` class |
 | Price tag | MoneyText | Always `formatPKR()`; "Price on request" when the API flag is off |
+| Admin form page (mockups `m3-02` to `m3-06`; spec M3-08, Q10 B) | Page with Card sections and Dialog | From 1280 px: each section shows a read summary with "Edit", which opens that section's form in a Dialog with its own Save (one API call per section). Below 1280 px (interim, until M8-09): a list of sections, one line each, that opens a section full screen (Sheet) with Back and Edit |
+| At a glance panel (mockups `m3-02` to `m3-06`; AC-13) | Card, sticky | From 1280 px on the right, with the section links; below, a card above the sections that opens with a tap. Key facts and a "Ready for the website" checklist |
+| List with item dialog (bank accounts, attractions, itinerary days, room types and rates) | List rows + Dialog | Short rows (thumbnail or icon, title, one line); the pencil and "Add" open a Dialog; move up and down, remove. Whole lists save with the section's Save; room types, rates and departures save one at a time |
+| Photo list (mockups `m3-03` to `m3-06`; AC-6) | Shared image uploader (M3-01) | Drop or choose files, progress, caption, "Set as cover" (moves the photo first), move, remove; a tap on a thumbnail opens the M1 photo viewer |
+| Text editor (AC-11) | Rich text field (package chosen at the M3-03 handoff) | Toolbar: bold, italic, bulleted and numbered list, link; a character count; saves Markdown |
+| Season grid (mockup `m3-03`, Q11 F) | Radio group in a table | Three rows (best, possible, closed) by twelve months, one dot per month; the summary shows "May–Sep", one line and a slim colour bar |
+| Room types and rates (mockup `m3-04`, Q12 C) | Collapsible rows | One row per room type ("Up to 2 guests · from PKR 9,500 a night · 2 rates") that opens to its rates; rates and room types change in Dialogs; the cost price only for the super admin |
+| Toggle switch | Switch | `role="switch"` checkbox; the checked track uses `--inverse` |
 
 ## Do and don't
 

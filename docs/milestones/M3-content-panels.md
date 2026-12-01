@@ -15,13 +15,15 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M3-01-image-uploader`: shared component with progress, reorder, delete, caption
-- `M3-02-vendors-panel`
-- `M3-03-destinations-panel`: with attractions and hotel links
-- `M3-04-hotels-panel`: room types and rates
-- `M3-05-transport-panel`: vehicles and rates
-- `M3-06-trips-panel`: list, form, categories, price visibility, publish
-- `M3-07-itinerary-inclusions-departures`: day builder, inclusions and exclusions, departures
+- `M3-08-m3-mockups`: the batch 3 HTML mockups (Tests: n/a, mockup; owner, December 1st, 2026): vendors list and form, destination form (images, attractions), hotel form (room types, rates), vehicle form (rates), trip form (itinerary builder, inclusions, departures). Built in rounds like `M2-08-m2-mockups` (proposed: vendors; destination and hotel; vehicle and trip; the spec settles them). Comes first in M3: every panel below waits for its round. Needs no API change (API `M3-01` to `M3-07` are built). Owner, December 2nd, 2026: the form mockups are confirmed for PC (1280 px and up) only: layout B (section summaries, "Edit" opens the section in a dialog), best season F; below 1280 px the panels use the interim phone layout 2 (a list of sections that open full screen) until web `M8-09-admin-forms-phone-tablet-mockups` and `M8-10-admin-forms-phone-tablet-build`
+- `M3-01-image-uploader`: shared component with progress, reorder, delete, caption. Waits for the matching `M3-08-m3-mockups` round (the first with image fields)
+- `M3-02-vendors-panel`. Waits for the matching `M3-08-m3-mockups` round (round 1, approved December 1st, 2026) and API `M3-09-vendor-code-and-list-filters` (codes like `TVN-001`, Type and City filters with several values)
+- `M3-03-destinations-panel`: with attractions and hotel links. Waits for the matching `M3-08-m3-mockups` round (round 2), approved December 1st, 2026, and API `M3-09-vendor-code-and-list-filters` (list filters with several values); its location field gets an OpenStreetMap "Pick on map" (Q9 A; the map package is asked for at its handoff)
+- `M3-04-hotels-panel`: room types and rates. Waits for the matching `M3-08-m3-mockups` round (round 2, approved December 1st, 2026) and API `M3-09-vendor-code-and-list-filters` (list filters with several values)
+- `M3-05-transport-panel`: vehicles and rates. Waits for the matching `M3-08-m3-mockups` round (round 3, approved for PC December 2nd, 2026) and API `M3-09-vendor-code-and-list-filters` (list filters with several values)
+- `M3-06-trips-panel`: list, form, categories, price visibility, publish. Waits for the matching `M3-08-m3-mockups` round (round 3, approved for PC December 2nd, 2026) and API `M3-09-vendor-code-and-list-filters` (list filters with several values)
+- `M3-07-itinerary-inclusions-departures`: day builder, inclusions and exclusions, departures. Waits for the matching `M3-08-m3-mockups` round (round 3, approved for PC December 2nd, 2026)
+- `M3-09-phone-field-all-countries` (owner, December 1st, 2026, Q7 A of `M3-08-m3-mockups`): one phone box everywhere. The searchable country code list holds every country (most used first); no "Other countries" and no second "Country code" box. Changes the shared `PhoneField` (contact form, quote dialogs, profile) and the M1 and M2 mockups that show it. Needs no API change (`normalizePhone` takes any code of 1 to 3 digits). Needs its approved spec first
 
 ---
 

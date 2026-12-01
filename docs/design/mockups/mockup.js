@@ -569,10 +569,13 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-slideshow]').forEach(initSlideshow);
-    // ?name=value presets a filter button, or fills the form fields marked data-prefill with that name.
+    // ?name=value presets a filter button, or a "Mockup only" preview switch whose target is #name (spec M3-08:
+    // m3-02-vendor-form.html?page=new), or fills the form fields marked data-prefill with that name.
     new URLSearchParams(location.search).forEach(function (value, name) {
       var button = document.querySelector('[data-filter-group="' + name + '"] [data-filter-value="' + value + '"]');
       if (button) { button.click(); return; }
+      var preset = document.querySelector('[data-state-group="#' + name + '"] [data-set-state="' + value + '"]');
+      if (preset) { preset.click(); return; }
       document.querySelectorAll('[data-prefill][name="' + name + '"]').forEach(function (field) {
         if (field.hasAttribute('data-combobox')) setCombobox(field, value);
         else if (field.type === 'radio' || field.type === 'checkbox') field.checked = field.value === value;

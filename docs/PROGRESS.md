@@ -107,6 +107,16 @@ M2 acceptance (milestone file): each role sees only its menu items, a customer c
 
 
 
+### M3, content panels
+
+Next slice (owner, December 1st, 2026): `M3-08-m3-mockups`, the batch 3 HTML mockups in `docs/design/mockups` (Tests: n/a, mockup; skill `html-mockup`), in rounds like `M2-08-m2-mockups`. Screens: vendors list and form, destination form (images, attractions), hotel form (room types, rates), vehicle form (rates), trip form (itinerary builder, inclusions, departures). Needs its approved spec first. M2 has no code left; its owner checks run alongside.
+
+M3-08 spec approved (owner, December 1st, 2026). Round 1 approved by the owner the same day: `m3-01-vendors-list.html`, `m3-02-vendor-form.html` (unblocks web M3-02 on the mockup side). Round 2 approved the same day (after one review): `m3-07-content-list.html` (destinations and hotels), `m3-03-destination-form.html`, `m3-04-hotel-form.html` (unblocks web M3-01, M3-03 and M3-04 on the mockup side; M3-03 and M3-04 also wait for API `M3-09-vendor-code-and-list-filters` for their list filters). Round 3 drafted the same day, waiting for review and the Q4 itinerary choice: `m3-05-vehicle-form.html`, `m3-06-trip-form.html`, and vehicles and trips in `m3-07-content-list.html`. Owner's review of round 3 (December 2nd, 2026) applied the same day: a Layout switch on every form (Q10), dialogs for bank accounts, attractions and itinerary days, best season (Q11) and room type (Q12) designs, a floating mockup panel. Owner's choices the same day: layout B; best season options E to G and three phone and tablet layouts (Q13) added; Then (owner, the same day): the form mockups are confirmed for PC only (layout B, best season F); phones and tablets use layout 2 for now, redesigned in web M8-09 and M8-10. Then Q4 D and Q12 C: round 3 approved for PC, M3-08 complete (December 2nd, 2026). The M3 panel slices can start from the approved mockups (each also waits for API `M3-09-vendor-code-and-list-filters` for its list filters). API need (owner, December 1st, 2026, Q6 A): API `M3-09-vendor-code-and-list-filters`, so the vendors list Type and City filters take several values with include or exclude (`listVendors` takes one of each today), and vendor codes read `TVN-001` instead of `VN-0001`. Web `M3-02-vendors-panel` waits for it.
+
+New web slice (owner, December 1st, 2026, M3-08 Q7 A): `M3-09-phone-field-all-countries` (owner, December 1st, 2026, Q7 A of `M3-08-m3-mockups`): one phone box everywhere. The searchable country code list holds every country (most used first); no "Other countries" and no second "Country code" box. Changes the shared `PhoneField` (contact form, quote dialogs, profile) and the M1 and M2 mockups that show it. Needs no API change (`normalizePhone` takes any code of 1 to 3 digits). Needs its approved spec first.
+
+Then the panel slices, each with its own approved spec and each waiting for its `M3-08-m3-mockups` round: `M3-01-image-uploader`, `M3-02-vendors-panel`, `M3-03-destinations-panel`, `M3-04-hotels-panel`, `M3-05-transport-panel`, `M3-06-trips-panel`, `M3-07-itinerary-inclusions-departures`. The API side is built (API `M3-01-vendors-crud` to `M3-07-uploads-presign`); API `M3-08-ci-minutes` is a different slice (the repos number slices separately).
+
 ### M1 owner checks (close M1)
 
 Owner checks to close M1:
@@ -122,6 +132,10 @@ Owner checks to close M1:
 ### Later: M8, interactive experience (web only)
 
 Logged November 28th, 2026 (owner, during the M2-12 round 2 review; decision 36): richer scroll motion, parallax and moving content, "not too much and not shaky", as its own milestone after M7, so launch never waits for it. Slices `M8-01-interactive-motion-direction` to `M8-07-motion-performance-and-device-check` in `docs/milestones/M8-interactive-experience.md`. Until then M2-12 keeps the calm base (short fades, a light hero parallax, sections that fade up) in DESIGN.md and the mockups; `M8-02-motion-on-built-screens` (moved from M2-14, decision 37) builds it into the screens that exist by then, and every screen built from M2-05 on adds its own motion in its slice. The API needs no change.
+
+Added to M8 (owner, December 2nd, 2026, during the M3-08 round 3 review): web `M8-08-large-screen-scale` (owner, December 2nd, 2026): on QHD and wider screens (2560 px and up) the fonts and spaces look too big; reduce the large-display scale slightly (today 125% from 2200 px and 137.5% on ultrawide, DESIGN.md "Large displays scale up") and check every screen at 2560 and 3440 px. Mockups and the app change together (`mockup.css` and `globals.css`). Needs its approved spec first.
+
+Also added to M8 (owner, December 2nd, 2026): web `M8-09-admin-forms-phone-tablet-mockups` (owner, December 2nd, 2026): mockups of the M3 admin forms (vendor, destination, hotel, vehicle, trip) for phones and tablets, below 1280 px, in a few options (Tests: n/a, mockup). The M3-08 mockups are confirmed for PC only; until this slice the forms use the interim phone layout 2 (a list of sections that open full screen); and web `M8-10-admin-forms-phone-tablet-build`: build the phone and tablet layout the owner approves in M8-09 into the M3 admin forms (strict TDD). Waits for `M8-09-admin-forms-phone-tablet-mockups`.
 
 ## Decisions and known issues
 
