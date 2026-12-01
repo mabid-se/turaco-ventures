@@ -100,7 +100,9 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 approved by the owner on December 1st, 2026 (`m3-01`, `m3-02`); this unblocks M3-02 on the mockup side. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean (every preview state, no sideways scroll, no console errors). API need: the Type and City chips take several values (owner's list rule); `listVendors` takes one of each today.
 
-Round 2 drafted on December 1st, 2026, waiting for the owner's review: `m3-07` (destinations and hotels), `m3-03`, `m3-04`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean. Owner's review the same day: At a glance panel, small photo list with viewer and "Set as cover", one phone box (also in `m3-02`); then Q8 B (link hotels on the vendor page) and Q9 A (one Location field, Pick on map).
+Round 2 approved by the owner on December 1st, 2026 (after one review; unblocks M3-01, M3-03 and M3-04 on the mockup side): `m3-07` (destinations and hotels), `m3-03`, `m3-04`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean. Owner's review the same day: At a glance panel, small photo list with viewer and "Set as cover", one phone box (also in `m3-02`); then Q8 B (link hotels on the vendor page) and Q9 A (one Location field, Pick on map).
+
+Round 3 drafted on December 1st, 2026, waiting for the owner's review (and the Q4 choice): `m3-05`, `m3-06`, `m3-07` (vehicles and trips). Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean.
 
 ## Assumptions
 
