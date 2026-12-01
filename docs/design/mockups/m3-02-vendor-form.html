@@ -596,8 +596,8 @@
                             class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
                         </div>
                         <ul class="grid gap-1">
-                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=destinations"
-                              title="Destinations"
+                          <li class="group-data-[state=built]/menu:hidden"><a
+                              href="m3-07-content-list.html?type=destinations" title="Destinations"
                               class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
                                 class="size-5 shrink-0" aria-hidden="true">
                                 <use href="#i-map-pin" />
@@ -611,7 +611,8 @@
                               </svg><span
                                 class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Trips</span></a>
                           </li>
-                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=hotels" title="Hotels"
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=hotels"
+                              title="Hotels"
                               class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
                                 class="size-5 shrink-0" aria-hidden="true">
                                 <use href="#i-bed" />
@@ -777,7 +778,8 @@
                           <div id="top-content" data-state="closed"
                             class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
                             <ul class="grid gap-1 text-sm font-semibold">
-                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=destinations"
+                              <li class="group-data-[state=built]/menu:hidden"><a
+                                  href="m3-07-content-list.html?type=destinations"
                                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
                                     class="size-4 shrink-0" aria-hidden="true">
                                     <use href="#i-map-pin" />
@@ -787,7 +789,8 @@
                                     class="size-4 shrink-0" aria-hidden="true">
                                     <use href="#i-route" />
                                   </svg>Trips</a></li>
-                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=hotels"
+                              <li class="group-data-[state=built]/menu:hidden"><a
+                                  href="m3-07-content-list.html?type=hotels"
                                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
                                     class="size-4 shrink-0" aria-hidden="true">
                                     <use href="#i-bed" />
@@ -1034,26 +1037,100 @@
                           </div>
 
                           <div class="mt-6 xl:flex xl:items-start xl:gap-8">
-                            <nav aria-label="Sections" class="hidden xl:sticky xl:top-24 xl:block xl:w-56 xl:shrink-0">
-                              <ul class="grid gap-1 text-sm font-semibold">
-                                <li><a href="#panel-details"
-                                    class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><svg
-                                      class="size-4 shrink-0" aria-hidden="true">
-                                      <use href="#i-briefcase" />
-                                    </svg>Details</a></li>
-                                <li><a href="#panel-linked"
-                                    class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><svg
-                                      class="size-4 shrink-0" aria-hidden="true">
-                                      <use href="#i-link" />
-                                    </svg>Hotels and vehicles</a></li>
-                                <li class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden"><a
-                                    href="#panel-bank"
-                                    class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><svg
-                                      class="size-4 shrink-0" aria-hidden="true">
-                                      <use href="#i-landmark" />
-                                    </svg>Bank accounts</a></li>
-                              </ul>
-                            </nav>
+
+                            <aside aria-label="At a glance"
+                              class="mb-4 xl:order-last xl:sticky xl:top-24 xl:mb-0 xl:w-80 xl:shrink-0">
+                              <div
+                                class="rounded-2xl border bg-card text-card-foreground shadow-sm xl:max-h-viewport-md xl:overflow-y-auto">
+                                <button type="button"
+                                  class="group/gl flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left xl:hidden"
+                                  data-disclosure aria-controls="glance-body" aria-expanded="false"><span
+                                    class="shrink-0 font-semibold">At a glance</span><span
+                                    class="min-w-0 flex-1 truncate text-sm text-muted-foreground">TVN-001 · Hotel,
+                                    Restaurant · Skardu</span><svg
+                                    class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/gl:rotate-180 motion-reduce:transition-none"
+                                    aria-hidden="true">
+                                    <use href="#i-chevron-down" />
+                                  </svg></button>
+                                <h2 class="hidden px-4 pb-2 pt-4 font-sans text-base font-semibold xl:block">At a glance
+                                </h2>
+                                <div id="glance-body" data-state="closed"
+                                  class="hidden border-t data-[state=open]:block xl:block xl:border-t-0 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                                  <nav aria-label="Sections" class="hidden border-b p-2 xl:block">
+                                    <ul class="grid gap-0.5 text-sm font-semibold">
+                                      <li class=""><a href="#panel-details"
+                                          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><svg
+                                            class="size-4 shrink-0" aria-hidden="true">
+                                            <use href="#i-briefcase" />
+                                          </svg>Details</a></li>
+                                      <li class=""><a href="#panel-linked"
+                                          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><svg
+                                            class="size-4 shrink-0" aria-hidden="true">
+                                            <use href="#i-link" />
+                                          </svg>Hotels and vehicles</a></li>
+                                      <li
+                                        class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden">
+                                        <a href="#panel-bank"
+                                          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><svg
+                                            class="size-4 shrink-0" aria-hidden="true">
+                                            <use href="#i-landmark" />
+                                          </svg>Bank accounts</a>
+                                      </li>
+                                    </ul>
+                                  </nav>
+                                  <dl class="grid gap-3 px-4 py-3 group-data-[state=new]/page:hidden">
+                                    <div class="grid gap-0.5 ">
+                                      <dt class="text-xs text-muted-foreground">Code</dt>
+                                      <dd class="text-sm font-semibold"><span
+                                          class="tabular-nums text-info">TVN-001</span></dd>
+                                    </div>
+                                    <div class="grid gap-0.5 ">
+                                      <dt class="text-xs text-muted-foreground">Types</dt>
+                                      <dd class="text-sm font-semibold"><span class="flex flex-wrap gap-1.5"><span
+                                            class="ui-badge" data-variant="outline">Hotel</span><span class="ui-badge"
+                                            data-variant="outline">Restaurant</span></span></dd>
+                                    </div>
+                                    <div class="grid gap-0.5 ">
+                                      <dt class="text-xs text-muted-foreground">Karim Baig</dt>
+                                      <dd class="text-sm font-semibold"><span
+                                          class="flex flex-wrap items-center gap-2"><span class="tabular-nums">+92 300
+                                            1234567</span><a class="ui-button" data-variant="whatsapp" data-size="icon"
+                                            href="https://wa.me/923001234567" aria-label="WhatsApp Karim Baig"><svg
+                                              class="" aria-hidden="true">
+                                              <use href="#i-whatsapp" />
+                                            </svg></a><a class="ui-button" data-variant="outline" data-size="icon"
+                                            href="tel:+923001234567" aria-label="Call Karim Baig"><svg class=""
+                                              aria-hidden="true">
+                                              <use href="#i-phone" />
+                                            </svg></a></span></dd>
+                                    </div>
+                                    <div class="grid gap-0.5 ">
+                                      <dt class="text-xs text-muted-foreground">City</dt>
+                                      <dd class="text-sm font-semibold">Skardu</dd>
+                                    </div>
+                                    <div class="grid gap-0.5 ">
+                                      <dt class="text-xs text-muted-foreground">Linked</dt>
+                                      <dd class="text-sm font-semibold"><a class="underline underline-offset-4"
+                                          href="#panel-linked">1 hotel · 0 vehicles</a></dd>
+                                    </div>
+                                    <div
+                                      class="grid gap-0.5 group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden">
+                                      <dt class="text-xs text-muted-foreground">Pays to</dt>
+                                      <dd class="text-sm font-semibold"><a class="underline underline-offset-4"
+                                          href="#panel-bank">Meezan Bank (default) · 2 accounts</a></dd>
+                                    </div>
+                                    <div class="grid gap-0.5 ">
+                                      <dt class="text-xs text-muted-foreground">Added · changed</dt>
+                                      <dd class="text-sm font-semibold">November 15th, 2026 · November 28th, 2026</dd>
+                                    </div>
+                                  </dl>
+                                  <p
+                                    class="hidden px-4 py-3 text-sm text-muted-foreground group-data-[state=new]/page:block">
+                                    Nothing saved yet. The code and highlights appear once the vendor is added.</p>
+                                  <div class="group-data-[state=new]/page:hidden"></div>
+                                </div>
+                              </div>
+                            </aside>
                             <div class="min-w-0 flex-1">
                               <div role="tablist" aria-label="Vendor sections"
                                 class="mb-4 flex gap-6 overflow-x-auto scrollbar-none border-b xl:hidden">
@@ -1092,7 +1169,8 @@
                                         class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                         <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                           <use href="#i-alert" />
-                                        </svg>Enter the vendor's name</p>
+                                        </svg>Enter the vendor's name
+                                      </p>
                                     </div>
 
                                     <fieldset class="grid gap-2 sm:col-span-2" aria-describedby="new-types-hint">
@@ -1151,7 +1229,8 @@
                                         class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                         <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                           <use href="#i-alert" />
-                                        </svg>Pick at least one type</p>
+                                        </svg>Pick at least one type
+                                      </p>
                                     </fieldset>
                                     <div class="grid content-start gap-2 "><label class="ui-label"
                                         for="new-contact">Contact person <span
@@ -1159,14 +1238,14 @@
                                         id="new-contact" class="ui-input" value="" placeholder="Who we talk to"
                                         autocomplete="off" /></div>
 
-                                    <div class="group/phone grid content-start gap-2" data-phone data-other="false">
+                                    <div class="grid content-start gap-2">
                                       <p id="new-phone-label" class="ui-label">Phone <span class="text-destructive"
                                           aria-hidden="true">*</span></p>
                                       <div role="group" aria-labelledby="new-phone-label"
                                         class="flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 group-data-[state=errors]/det:border-destructive group-data-[state=errors]/det:ring-3 group-data-[state=errors]/det:ring-destructive/20">
                                         <label for="new-phone-country" class="sr-only">Country code</label>
                                         <div class="group/cb relative h-full w-36 shrink-0" data-combobox
-                                          data-value="pk" data-default="pk" data-set="false" data-other-code>
+                                          data-value="pk" data-default="pk" data-set="false">
                                           <button type="button" id="new-phone-country" data-disclosure data-menu
                                             aria-controls="new-phone-country-list" aria-expanded="false"
                                             aria-haspopup="listbox"
@@ -1188,6 +1267,9 @@
                                             </div>
                                             <ul role="listbox" aria-label="Countries"
                                               class="max-h-72 overflow-y-auto p-1.5">
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                Most used</li>
                                               <li role="none"><button type="button" role="option" aria-selected="true"
                                                   data-combobox-option data-value="pk" data-name="Pakistan +92"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
@@ -1253,10 +1335,125 @@
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
                                                   </svg></button></li>
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                All countries</li>
                                               <li role="none"><button type="button" role="option" aria-selected="false"
-                                                  data-combobox-option data-value="other" data-name="Other countries"
+                                                  data-combobox-option data-value="af" data-name="Afghanistan +93"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
-                                                    data-option-label class="min-w-0 flex-1">Other countries</span><svg
+                                                    data-option-label class="min-w-0 flex-1">Afghanistan +93</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="au" data-name="Australia +61"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Australia +61</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bh" data-name="Bahrain +973"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bahrain +973</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bd" data-name="Bangladesh +880"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bangladesh +880</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="cn" data-name="China +86"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">China +86</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="fr" data-name="France +33"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">France +33</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="de" data-name="Germany +49"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Germany +49</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="it" data-name="Italy +39"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Italy +39</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="jp" data-name="Japan +81"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Japan +81</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="kw" data-name="Kuwait +965"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Kuwait +965</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="my" data-name="Malaysia +60"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Malaysia +60</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="nl" data-name="Netherlands +31"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Netherlands +31</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="no" data-name="Norway +47"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Norway +47</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="se" data-name="Sweden +46"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Sweden +46</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="tr" data-name="Turkey +90"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Turkey +90</span><svg
                                                     class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
@@ -1279,12 +1476,8 @@
                                         class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                         <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                           <use href="#i-alert" />
-                                        </svg>Enter a phone number, for example 300 1234567</p>
-                                      <div
-                                        class="hidden group-data-[other=true]/phone:grid gap-2 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-                                        <label for="new-phone-code" class="ui-label">Country code</label><input
-                                          id="new-phone-code" type="text" inputmode="tel" placeholder="+49"
-                                          class="ui-input" /></div>
+                                        </svg>Enter a phone number, for example 300 1234567
+                                      </p>
                                     </div>
                                     <div class="grid content-start gap-2 "><label class="ui-label"
                                         for="new-contact-2">Second contact <span
@@ -1292,14 +1485,14 @@
                                         id="new-contact-2" class="ui-input" value=""
                                         placeholder="For example the manager" autocomplete="off" /></div>
 
-                                    <div class="group/phone grid content-start gap-2" data-phone data-other="false">
+                                    <div class="grid content-start gap-2">
                                       <p id="new-phone-2-label" class="ui-label">Second phone <span
                                           class="font-normal text-muted-foreground">(optional)</span></p>
                                       <div role="group" aria-labelledby="new-phone-2-label"
                                         class="flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 ">
                                         <label for="new-phone-2-country" class="sr-only">Country code</label>
                                         <div class="group/cb relative h-full w-36 shrink-0" data-combobox
-                                          data-value="pk" data-default="pk" data-set="false" data-other-code>
+                                          data-value="pk" data-default="pk" data-set="false">
                                           <button type="button" id="new-phone-2-country" data-disclosure data-menu
                                             aria-controls="new-phone-2-country-list" aria-expanded="false"
                                             aria-haspopup="listbox"
@@ -1321,6 +1514,9 @@
                                             </div>
                                             <ul role="listbox" aria-label="Countries"
                                               class="max-h-72 overflow-y-auto p-1.5">
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                Most used</li>
                                               <li role="none"><button type="button" role="option" aria-selected="true"
                                                   data-combobox-option data-value="pk" data-name="Pakistan +92"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
@@ -1386,10 +1582,125 @@
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
                                                   </svg></button></li>
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                All countries</li>
                                               <li role="none"><button type="button" role="option" aria-selected="false"
-                                                  data-combobox-option data-value="other" data-name="Other countries"
+                                                  data-combobox-option data-value="af" data-name="Afghanistan +93"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
-                                                    data-option-label class="min-w-0 flex-1">Other countries</span><svg
+                                                    data-option-label class="min-w-0 flex-1">Afghanistan +93</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="au" data-name="Australia +61"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Australia +61</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bh" data-name="Bahrain +973"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bahrain +973</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bd" data-name="Bangladesh +880"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bangladesh +880</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="cn" data-name="China +86"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">China +86</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="fr" data-name="France +33"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">France +33</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="de" data-name="Germany +49"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Germany +49</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="it" data-name="Italy +39"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Italy +39</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="jp" data-name="Japan +81"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Japan +81</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="kw" data-name="Kuwait +965"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Kuwait +965</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="my" data-name="Malaysia +60"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Malaysia +60</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="nl" data-name="Netherlands +31"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Netherlands +31</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="no" data-name="Norway +47"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Norway +47</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="se" data-name="Sweden +46"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Sweden +46</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="tr" data-name="Turkey +90"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Turkey +90</span><svg
                                                     class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
@@ -1408,11 +1719,6 @@
                                       <p id="new-phone-2-hint" class="text-sm text-muted-foreground">Give both the code
                                         and the number, or neither.</p>
 
-                                      <div
-                                        class="hidden group-data-[other=true]/phone:grid gap-2 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-                                        <label for="new-phone-2-code" class="ui-label">Country code</label><input
-                                          id="new-phone-2-code" type="text" inputmode="tel" placeholder="+49"
-                                          class="ui-input" /></div>
                                     </div>
                                     <div class="grid content-start gap-2 "><label class="ui-label" for="new-city">City
                                         <span class="font-normal text-muted-foreground">(optional)</span></label><input
@@ -1476,7 +1782,8 @@
                                         class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                         <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                           <use href="#i-alert" />
-                                        </svg>Enter the vendor's name</p>
+                                        </svg>Enter the vendor's name
+                                      </p>
                                     </div>
 
                                     <fieldset class="grid gap-2 sm:col-span-2" aria-describedby="edit-types-hint">
@@ -1540,14 +1847,14 @@
                                         id="edit-contact" class="ui-input" value="Karim Baig"
                                         placeholder="Who we talk to" autocomplete="off" /></div>
 
-                                    <div class="group/phone grid content-start gap-2" data-phone data-other="false">
+                                    <div class="grid content-start gap-2">
                                       <p id="edit-phone-label" class="ui-label">Phone <span class="text-destructive"
                                           aria-hidden="true">*</span></p>
                                       <div role="group" aria-labelledby="edit-phone-label"
                                         class="flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 group-data-[state=errors]/det:border-destructive group-data-[state=errors]/det:ring-3 group-data-[state=errors]/det:ring-destructive/20">
                                         <label for="edit-phone-country" class="sr-only">Country code</label>
                                         <div class="group/cb relative h-full w-36 shrink-0" data-combobox
-                                          data-value="pk" data-default="pk" data-set="false" data-other-code>
+                                          data-value="pk" data-default="pk" data-set="false">
                                           <button type="button" id="edit-phone-country" data-disclosure data-menu
                                             aria-controls="edit-phone-country-list" aria-expanded="false"
                                             aria-haspopup="listbox"
@@ -1569,6 +1876,9 @@
                                             </div>
                                             <ul role="listbox" aria-label="Countries"
                                               class="max-h-72 overflow-y-auto p-1.5">
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                Most used</li>
                                               <li role="none"><button type="button" role="option" aria-selected="true"
                                                   data-combobox-option data-value="pk" data-name="Pakistan +92"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
@@ -1634,10 +1944,125 @@
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
                                                   </svg></button></li>
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                All countries</li>
                                               <li role="none"><button type="button" role="option" aria-selected="false"
-                                                  data-combobox-option data-value="other" data-name="Other countries"
+                                                  data-combobox-option data-value="af" data-name="Afghanistan +93"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
-                                                    data-option-label class="min-w-0 flex-1">Other countries</span><svg
+                                                    data-option-label class="min-w-0 flex-1">Afghanistan +93</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="au" data-name="Australia +61"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Australia +61</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bh" data-name="Bahrain +973"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bahrain +973</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bd" data-name="Bangladesh +880"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bangladesh +880</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="cn" data-name="China +86"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">China +86</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="fr" data-name="France +33"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">France +33</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="de" data-name="Germany +49"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Germany +49</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="it" data-name="Italy +39"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Italy +39</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="jp" data-name="Japan +81"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Japan +81</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="kw" data-name="Kuwait +965"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Kuwait +965</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="my" data-name="Malaysia +60"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Malaysia +60</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="nl" data-name="Netherlands +31"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Netherlands +31</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="no" data-name="Norway +47"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Norway +47</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="se" data-name="Sweden +46"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Sweden +46</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="tr" data-name="Turkey +90"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Turkey +90</span><svg
                                                     class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
@@ -1660,12 +2085,8 @@
                                         class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                         <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                           <use href="#i-alert" />
-                                        </svg>Enter a phone number, for example 300 1234567</p>
-                                      <div
-                                        class="hidden group-data-[other=true]/phone:grid gap-2 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-                                        <label for="edit-phone-code" class="ui-label">Country code</label><input
-                                          id="edit-phone-code" type="text" inputmode="tel" placeholder="+49"
-                                          class="ui-input" /></div>
+                                        </svg>Enter a phone number, for example 300 1234567
+                                      </p>
                                     </div>
                                     <div class="grid content-start gap-2 "><label class="ui-label"
                                         for="edit-contact-2">Second contact <span
@@ -1673,14 +2094,14 @@
                                         id="edit-contact-2" class="ui-input" value="Abbas Baig"
                                         placeholder="For example the manager" autocomplete="off" /></div>
 
-                                    <div class="group/phone grid content-start gap-2" data-phone data-other="false">
+                                    <div class="grid content-start gap-2">
                                       <p id="edit-phone-2-label" class="ui-label">Second phone <span
                                           class="font-normal text-muted-foreground">(optional)</span></p>
                                       <div role="group" aria-labelledby="edit-phone-2-label"
                                         class="flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 ">
                                         <label for="edit-phone-2-country" class="sr-only">Country code</label>
                                         <div class="group/cb relative h-full w-36 shrink-0" data-combobox
-                                          data-value="pk" data-default="pk" data-set="false" data-other-code>
+                                          data-value="pk" data-default="pk" data-set="false">
                                           <button type="button" id="edit-phone-2-country" data-disclosure data-menu
                                             aria-controls="edit-phone-2-country-list" aria-expanded="false"
                                             aria-haspopup="listbox"
@@ -1702,6 +2123,9 @@
                                             </div>
                                             <ul role="listbox" aria-label="Countries"
                                               class="max-h-72 overflow-y-auto p-1.5">
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                Most used</li>
                                               <li role="none"><button type="button" role="option" aria-selected="true"
                                                   data-combobox-option data-value="pk" data-name="Pakistan +92"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
@@ -1767,10 +2191,125 @@
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
                                                   </svg></button></li>
+                                              <li role="presentation"
+                                                class="px-2.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
+                                                All countries</li>
                                               <li role="none"><button type="button" role="option" aria-selected="false"
-                                                  data-combobox-option data-value="other" data-name="Other countries"
+                                                  data-combobox-option data-value="af" data-name="Afghanistan +93"
                                                   class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
-                                                    data-option-label class="min-w-0 flex-1">Other countries</span><svg
+                                                    data-option-label class="min-w-0 flex-1">Afghanistan +93</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="au" data-name="Australia +61"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Australia +61</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bh" data-name="Bahrain +973"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bahrain +973</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="bd" data-name="Bangladesh +880"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Bangladesh +880</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="cn" data-name="China +86"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">China +86</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="fr" data-name="France +33"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">France +33</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="de" data-name="Germany +49"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Germany +49</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="it" data-name="Italy +39"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Italy +39</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="jp" data-name="Japan +81"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Japan +81</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="kw" data-name="Kuwait +965"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Kuwait +965</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="my" data-name="Malaysia +60"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Malaysia +60</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="nl" data-name="Netherlands +31"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Netherlands +31</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="no" data-name="Norway +47"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Norway +47</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="se" data-name="Sweden +46"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Sweden +46</span><svg
+                                                    class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
+                                                    aria-hidden="true">
+                                                    <use href="#i-check" />
+                                                  </svg></button></li>
+                                              <li role="none"><button type="button" role="option" aria-selected="false"
+                                                  data-combobox-option data-value="tr" data-name="Turkey +90"
+                                                  class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
+                                                    data-option-label class="min-w-0 flex-1">Turkey +90</span><svg
                                                     class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
                                                     aria-hidden="true">
                                                     <use href="#i-check" />
@@ -1789,11 +2328,6 @@
                                       <p id="edit-phone-2-hint" class="text-sm text-muted-foreground">Give both the code
                                         and the number, or neither.</p>
 
-                                      <div
-                                        class="hidden group-data-[other=true]/phone:grid gap-2 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-                                        <label for="edit-phone-2-code" class="ui-label">Country code</label><input
-                                          id="edit-phone-2-code" type="text" inputmode="tel" placeholder="+49"
-                                          class="ui-input" /></div>
                                     </div>
                                     <div class="grid content-start gap-2 "><label class="ui-label" for="edit-city">City
                                         <span class="font-normal text-muted-foreground">(optional)</span></label><input
@@ -2122,7 +2656,8 @@
                                             class="hidden items-start gap-2 text-sm text-destructive group-data-[state=b-errors]/bank:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                             <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                               <use href="#i-alert" />
-                                            </svg>Enter the account title</p>
+                                            </svg>Enter the account title
+                                          </p>
                                         </div>
                                         <div class="grid content-start gap-2 sm:col-span-2"><label class="ui-label"
                                             for="bank-3-number">Account number or IBAN <span class="text-destructive"
@@ -2134,7 +2669,8 @@
                                             class="hidden items-start gap-2 text-sm text-destructive group-data-[state=b-errors]/bank:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                             <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                               <use href="#i-alert" />
-                                            </svg>Enter 6 to 34 letters or digits</p>
+                                            </svg>Enter 6 to 34 letters or digits
+                                          </p>
                                         </div>
                                         <div class="grid content-start gap-2 "><label class="ui-label"
                                             for="bank-3-branch">Branch <span
@@ -2241,7 +2777,8 @@
                                       class="flex items-start gap-2 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
                                       <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                         <use href="#i-eye" />
-                                      </svg>Read only. The super admin and accounts change these.</p>
+                                      </svg>Read only. The super admin and accounts change these.
+                                    </p>
                                   </div>
                                   <div
                                     class="hidden items-start gap-3 p-5 text-sm text-muted-foreground group-data-[state=new]/page:flex sm:p-6">
