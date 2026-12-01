@@ -1,10 +1,11 @@
 # M3-08 Batch 3 mockups (M3 content panels)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: M2-08-m2-mockups (round pattern, admin shell layout A), M2-12-premium-ux-direction (Combobox, motion). API: M3-01, M3-01b, M3-02 to M3-07, all built.
 Drafted: December 1st, 2026
 Approved: December 1st, 2026 (owner, in chat: "approved - go ahead")
+Implemented: December 2nd, 2026, for PC (1280 px and up); every round approved by the owner (rounds 1 and 2 December 1st, round 3 with its review December 2nd, 2026). Phones and tablets: web M8-09 and M8-10.
 Tests: n/a (mockup). `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts` still scan `docs/design/mockups`.
 
 ## Goal
@@ -130,17 +131,14 @@ Owner's review of round 3 (December 2nd, 2026; revised the same day, waiting for
 - Q8 B: the vendor page links and unlinks hotels and vehicles; each link saves through the hotel or vehicle (no API change).
 - Q9 A: one Location field on screen with an OpenStreetMap "Pick on map"; the API keeps the latitude and longitude pair. The map package is asked for at the M3-03 handoff.
 - Q10 B (owner, December 2nd, 2026): section summaries with "Edit" in a dialog, from 1280 px on every form; A and C stay in the code with their switch commented out.
+- Q11 F (owner, December 2nd, 2026): best season as one grid of dots (3 rows by 12 months); A to E and G kept, switch commented out.
+- PC only (owner, December 2nd, 2026): the form mockups are confirmed for 1280 px and up. Below 1280 px, phone layout 2 (Q13: a list of sections that open full screen) for now; phones and tablets are redesigned in web `M8-09-admin-forms-phone-tablet-mockups` and built in `M8-10-admin-forms-phone-tablet-build`.
+- Q12 C and Q4 D (owner, December 2nd, 2026): room types as rows that open to their rates; the itinerary as a list of days, each in a dialog. The other options stay in the code with their switches commented out.
 - Saving (owner, December 2nd, 2026): every section keeps its own Save and API call, as built (one PATCH or PUT per section; list rows through their own dialog).
 
 ## Open questions
 
-Q11 Best season. A (month cards) is liked but has too many boxes. B one strip; C from and to; D two rows of chips; E 12 month buttons, each opens a small menu; F one grid of dots (3 rows by 12 months); G pick a season, then tap months. Recommendation: E (A's layout, 12 boxes instead of 36).
-
-Q13 Phones and tablets (below 1280 px). Example: Usman edits a hotel on his phone. 1: tabs, one section each (today). 2: a list of sections (one line each); a tap opens the section full screen. 3: sections collapsed to one line that open in place. Recommendation: 2.
-
-Q12 Room types and rates. A: today's card per room type. B: one table of all rates. C: room types as rows that open to their rates. D: room type cards with a rate dialog. Recommendation: C.
-
-Q4 (extended) Itinerary: A to C as before, D a list of days with a day dialog, E a timeline like the trip page with a day dialog. Recommendation: D.
+None. Every question answered by December 2nd, 2026 (see Decisions).
 
 ## Test evidence
 
@@ -159,3 +157,5 @@ Tests: n/a (mockup). Evidence per round: screenshots at 375 and 1280 px in light
 | AC-14 | Layout, Season, Rooms and Itinerary switches show each option; dialogs for bank accounts, attractions and days; floating mockup panel |
 
 Repo checks after each round: the two convention tests, `npm run format:check`, `npm run lint`, `npm run typecheck`.
+
+Results (December 2nd, 2026): convention tests 7 passed; lint and typecheck clean; scripted browser check of every screen, layout, section, tab, preview state and dialog at 375, 768 and 1280 px in light and dark: no sideways scrolling, no console errors; screenshots in `.playwright-mcp/m3-08/`.

@@ -68,3 +68,44 @@ Answers (owner, the same day): "7 a, 8 b, 9 a". Q7 A became web `M3-09-phone-fie
 - "Itinerary: Added a day - comment other options": unclear which design is meant; asked (Q4 still open).
 - "for mobiles and tablets we'll have to find something else": Q13, three phone and tablet layouts below 1280 px.
 - "for the QHD screens the font sizes and spaces are too much": web `M8-08-large-screen-scale`, recorded in both repos.
+
+- "best Season: F - comment other options": F chosen; A to E and G kept, switch commented out.
+- "i confirmed the laptop mockups, records it in docs that mockups are confirmed for the pc only. and record 2 more
+  slices for the mobile mockups draft and one for their implementation in m8": M3-08 confirmed for PC only; web
+  `M8-09-admin-forms-phone-tablet-mockups` and `M8-10-admin-forms-phone-tablet-build` recorded in both repos. M8 fits:
+  it comes after launch, and the M3 panels ship with phone layout 2 meanwhile, so nothing waits.
+- "I chose b for pc and for now can choose your suggestion for mobiles and tablets": phone layout 2, switch commented out.
+- "4: d, 12 c": itinerary D, room types and rates C. M3-08 complete for PC.
+
+## Approvals (owner, in chat)
+
+- Spec: "approved - go ahead" (December 1st, 2026).
+- Round 1: "round 1 is approved" (December 1st, 2026).
+- Round 2: "round 2 is approved, start round 3" (December 1st, 2026, after its review).
+- Round 3 and its review, for PC: "i confirmed the laptop mockups" and "4: d, 12 c" (December 2nd, 2026).
+
+## Saving check (December 2nd, 2026)
+
+Owner: "for the saving the web and api docs are aligned, i.e. every section has it's own api. verify". Checked against
+the API's `openapi.json` and the web's generated client: every form section has its own route (Details create and
+update; images, attractions, bank accounts, days and inclusions each one PUT; room types, rates and departures one row
+at a time; vendor links through the hotel or vehicle `vendorId`); no Details update carries a list section; the web
+client has all 21 operations. The spec's "Data and transaction behavior" line was completed with the vendor sections.
+
+## Every question, as asked
+
+| Q | Question (short) | Options | Recommended | Answer |
+| --- | --- | --- | --- | --- |
+| Q1 | Lists for destinations, hotels, vehicles and trips (the brief mocks up only vendors) | A one file per list; B copy the vendors list, no mockup; C one shared list with a Type switch | C | C |
+| Q2 | Form layout (example: Hunza Valley, edit summary, add photos, reorder attractions) | A tabs, each with its own Save; B one long page with a side section menu, each section saves; C one long page, one Save | A on phones, B from 1280 px | as recommended |
+| Q3 | What read-only roles see (example: Bilal, sales, opens the Skardu trip) | A the form with disabled fields; B a read view with a "Read only" badge | B | B |
+| Q4 | Itinerary builder (example: the Naran trip) | A open cards; B accordion; C day list beside the day; later D list with a day dialog, E timeline with a day dialog | show A to C, later D | D |
+| Q5 | How the text editor's formatting is saved | A Markdown (no API change); B HTML (API must clean it); C decide at handoff | A | A |
+| Q6 | Vendor Type and City filters with several values (the API takes one) | A an API slice; B single-value filters; C decide at build | A | A, plus vendor codes as `TVN-001` |
+| Q7 | One phone box everywhere? | A every phone field (a web slice); B only the admin forms | A | A (web `M3-09-phone-field-all-countries`) |
+| Q8 | Linking hotels and vehicles from the vendor page | A only on the hotel or vehicle page; B also "Link a hotel" and "Link a vehicle" on the vendor page | B | B |
+| Q9 | Map location (one field on screen, one field in the database) | A one Location field plus "Pick on map", the API keeps latitude and longitude; B one text column (API change) | A with OpenStreetMap | A |
+| Q10 | Page layout (forms too long, even on UWQHD) | A long page; B section summaries, "Edit" in a dialog; C one section at a time | B | B, for PC |
+| Q11 | Best season | A month cards; B one strip; C from and to; D month chips; later E month buttons with a menu, F one grid of dots, G pick then tap months | B, then E | F |
+| Q12 | Room types and rates | A card per room type; B one table; C rows that open; D room cards with a rates dialog | C | C |
+| Q13 | Phones and tablets (below 1280 px) | 1 tabs; 2 a list of sections that open full screen; 3 sections that open in place | 2 | 2 for now; redesigned in web M8-09 and M8-10 |

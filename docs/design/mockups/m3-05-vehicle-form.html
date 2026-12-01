@@ -518,16 +518,7 @@
             class="ui-tabs-trigger whitespace-nowrap" data-set-state="accounts" aria-pressed="false">Accounts</button>
         </div>
       </div>
-      <!-- Layout (Q10): the owner chose B on December 2nd, 2026. A (long page) and C (one section at a time) stay in the code; uncomment this switch to preview them again. <div class="grid min-w-0 gap-1" data-state-group="#layout"><span class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Layout (Q10)</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview page layout"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="false">A long page</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="true">B summaries, edit in a dialog</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C one section at a time</button></div></div> -->
-      <div class="grid min-w-0 gap-1" data-state-group="#phone"><span
-          class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Phone and tablet layout</span>
-        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
-          aria-label="Preview the layout below 1280 px"><button type="button" class="ui-tabs-trigger whitespace-nowrap"
-            data-set-state="p1" aria-pressed="false">1 tabs</button><button type="button"
-            class="ui-tabs-trigger whitespace-nowrap" data-set-state="p2" aria-pressed="true">2 list of
-            sections</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="p3"
-            aria-pressed="false">3 sections that open</button></div>
-      </div>
+      <!-- Layout (Q10): the owner chose B on December 2nd, 2026. A (long page) and C (one section at a time) stay in the code; uncomment this switch to preview them again. <div class="grid min-w-0 gap-1" data-state-group="#layout"><span class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Layout (Q10)</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview page layout"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="false">A long page</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="true">B summaries, edit in a dialog</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C one section at a time</button></div></div> --><!-- Phone and tablet layout (Q13): 2 for now (owner, December 2nd, 2026; the phone and tablet design is revisited in web M8-09 and M8-10). 1 and 3 stay in the code; uncomment this switch to preview them again. <div class="grid min-w-0 gap-1" data-state-group="#phone"><span class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Phone and tablet layout</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the layout below 1280 px"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="p1" aria-pressed="false">1 tabs</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="p2" aria-pressed="true">2 list of sections</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="p3" aria-pressed="false">3 sections that open</button></div></div> -->
       <div class="grid min-w-0 gap-1" data-state-group="#page"><span
           class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Page</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
@@ -1256,7 +1247,8 @@
                                         type="button" role="tab" id="tab-panel-rates" aria-selected="false"
                                         aria-controls="panel-rates" tabindex="-1"
                                         class="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity aria-selected:after:opacity-100 ">Day
-                                        rates</button></div>
+                                        rates</button>
+                                    </div>
                                     <div class="grid grid-cols-1 gap-6">
 
                                       <section id="panel-details" role="tabpanel" aria-labelledby="tab-panel-details"
@@ -1325,7 +1317,8 @@
                                                 aria-haspopup="dialog" aria-label="Edit details"><svg class=""
                                                   aria-hidden="true">
                                                   <use href="#i-pencil" />
-                                                </svg>Edit</button></span></div>
+                                                </svg>Edit</button></span>
+                                          </div>
 
                                           <form data-mock-form
                                             class="hidden grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6 group-data-[state=new]/page:grid">
@@ -1342,7 +1335,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Enter the vehicle's name</p>
+                                                </svg>Enter the vehicle's name
+                                              </p>
                                             </div>
                                             <div class="grid content-start gap-2 "><label class="ui-label"
                                                 for="new-seats">Passenger seats <span class="text-destructive"
@@ -1356,7 +1350,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Enter 1 to 60 seats</p>
+                                                </svg>Enter 1 to 60 seats
+                                              </p>
                                             </div>
                                             <fieldset class="grid content-start gap-2 sm:col-span-2">
                                               <legend class="ui-label mb-2">Type <span class="text-destructive"
@@ -1381,7 +1376,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Pick the vehicle type</p>
+                                                </svg>Pick the vehicle type
+                                              </p>
                                             </fieldset>
 
                                             <div class="grid content-start gap-2 sm:col-span-2">
@@ -1436,7 +1432,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Enter the description</p>
+                                                </svg>Enter the description
+                                              </p>
                                             </div>
 
                                             <fieldset class="grid content-start gap-2 sm:col-span-2">
@@ -1532,7 +1529,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=vendor]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Pick a vendor with the Transport type</p>
+                                                </svg>Pick a vendor with the Transport type
+                                              </p>
                                             </div>
                                             <div class="border-t pt-5 sm:col-span-2">
                                               <h3 class="font-sans text-base font-semibold">On the website</h3>
@@ -1617,7 +1615,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Enter the vehicle's name</p>
+                                                </svg>Enter the vehicle's name
+                                              </p>
                                             </div>
                                             <div class="grid content-start gap-2 "><label class="ui-label"
                                                 for="edit-seats">Passenger seats <span class="text-destructive"
@@ -1632,7 +1631,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Enter 1 to 60 seats</p>
+                                                </svg>Enter 1 to 60 seats
+                                              </p>
                                             </div>
                                             <fieldset class="grid content-start gap-2 sm:col-span-2">
                                               <legend class="ui-label mb-2">Type <span class="text-destructive"
@@ -1710,7 +1710,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Enter the description</p>
+                                                </svg>Enter the description
+                                              </p>
                                             </div>
 
                                             <fieldset class="grid content-start gap-2 sm:col-span-2">
@@ -1894,7 +1895,8 @@
                                                 class="hidden items-start gap-2 text-sm text-destructive group-data-[state=vendor]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                                                 <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                                   <use href="#i-alert" />
-                                                </svg>Pick a vendor with the Transport type</p>
+                                                </svg>Pick a vendor with the Transport type
+                                              </p>
                                             </div>
                                             <div class="border-t pt-5 sm:col-span-2">
                                               <h3 class="font-sans text-base font-semibold">On the website</h3>
@@ -2084,7 +2086,8 @@
                                                 aria-haspopup="dialog" aria-label="Edit photos"><svg class=""
                                                   aria-hidden="true">
                                                   <use href="#i-pencil" />
-                                                </svg>Edit</button></span></div>
+                                                </svg>Edit</button></span>
+                                          </div>
 
                                           <form data-mock-form id="ed-panel-photos" data-state="closed"
                                             class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=accounts]/role:hidden grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6 group-data-[state=new]/page:hidden peer group-data-[state=b]/layout:hidden group-data-[state=b]/layout:data-[state=open]:fixed group-data-[state=b]/layout:data-[state=open]:inset-x-4 group-data-[state=b]/layout:data-[state=open]:top-4 group-data-[state=b]/layout:data-[state=open]:bottom-4 group-data-[state=b]/layout:data-[state=open]:z-60 group-data-[state=b]/layout:data-[state=open]:mx-auto group-data-[state=b]/layout:data-[state=open]:max-w-3xl group-data-[state=b]/layout:data-[state=open]:content-start group-data-[state=b]/layout:data-[state=open]:overflow-y-auto group-data-[state=b]/layout:data-[state=open]:rounded-2xl group-data-[state=b]/layout:data-[state=open]:border group-data-[state=b]/layout:data-[state=open]:bg-card group-data-[state=b]/layout:data-[state=open]:shadow-lg group-data-[state=b]/layout:data-[state=open]:sm:top-8 group-data-[state=b]/layout:data-[state=open]:sm:bottom-8 group-data-[state=b]/layout:data-[state=open]:grid">
@@ -2454,7 +2457,8 @@
                                                         Cost price</th>
                                                       <th scope="col" data-align="end"
                                                         class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=accounts]/role:hidden">
-                                                        <span class="sr-only">Actions</span></th>
+                                                        <span class="sr-only">Actions</span>
+                                                      </th>
                                                     </tr>
                                                   </thead>
                                                   <tbody>
@@ -2483,7 +2487,8 @@
                                                             aria-expanded="false" aria-haspopup="dialog"><svg class=""
                                                               aria-hidden="true">
                                                               <use href="#i-archive" />
-                                                            </svg></button></span></td>
+                                                            </svg></button></span>
+                                                      </td>
                                                     </tr>
                                                     <tr>
                                                       <td data-align="end"
@@ -2509,7 +2514,8 @@
                                                             aria-expanded="false" aria-haspopup="dialog"><svg class=""
                                                               aria-hidden="true">
                                                               <use href="#i-archive" />
-                                                            </svg></button></span></td>
+                                                            </svg></button></span>
+                                                      </td>
                                                     </tr>
                                                   </tbody>
                                                 </table>
@@ -2576,7 +2582,8 @@
                                                 data-disclosure aria-controls="rate-dialog" aria-expanded="false"
                                                 aria-haspopup="dialog"><svg class="" aria-hidden="true">
                                                   <use href="#i-plus" />
-                                                </svg>Add day rate</button></div>
+                                                </svg>Add day rate</button>
+                                            </div>
                                           </div>
                                           <div
                                             class="hidden items-start gap-3 p-5 text-sm text-muted-foreground group-data-[state=new]/page:flex sm:p-6">
@@ -2752,7 +2759,8 @@
                               class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/rateb:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                               <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                                 <use href="#i-alert" />
-                              </svg>Enter the price per day</p>
+                              </svg>Enter the price per day
+                            </p>
                           </div>
                           <div class="hidden group-data-[state=super-admin]/role:block">
                             <div class="grid gap-2"><label class="ui-label" for="rate-cost">Cost price <span
@@ -2806,7 +2814,8 @@
                             class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/rateb:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
                             <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                               <use href="#i-alert" />
-                            </svg>Pick both dates, or neither</p>
+                            </svg>Pick both dates, or neither
+                          </p>
                           <div class="ui-alert items-start text-sm hidden group-data-[state=overlap]/rateb:flex"
                             data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0"
                               aria-hidden="true">

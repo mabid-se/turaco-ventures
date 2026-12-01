@@ -42,9 +42,9 @@ Review every screen at 375 px and 1280 px, in light and dark (the moon or sun bu
 | Content list: destinations and hotels (Type switch, Q1 C) | `m3-07-content-list.html` | `/admin/destinations`, `/admin/hotels` | M3 (M3-08 round 2) | approved (December 1st, 2026) |
 | Destination form (photos, attractions, text editor) | `m3-03-destination-form.html` | `/admin/destinations/new`, `/admin/destinations/[id]` | M3 (M3-08 round 2) | approved (December 1st, 2026) |
 | Hotel form (room types and rates) | `m3-04-hotel-form.html` | `/admin/hotels/new`, `/admin/hotels/[id]` | M3 (M3-08 round 2) | approved (December 1st, 2026) |
-| Vehicle form (day rates) | `m3-05-vehicle-form.html` | `/admin/transport/new`, `/admin/transport/[id]` | M3 (M3-08 round 3) | needs review (drafted December 1st, 2026) |
-| Trip form (itinerary in three designs, inclusions, departures) | `m3-06-trip-form.html` | `/admin/trips/new`, `/admin/trips/[id]` | M3 (M3-08 round 3) | needs review (drafted December 1st, 2026) |
-| Content list: vehicles and trips (added to `m3-07`) | `m3-07-content-list.html` | `/admin/transport`, `/admin/trips` | M3 (M3-08 round 3) | needs review (drafted December 1st, 2026) |
+| Vehicle form (day rates) | `m3-05-vehicle-form.html` | `/admin/transport/new`, `/admin/transport/[id]` | M3 (M3-08 round 3) | approved for PC (December 2nd, 2026) |
+| Trip form (itinerary in three designs, inclusions, departures) | `m3-06-trip-form.html` | `/admin/trips/new`, `/admin/trips/[id]` | M3 (M3-08 round 3) | approved for PC (December 2nd, 2026) |
+| Content list: vehicles and trips (added to `m3-07`) | `m3-07-content-list.html` | `/admin/transport`, `/admin/trips` | M3 (M3-08 round 3) | approved for PC (December 2nd, 2026) |
 
 Spec M2-12 round 2 (drafted November 27th, 2026, approved by the owner on November 28th, 2026): the ten M1 screens get the searchable dropdown in place of every native select (search from 8 options, group headings, "No matches"), the phone country code and number in one box, the one city list with "Other city" and "Which city?" (quote page and transport dialog), and the motion of DESIGN.md: menus and date pickers grow in, dialogs fade and the quote sheet slides up, preview states fade in, cards lift on hover, buttons shrink slightly when pressed, sections fade up as they come into view and hero photos move slower than the page (from 1024 px with a mouse). Reduced motion turns all of it off. Content and layout are unchanged.
 
@@ -84,6 +84,10 @@ Spec M3-08 round 3 (drafted December 1st, 2026, waiting for the owner's review):
 Owner's review of round 3 (December 2nd, 2026; revised the same day, waiting for review): a "Layout" switch on every form (Q10: A long page, B section summaries with "Edit" opening a dialog, C one section at a time), bank accounts and attractions added in a dialog and listed in short rows, itinerary designs D (list and day dialog) and E (timeline and day dialog) beside A to C, four best season designs (Q11) and a calmer season summary, four room types and rates designs (Q12), and the "Mockup only" switches in a floating "Mockup options" panel at the bottom left on every M3 screen. Each section keeps its own Save.
 
 Owner's choices (December 2nd, 2026): layout B on every form (the Layout switch is commented out; A and C stay in the code), best season options E (month buttons with a menu), F (one grid of dots) and G (pick, then tap months), and a "Phone and tablet layout" switch below 1280 px (1 tabs, 2 a list of sections that open full screen, 3 sections that open in place). Open: Q4 itinerary, Q11 best season, Q12 rooms, Q13 phones and tablets.
+
+Confirmed for PC only (owner, December 2nd, 2026): the M3 forms at 1280 px and up, with layout B and best season F (their switches commented out). Below 1280 px the forms show the interim phone layout 2 (switch commented out); phones and tablets get their own mockups in web `M8-09-admin-forms-phone-tablet-mockups`. Still open: Q4 itinerary design and Q12 room types and rates.
+
+Round 3 approved for PC by the owner on December 2nd, 2026, with the review choices: layout B, best season F, room types and rates C, itinerary D (switches commented out, the other options kept). The vendor, destination and hotel forms changed in the round 3 review and are approved again with it. M3-08 is complete for PC; phones and tablets: web `M8-09-admin-forms-phone-tablet-mockups`.
 
 Planned later: privacy and terms (`/privacy`, `/terms`, M1-07). Their links go to `index.html#planned`.
 
