@@ -107,6 +107,12 @@ M2 acceptance (milestone file): each role sees only its menu items, a customer c
 
 
 
+### M3, content panels
+
+Next slice (owner, December 1st, 2026): `M3-08-m3-mockups`, the batch 3 HTML mockups in `docs/design/mockups` (Tests: n/a, mockup; skill `html-mockup`), in rounds like `M2-08-m2-mockups`. Screens: vendors list and form, destination form (images, attractions), hotel form (room types, rates), vehicle form (rates), trip form (itinerary builder, inclusions, departures). Needs its approved spec first. M2 has no code left; its owner checks run alongside.
+
+Then the panel slices, each with its own approved spec and each waiting for its `M3-08-m3-mockups` round: `M3-01-image-uploader`, `M3-02-vendors-panel`, `M3-03-destinations-panel`, `M3-04-hotels-panel`, `M3-05-transport-panel`, `M3-06-trips-panel`, `M3-07-itinerary-inclusions-departures`. The API side is built (API `M3-01-vendors-crud` to `M3-07-uploads-presign`); API `M3-08-ci-minutes` is a different slice (the repos number slices separately).
+
 ### M1 owner checks (close M1)
 
 Owner checks to close M1:
