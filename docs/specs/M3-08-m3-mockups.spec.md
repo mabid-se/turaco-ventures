@@ -22,9 +22,9 @@ Give the owner a reviewable HTML mockup for every M3 content screen (vendors, de
 
 AC-1 (Round 1: vendors list) Given `m3-01-vendors-list.html` (`/admin/vendors`), when opened, then it shows "Vendors" with the total, one "Add vendor" button, search ("Name, code or phone"), Type and City filters as searchable multi-selects, an "Archived" view, a table from 1280 px (code `TVN-007`, name, types as badges, contact person, phone, city) and cards below, pagination, and loading, empty, no match and error versions.
 
-AC-2 (Round 1: vendor form) Given `m3-02-vendor-form.html` (`/admin/vendors/new` and `/[id]`), when opened, then it shows name, types (one or more), contact person, phone and an optional second contact and phone (one phone box: the country code is a searchable list of every country, no second box), city, address and notes; on an existing vendor the code, linked hotels and vehicles, and a "Bank accounts and wallets" list (bank or wallet, title, number, branch, notes; add, reorder, remove; at most 10) saved with its own Save; plus "Archive" behind a confirm dialog.
+AC-2 (Round 1: vendor form) Given `m3-02-vendor-form.html` (`/admin/vendors/new` and `/[id]`), when opened, then it shows name, types (one or more), contact person, phone and an optional second contact and phone (one phone box: the country code is a searchable list of every country, no second box), city, address and notes; on an existing vendor the code, linked hotels and vehicles with "Link a hotel" and "Link a vehicle" lists and Unlink (Q8 B), and a "Bank accounts and wallets" list (bank or wallet, title, number, branch, notes; add, reorder, remove; at most 10) saved with its own Save; plus "Archive" behind a confirm dialog.
 
-AC-3 (Round 2: destination form) Given `m3-03-destination-form.html` (`/admin/destinations/new` and `/[id]`), when opened, then it shows name, slug (made from the name, editable, the 409 text "This slug is already used by another destination"), region, summary, description (AC-11), a twelve-month best / possible / closed picker with the built "May–Sep" text, travel tips as lines (up to 20), latitude and longitude, featured, published, sort order, the image uploader (AC-6) and an ordered attractions list (name, description (AC-11), image; up to 30).
+AC-3 (Round 2: destination form) Given `m3-03-destination-form.html` (`/admin/destinations/new` and `/[id]`), when opened, then it shows name, slug (made from the name, editable, the 409 text "This slug is already used by another destination"), region, summary, description (AC-11), a twelve-month best / possible / closed picker with the built "May–Sep" text, travel tips as lines (up to 20), one Location field (a pasted Google Maps link or typed coordinates, or "Pick on map"; Q9 A), featured, published, sort order, the image uploader (AC-6) and an ordered attractions list (name, description (AC-11), image; up to 30).
 
 AC-4 (Round 2: hotel form) Given `m3-04-hotel-form.html` (`/admin/hotels/new` and `/[id]`), when opened, then it shows name, destination, address, star rating (or none), amenities as lines, a hotel-type vendor, published and "Show price publicly", the image uploader, and room types (name, capacity; add, rename, archive; duplicate name 409) each with nightly rates (price, an optional "Valid from / to" section collapsed by default, the overlap 409, and a cost price column shown only to the super admin).
 
@@ -100,13 +100,12 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 approved by the owner on December 1st, 2026 (`m3-01`, `m3-02`); this unblocks M3-02 on the mockup side. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean (every preview state, no sideways scroll, no console errors). API need: the Type and City chips take several values (owner's list rule); `listVendors` takes one of each today.
 
-Round 2 drafted on December 1st, 2026, waiting for the owner's review: `m3-07` (destinations and hotels), `m3-03`, `m3-04`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean. Owner's review the same day: At a glance panel, small photo list with viewer and "Set as cover", one phone box (also in `m3-02`); Q7 to Q9 open.
+Round 2 drafted on December 1st, 2026, waiting for the owner's review: `m3-07` (destinations and hotels), `m3-03`, `m3-04`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean. Owner's review the same day: At a glance panel, small photo list with viewer and "Set as cover", one phone box (also in `m3-02`); then Q8 B (link hotels on the vendor page) and Q9 A (one Location field, Pick on map).
 
 ## Assumptions
 
 - One spec for all three rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.
 - New and edit share one file with a "Page" switch (new, edit, read view, loading, not found); the admin shell is copied in, layout A.
-- Map location: as Q9 decides (round 2 still shows the two number fields).
 - Route `/admin/transport` (roles-and-routes) is used for vehicles, though the API path is `/admin/vehicles`.
 
 ## Decisions (owner, December 1st, 2026)
@@ -121,16 +120,13 @@ Round 2 drafted on December 1st, 2026, waiting for the owner's review: `m3-07` (
 
 - Owner's review of round 2: an At a glance panel on vendor, hotel and destination pages (AC-13); photos as small thumbnails with an enlarged view and "Set as cover" (AC-6); one phone box with no second "Country code" box (AC-2).
 
+- Q7 A: one phone box everywhere; the built forms change in web `M3-09-phone-field-all-countries` (no API change).
+- Q8 B: the vendor page links and unlinks hotels and vehicles; each link saves through the hotel or vehicle (no API change).
+- Q9 A: one Location field on screen with an OpenStreetMap "Pick on map"; the API keeps the latitude and longitude pair. The map package is asked for at the M3-03 handoff.
+
 ## Open questions
 
-Q7 One phone box everywhere? Example: a visitor from Germany on the quote page picks "Other countries" and types +49 in a second box today.
-A: the full country list in every phone field (public forms, profile): a small web slice changes the built phone field. B: only the new admin forms. Recommendation: A.
-
-Q8 Linking hotels and vehicles from the vendor page. Today a hotel or vehicle picks its vendor on its own page; the vendor page only lists them. Example: Usman adds Karim and wants to link Karim Hotel Skardu at once.
-A: keep linking on the hotel and vehicle pages. B: also "Link a hotel" and "Link a vehicle" dropdowns (and Unlink) on the vendor page, saved through the hotel or vehicle, no API change. Recommendation: B.
-
-Q9 Map location. Today two boxes (latitude, longitude); the API keeps the two numbers for the pin on the public page. Example: Usman wants to drop a pin on Kumrat.
-On screen one "Location" field (paste a Google Maps link or "34.9086, 73.6508") or "Pick on map", one at a time. Database: A keep the number pair (no API change); B one text column (API change; pins less exact). Recommendation: A, with an OpenStreetMap picker (free, no key; Google Maps needs a paid key).
+None. Q7 to Q9 answered on December 1st, 2026 (see Decisions).
 
 ## Test evidence
 

@@ -7,7 +7,7 @@
              403 card on New (decision 29).
   API:       POST /admin/destinations, GET and PATCH /admin/destinations/:id (name 100, slug, region, summary 300,
              description 10,000 as Markdown (Q5 A), seasonMonths x12 best/possible/closed, travelTips 0 to 20 lines of
-             200, latitude + longitude, isPublished, isFeatured, sortOrder 0 to 9999; 409 "This slug is already used by
+             200, latitude + longitude (one Location field on screen, Q9 A), isPublished, isFeatured, sortOrder 0 to 9999; 409 "This slug is already used by
              another destination"), DELETE (archive), PUT .../images (0 to 20 { url, caption 200 }, first is the cover),
              PUT .../attractions (0 to 30 { name 120, description 1,000, imageUrl }), POST /admin/uploads/presign
              (purpose destination; JPG, PNG, WebP; 5 MB; 503 when storage is not set up).
@@ -534,7 +534,9 @@
             aria-pressed="false">Changed</button><button type="button" class="ui-tabs-trigger whitespace-nowrap"
             data-set-state="errors" aria-pressed="false">Errors</button><button type="button"
             class="ui-tabs-trigger whitespace-nowrap" data-set-state="taken" aria-pressed="false">Address taken
-            (409)</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="saving"
+            (409)</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="location"
+            aria-pressed="false">Location not found</button><button type="button"
+            class="ui-tabs-trigger whitespace-nowrap" data-set-state="saving"
             aria-pressed="false">Saving</button><button type="button" class="ui-tabs-trigger whitespace-nowrap"
             data-set-state="saved" aria-pressed="false">Saved</button><button type="button"
             class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed" aria-pressed="false">Failed</button></div>
@@ -1323,11 +1325,11 @@
                                           </svg>Enter the destination's name</p>
                                       </div>
 
-                                      <div class="grid content-start gap-2 ">
+                                      <div class="grid min-w-0 grid-cols-1 content-start gap-2 ">
                                         <p id="new-region-label" class="ui-label">Region <span class="text-destructive"
                                             aria-hidden="true">*</span></p>
-                                        <div class="group/cb relative" data-combobox data-value="" data-default=""
-                                          data-set="false">
+                                        <div class="group/cb relative min-w-0" data-combobox data-value=""
+                                          data-default="" data-set="false">
                                           <button type="button" id="new-region" data-disclosure data-menu
                                             aria-controls="new-region-list" aria-expanded="false"
                                             aria-haspopup="listbox" aria-labelledby="new-region-label new-region"
@@ -1701,23 +1703,35 @@
                                       <div class="border-t pt-5 sm:col-span-2">
                                         <h3 class="font-sans text-base font-semibold">Map location</h3>
                                       </div>
-                                      <div class="grid content-start gap-2 "><label class="ui-label"
-                                          for="new-lat">Latitude <span
-                                            class="font-normal text-muted-foreground">(optional)</span></label><input
-                                          id="new-lat" type="text" class="ui-input" value="" placeholder="34.9086"
-                                          autocomplete="off" inputmode="decimal" /></div>
-                                      <div class="grid content-start gap-2 "><label class="ui-label"
-                                          for="new-lng">Longitude <span
-                                            class="font-normal text-muted-foreground">(optional)</span></label><input
-                                          id="new-lng" type="text" class="ui-input" value="" placeholder="73.6508"
-                                          autocomplete="off" inputmode="decimal" /></div>
-                                      <p
-                                        class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
-                                        Give both or neither.<a class="ui-button hidden" data-variant="link"
-                                          href="https://www.google.com/maps?q=34.9086,73.6508"><svg class=""
-                                            aria-hidden="true">
-                                            <use href="#i-external-link" />
-                                          </svg>Open in Google Maps</a></p>
+
+                                      <div class="grid content-start gap-2 sm:col-span-2">
+                                        <label class="ui-label" for="new-location">Location <span
+                                            class="font-normal text-muted-foreground">(optional)</span></label>
+                                        <div class="flex flex-wrap gap-2">
+                                          <div class="relative min-w-0 flex-1 basis-64"><svg
+                                              class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                                              aria-hidden="true">
+                                              <use href="#i-map-pin" />
+                                            </svg><input id="new-location" class="ui-input pl-10" value=""
+                                              placeholder="Paste a Google Maps link, or type 34.9086, 73.6508"
+                                              aria-describedby="new-location-hint" data-invalid-in="location" /></div>
+                                          <button type="button" class="ui-button" data-variant="outline" data-disclosure
+                                            aria-controls="map-dialog" aria-expanded="false" aria-haspopup="dialog"><svg
+                                              class="" aria-hidden="true">
+                                              <use href="#i-map-pin" />
+                                            </svg>Pick on map</button>
+                                        </div>
+                                        <p id="new-location-hint" class="text-sm text-muted-foreground">Paste a link or
+                                          coordinates, or pick the spot on the map. Either way the same point is saved
+                                          for the map on the destination page.</p>
+                                        <p
+                                          class="hidden items-start gap-2 text-sm text-destructive group-data-[state=location]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                                          <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+                                            <use href="#i-alert" />
+                                          </svg>We could not find a place in this link. Paste coordinates such as
+                                          34.9086, 73.6508, or pick on the map.</p>
+                                        <div class="flex flex-wrap items-center gap-2"></div>
+                                      </div>
                                       <div class="border-t pt-5 sm:col-span-2">
                                         <h3 class="font-sans text-base font-semibold">On the website</h3>
                                       </div>
@@ -1802,11 +1816,12 @@
                                           </svg>Enter the destination's name</p>
                                       </div>
 
-                                      <div class="grid content-start gap-2 ">
+                                      <div class="grid min-w-0 grid-cols-1 content-start gap-2 ">
                                         <p id="edit-region-label" class="ui-label">Region <span class="text-destructive"
                                             aria-hidden="true">*</span></p>
-                                        <div class="group/cb relative" data-combobox data-value="khyber_pakhtunkhwa"
-                                          data-default="khyber_pakhtunkhwa" data-set="false">
+                                        <div class="group/cb relative min-w-0" data-combobox
+                                          data-value="khyber_pakhtunkhwa" data-default="khyber_pakhtunkhwa"
+                                          data-set="false">
                                           <button type="button" id="edit-region" data-disclosure data-menu
                                             aria-controls="edit-region-list" aria-expanded="false"
                                             aria-haspopup="listbox" aria-labelledby="edit-region-label edit-region"
@@ -2276,23 +2291,45 @@
                                       <div class="border-t pt-5 sm:col-span-2">
                                         <h3 class="font-sans text-base font-semibold">Map location</h3>
                                       </div>
-                                      <div class="grid content-start gap-2 "><label class="ui-label"
-                                          for="edit-lat">Latitude <span
-                                            class="font-normal text-muted-foreground">(optional)</span></label><input
-                                          id="edit-lat" type="text" class="ui-input" value="34.9086"
-                                          placeholder="34.9086" autocomplete="off" inputmode="decimal" /></div>
-                                      <div class="grid content-start gap-2 "><label class="ui-label"
-                                          for="edit-lng">Longitude <span
-                                            class="font-normal text-muted-foreground">(optional)</span></label><input
-                                          id="edit-lng" type="text" class="ui-input" value="73.6508"
-                                          placeholder="73.6508" autocomplete="off" inputmode="decimal" /></div>
-                                      <p
-                                        class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
-                                        Give both or neither.<a class="ui-button " data-variant="link"
-                                          href="https://www.google.com/maps?q=34.9086,73.6508"><svg class=""
-                                            aria-hidden="true">
-                                            <use href="#i-external-link" />
-                                          </svg>Open in Google Maps</a></p>
+
+                                      <div class="grid content-start gap-2 sm:col-span-2">
+                                        <label class="ui-label" for="edit-location">Location <span
+                                            class="font-normal text-muted-foreground">(optional)</span></label>
+                                        <div class="flex flex-wrap gap-2">
+                                          <div class="relative min-w-0 flex-1 basis-64"><svg
+                                              class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                                              aria-hidden="true">
+                                              <use href="#i-map-pin" />
+                                            </svg><input id="edit-location" class="ui-input pl-10"
+                                              value="34.9086, 73.6508"
+                                              placeholder="Paste a Google Maps link, or type 34.9086, 73.6508"
+                                              aria-describedby="edit-location-hint" data-invalid-in="location" /></div>
+                                          <button type="button" class="ui-button" data-variant="outline" data-disclosure
+                                            aria-controls="map-dialog" aria-expanded="false" aria-haspopup="dialog"><svg
+                                              class="" aria-hidden="true">
+                                              <use href="#i-map-pin" />
+                                            </svg>Pick on map</button>
+                                        </div>
+                                        <p id="edit-location-hint" class="text-sm text-muted-foreground">Paste a link or
+                                          coordinates, or pick the spot on the map. Either way the same point is saved
+                                          for the map on the destination page.</p>
+                                        <p
+                                          class="hidden items-start gap-2 text-sm text-destructive group-data-[state=location]/det:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                                          <svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+                                            <use href="#i-alert" />
+                                          </svg>We could not find a place in this link. Paste coordinates such as
+                                          34.9086, 73.6508, or pick on the map.</p>
+                                        <div class="flex flex-wrap items-center gap-2"><a class="ui-button"
+                                            data-variant="link"
+                                            href="https://www.google.com/maps?q=34.9086,73.6508"><svg class=""
+                                              aria-hidden="true">
+                                              <use href="#i-external-link" />
+                                            </svg>Check on Google Maps</a><button type="button"
+                                            class="ui-button text-destructive" data-variant="ghost" data-size="sm"><svg
+                                              class="" aria-hidden="true">
+                                              <use href="#i-x" />
+                                            </svg>Clear</button></div>
+                                      </div>
                                       <div class="border-t pt-5 sm:col-span-2">
                                         <h3 class="font-sans text-base font-semibold">On the website</h3>
                                       </div>
@@ -2347,7 +2384,7 @@
                                         <p class="text-sm text-muted-foreground" aria-live="polite"><span
                                             class="hidden group-data-[state=unchanged]/det:inline group-data-[state=saved]/det:inline">No
                                             changes yet</span><span
-                                            class="hidden group-data-[state=changed]/det:inline group-data-[state=errors]/det:inline group-data-[state=failed]/det:inline group-data-[state=rejected]/det:inline group-data-[state=taken]/det:inline">You
+                                            class="hidden group-data-[state=changed]/det:inline group-data-[state=errors]/det:inline group-data-[state=failed]/det:inline group-data-[state=rejected]/det:inline group-data-[state=taken]/det:inline group-data-[state=location]/det:inline">You
                                             have unsaved changes</span><span
                                             class="hidden group-data-[state=uploading]/det:inline">Wait for the uploads
                                             to finish</span><span
@@ -2359,7 +2396,7 @@
                                               <use href="#i-check" />
                                             </svg>Save</button>
                                           <button type="submit"
-                                            class="ui-button hidden group-data-[state=changed]/det:inline-flex group-data-[state=errors]/det:inline-flex group-data-[state=failed]/det:inline-flex group-data-[state=rejected]/det:inline-flex group-data-[state=taken]/det:inline-flex"><svg
+                                            class="ui-button hidden group-data-[state=changed]/det:inline-flex group-data-[state=errors]/det:inline-flex group-data-[state=failed]/det:inline-flex group-data-[state=rejected]/det:inline-flex group-data-[state=taken]/det:inline-flex group-data-[state=location]/det:inline-flex"><svg
                                               class="" aria-hidden="true">
                                               <use href="#i-check" />
                                             </svg>Save</button>
@@ -3695,6 +3732,78 @@
                         aria-current="false" aria-label="Photo 5"
                         class="size-14 shrink-0 overflow-hidden rounded-lg opacity-55 ring-2 ring-transparent ring-offset-2 ring-offset-inverse transition hover:opacity-90 aria-current:opacity-100 aria-current:ring-primary sm:size-16"><img
                           src="assets/images/web/trip-siri-paye.jpg" alt="" class="size-full object-cover" /></button>
+                    </div>
+                  </div>
+                  <div id="map-dialog" data-state="closed" class="group/map-dialog">
+                    <div
+                      class="fixed inset-0 z-60 hidden bg-inverse/40 backdrop-blur-sm group-data-[state=open]/map-dialog:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                      data-close="map-dialog" data-return-focus></div>
+                    <div role="dialog" aria-modal="true" aria-labelledby="map-dialog-title"
+                      aria-describedby="map-dialog-text"
+                      class="fixed inset-x-4 bottom-4 z-60 mx-auto hidden max-h-viewport-xl max-w-2xl flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/map-dialog:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs"
+                        data-state-group="#map-dialog-body"><span class="ui-badge" data-variant="outline">Mockup</span>
+                        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+                          aria-label="Preview pick on map state"><button type="button"
+                            class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="ready"
+                            aria-pressed="true">Ready</button><button type="button"
+                            class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="searching"
+                            aria-pressed="false">Searching</button><button type="button"
+                            class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="none"
+                            aria-pressed="false">No place found</button></div>
+                      </div>
+                      <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
+                        <div>
+                          <h2 id="map-dialog-title" class="font-sans text-lg font-semibold">Pick the location</h2>
+                          <p id="map-dialog-text" class="mt-0.5 text-sm text-muted-foreground">Search a place, then drag
+                            the map or tap to move the pin.</p>
+                        </div>
+                        <button type="button" class="ui-button" data-variant="ghost" data-size="icon"
+                          data-close="map-dialog" data-return-focus aria-label="Close"><svg class="" aria-hidden="true">
+                            <use href="#i-x" />
+                          </svg></button>
+                      </div>
+                      <div id="map-dialog-body" data-state="ready" class="group/mapb grid gap-4 p-5">
+                        <div class="relative"><label for="map-search" class="sr-only">Search a place</label><svg
+                            class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true">
+                            <use href="#i-search" />
+                          </svg><input id="map-search" type="search" class="ui-input pl-10" value="Naran"
+                            placeholder="Search a place, for example Kumrat" /><svg
+                            class="absolute right-3.5 top-1/2 hidden size-4 -translate-y-1/2 animate-spin text-muted-foreground group-data-[state=searching]/mapb:block motion-reduce:animate-none"
+                            aria-hidden="true">
+                            <use href="#i-loader" />
+                          </svg></div>
+                        <p class="hidden text-sm text-muted-foreground group-data-[state=none]/mapb:block">No place
+                          found for “Kumrt”. Check the spelling, or move the pin by hand.</p>
+                        <div class="relative aspect-4/3 overflow-hidden rounded-xl border bg-muted sm:aspect-video">
+                          <img src="assets/patterns/topo.svg" alt="" class="size-full object-cover opacity-60" />
+                          <span
+                            class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full text-primary drop-shadow-md"
+                            aria-hidden="true"><svg class="size-10" aria-hidden="true">
+                              <use href="#i-map-pin" />
+                            </svg></span>
+                          <div class="absolute right-3 top-3 grid overflow-hidden rounded-lg border bg-card shadow-sm">
+                            <button type="button" class="ui-button rounded-none" data-variant="ghost" data-size="icon"
+                              aria-label="Zoom in"><svg class="" aria-hidden="true">
+                                <use href="#i-plus" />
+                              </svg></button><button type="button" class="ui-button rounded-none border-t"
+                              data-variant="ghost" data-size="icon" aria-label="Zoom out"><span aria-hidden="true"
+                                class="text-lg font-semibold">-</span></button></div>
+                          <p class="absolute bottom-2 right-2 rounded bg-card/90 px-1.5 text-xs text-muted-foreground">
+                            Map: OpenStreetMap contributors</p>
+                        </div>
+                        <p class="text-sm" aria-live="polite">Pin at <strong class="font-semibold tabular-nums">34.9086,
+                            73.6508</strong> · Naran, Khyber Pakhtunkhwa</p>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+                        <button type="button" class="ui-button" data-variant="ghost" data-close="map-dialog"
+                          data-return-focus>Cancel</button>
+                        <button type="button" class="ui-button" data-close="map-dialog" data-return-focus><svg class=""
+                            aria-hidden="true">
+                            <use href="#i-check" />
+                          </svg>Use this spot</button>
+                      </div>
                     </div>
                   </div>
                 </main>

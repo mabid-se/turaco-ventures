@@ -44,3 +44,5 @@ price) unseen until it is built.
    API stores `latitude` and `longitude`, both or neither. Q9.
 5. "photos are shown in very big size ... show them in list with small sizes ... enlarged-view ... set any as cover":
    done in AC-6; "Set as cover" moves the photo first, because the API treats the first image as the cover.
+
+Answers (owner, the same day): "7 a, 8 b, 9 a". Q7 A became web `M3-09-phone-field-all-countries`, recorded in both repos.

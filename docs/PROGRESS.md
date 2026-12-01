@@ -113,6 +113,8 @@ Next slice (owner, December 1st, 2026): `M3-08-m3-mockups`, the batch 3 HTML moc
 
 M3-08 spec approved (owner, December 1st, 2026). Round 1 approved by the owner the same day: `m3-01-vendors-list.html`, `m3-02-vendor-form.html` (unblocks web M3-02 on the mockup side). Round 2 drafted the same day, waiting for review: `m3-07-content-list.html` (destinations and hotels), `m3-03-destination-form.html`, `m3-04-hotel-form.html`. API need (owner, December 1st, 2026, Q6 A): API `M3-09-vendor-code-and-list-filters`, so the vendors list Type and City filters take several values with include or exclude (`listVendors` takes one of each today), and vendor codes read `TVN-001` instead of `VN-0001`. Web `M3-02-vendors-panel` waits for it.
 
+New web slice (owner, December 1st, 2026, M3-08 Q7 A): `M3-09-phone-field-all-countries` (owner, December 1st, 2026, Q7 A of `M3-08-m3-mockups`): one phone box everywhere. The searchable country code list holds every country (most used first); no "Other countries" and no second "Country code" box. Changes the shared `PhoneField` (contact form, quote dialogs, profile) and the M1 and M2 mockups that show it. Needs no API change (`normalizePhone` takes any code of 1 to 3 digits). Needs its approved spec first.
+
 Then the panel slices, each with its own approved spec and each waiting for its `M3-08-m3-mockups` round: `M3-01-image-uploader`, `M3-02-vendors-panel`, `M3-03-destinations-panel`, `M3-04-hotels-panel`, `M3-05-transport-panel`, `M3-06-trips-panel`, `M3-07-itinerary-inclusions-departures`. The API side is built (API `M3-01-vendors-crud` to `M3-07-uploads-presign`); API `M3-08-ci-minutes` is a different slice (the repos number slices separately).
 
 ### M1 owner checks (close M1)
