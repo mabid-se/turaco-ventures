@@ -1,9 +1,10 @@
 # M3-08 Batch 3 mockups (M3 content panels)
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: M2-08-m2-mockups (round pattern, admin shell layout A), M2-12-premium-ux-direction (Combobox, motion). API: M3-01, M3-01b, M3-02 to M3-07, all built.
 Drafted: December 1st, 2026
+Approved: December 1st, 2026 (owner, in chat: "approved - go ahead")
 Tests: n/a (mockup). `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts` still scan `docs/design/mockups`.
 
 ## Goal
@@ -94,6 +95,8 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 | 1 | `m3-01` vendors list, `m3-02` vendor form | M3-02 vendors panel |
 | 2 | `m3-03` destination form, `m3-04` hotel form (first uploader and text editor), `m3-07` list (destinations, hotels) | M3-01 image uploader, M3-03, M3-04 |
 | 3 | `m3-05` vehicle form, `m3-06` trip form, `m3-07` list (vehicles, trips) | M3-05, M3-06, M3-07 |
+
+Round 1 drafted on December 1st, 2026, waiting for the owner's review: `m3-01`, `m3-02`. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean (every preview state, no sideways scroll, no console errors). API need: the Type and City chips take several values (owner's list rule); `listVendors` takes one of each today.
 
 ## Assumptions
 

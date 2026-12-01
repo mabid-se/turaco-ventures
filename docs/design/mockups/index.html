@@ -294,10 +294,49 @@
         </table>
       </div>
 
+      <h2 id="batch-3" class="mt-10 text-h3">Batch 3: content panels (M3, spec M3-08)</h2>
+      <p class="mt-1 max-w-2xl text-sm text-muted-foreground">Round 1, vendors (drafted December 1st, 2026), in the
+        approved admin shell. Below 1280 px the form shows its sections as tabs; from 1280 px it is one long page with a
+        side section menu, and each section has its own Save (Q2). Read-only roles get a read view (Q3).</p>
+      <div class="ui-card mt-4 overflow-x-auto">
+        <table class="ui-table min-w-xl">
+          <thead>
+            <tr>
+              <th scope="col">Screen</th>
+              <th scope="col">Route</th>
+              <th scope="col">Milestone</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m3-01-vendors-list.html">m3-01 Vendors</a>
+                <span class="text-muted-foreground">(round 1)</span>
+              </td>
+              <td><code>/admin/vendors</code></td>
+              <td>M3</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+            <tr>
+              <td><a class="font-semibold underline underline-offset-4" href="m3-02-vendor-form.html">m3-02 Vendor
+                  form</a> <span class="text-muted-foreground">(round 1, new, edit and read view)</span></td>
+              <td><code>/admin/vendors/new</code>, <code>/admin/vendors/[id]</code></td>
+              <td>M3</td>
+              <td><span class="ui-badge" data-variant="warning">Needs review</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <h2 id="planned" class="mt-10 text-h3">Planned (later)</h2>
       <p class="mt-1 text-sm text-muted-foreground">Links in the mockups that point to these screens land here until
         they are mocked up.</p>
       <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Destination and hotel forms, content
+            list (M3-08 round 2)</span><code class="text-muted-foreground">/admin/destinations, /admin/hotels</code>
+        </li>
+        <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Vehicle and trip forms (M3-08 round
+            3)</span><code class="text-muted-foreground">/admin/transport, /admin/trips</code></li>
         <li class="ui-card flex items-center justify-between gap-3 px-4 py-3"><span>Privacy and terms</span><code
             class="text-muted-foreground">/privacy, /terms</code></li>
       </ul>
