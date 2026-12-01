@@ -60,3 +60,11 @@ Answers (owner, the same day): "7 a, 8 b, 9 a". Q7 A became web `M3-09-phone-fie
   Q10 B and C on every form (vendor, destination, hotel, vehicle, trip).
 - "variant options like Role, Page ... I have to scroll up the page": a floating "Mockup options" panel at the bottom
   left on every M3 screen.
+
+## Owner's choices after the round 3 review (December 2nd, 2026)
+
+- "layout: b - comment other a and b mockups": Q10 B on every form; A and C kept, their switch commented out.
+- "Best season: A is good but too many boxes": options E, F and G added (Q11 still open).
+- "Itinerary: Added a day - comment other options": unclear which design is meant; asked (Q4 still open).
+- "for mobiles and tablets we'll have to find something else": Q13, three phone and tablet layouts below 1280 px.
+- "for the QHD screens the font sizes and spaces are too much": web `M8-08-large-screen-scale`, recorded in both repos.

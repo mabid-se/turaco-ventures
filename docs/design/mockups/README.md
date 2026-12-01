@@ -83,6 +83,8 @@ Spec M3-08 round 3 (drafted December 1st, 2026, waiting for the owner's review):
 
 Owner's review of round 3 (December 2nd, 2026; revised the same day, waiting for review): a "Layout" switch on every form (Q10: A long page, B section summaries with "Edit" opening a dialog, C one section at a time), bank accounts and attractions added in a dialog and listed in short rows, itinerary designs D (list and day dialog) and E (timeline and day dialog) beside A to C, four best season designs (Q11) and a calmer season summary, four room types and rates designs (Q12), and the "Mockup only" switches in a floating "Mockup options" panel at the bottom left on every M3 screen. Each section keeps its own Save.
 
+Owner's choices (December 2nd, 2026): layout B on every form (the Layout switch is commented out; A and C stay in the code), best season options E (month buttons with a menu), F (one grid of dots) and G (pick, then tap months), and a "Phone and tablet layout" switch below 1280 px (1 tabs, 2 a list of sections that open full screen, 3 sections that open in place). Open: Q4 itinerary, Q11 best season, Q12 rooms, Q13 phones and tablets.
+
 Planned later: privacy and terms (`/privacy`, `/terms`, M1-07). Their links go to `index.html#planned`.
 
 ## Files

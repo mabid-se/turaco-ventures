@@ -71,7 +71,7 @@ Description fields stay text in the API (limits: destination and trip 10,000, da
 
 ## Data and transaction behavior
 
-Not applicable: sample data is hard-coded; forms never submit (`data-mock-form`). The layout must reflect the API's save units: details, images, attractions, days and inclusions each save as a whole list; room types, rates and departures save one row at a time (Q2).
+Not applicable: sample data is hard-coded; forms never submit (`data-mock-form`). The layout must reflect the API's save units: each Details section is one create or update; images, attractions, vendor bank accounts, days and inclusions each save as a whole list (one PUT); room types, rates and departures save one row at a time; a vendor's hotel or vehicle link saves through that hotel or vehicle (`vendorId`) (Q2; checked against `openapi.json` on December 2nd, 2026).
 
 ## Authorization behavior
 
@@ -129,14 +129,14 @@ Owner's review of round 3 (December 2nd, 2026; revised the same day, waiting for
 - Q7 A: one phone box everywhere; the built forms change in web `M3-09-phone-field-all-countries` (no API change).
 - Q8 B: the vendor page links and unlinks hotels and vehicles; each link saves through the hotel or vehicle (no API change).
 - Q9 A: one Location field on screen with an OpenStreetMap "Pick on map"; the API keeps the latitude and longitude pair. The map package is asked for at the M3-03 handoff.
+- Q10 B (owner, December 2nd, 2026): section summaries with "Edit" in a dialog, from 1280 px on every form; A and C stay in the code with their switch commented out.
 - Saving (owner, December 2nd, 2026): every section keeps its own Save and API call, as built (one PATCH or PUT per section; list rows through their own dialog).
 
 ## Open questions
 
-Q10 Page layout (forms are long, even on a wide monitor). Example: Usman changes one hotel rate and scrolls past every field.
-A: today's long page. B: an overview of short section summaries, each "Edit" opens that section in a dialog. C: one section at a time, tabs on every screen. Recommendation: B.
+Q11 Best season. A (month cards) is liked but has too many boxes. B one strip; C from and to; D two rows of chips; E 12 month buttons, each opens a small menu; F one grid of dots (3 rows by 12 months); G pick a season, then tap months. Recommendation: E (A's layout, 12 boxes instead of 36).
 
-Q11 Best season. A: today's 12 month cards. B: one strip of 12 months, tap to change. C: "Best from / to" plus extra months. D: two rows of month chips (best, closed). Recommendation: B.
+Q13 Phones and tablets (below 1280 px). Example: Usman edits a hotel on his phone. 1: tabs, one section each (today). 2: a list of sections (one line each); a tap opens the section full screen. 3: sections collapsed to one line that open in place. Recommendation: 2.
 
 Q12 Room types and rates. A: today's card per room type. B: one table of all rates. C: room types as rows that open to their rates. D: room type cards with a rate dialog. Recommendation: C.
 

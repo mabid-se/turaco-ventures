@@ -21,6 +21,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M8-05-listings-and-forms-delight`: listing pages and the quote form: the grid rearranges smoothly when a filter changes, cards ease in by row (never one by one in a long list), a small celebration when a quote request is sent
 - `M8-06-admin-and-account-motion`: dashboard numbers count up, charts draw in (with `M4-08-dashboard-insights` and the M6 reports), rows slide in and out when added or removed; calmer than the public pages
 - `M8-07-motion-performance-and-device-check`: frame rate, layout shift and the Lighthouse score on a mid-range Android phone and a slow network, against the M7 baseline; the reduced-motion check on every page
+- `M8-08-large-screen-scale` (owner, December 2nd, 2026): on QHD and wider screens (2560 px and up) the fonts and spaces look too big; reduce the large-display scale slightly (today 125% from 2200 px and 137.5% on ultrawide, DESIGN.md "Large displays scale up") and check every screen at 2560 and 3440 px. Mockups and the app change together (`mockup.css` and `globals.css`). Needs its approved spec first
 
 ---
 
@@ -33,6 +34,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - Scroll-linked motion on the public pages (landing first, then destination and trip pages), from the options the owner approves in M8-01
 - Delight details on listings, the quote form, the customer account and the admin dashboard
 - A motion performance and device check
+- A slightly smaller scale on QHD and wider screens (M8-08)
 
 **Notes**
 - Order: after M7, so launch never waits for it and every effect is measured against the M7 performance baseline. It builds on the M2-12 rules and mockups. Screens built from M2-05 on already carry their motion (decision 37); M8-02 brings the older screens up to the same base first.
