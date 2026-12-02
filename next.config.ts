@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next'
 import { env } from './src/env.js'
 import { apiRewrites } from './src/lib/api/rewrites'
-import { IMAGE_HOSTS } from './src/lib/constants'
+import { IMAGE_HOSTS } from './src/lib/photos'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

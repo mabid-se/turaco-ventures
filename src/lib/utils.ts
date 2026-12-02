@@ -1,7 +1,8 @@
 import { TZDate } from '@date-fns/tz'
 import type { z } from 'zod'
 
-import { IMAGE_HOSTS, OVERLAY_HEADER_PREFIXES, OVERLAY_HEADER_ROUTES, REGION_NAMES, type Region } from '@/lib/constants'
+import { OVERLAY_HEADER_PREFIXES, OVERLAY_HEADER_ROUTES, REGION_NAMES, type Region } from '@/lib/constants'
+import { IMAGE_HOSTS } from '@/lib/photos'
 import type { schemas } from '@/types/schemas'
 
 export { cn } from 'cn'
