@@ -52,6 +52,12 @@ describe('isAllowedImageUrl', () => {
     expect(isAllowedImageUrl('http://turacoventures.vercel.app/images/web/trip-naran.jpg')).toBe(false)
   })
 
+  it('accepts photos on the dev and live storage buckets only (spec M3-01 AC-11, Q5)', () => {
+    expect(isAllowedImageUrl('https://pub-6be738485f634509820c25513f8d5e60.r2.dev/trip/2026/a.jpg')).toBe(true)
+    expect(isAllowedImageUrl('https://pub-d0647a8ee64a474ca573dd4de38d4eaa.r2.dev/trip/2026/a.jpg')).toBe(true)
+    expect(isAllowedImageUrl('https://pub-00000000000000000000000000000000.r2.dev/trip/2026/a.jpg')).toBe(false)
+  })
+
   it('rejects null and values that are not URLs', () => {
     expect(isAllowedImageUrl(null)).toBe(false)
     expect(isAllowedImageUrl('not a url')).toBe(false)

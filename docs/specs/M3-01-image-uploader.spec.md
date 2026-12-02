@@ -1,6 +1,6 @@
 # M3-01 Image uploader
 
-Status: approved
+Status: implemented
 Approved: December 3rd, 2026
 Repo: web
 Related spec: API M3-07-uploads-presign (upload links), API M3-02 to M3-05 (image-list routes)
@@ -37,7 +37,7 @@ Staff who edit content (super admin, operations) can add, caption, order and rem
 - New shared photo list view in `src/app/_components/shared/` (props in, no API calls). Reuses `PhotoViewer`, `RemotePhoto`, `FormAlert`.
 - New hook in `src/hooks/` for upload links, the upload with progress, cancel and retry.
 - New admin editor in `src/app/admin/_components/` that joins the view, the hook and the save, for the four kinds.
-- `src/lib/constants.ts`: the dev and live storage hosts in `IMAGE_HOSTS` (Q2, Q5); file rules (types, 5 MB, 20).
+- New `src/lib/photos.ts`: `IMAGE_HOSTS` with the dev and live storage hosts (Q2, Q5) and the file rules (types, 5 MB, 20).
 - Mockup reference: the Photos section of `m3-03-destination-form.html` (same in `m3-04` to `m3-06`).
 
 ## API contract
@@ -105,15 +105,25 @@ No analytics events. No file names, captions or upload links in logs. No console
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 | component | shared photo list test | rows, count, cover badge, buttons |
-| AC-2 | hook + component | upload hook test (MSW) | link, upload with progress, row becomes a photo |
-| AC-3 | hook | upload hook test | rejects type, size and over 20 with reasons |
-| AC-4 | hook (MSW) | upload hook test | failed upload, try again, cancel |
-| AC-5 | component (MSW) | admin editor test | 503 shows not set up, disables picking |
-| AC-6 | component | shared photo list test | set as cover, move up and down, remove |
-| AC-7 | component | admin editor test | footer text and Save button per state |
-| AC-8 | component (MSW) | admin editor test | sends ordered list with captions; toast; one request |
-| AC-9 | component (MSW) | admin editor test | API message and network message; changes kept |
-| AC-10 | component | shared photo list test | viewer opens at the photo with caption and Cover |
-| AC-11 | unit | `src/lib/utils` test | storage host allowed for `next/image` |
-| AC-12 | component | admin editor test | Close asks with changes; Keep editing, Discard; closes at once without |
+| AC-1 | component | `shared/PhotoList/index.test.tsx` | count and rows in order, cover first |
+| AC-2 | hook + component | `use-photo-uploads.test.ts`, PhotoList, PhotoEditor tests | link, upload, progress; row becomes a photo |
+| AC-3 | unit + component | `lib/photos.test.ts`, PhotoList test | reasons per rule; one alert lists the files |
+| AC-4 | hook + component | upload hook test, PhotoList test | failed row, Try again, Remove, Cancel |
+| AC-5 | hook + component | upload hook test, PhotoList and PhotoEditor tests | 503 shows not set up, adding off |
+| AC-6 | component | PhotoList and PhotoEditor tests | set as cover, move, remove |
+| AC-7 | component | `admin/_components/PhotoEditor/index.test.tsx` | footer text and Save per state |
+| AC-8 | component (MSW) | PhotoEditor test | ordered list, trimmed captions, one request, toast; each kind's route |
+| AC-9 | component (MSW) | PhotoEditor test | API message and network message; changes kept |
+| AC-10 | component | PhotoList test | viewer at the photo with caption and Cover |
+| AC-11 | unit | `lib/utils.test.ts` | both bucket hosts allowed, others not |
+| AC-12 | component | PhotoEditor test | closes at once; asks with changes or uploads; Keep editing, Discard |
+
+Red (December 3rd, 2026): 33 new tests failed against empty stubs for missing behavior (AC-11: the hosts were not listed). Two hook tests then failed because the mocked storage reports progress only with its answer; they now check the percentage after the bytes are sent, and cancel once the file reaches storage.
+Green: 4 new test files and one changed (`lib/utils.test.ts`), 33 new tests. Full run 193 files, 1183 tests passed; lint, typecheck, format check and build clean.
+
+## Implementation notes
+
+- `IMAGE_HOSTS` and the photo rules moved to `src/lib/photos.ts`: `constants.ts` was at its 200-line limit. `next.config.ts` and `utils.ts` import from it.
+- Uploads use `XMLHttpRequest` for the upload progress (fetch has none); no new package. Tests answer the storage's CORS check, as R2 does.
+- The editor's list and save live in `src/hooks/use-photo-editor.ts`; the editor keeps its state only while open, so Close or Discard drops it and stops uploads.
+- Deviations from the mockup: an uploading row shows a neutral image block, not a faded preview of the file; the progress bar is a native `<progress>` coloured with the primary token.

@@ -263,12 +263,6 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
 /** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
 export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]
 
-/**
- * Hosts whose photos may go through next/image (spec M1-01 Decision 2). The live site serves the placeholder photos
- * in public/images/web until M3 chooses the photo storage; that host joins this list then.
- */
-export const IMAGE_HOSTS = ['turacoventures.vercel.app']
-
 export type PhoneCountryOption = { value: string; label: string; code: string | null }
 
 /** Country code choices of the phone field (spec M1-02 AC-4); M1-06 reuses them. */
