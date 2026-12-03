@@ -1,0 +1,58 @@
+# AD-03 — the super admin adds a vendor, edits its details and archives it (spec M3-02 AC-1, AC-7, AC-8, AC-10).
+# Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD in .maestro/env/env). It creates and
+# archives a vendor on the test API (a new name each run), so run it only there, never against production.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Fvendors
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Search vendors'
+    timeout: 30000
+# Add vendor (AC-8): the page heading and the submit button both read "Add vendor"; the button comes second.
+- tapOn: 'Add vendor'
+- extendedWaitUntil:
+    visible: 'Save the details first\..*'
+    timeout: 15000
+- tapOn: 'Name'
+- inputText: ${'Maestro Jeeps ' + Date.now()}
+- tapOn: 'Transport'
+- tapOn: 'Phone'
+- inputText: '300 1234567'
+- tapOn:
+    text: 'Add vendor'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Vendor added'
+    timeout: 15000
+# Edit details (AC-10): one changed field, then Save.
+- tapOn: 'Edit details'
+- tapOn: 'City (optional)'
+- inputText: 'Skardu'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Details saved'
+    timeout: 15000
+# Archive (AC-7): confirm, then the page goes back to the list.
+- tapOn: 'Archive vendor'
+- tapOn: 'Archive'
+- extendedWaitUntil:
+    visible: 'Vendor archived'
+    timeout: 15000
+- assertVisible: 'Search vendors'

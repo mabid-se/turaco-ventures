@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { ApiError, toNetworkError } from '@/lib/api'
 import {
+  type AdminArea,
   adminNavFor,
   canAssignLeads,
   canSee,
@@ -153,7 +154,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
   })
 
   it('opens each area only to the roles in the Authorization table', () => {
-    const rolesFor = (area: 'dashboard' | 'leads' | 'staff') =>
+    const rolesFor = (area: AdminArea) =>
       (['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'] as const).filter((role) =>
         canSee(role, area),
       )
@@ -163,23 +164,35 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('staff')).toEqual(['super_admin'])
   })
 
+  it('lets every staff role read vendors and only the super admin and operations change them (spec M3-02 AC-12)', () => {
+    const rolesFor = (area: AdminArea) =>
+      (['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'] as const).filter((role) =>
+        canSee(role, area),
+      )
+
+    expect(rolesFor('vendors')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
+    expect(rolesFor('vendor-editing')).toEqual(['super_admin', 'operations'])
+  })
+
   it('lists Staff, under Admin, for the super admin only (M2-06 AC-1)', () => {
     expect(adminNavFor('super_admin').map((item) => [item.name, item.link, item.section])).toEqual([
       ['Dashboard', '/admin', 'Home'],
       ['Leads', '/admin/leads', 'Sales'],
+      ['Vendors', '/admin/vendors', 'Content'],
       ['Staff', '/admin/staff', 'Admin'],
     ])
   })
 
-  it('lists only built items: Dashboard for every staff role, Leads for lead roles, nothing for a customer (M2-05 AC-1)', () => {
+  it('lists only built items: Leads for lead roles, Vendors under Content for every staff role, nothing for a customer (M2-05 AC-1, M3-02)', () => {
     for (const role of ['admin', 'sales'] as const) {
       expect(adminNavFor(role).map((item) => [item.name, item.link, item.section])).toEqual([
         ['Dashboard', '/admin', 'Home'],
         ['Leads', '/admin/leads', 'Sales'],
+        ['Vendors', '/admin/vendors', 'Content'],
       ])
     }
     for (const role of ['operations', 'accounts'] as const) {
-      expect(adminNavFor(role).map((item) => item.name)).toEqual(['Dashboard'])
+      expect(adminNavFor(role).map((item) => item.name)).toEqual(['Dashboard', 'Vendors'])
     }
     expect(adminNavFor('customer')).toEqual([])
   })

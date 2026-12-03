@@ -288,6 +288,28 @@ const CreateContactRequestDto = z
   })
   .strict()
   .passthrough()
+const PublicQuoteItemDto = z
+  .object({ description: z.string(), quantity: z.number(), unitPrice: z.number(), lineTotal: z.number() })
+  .strict()
+  .passthrough()
+const PublicQuoteDto = z
+  .object({
+    number: z.string(),
+    status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    issuedOn: z.string(),
+    customerName: z.string(),
+    travelStartDate: z.string().nullable(),
+    validUntil: z.string(),
+    items: z.array(PublicQuoteItemDto),
+    subtotal: z.number(),
+    discount: z.number(),
+    total: z.number(),
+    notes: z.string().nullable(),
+    terms: z.array(z.string()),
+  })
+  .strict()
+  .passthrough()
 const StaffInviteInviterDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const StaffInviteResponseDto = z
   .object({
@@ -589,6 +611,171 @@ const LeadNoteResponseDto = z
   })
   .strict()
   .passthrough()
+const QuotationLeadRefDto = z
+  .object({ id: z.string().uuid(), leadNumber: z.string(), name: z.string() })
+  .strict()
+  .passthrough()
+const QuotationListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    number: z.string(),
+    lead: QuotationLeadRefDto,
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    level: z.enum(['quick', 'detailed']),
+    status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
+    total: z.number(),
+    validUntil: z.string(),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const QuotationListResponseDto = z
+  .object({ data: z.array(QuotationListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const QuotationItemInputDto = z
+  .object({
+    kind: z.enum(['hotel', 'vehicle', 'trip', 'extra']),
+    roomTypeId: z.string().uuid().optional(),
+    rooms: z.number().gte(1).lte(1000).optional(),
+    nights: z.number().gte(1).lte(1000).optional(),
+    vehicleId: z.string().uuid().optional(),
+    vehicles: z.number().gte(1).lte(1000).optional(),
+    days: z.number().gte(1).lte(1000).optional(),
+    tripId: z.string().uuid().optional(),
+    departureId: z.string().uuid().optional(),
+    adults: z.number().gte(1).lte(1000).optional(),
+    children: z.number().gte(0).lte(1000).optional(),
+    childUnitPrice: z.number().gte(0).lte(100000000).optional(),
+    description: z.string().max(200).optional(),
+    quantity: z.number().gte(1).lte(1000).optional(),
+    unitPrice: z.number().gte(0).lte(100000000).optional(),
+  })
+  .strict()
+  .passthrough()
+const CreateQuotationDto = z
+  .object({
+    leadId: z.string().uuid(),
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    level: z.enum(['quick', 'detailed']),
+    travelStartDate: z.string().nullish(),
+    validUntil: z.string().optional(),
+    discount: z.number().gte(0).lte(100000000),
+    notes: z.string().max(2000).nullish(),
+    items: z.array(QuotationItemInputDto),
+  })
+  .strict()
+  .passthrough()
+const QuotationLeadDto = z
+  .object({ id: z.string().uuid(), leadNumber: z.string(), name: z.string(), phone: z.string() })
+  .strict()
+  .passthrough()
+const QuotationPersonDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const QuotationLineChoicesDto = z
+  .object({
+    kind: z.enum(['hotel', 'vehicle', 'trip', 'extra']),
+    roomTypeId: z.string().uuid().optional(),
+    rooms: z.number().optional(),
+    nights: z.number().optional(),
+    vehicleId: z.string().uuid().optional(),
+    vehicles: z.number().optional(),
+    days: z.number().optional(),
+    tripId: z.string().uuid().optional(),
+    departureId: z.string().uuid().optional(),
+    adults: z.number().optional(),
+    children: z.number().optional(),
+    childUnitPrice: z.number().optional(),
+    description: z.string().optional(),
+    quantity: z.number().optional(),
+    unitPrice: z.number().optional(),
+  })
+  .strict()
+  .passthrough()
+const QuotationItemDto = z
+  .object({
+    kind: z.enum(['hotel', 'vehicle', 'trip', 'extra']),
+    description: z.string(),
+    quantity: z.number(),
+    unitPrice: z.number(),
+    lineTotal: z.number(),
+    unitCost: z.number().int().nullish(),
+    id: z.string().uuid(),
+    position: z.number(),
+    choices: QuotationLineChoicesDto.nullable(),
+  })
+  .strict()
+  .passthrough()
+const QuotationDetailDto = z
+  .object({
+    subtotal: z.number(),
+    discount: z.number(),
+    total: z.number(),
+    costTotal: z.number().int().nullish(),
+    margin: z.number().int().nullish(),
+    id: z.string().uuid(),
+    number: z.string(),
+    status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    level: z.enum(['quick', 'detailed']),
+    lead: QuotationLeadDto,
+    createdBy: QuotationPersonDto,
+    travelStartDate: z.string().nullable(),
+    validUntil: z.string(),
+    notes: z.string().nullable(),
+    sentAt: z.string().nullable(),
+    decidedAt: z.string().nullable(),
+    shareUrl: z.string().nullable(),
+    items: z.array(QuotationItemDto),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const QuotationPricedLineDto = z
+  .object({
+    kind: z.enum(['hotel', 'vehicle', 'trip', 'extra']),
+    description: z.string(),
+    quantity: z.number(),
+    unitPrice: z.number(),
+    lineTotal: z.number(),
+    unitCost: z.number().int().nullish(),
+  })
+  .strict()
+  .passthrough()
+const QuotationPreviewDto = z
+  .object({
+    subtotal: z.number(),
+    discount: z.number(),
+    total: z.number(),
+    costTotal: z.number().int().nullish(),
+    margin: z.number().int().nullish(),
+    items: z.array(QuotationPricedLineDto),
+  })
+  .strict()
+  .passthrough()
+const UpdateQuotationDto = z
+  .object({
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    level: z.enum(['quick', 'detailed']),
+    travelStartDate: z.string().nullable(),
+    validUntil: z.string(),
+    discount: z.number().gte(0).lte(100000000),
+    notes: z.string().max(2000).nullable(),
+    items: z.array(QuotationItemInputDto),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const QuotationStatusChange = z.enum(['sent', 'accepted', 'rejected'])
+const ChangeQuotationStatusDto = z.object({ status: QuotationStatusChange }).strict().passthrough()
+const QuotationShareLinkDto = z.object({ shareUrl: z.string() }).strict().passthrough()
+const QuotationWhatsappTextDto = z
+  .object({ lang: z.enum(['en', 'ur']), text: z.string() })
+  .strict()
+  .passthrough()
 const EmergencyContactDto = z.object({ name: z.string(), phone: z.string() }).strict().passthrough()
 const MeResponseDto = z
   .object({
@@ -636,6 +823,110 @@ const AdminDashboardResponseDto = z
     newLeads: z.number().int().gte(0),
     openQuotations: z.number().int().gte(0),
     upcomingTripRuns: z.number().int().gte(0),
+  })
+  .strict()
+  .passthrough()
+const InsightsPeriodDto = z.object({ from: z.string(), to: z.string() }).strict().passthrough()
+const TeamCountsDto = z
+  .object({
+    handled: z.number().int().gte(0),
+    confirmed: z.number().int().gte(0),
+    successRate: z.number().int().gte(0).lte(100).nullable(),
+    quotationsSent: z.number().int().gte(0),
+    quotationsAccepted: z.number().int().gte(0),
+  })
+  .strict()
+  .passthrough()
+const PersonInsightsDto = z
+  .object({
+    handled: z.number().int().gte(0),
+    confirmed: z.number().int().gte(0),
+    successRate: z.number().int().gte(0).lte(100).nullable(),
+    quotationsSent: z.number().int().gte(0),
+    quotationsAccepted: z.number().int().gte(0),
+    userId: z.string().uuid(),
+    name: z.string(),
+    image: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const MonthInsightsDto = z
+  .object({
+    handled: z.number().int().gte(0),
+    confirmed: z.number().int().gte(0),
+    successRate: z.number().int().gte(0).lte(100).nullable(),
+    month: z.string(),
+  })
+  .strict()
+  .passthrough()
+const SourceInsightsDto = z
+  .object({
+    handled: z.number().int().gte(0),
+    confirmed: z.number().int().gte(0),
+    successRate: z.number().int().gte(0).lte(100).nullable(),
+    source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+  })
+  .strict()
+  .passthrough()
+const TripInsightsDto = z
+  .object({
+    handled: z.number().int().gte(0),
+    confirmed: z.number().int().gte(0),
+    successRate: z.number().int().gte(0).lte(100).nullable(),
+    tripId: z.string().uuid().nullable(),
+    title: z.string().nullable(),
+    isOther: z.boolean(),
+  })
+  .strict()
+  .passthrough()
+const CityInsightsDto = z
+  .object({
+    handled: z.number().int().gte(0),
+    confirmed: z.number().int().gte(0),
+    successRate: z.number().int().gte(0).lte(100).nullable(),
+    city: z.string().nullable(),
+    isOther: z.boolean(),
+  })
+  .strict()
+  .passthrough()
+const BestMonthDto = z
+  .object({ month: z.string(), confirmed: z.number().int().gte(1) })
+  .strict()
+  .passthrough()
+const TopTripDto = z
+  .object({ tripId: z.string().uuid(), title: z.string(), confirmed: z.number().int().gte(1) })
+  .strict()
+  .passthrough()
+const TopSourceDto = z
+  .object({
+    source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
+    confirmed: z.number().int().gte(1),
+  })
+  .strict()
+  .passthrough()
+const TopPersonDto = z
+  .object({ userId: z.string().uuid(), name: z.string(), confirmed: z.number().int().gte(1) })
+  .strict()
+  .passthrough()
+const InsightsHighlightsDto = z
+  .object({
+    bestMonth: BestMonthDto.nullable(),
+    topTrip: TopTripDto.nullable(),
+    topSource: TopSourceDto.nullable(),
+    topPerson: TopPersonDto.nullable(),
+  })
+  .strict()
+  .passthrough()
+const DashboardInsightsResponseDto = z
+  .object({
+    period: InsightsPeriodDto,
+    team: TeamCountsDto,
+    people: z.array(PersonInsightsDto),
+    byMonth: z.array(MonthInsightsDto),
+    bySource: z.array(SourceInsightsDto),
+    byTrip: z.array(TripInsightsDto),
+    byCity: z.array(CityInsightsDto),
+    highlights: InsightsHighlightsDto,
   })
   .strict()
   .passthrough()
@@ -1405,6 +1696,8 @@ export const schemas = {
   LeadCreatedDto,
   LeadCreatedResponseDto,
   CreateContactRequestDto,
+  PublicQuoteItemDto,
+  PublicQuoteDto,
   StaffInviteInviterDto,
   StaffInviteResponseDto,
   StaffPaginationMetaDto,
@@ -1436,11 +1729,41 @@ export const schemas = {
   UpdateLeadDto,
   CreateLeadNoteDto,
   LeadNoteResponseDto,
+  QuotationLeadRefDto,
+  QuotationListItemDto,
+  QuotationListResponseDto,
+  QuotationItemInputDto,
+  CreateQuotationDto,
+  QuotationLeadDto,
+  QuotationPersonDto,
+  QuotationLineChoicesDto,
+  QuotationItemDto,
+  QuotationDetailDto,
+  QuotationPricedLineDto,
+  QuotationPreviewDto,
+  UpdateQuotationDto,
+  QuotationStatusChange,
+  ChangeQuotationStatusDto,
+  QuotationShareLinkDto,
+  QuotationWhatsappTextDto,
   EmergencyContactDto,
   MeResponseDto,
   EmergencyContactInputDto,
   UpdateMeDto,
   AdminDashboardResponseDto,
+  InsightsPeriodDto,
+  TeamCountsDto,
+  PersonInsightsDto,
+  MonthInsightsDto,
+  SourceInsightsDto,
+  TripInsightsDto,
+  CityInsightsDto,
+  BestMonthDto,
+  TopTripDto,
+  TopSourceDto,
+  TopPersonDto,
+  InsightsHighlightsDto,
+  DashboardInsightsResponseDto,
   VendorListItemDto,
   VendorListResponseDto,
   CreateVendorDto,
@@ -1565,6 +1888,56 @@ export const endpoints = [
     ],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/dashboard/insights',
+    alias: 'getAdminDashboardInsights',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: DashboardInsightsResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A bad or too long period`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
     method: 'patch',
     path: '/api/v1/admin/departures/:id',
     alias: 'updateTripDeparture',
@@ -1648,17 +2021,22 @@ export const endpoints = [
       {
         name: 'region',
         type: 'Query',
-        schema: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']).optional(),
+        schema: z.array(z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab'])).optional(),
       },
       {
-        name: 'published',
+        name: 'regionMode',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
-        name: 'featured',
+        name: 'status',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.array(z.enum(['published', 'draft', 'featured'])).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'archived',
@@ -2153,7 +2531,12 @@ export const endpoints = [
       {
         name: 'destinationId',
         type: 'Query',
-        schema: z.string().uuid().optional(),
+        schema: z.array(z.string().uuid()).optional(),
+      },
+      {
+        name: 'destinationIdMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'vendorId',
@@ -2161,9 +2544,14 @@ export const endpoints = [
         schema: z.string().uuid().optional(),
       },
       {
-        name: 'published',
+        name: 'status',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.array(z.enum(['published', 'draft', 'price_shown', 'price_hidden'])).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'archived',
@@ -2931,6 +3319,571 @@ You do not have permission to do this`,
     ],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/quotations',
+    alias: 'listQuotations',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'leadId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.array(z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired'])).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.array(z.enum(['trip', 'hotel', 'transport', 'custom'])).optional(),
+      },
+      {
+        name: 'typeMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'level',
+        type: 'Query',
+        schema: z.array(z.enum(['quick', 'detailed'])).optional(),
+      },
+      {
+        name: 'levelMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+    ],
+    response: QuotationListResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/quotations',
+    alias: 'createQuotation',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateQuotationDto,
+      },
+    ],
+    response: QuotationDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field, an archived or unknown choice, or a pricing refusal`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/quotations/:id',
+    alias: 'getQuotation',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: QuotationDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/quotations/:id',
+    alias: 'updateQuotation',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateQuotationDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: QuotationDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field, an archived or unknown choice, or a pricing refusal`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `Only a draft quotation can be changed`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/quotations/:id/duplicate',
+    alias: 'duplicateQuotation',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: QuotationDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found / Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/quotations/:id/pdf',
+    alias: 'getQuotationPdf',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/quotations/:id/share-link',
+    alias: 'createQuotationShareLink',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.object({ shareUrl: z.string() }).strict().passthrough(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/quotations/:id/status',
+    alias: 'changeQuotationStatus',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ChangeQuotationStatusDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: QuotationDetailDto,
+    errors: [
+      {
+        status: 400,
+        description: `Choose sent, accepted or rejected`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `A change the current status does not allow`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/quotations/:id/whatsapp-text',
+    alias: 'getQuotationWhatsappText',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+      {
+        name: 'lang',
+        type: 'Query',
+        schema: z.enum(['en', 'ur']).optional().default('en'),
+      },
+    ],
+    response: QuotationWhatsappTextDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id, or lang not en or ur`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/quotations/preview',
+    alias: 'previewQuotation',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateQuotationDto,
+      },
+    ],
+    response: QuotationPreviewDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field, an archived or unknown choice, or a pricing refusal`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
     method: 'patch',
     path: '/api/v1/admin/room-types/:id',
     alias: 'updateHotelRoomType',
@@ -3452,22 +4405,22 @@ You do not have permission to do this`,
       {
         name: 'category',
         type: 'Query',
-        schema: z
-          .enum([
-            'students',
-            'families',
-            'honeymoon',
-            'friends_and_solo',
-            'corporate',
-            'visitors_from_abroad',
-            'custom',
-          ])
-          .optional(),
+        schema: z.array(TripCategory).optional(),
+      },
+      {
+        name: 'categoryMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'type',
         type: 'Query',
-        schema: z.enum(['scheduled', 'flexible', 'both']).optional(),
+        schema: z.array(TripType).optional(),
+      },
+      {
+        name: 'typeMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'destinationId',
@@ -3475,14 +4428,14 @@ You do not have permission to do this`,
         schema: z.string().uuid().optional(),
       },
       {
-        name: 'published',
+        name: 'status',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.array(z.enum(['published', 'draft', 'featured'])).optional(),
       },
       {
-        name: 'featured',
+        name: 'statusMode',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'archived',
@@ -4146,7 +5099,12 @@ You do not have permission to do this`,
       {
         name: 'type',
         type: 'Query',
-        schema: z.enum(['car', 'van', 'jeep', 'coaster', 'bus']).optional(),
+        schema: z.array(VehicleType).optional(),
+      },
+      {
+        name: 'typeMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'vendorId',
@@ -4154,9 +5112,14 @@ You do not have permission to do this`,
         schema: z.string().uuid().optional(),
       },
       {
-        name: 'published',
+        name: 'status',
         type: 'Query',
-        schema: z.boolean().optional(),
+        schema: z.array(z.enum(['published', 'draft', 'price_shown', 'price_hidden'])).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'archived',
@@ -4532,23 +5495,35 @@ You do not have permission to do this`,
         name: 'type',
         type: 'Query',
         schema: z
-          .enum([
-            'hotel',
-            'transport',
-            'guide',
-            'restaurant',
-            'campsite',
-            'activity',
-            'porter',
-            'tour_operator',
-            'other',
-          ])
+          .array(
+            z.enum([
+              'hotel',
+              'transport',
+              'guide',
+              'restaurant',
+              'campsite',
+              'activity',
+              'porter',
+              'tour_operator',
+              'other',
+            ]),
+          )
           .optional(),
+      },
+      {
+        name: 'typeMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'city',
         type: 'Query',
-        schema: z.string().max(100).optional(),
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'cityMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
       },
       {
         name: 'q',
@@ -5152,6 +6127,32 @@ You do not have permission to do this`,
       {
         status: 429,
         description: `More than five submissions per hour from this IP`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/quotes/:token',
+    alias: 'getPublicQuote',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'token',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PublicQuoteDto,
+    errors: [
+      {
+        status: 404,
+        description: `Quote not found`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `Too many requests`,
         schema: z.void(),
       },
     ],

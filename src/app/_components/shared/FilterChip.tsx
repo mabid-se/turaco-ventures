@@ -31,6 +31,8 @@ type FilterChipProps = {
   options: ChipOptions
   value: ChipValue
   onChange: (value: ChipValue) => void
+  /** Offers the typed text as a value too ("Add \"sk\""), for a filter with no fixed list, such as a city. */
+  allowTyped?: boolean
 }
 
 const isGroup = (option: ChipOption | ChipGroup): option is ChipGroup => 'options' in option
@@ -45,17 +47,21 @@ const MODES = [
  * A filter chip (spec M2-05 AC-5, mockup `m2-09` design A): dashed until set, then filled, or outlined in red when it
  * excludes. It opens a searchable list where several values can be ticked, with Include and Exclude, Clear and Done.
  */
-const FilterChip = ({ name, label, searchLabel, noMatch, options, value, onChange }: FilterChipProps) => {
+const FilterChip = (props: FilterChipProps) => {
+  const { name, label, searchLabel, noMatch, options, value, onChange, allowTyped = false } = props
   const [isOpen, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
   const matches = (option: ChipOption) => option.label.toLowerCase().includes(query)
   const pick = value.values.length === 0 ? 'off' : PICK[value.mode]
+  const listed = options.flatMap((option) => (isGroup(option) ? option.options : [option]))
+  const typed = allowTyped ? typedOptions(listed, value.values, search.trim()) : { picked: [], added: null }
 
   const toggle = (option: ChipOption) => {
     const has = value.values.includes(option.value)
     const values = has ? value.values.filter((item) => item !== option.value) : [...value.values, option.value]
     onChange({ ...value, values })
+    if (option === typed.added) setSearch('')
   }
   const openChange = (next: boolean) => {
     setOpen(next)
@@ -119,6 +125,7 @@ const FilterChip = ({ name, label, searchLabel, noMatch, options, value, onChang
           </div>
           <CommandList label={name} className="max-h-72 p-1.5">
             <CommandEmpty>{noMatch}</CommandEmpty>
+            {typed.picked.map(item)}
             {options.map((option) => {
               if (!isGroup(option)) return matches(option) && item(option)
               const shown = option.options.filter(matches)
@@ -129,6 +136,7 @@ const FilterChip = ({ name, label, searchLabel, noMatch, options, value, onChang
                 </CommandGroup>
               )
             })}
+            {typed.added && item(typed.added)}
           </CommandList>
         </Command>
         <div className="flex justify-end gap-2 border-t p-2">
@@ -142,6 +150,17 @@ const FilterChip = ({ name, label, searchLabel, noMatch, options, value, onChang
       </PopoverContent>
     </Popover>
   )
+}
+
+/**
+ * The typed values already picked (so they can be unticked) and the "Add" option for the search text, unless that text
+ * is already a listed or picked value (any case).
+ */
+function typedOptions(listed: ChipOption[], values: string[], text: string) {
+  const known = (candidate: string) => listed.some((option) => option.value.toLowerCase() === candidate.toLowerCase())
+  const picked = values.filter((value) => !known(value)).map((value) => ({ value, label: value }))
+  const isNew = text && !known(text) && !values.some((value) => value.toLowerCase() === text.toLowerCase())
+  return { picked, added: isNew ? { value: text, label: `Add "${text}"` } : null }
 }
 
 /** "Clear filters" beside a list's filters, shown once anything is set (spec M2-05 AC-4, M2-06 AC-3). */

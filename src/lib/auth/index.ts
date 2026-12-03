@@ -18,6 +18,8 @@ export const ADMIN_PAGE_LINK = '/admin'
 export const PROFILE_PAGE_LINK = '/account/profile'
 export const LEADS_PAGE_LINK = '/admin/leads'
 export const STAFF_PAGE_LINK = '/admin/staff'
+export const VENDORS_PAGE_LINK = '/admin/vendors'
+export const NEW_VENDOR_PAGE_LINK = '/admin/vendors/new'
 
 /** One lead's page (spec M2-05 AC-8). */
 export const leadPageLink = (id: string) => `${LEADS_PAGE_LINK}/${encodeURIComponent(id)}`
@@ -57,12 +59,15 @@ export const CURRENT_PATH_HEADER = 'x-turaco-path'
 export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
 
 /** The admin areas and the roles that may open them (spec M2-03 Authorization behavior, decision 29). */
-export type AdminArea = 'dashboard' | 'leads' | 'staff'
+/** `vendor-editing` is not a menu item: it gates "Add vendor", Edit and Archive (spec M3-02 AC-12). */
+export type AdminArea = 'dashboard' | 'leads' | 'staff' | 'vendors' | 'vendor-editing'
 
 const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   leads: ['super_admin', 'admin', 'sales'],
   staff: ['super_admin'],
+  vendors: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  'vendor-editing': ['super_admin', 'operations'],
 }
 
 /** The one place that says which role may open which admin area. The API still decides every request. */
@@ -83,6 +88,7 @@ export type AdminNavItem = {
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Dashboard', link: ADMIN_PAGE_LINK, area: 'dashboard', section: 'Home' },
   { name: 'Leads', link: LEADS_PAGE_LINK, area: 'leads', section: 'Sales' },
+  { name: 'Vendors', link: VENDORS_PAGE_LINK, area: 'vendors', section: 'Content' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]
 
