@@ -555,6 +555,43 @@
         ]
       }
     },
+    "/api/v1/public/quotes/{token}": {
+      "get": {
+        "operationId": "getPublicQuote",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQuoteDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quote not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Read a shared quotation by its link (customer-facing data only)",
+        "tags": [
+          "Public Quotes"
+        ]
+      }
+    },
     "/api/v1/admin/staff/invites": {
       "get": {
         "operationId": "listStaffInvites",
@@ -2547,6 +2584,1429 @@
         ]
       }
     },
+    "/api/v1/admin/quotations": {
+      "get": {
+        "operationId": "listQuotations",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "leadId",
+            "required": false,
+            "in": "query",
+            "description": "Only the quotations of this lead",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Any of them matches",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "sent",
+                  "accepted",
+                  "rejected",
+                  "expired"
+                ]
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Any of them matches",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "trip",
+                  "hotel",
+                  "transport",
+                  "custom"
+                ]
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Any of them matches",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "quick",
+                  "detailed"
+                ]
+              }
+            }
+          },
+          {
+            "name": "levelMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Matches the quotation number or the lead name, case-insensitively",
+            "schema": {
+              "maxLength": 100,
+              "example": "QT-2026-0001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List quotations, newest first",
+        "tags": [
+          "Admin Quotations"
+        ]
+      },
+      "post": {
+        "operationId": "createQuotation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuotationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field, an archived or unknown choice, or a pricing refusal"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Save a draft quotation for a lead",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/preview": {
+      "post": {
+        "operationId": "previewQuotation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuotationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationPreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field, an archived or unknown choice, or a pricing refusal"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Price the lines without saving anything (live totals in the builder)",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}": {
+      "get": {
+        "operationId": "getQuotation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One quotation with its lines",
+        "tags": [
+          "Admin Quotations"
+        ]
+      },
+      "patch": {
+        "operationId": "updateQuotation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuotationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong field, an archived or unknown choice, or a pricing refusal"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          },
+          "409": {
+            "description": "Only a draft quotation can be changed"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change a draft; sent items replace every line and are priced again",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}/status": {
+      "patch": {
+        "operationId": "changeQuotationStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeQuotationStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Choose sent, accepted or rejected"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          },
+          "409": {
+            "description": "A change the current status does not allow"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Mark a draft as sent, or a sent quotation as accepted or rejected",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}/duplicate": {
+      "post": {
+        "operationId": "duplicateQuotation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found / Lead not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Copy a quotation into a new draft with its own number and the same prices",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}/pdf": {
+      "get": {
+        "operationId": "getQuotationPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF file, named like QT-2026-0001.pdf",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Download the branded PDF of a saved quotation (no cost data)",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}/share-link": {
+      "post": {
+        "operationId": "createQuotationShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationShareLinkDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Create a public link to the quotation; any earlier link stops working",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
+    "/api/v1/admin/quotations/{id}/whatsapp-text": {
+      "get": {
+        "operationId": "getQuotationWhatsappText",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "ur"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationWhatsappTextDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A non-UUID id, or lang not en or ur"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "A ready-to-paste WhatsApp message for a saved quotation, in English or Urdu",
+        "tags": [
+          "Admin Quotations"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -2891,6 +4351,143 @@
         ]
       }
     },
+    "/api/v1/admin/dashboard/insights": {
+      "get": {
+        "operationId": "getAdminDashboardInsights",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First Pakistan day of the period (leads received on or after it)",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last Pakistan day of the period (leads received on or before it)",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardInsightsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A bad or too long period"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Lead insights for a period: per person and team, by month, trip, source and city, with highlights",
+        "tags": [
+          "Admin dashboard"
+        ]
+      }
+    },
     "/api/v1/admin/vendors": {
       "get": {
         "operationId": "listVendors",
@@ -2922,20 +4519,40 @@
             "name": "type",
             "required": false,
             "in": "query",
-            "description": "One vendor type; matches vendors that have it",
+            "description": "One or more vendor types; a vendor matches when it has any of them",
             "schema": {
-              "example": "guide",
+              "example": [
+                "guide",
+                "hotel"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "hotel",
+                  "transport",
+                  "guide",
+                  "restaurant",
+                  "campsite",
+                  "activity",
+                  "porter",
+                  "tour_operator",
+                  "other"
+                ]
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "hotel",
-                "transport",
-                "guide",
-                "restaurant",
-                "campsite",
-                "activity",
-                "porter",
-                "tour_operator",
-                "other"
+                "include",
+                "exclude"
               ]
             }
           },
@@ -2943,18 +4560,38 @@
             "name": "city",
             "required": false,
             "in": "query",
-            "description": "Any part of the city name, any case",
+            "description": "One or more cities, each matching any part of the city name, any case",
             "schema": {
               "maxLength": 100,
-              "example": "Skardu",
-              "type": "string"
+              "example": [
+                "skardu",
+                "hunza"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "cityMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Vendor code (exact), any part of the name, or either phone by its digits",
+            "description": "Vendor code (TVN-007, tvn-7 or tvn7), any part of the name, or either phone by its digits",
             "schema": {
               "maxLength": 100,
               "example": "karim",
@@ -3097,7 +4734,7 @@
         },
         "responses": {
           "201": {
-            "description": "The new vendor, with its VN- code",
+            "description": "The new vendor, with its TVN- code",
             "content": {
               "application/json": {
                 "schema": {
@@ -3888,33 +5525,71 @@
             "name": "region",
             "required": false,
             "in": "query",
+            "description": "One or more regions; any of them matches",
             "schema": {
-              "example": "punjab",
+              "example": [
+                "gilgit_baltistan",
+                "punjab"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "gilgit_baltistan",
+                  "khyber_pakhtunkhwa",
+                  "azad_kashmir",
+                  "punjab"
+                ]
+              }
+            }
+          },
+          {
+            "name": "regionMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
               "type": "string",
               "enum": [
-                "gilgit_baltistan",
-                "khyber_pakhtunkhwa",
-                "azad_kashmir",
-                "punjab"
+                "include",
+                "exclude"
               ]
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft or featured. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": false,
-              "type": "boolean"
+              "example": [
+                "draft",
+                "featured"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "featured"
+                ]
+              }
             }
           },
           {
-            "name": "featured",
+            "name": "statusMode",
             "required": false,
             "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -4862,9 +6537,27 @@
             "name": "destinationId",
             "required": false,
             "in": "query",
+            "description": "One or more destination ids; any of them matches",
             "schema": {
-              "format": "uuid",
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "destinationIdMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -4877,12 +6570,39 @@
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "published",
+                "price_hidden"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "price_shown",
+                  "price_hidden"
+                ]
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -6492,16 +8212,52 @@
             "name": "category",
             "required": false,
             "in": "query",
+            "description": "One or more categories; a trip matches when it has any of them",
             "schema": {
-              "$ref": "#/components/schemas/TripCategory"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TripCategory"
+              }
+            }
+          },
+          {
+            "name": "categoryMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
             "name": "type",
             "required": false,
             "in": "query",
+            "description": "One or more trip types; any of them matches",
             "schema": {
-              "$ref": "#/components/schemas/TripType"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TripType"
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -6515,21 +8271,38 @@
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft or featured. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "draft",
+                "featured"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "featured"
+                ]
+              }
             }
           },
           {
-            "name": "featured",
+            "name": "statusMode",
             "required": false,
             "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -7891,8 +9664,26 @@
             "name": "type",
             "required": false,
             "in": "query",
+            "description": "One or more vehicle types; any of them matches",
             "schema": {
-              "$ref": "#/components/schemas/VehicleType"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/VehicleType"
+              }
+            }
+          },
+          {
+            "name": "typeMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -7905,12 +9696,39 @@
             }
           },
           {
-            "name": "published",
+            "name": "status",
             "required": false,
             "in": "query",
+            "description": "Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match",
             "schema": {
-              "example": true,
-              "type": "boolean"
+              "example": [
+                "published",
+                "price_hidden"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "draft",
+                  "price_shown",
+                  "price_hidden"
+                ]
+              }
+            }
+          },
+          {
+            "name": "statusMode",
+            "required": false,
+            "in": "query",
+            "description": "`include` (default) or `exclude` the values sent for this filter",
+            "schema": {
+              "example": "include",
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ]
             }
           },
           {
@@ -10726,6 +12544,131 @@
           "phoneNumber"
         ]
       },
+      "PublicQuoteItemDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "example": "Hotel One: Deluxe Room"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 12
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 8000,
+            "description": "Whole PKR"
+          },
+          "lineTotal": {
+            "type": "number",
+            "example": 96000,
+            "description": "Whole PKR"
+          }
+        },
+        "required": [
+          "description",
+          "quantity",
+          "unitPrice",
+          "lineTotal"
+        ]
+      },
+      "PublicQuoteDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "example": "sent",
+            "description": "A sent quotation past its validity date shows as expired"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "The Pakistan day it was sent, else today"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-07-05"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuoteItemDto"
+            }
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 336000,
+            "description": "Whole PKR"
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000,
+            "description": "Whole PKR"
+          },
+          "total": {
+            "type": "number",
+            "example": 330000,
+            "description": "Whole PKR"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Breakfast included."
+          },
+          "terms": {
+            "description": "The standard terms, printed in order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "type",
+          "issuedOn",
+          "customerName",
+          "travelStartDate",
+          "validUntil",
+          "items",
+          "subtotal",
+          "discount",
+          "total",
+          "notes",
+          "terms"
+        ]
+      },
       "StaffInviteInviterDto": {
         "type": "object",
         "properties": {
@@ -12211,6 +14154,797 @@
           "createdAt"
         ]
       },
+      "QuotationLeadRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leadNumber": {
+            "type": "string",
+            "example": "TV 2612.7"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          }
+        },
+        "required": [
+          "id",
+          "leadNumber",
+          "name"
+        ]
+      },
+      "QuotationListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "lead": {
+            "$ref": "#/components/schemas/QuotationLeadRefDto"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "detailed"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "rejected",
+              "expired"
+            ]
+          },
+          "total": {
+            "type": "number",
+            "example": 330000
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-01T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "lead",
+          "type",
+          "level",
+          "status",
+          "total",
+          "validUntil",
+          "createdAt"
+        ]
+      },
+      "QuotationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationListItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "QuotationItemInputDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hotel",
+              "vehicle",
+              "trip",
+              "extra"
+            ],
+            "example": "hotel"
+          },
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Hotel lines"
+          },
+          "rooms": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Hotel lines"
+          },
+          "nights": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Hotel lines"
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Vehicle lines"
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Vehicle lines"
+          },
+          "days": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Vehicle lines"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Trip lines"
+          },
+          "departureId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Trip lines; optional"
+          },
+          "adults": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Trip lines"
+          },
+          "children": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Trip lines"
+          },
+          "childUnitPrice": {
+            "type": "number",
+            "example": 30000,
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Trip lines; a child price splits the line into adults and children"
+          },
+          "description": {
+            "type": "string",
+            "example": "Guide",
+            "maxLength": 200,
+            "description": "Extra lines"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Extra lines"
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 10000,
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Required on extra lines; on the others a staff price that replaces the looked-up one"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CreateQuotationDto": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The lead this quotation is for"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ],
+            "example": "trip"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "detailed"
+            ],
+            "example": "quick"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-05",
+            "description": "Rates are looked up on this day; without it, on today (Pakistan)"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-08",
+            "description": "Today or later; empty means 7 days after the creation day"
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000,
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "items": {
+            "description": "The lines, 1 to 50, in the order they are shown",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationItemInputDto"
+            }
+          }
+        },
+        "required": [
+          "leadId",
+          "type",
+          "level",
+          "discount",
+          "items"
+        ]
+      },
+      "QuotationPricedLineDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hotel",
+              "vehicle",
+              "trip",
+              "extra"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "example": "Pine Park Hotel - Deluxe Room"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 12,
+            "description": "Rooms x nights, vehicles x days, travellers or count"
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 8000
+          },
+          "lineTotal": {
+            "type": "number",
+            "example": 96000
+          },
+          "unitCost": {
+            "type": "integer",
+            "nullable": true,
+            "example": 6000,
+            "description": "Only for super_admin (decision 30); the key is absent for everyone else"
+          }
+        },
+        "required": [
+          "kind",
+          "description",
+          "quantity",
+          "unitPrice",
+          "lineTotal"
+        ]
+      },
+      "QuotationPreviewDto": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "number",
+            "example": 336000
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000
+          },
+          "total": {
+            "type": "number",
+            "example": 330000
+          },
+          "costTotal": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Only for super_admin (decision 30); the key is absent for everyone else"
+          },
+          "margin": {
+            "type": "integer",
+            "nullable": true,
+            "description": "total - costTotal. Only for super_admin (decision 30); the key is absent for everyone else"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationPricedLineDto"
+            }
+          }
+        },
+        "required": [
+          "subtotal",
+          "discount",
+          "total",
+          "items"
+        ]
+      },
+      "QuotationLeadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leadNumber": {
+            "type": "string",
+            "example": "TV 2612.7"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+923001112233"
+          }
+        },
+        "required": [
+          "id",
+          "leadNumber",
+          "name",
+          "phone"
+        ]
+      },
+      "QuotationPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sara Khan"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image"
+        ]
+      },
+      "QuotationLineChoicesDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hotel",
+              "vehicle",
+              "trip",
+              "extra"
+            ]
+          },
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rooms": {
+            "type": "number",
+            "example": 3
+          },
+          "nights": {
+            "type": "number",
+            "example": 4
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicles": {
+            "type": "number",
+            "example": 1
+          },
+          "days": {
+            "type": "number",
+            "example": 5
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "departureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adults": {
+            "type": "number",
+            "example": 2
+          },
+          "children": {
+            "type": "number",
+            "example": 0
+          },
+          "childUnitPrice": {
+            "type": "number",
+            "example": 30000
+          },
+          "description": {
+            "type": "string",
+            "example": "Guide"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 10000,
+            "description": "The staff price, when one was sent"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "QuotationItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hotel",
+              "vehicle",
+              "trip",
+              "extra"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "example": "Pine Park Hotel - Deluxe Room"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 12,
+            "description": "Rooms x nights, vehicles x days, travellers or count"
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 8000
+          },
+          "lineTotal": {
+            "type": "number",
+            "example": 96000
+          },
+          "unitCost": {
+            "type": "integer",
+            "nullable": true,
+            "example": 6000,
+            "description": "Only for super_admin (decision 30); the key is absent for everyone else"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Order in the quotation, from 0"
+          },
+          "choices": {
+            "nullable": true,
+            "description": "Null on the children line of a split trip; resend only lines that have choices",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuotationLineChoicesDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "description",
+          "quantity",
+          "unitPrice",
+          "lineTotal",
+          "id",
+          "position",
+          "choices"
+        ]
+      },
+      "QuotationDetailDto": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "number",
+            "example": 336000
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000
+          },
+          "total": {
+            "type": "number",
+            "example": 330000
+          },
+          "costTotal": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Only for super_admin (decision 30); the key is absent for everyone else"
+          },
+          "margin": {
+            "type": "integer",
+            "nullable": true,
+            "description": "total - costTotal. Only for super_admin (decision 30); the key is absent for everyone else"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "QT-2026-0001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "example": "draft",
+            "description": "A sent quotation past its validity date shows as expired"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "detailed"
+            ]
+          },
+          "lead": {
+            "$ref": "#/components/schemas/QuotationLeadDto"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/QuotationPersonDto"
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-05"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "sentAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-01T10:00:00.000Z",
+            "description": "When it was marked sent"
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When it was marked accepted or rejected"
+          },
+          "shareUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ",
+            "description": "The public share link; null until staff create one (M4-06)"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationItemDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-01T09:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-01T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "subtotal",
+          "discount",
+          "total",
+          "id",
+          "number",
+          "status",
+          "type",
+          "level",
+          "lead",
+          "createdBy",
+          "travelStartDate",
+          "validUntil",
+          "notes",
+          "sentAt",
+          "decidedAt",
+          "shareUrl",
+          "items",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateQuotationDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "trip",
+              "hotel",
+              "transport",
+              "custom"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "detailed"
+            ]
+          },
+          "travelStartDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-05"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2026-12-15",
+            "description": "Today or later"
+          },
+          "discount": {
+            "type": "number",
+            "example": 6000,
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "items": {
+            "description": "The lines, 1 to 50, in the order they are shown",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotationItemInputDto"
+            }
+          }
+        }
+      },
+      "QuotationStatusChange": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "accepted",
+          "rejected"
+        ]
+      },
+      "ChangeQuotationStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "sent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuotationStatusChange"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "QuotationShareLinkDto": {
+        "type": "object",
+        "properties": {
+          "shareUrl": {
+            "type": "string",
+            "example": "https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ"
+          }
+        },
+        "required": [
+          "shareUrl"
+        ]
+      },
+      "QuotationWhatsappTextDto": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "example": "en"
+          },
+          "text": {
+            "type": "string",
+            "description": "Plain text with \\n line breaks and WhatsApp *bold* marks",
+            "example": "Assalam o Alaikum Ayesha Khan,\n\nThank you for choosing Turaco Ventures. ..."
+          }
+        },
+        "required": [
+          "lang",
+          "text"
+        ]
+      },
       "EmergencyContactDto": {
         "type": "object",
         "properties": {
@@ -12461,6 +15195,498 @@
           "upcomingTripRuns"
         ]
       },
+      "InsightsPeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-01"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "TeamCountsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "quotationsSent": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6,
+            "description": "Quotations of these leads that were sent (drafts never count)"
+          },
+          "quotationsAccepted": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2,
+            "description": "Quotations accepted"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "quotationsSent",
+          "quotationsAccepted"
+        ]
+      },
+      "PersonInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "quotationsSent": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6,
+            "description": "Quotations of these leads that were sent (drafts never count)"
+          },
+          "quotationsAccepted": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2,
+            "description": "Quotations accepted"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "description": "Profile picture, if any"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "quotationsSent",
+          "quotationsAccepted",
+          "userId",
+          "name",
+          "image"
+        ]
+      },
+      "MonthInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "Pakistan month the leads were received"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "month"
+        ]
+      },
+      "SourceInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "website",
+              "whatsapp",
+              "call",
+              "walk_in",
+              "facebook",
+              "instagram"
+            ],
+            "example": "whatsapp"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "source"
+        ]
+      },
+      "TripInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null for leads with no trip and for the other row"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Hunza Valley Escape"
+          },
+          "isOther": {
+            "type": "boolean",
+            "description": "true for the one row that sums every trip after the top 10"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "tripId",
+          "title",
+          "isOther"
+        ]
+      },
+      "CityInsightsDto": {
+        "type": "object",
+        "properties": {
+          "handled": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 20,
+            "description": "Leads received"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4,
+            "description": "Leads now confirmed"
+          },
+          "successRate": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 20,
+            "description": "Confirmed out of handled, whole percent; null when handled is 0"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lahore",
+            "description": "Most common spelling; null for leads with no city and for the other row"
+          },
+          "isOther": {
+            "type": "boolean",
+            "description": "true for the one row that sums every city after the top 10"
+          }
+        },
+        "required": [
+          "handled",
+          "confirmed",
+          "successRate",
+          "city",
+          "isOther"
+        ]
+      },
+      "BestMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "month",
+          "confirmed"
+        ]
+      },
+      "TopTripDto": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley Escape"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "tripId",
+          "title",
+          "confirmed"
+        ]
+      },
+      "TopSourceDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "website",
+              "whatsapp",
+              "call",
+              "walk_in",
+              "facebook",
+              "instagram"
+            ]
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "source",
+          "confirmed"
+        ]
+      },
+      "TopPersonDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "confirmed": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "confirmed"
+        ]
+      },
+      "InsightsHighlightsDto": {
+        "type": "object",
+        "properties": {
+          "bestMonth": {
+            "nullable": true,
+            "description": "Ties: the earliest month",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BestMonthDto"
+              }
+            ]
+          },
+          "topTrip": {
+            "nullable": true,
+            "description": "Ties: title A to Z",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TopTripDto"
+              }
+            ]
+          },
+          "topSource": {
+            "nullable": true,
+            "description": "Ties: source A to Z",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TopSourceDto"
+              }
+            ]
+          },
+          "topPerson": {
+            "nullable": true,
+            "description": "Ties: name A to Z. Always null for sales (they see only their own numbers)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TopPersonDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bestMonth",
+          "topTrip",
+          "topSource",
+          "topPerson"
+        ]
+      },
+      "DashboardInsightsResponseDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/InsightsPeriodDto"
+          },
+          "team": {
+            "description": "Every lead the caller can see, unassigned ones included",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamCountsDto"
+              }
+            ]
+          },
+          "people": {
+            "description": "Name A to Z. Admins: every assignee plus active sales and admins; sales: only them",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonInsightsDto"
+            }
+          },
+          "byMonth": {
+            "description": "Every month of the period, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthInsightsDto"
+            }
+          },
+          "bySource": {
+            "description": "Every source, zeros included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceInsightsDto"
+            }
+          },
+          "byTrip": {
+            "description": "Top 10 by handled, then one other row",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripInsightsDto"
+            }
+          },
+          "byCity": {
+            "description": "Top 10 by handled, then one other row",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CityInsightsDto"
+            }
+          },
+          "highlights": {
+            "$ref": "#/components/schemas/InsightsHighlightsDto"
+          }
+        },
+        "required": [
+          "period",
+          "team",
+          "people",
+          "byMonth",
+          "bySource",
+          "byTrip",
+          "byCity",
+          "highlights"
+        ]
+      },
       "VendorListItemDto": {
         "type": "object",
         "properties": {
@@ -12470,7 +15696,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0001"
+            "example": "TVN-001"
           },
           "name": {
             "type": "string",
@@ -12577,7 +15803,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0001"
+            "example": "TVN-001"
           },
           "name": {
             "type": "string",
@@ -13707,7 +16933,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0007"
+            "example": "TVN-007"
           }
         },
         "required": [
@@ -15398,7 +18624,7 @@
           },
           "code": {
             "type": "string",
-            "example": "VN-0007"
+            "example": "TVN-007"
           }
         },
         "required": [

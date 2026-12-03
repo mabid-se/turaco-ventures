@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/quotes/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a shared quotation by its link (customer-facing data only) */
+        get: operations["getPublicQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/staff/invites": {
         parameters: {
             query?: never;
@@ -348,6 +365,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List quotations, newest first */
+        get: operations["listQuotations"];
+        put?: never;
+        /** Save a draft quotation for a lead */
+        post: operations["createQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Price the lines without saving anything (live totals in the builder) */
+        post: operations["previewQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One quotation with its lines */
+        get: operations["getQuotation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a draft; sent items replace every line and are priced again */
+        patch: operations["updateQuotation"];
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark a draft as sent, or a sent quotation as accepted or rejected */
+        patch: operations["changeQuotationStatus"];
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy a quotation into a new draft with its own number and the same prices */
+        post: operations["duplicateQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the branded PDF of a saved quotation (no cost data) */
+        get: operations["getQuotationPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/{id}/share-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a public link to the quotation; any earlier link stops working */
+        post: operations["createQuotationShareLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/quotations/{id}/whatsapp-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ready-to-paste WhatsApp message for a saved quotation, in English or Urdu */
+        get: operations["getQuotationWhatsappText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -375,6 +530,23 @@ export interface paths {
         };
         /** Counts for the admin dashboard: new leads, open quotations, upcoming trip runs */
         get: operations["getAdminDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/dashboard/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lead insights for a period: per person and team, by month, trip, source and city, with highlights */
+        get: operations["getAdminDashboardInsights"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1523,6 +1695,65 @@ export interface components {
             /** @example Please call me back about a Hunza trip. */
             message?: string;
         };
+        PublicQuoteItemDto: {
+            /** @example Hotel One: Deluxe Room */
+            description: string;
+            /** @example 12 */
+            quantity: number;
+            /**
+             * @description Whole PKR
+             * @example 8000
+             */
+            unitPrice: number;
+            /**
+             * @description Whole PKR
+             * @example 96000
+             */
+            lineTotal: number;
+        };
+        PublicQuoteDto: {
+            /** @example QT-2026-0001 */
+            number: string;
+            /**
+             * @description A sent quotation past its validity date shows as expired
+             * @example sent
+             * @enum {string}
+             */
+            status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            type: "trip" | "hotel" | "transport" | "custom";
+            /**
+             * @description The Pakistan day it was sent, else today
+             * @example 2026-12-02
+             */
+            issuedOn: string;
+            /** @example Ayesha Khan */
+            customerName: string;
+            /** @example 2027-07-05 */
+            travelStartDate: string | null;
+            /** @example 2026-12-09 */
+            validUntil: string;
+            items: components["schemas"]["PublicQuoteItemDto"][];
+            /**
+             * @description Whole PKR
+             * @example 336000
+             */
+            subtotal: number;
+            /**
+             * @description Whole PKR
+             * @example 6000
+             */
+            discount: number;
+            /**
+             * @description Whole PKR
+             * @example 330000
+             */
+            total: number;
+            /** @example Breakfast included. */
+            notes: string | null;
+            /** @description The standard terms, printed in order */
+            terms: string[];
+        };
         StaffInviteInviterDto: {
             /** Format: uuid */
             id: string;
@@ -2114,6 +2345,356 @@ export interface components {
             /** @example 2026-11-12T10:05:00.000Z */
             createdAt: string;
         };
+        QuotationLeadRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example TV 2612.7 */
+            leadNumber: string;
+            /** @example Ayesha Khan */
+            name: string;
+        };
+        QuotationListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example QT-2026-0001 */
+            number: string;
+            lead: components["schemas"]["QuotationLeadRefDto"];
+            /** @enum {string} */
+            type: "trip" | "hotel" | "transport" | "custom";
+            /** @enum {string} */
+            level: "quick" | "detailed";
+            /** @enum {string} */
+            status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+            /** @example 330000 */
+            total: number;
+            /** @example 2026-12-08 */
+            validUntil: string;
+            /** @example 2026-12-01T09:30:00.000Z */
+            createdAt: string;
+        };
+        QuotationListResponseDto: {
+            data: components["schemas"]["QuotationListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        QuotationItemInputDto: {
+            /**
+             * @example hotel
+             * @enum {string}
+             */
+            kind: "hotel" | "vehicle" | "trip" | "extra";
+            /**
+             * Format: uuid
+             * @description Hotel lines
+             */
+            roomTypeId?: string;
+            /**
+             * @description Hotel lines
+             * @example 3
+             */
+            rooms?: number;
+            /**
+             * @description Hotel lines
+             * @example 4
+             */
+            nights?: number;
+            /**
+             * Format: uuid
+             * @description Vehicle lines
+             */
+            vehicleId?: string;
+            /**
+             * @description Vehicle lines
+             * @example 1
+             */
+            vehicles?: number;
+            /**
+             * @description Vehicle lines
+             * @example 5
+             */
+            days?: number;
+            /**
+             * Format: uuid
+             * @description Trip lines
+             */
+            tripId?: string;
+            /**
+             * Format: uuid
+             * @description Trip lines; optional
+             */
+            departureId?: string;
+            /**
+             * @description Trip lines
+             * @example 2
+             */
+            adults?: number;
+            /**
+             * @description Trip lines
+             * @example 0
+             */
+            children?: number;
+            /**
+             * @description Trip lines; a child price splits the line into adults and children
+             * @example 30000
+             */
+            childUnitPrice?: number;
+            /**
+             * @description Extra lines
+             * @example Guide
+             */
+            description?: string;
+            /**
+             * @description Extra lines
+             * @example 1
+             */
+            quantity?: number;
+            /**
+             * @description Required on extra lines; on the others a staff price that replaces the looked-up one
+             * @example 10000
+             */
+            unitPrice?: number;
+        };
+        CreateQuotationDto: {
+            /**
+             * Format: uuid
+             * @description The lead this quotation is for
+             */
+            leadId: string;
+            /**
+             * @example trip
+             * @enum {string}
+             */
+            type: "trip" | "hotel" | "transport" | "custom";
+            /**
+             * @example quick
+             * @enum {string}
+             */
+            level: "quick" | "detailed";
+            /**
+             * @description Rates are looked up on this day; without it, on today (Pakistan)
+             * @example 2026-07-05
+             */
+            travelStartDate?: string | null;
+            /**
+             * @description Today or later; empty means 7 days after the creation day
+             * @example 2026-12-08
+             */
+            validUntil?: string;
+            /** @example 6000 */
+            discount: number;
+            notes?: string | null;
+            /** @description The lines, 1 to 50, in the order they are shown */
+            items: components["schemas"]["QuotationItemInputDto"][];
+        };
+        QuotationPricedLineDto: {
+            /** @enum {string} */
+            kind: "hotel" | "vehicle" | "trip" | "extra";
+            /** @example Pine Park Hotel - Deluxe Room */
+            description: string;
+            /**
+             * @description Rooms x nights, vehicles x days, travellers or count
+             * @example 12
+             */
+            quantity: number;
+            /** @example 8000 */
+            unitPrice: number;
+            /** @example 96000 */
+            lineTotal: number;
+            /**
+             * @description Only for super_admin (decision 30); the key is absent for everyone else
+             * @example 6000
+             */
+            unitCost?: number | null;
+        };
+        QuotationPreviewDto: {
+            /** @example 336000 */
+            subtotal: number;
+            /** @example 6000 */
+            discount: number;
+            /** @example 330000 */
+            total: number;
+            /** @description Only for super_admin (decision 30); the key is absent for everyone else */
+            costTotal?: number | null;
+            /** @description total - costTotal. Only for super_admin (decision 30); the key is absent for everyone else */
+            margin?: number | null;
+            items: components["schemas"]["QuotationPricedLineDto"][];
+        };
+        QuotationLeadDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example TV 2612.7 */
+            leadNumber: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example +923001112233 */
+            phone: string;
+        };
+        QuotationPersonDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Sara Khan */
+            name: string;
+            /** @example null */
+            image: string | null;
+        };
+        QuotationLineChoicesDto: {
+            /** @enum {string} */
+            kind: "hotel" | "vehicle" | "trip" | "extra";
+            /** Format: uuid */
+            roomTypeId?: string;
+            /** @example 3 */
+            rooms?: number;
+            /** @example 4 */
+            nights?: number;
+            /** Format: uuid */
+            vehicleId?: string;
+            /** @example 1 */
+            vehicles?: number;
+            /** @example 5 */
+            days?: number;
+            /** Format: uuid */
+            tripId?: string;
+            /** Format: uuid */
+            departureId?: string;
+            /** @example 2 */
+            adults?: number;
+            /** @example 0 */
+            children?: number;
+            /** @example 30000 */
+            childUnitPrice?: number;
+            /** @example Guide */
+            description?: string;
+            /** @example 1 */
+            quantity?: number;
+            /**
+             * @description The staff price, when one was sent
+             * @example 10000
+             */
+            unitPrice?: number;
+        };
+        QuotationItemDto: {
+            /** @enum {string} */
+            kind: "hotel" | "vehicle" | "trip" | "extra";
+            /** @example Pine Park Hotel - Deluxe Room */
+            description: string;
+            /**
+             * @description Rooms x nights, vehicles x days, travellers or count
+             * @example 12
+             */
+            quantity: number;
+            /** @example 8000 */
+            unitPrice: number;
+            /** @example 96000 */
+            lineTotal: number;
+            /**
+             * @description Only for super_admin (decision 30); the key is absent for everyone else
+             * @example 6000
+             */
+            unitCost?: number | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Order in the quotation, from 0
+             * @example 0
+             */
+            position: number;
+            /** @description Null on the children line of a split trip; resend only lines that have choices */
+            choices: components["schemas"]["QuotationLineChoicesDto"] | null;
+        };
+        QuotationDetailDto: {
+            /** @example 336000 */
+            subtotal: number;
+            /** @example 6000 */
+            discount: number;
+            /** @example 330000 */
+            total: number;
+            /** @description Only for super_admin (decision 30); the key is absent for everyone else */
+            costTotal?: number | null;
+            /** @description total - costTotal. Only for super_admin (decision 30); the key is absent for everyone else */
+            margin?: number | null;
+            /** Format: uuid */
+            id: string;
+            /** @example QT-2026-0001 */
+            number: string;
+            /**
+             * @description A sent quotation past its validity date shows as expired
+             * @example draft
+             * @enum {string}
+             */
+            status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            type: "trip" | "hotel" | "transport" | "custom";
+            /** @enum {string} */
+            level: "quick" | "detailed";
+            lead: components["schemas"]["QuotationLeadDto"];
+            createdBy: components["schemas"]["QuotationPersonDto"];
+            /** @example 2026-07-05 */
+            travelStartDate: string | null;
+            /** @example 2026-12-08 */
+            validUntil: string;
+            notes: string | null;
+            /**
+             * @description When it was marked sent
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            sentAt: string | null;
+            /**
+             * @description When it was marked accepted or rejected
+             * @example null
+             */
+            decidedAt: string | null;
+            /**
+             * @description The public share link; null until staff create one (M4-06)
+             * @example https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ
+             */
+            shareUrl: string | null;
+            items: components["schemas"]["QuotationItemDto"][];
+            /** @example 2026-12-01T09:30:00.000Z */
+            createdAt: string;
+            /** @example 2026-12-01T09:30:00.000Z */
+            updatedAt: string;
+        };
+        UpdateQuotationDto: {
+            /** @enum {string} */
+            type?: "trip" | "hotel" | "transport" | "custom";
+            /** @enum {string} */
+            level?: "quick" | "detailed";
+            /** @example 2026-07-05 */
+            travelStartDate?: string | null;
+            /**
+             * @description Today or later
+             * @example 2026-12-15
+             */
+            validUntil?: string;
+            /** @example 6000 */
+            discount?: number;
+            notes?: string | null;
+            /** @description The lines, 1 to 50, in the order they are shown */
+            items?: components["schemas"]["QuotationItemInputDto"][];
+        };
+        /** @enum {string} */
+        QuotationStatusChange: "sent" | "accepted" | "rejected";
+        ChangeQuotationStatusDto: {
+            /** @example sent */
+            status: components["schemas"]["QuotationStatusChange"];
+        };
+        QuotationShareLinkDto: {
+            /** @example https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ */
+            shareUrl: string;
+        };
+        QuotationWhatsappTextDto: {
+            /**
+             * @example en
+             * @enum {string}
+             */
+            lang: "en" | "ur";
+            /**
+             * @description Plain text with \n line breaks and WhatsApp *bold* marks
+             * @example Assalam o Alaikum Ayesha Khan,
+             *
+             *     Thank you for choosing Turaco Ventures. ...
+             */
+            text: string;
+        };
         EmergencyContactDto: {
             /** @example Usman Khan */
             name: string;
@@ -2242,10 +2823,226 @@ export interface components {
              */
             upcomingTripRuns: number;
         };
+        InsightsPeriodDto: {
+            /**
+             * Format: date
+             * @example 2026-11-01
+             */
+            from: string;
+            /**
+             * Format: date
+             * @example 2026-11-30
+             */
+            to: string;
+        };
+        TeamCountsDto: {
+            /**
+             * @description Leads received
+             * @example 20
+             */
+            handled: number;
+            /**
+             * @description Leads now confirmed
+             * @example 4
+             */
+            confirmed: number;
+            /**
+             * @description Confirmed out of handled, whole percent; null when handled is 0
+             * @example 20
+             */
+            successRate: number | null;
+            /**
+             * @description Quotations of these leads that were sent (drafts never count)
+             * @example 6
+             */
+            quotationsSent: number;
+            /**
+             * @description Quotations accepted
+             * @example 2
+             */
+            quotationsAccepted: number;
+        };
+        PersonInsightsDto: {
+            /**
+             * @description Leads received
+             * @example 20
+             */
+            handled: number;
+            /**
+             * @description Leads now confirmed
+             * @example 4
+             */
+            confirmed: number;
+            /**
+             * @description Confirmed out of handled, whole percent; null when handled is 0
+             * @example 20
+             */
+            successRate: number | null;
+            /**
+             * @description Quotations of these leads that were sent (drafts never count)
+             * @example 6
+             */
+            quotationsSent: number;
+            /**
+             * @description Quotations accepted
+             * @example 2
+             */
+            quotationsAccepted: number;
+            /** Format: uuid */
+            userId: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @description Profile picture, if any */
+            image: string | null;
+        };
+        MonthInsightsDto: {
+            /**
+             * @description Leads received
+             * @example 20
+             */
+            handled: number;
+            /**
+             * @description Leads now confirmed
+             * @example 4
+             */
+            confirmed: number;
+            /**
+             * @description Confirmed out of handled, whole percent; null when handled is 0
+             * @example 20
+             */
+            successRate: number | null;
+            /**
+             * @description Pakistan month the leads were received
+             * @example 2026-11
+             */
+            month: string;
+        };
+        SourceInsightsDto: {
+            /**
+             * @description Leads received
+             * @example 20
+             */
+            handled: number;
+            /**
+             * @description Leads now confirmed
+             * @example 4
+             */
+            confirmed: number;
+            /**
+             * @description Confirmed out of handled, whole percent; null when handled is 0
+             * @example 20
+             */
+            successRate: number | null;
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            source: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+        };
+        TripInsightsDto: {
+            /**
+             * @description Leads received
+             * @example 20
+             */
+            handled: number;
+            /**
+             * @description Leads now confirmed
+             * @example 4
+             */
+            confirmed: number;
+            /**
+             * @description Confirmed out of handled, whole percent; null when handled is 0
+             * @example 20
+             */
+            successRate: number | null;
+            /**
+             * Format: uuid
+             * @description null for leads with no trip and for the other row
+             */
+            tripId: string | null;
+            /** @example Hunza Valley Escape */
+            title: string | null;
+            /** @description true for the one row that sums every trip after the top 10 */
+            isOther: boolean;
+        };
+        CityInsightsDto: {
+            /**
+             * @description Leads received
+             * @example 20
+             */
+            handled: number;
+            /**
+             * @description Leads now confirmed
+             * @example 4
+             */
+            confirmed: number;
+            /**
+             * @description Confirmed out of handled, whole percent; null when handled is 0
+             * @example 20
+             */
+            successRate: number | null;
+            /**
+             * @description Most common spelling; null for leads with no city and for the other row
+             * @example Lahore
+             */
+            city: string | null;
+            /** @description true for the one row that sums every city after the top 10 */
+            isOther: boolean;
+        };
+        BestMonthDto: {
+            /** @example 2026-11 */
+            month: string;
+            confirmed: number;
+        };
+        TopTripDto: {
+            /** Format: uuid */
+            tripId: string;
+            /** @example Hunza Valley Escape */
+            title: string;
+            confirmed: number;
+        };
+        TopSourceDto: {
+            /** @enum {string} */
+            source: "website" | "whatsapp" | "call" | "walk_in" | "facebook" | "instagram";
+            confirmed: number;
+        };
+        TopPersonDto: {
+            /** Format: uuid */
+            userId: string;
+            /** @example Ayesha Khan */
+            name: string;
+            confirmed: number;
+        };
+        InsightsHighlightsDto: {
+            /** @description Ties: the earliest month */
+            bestMonth: components["schemas"]["BestMonthDto"] | null;
+            /** @description Ties: title A to Z */
+            topTrip: components["schemas"]["TopTripDto"] | null;
+            /** @description Ties: source A to Z */
+            topSource: components["schemas"]["TopSourceDto"] | null;
+            /** @description Ties: name A to Z. Always null for sales (they see only their own numbers) */
+            topPerson: components["schemas"]["TopPersonDto"] | null;
+        };
+        DashboardInsightsResponseDto: {
+            period: components["schemas"]["InsightsPeriodDto"];
+            /** @description Every lead the caller can see, unassigned ones included */
+            team: components["schemas"]["TeamCountsDto"];
+            /** @description Name A to Z. Admins: every assignee plus active sales and admins; sales: only them */
+            people: components["schemas"]["PersonInsightsDto"][];
+            /** @description Every month of the period, oldest first */
+            byMonth: components["schemas"]["MonthInsightsDto"][];
+            /** @description Every source, zeros included */
+            bySource: components["schemas"]["SourceInsightsDto"][];
+            /** @description Top 10 by handled, then one other row */
+            byTrip: components["schemas"]["TripInsightsDto"][];
+            /** @description Top 10 by handled, then one other row */
+            byCity: components["schemas"]["CityInsightsDto"][];
+            highlights: components["schemas"]["InsightsHighlightsDto"];
+        };
         VendorListItemDto: {
             /** Format: uuid */
             id: string;
-            /** @example VN-0001 */
+            /** @example TVN-001 */
             code: string;
             /** @example Karim Hotel Skardu */
             name: string;
@@ -2280,7 +3077,7 @@ export interface components {
         VendorDetailResponseDto: {
             /** Format: uuid */
             id: string;
-            /** @example VN-0001 */
+            /** @example TVN-001 */
             code: string;
             /** @example Karim Hotel Skardu */
             name: string;
@@ -2765,7 +3562,7 @@ export interface components {
             id: string;
             /** @example Serena Hotels */
             name: string;
-            /** @example VN-0007 */
+            /** @example TVN-007 */
             code: string;
         };
         AdminHotelImageDto: {
@@ -3425,7 +4222,7 @@ export interface components {
             id: string;
             /** @example Northern Wheels */
             name: string;
-            /** @example VN-0007 */
+            /** @example TVN-007 */
             code: string;
         };
         AdminVehicleImageDto: {
@@ -3994,6 +4791,41 @@ export interface operations {
                 content?: never;
             };
             /** @description More than five submissions per hour from this IP */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPublicQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQuoteDto"];
+                };
+            };
+            /** @description Quote not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many requests */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5063,6 +5895,817 @@ export interface operations {
             };
         };
     };
+    listQuotations: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description Only the quotations of this lead */
+                leadId?: string;
+                /** @description Any of them matches */
+                status?: ("draft" | "sent" | "accepted" | "rejected" | "expired")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
+                /** @description Any of them matches */
+                type?: ("trip" | "hotel" | "transport" | "custom")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                typeMode?: "include" | "exclude";
+                /** @description Any of them matches */
+                level?: ("quick" | "detailed")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                levelMode?: "include" | "exclude";
+                /** @description Matches the quotation number or the lead name, case-insensitively */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationListResponseDto"];
+                };
+            };
+            /** @description Invalid query parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuotationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationDetailDto"];
+                };
+            };
+            /** @description A wrong field, an archived or unknown choice, or a pricing refusal */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuotationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPreviewDto"];
+                };
+            };
+            /** @description A wrong field, an archived or unknown choice, or a pricing refusal */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQuotationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationDetailDto"];
+                };
+            };
+            /** @description A wrong field, an archived or unknown choice, or a pricing refusal */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only a draft quotation can be changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeQuotationStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeQuotationStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationDetailDto"];
+                };
+            };
+            /** @description Choose sent, accepted or rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A change the current status does not allow */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    duplicateQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationDetailDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found / Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getQuotationPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file, named like QT-2026-0001.pdf */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createQuotationShareLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationShareLinkDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getQuotationWhatsappText: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ur";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationWhatsappTextDto"];
+                };
+            };
+            /** @description A non-UUID id, or lang not en or ur */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -5260,6 +6903,80 @@ export interface operations {
             };
         };
     };
+    getAdminDashboardInsights: {
+        parameters: {
+            query?: {
+                /** @description First Pakistan day of the period (leads received on or after it) */
+                from?: string;
+                /** @description Last Pakistan day of the period (leads received on or before it) */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The insights */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardInsightsResponseDto"];
+                };
+            };
+            /** @description A bad or too long period */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     listVendors: {
         parameters: {
             query?: {
@@ -5267,11 +6984,15 @@ export interface operations {
                 page?: number;
                 /** @description Rows per page */
                 pageSize?: number;
-                /** @description One vendor type; matches vendors that have it */
-                type?: "hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other";
-                /** @description Any part of the city name, any case */
-                city?: string;
-                /** @description Vendor code (exact), any part of the name, or either phone by its digits */
+                /** @description One or more vendor types; a vendor matches when it has any of them */
+                type?: ("hotel" | "transport" | "guide" | "restaurant" | "campsite" | "activity" | "porter" | "tour_operator" | "other")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                typeMode?: "include" | "exclude";
+                /** @description One or more cities, each matching any part of the city name, any case */
+                city?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                cityMode?: "include" | "exclude";
+                /** @description Vendor code (TVN-007, tvn-7 or tvn7), any part of the name, or either phone by its digits */
                 q?: string;
                 /** @description `true` lists only archived vendors; default `false` */
                 archived?: boolean;
@@ -5355,7 +7076,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The new vendor, with its VN- code */
+            /** @description The new vendor, with its TVN- code */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -5819,9 +7540,14 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 q?: string;
-                region?: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
-                published?: boolean;
-                featured?: boolean;
+                /** @description One or more regions; any of them matches */
+                region?: ("gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                regionMode?: "include" | "exclude";
+                /** @description Published, draft or featured. Values of one kind match any; different kinds must all match */
+                status?: ("published" | "draft" | "featured")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
                 /** @description true lists only archived destinations */
                 archived?: boolean;
             };
@@ -6387,9 +8113,15 @@ export interface operations {
                 pageSize?: number;
                 /** @description Any part of the name */
                 q?: string;
-                destinationId?: string;
+                /** @description One or more destination ids; any of them matches */
+                destinationId?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                destinationIdMode?: "include" | "exclude";
                 vendorId?: string;
-                published?: boolean;
+                /** @description Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match */
+                status?: ("published" | "draft" | "price_shown" | "price_hidden")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
                 /** @description true lists only archived hotels */
                 archived?: boolean;
             };
@@ -7371,12 +9103,20 @@ export interface operations {
                 pageSize?: number;
                 /** @description Any part of the title or slug */
                 q?: string;
-                category?: components["schemas"]["TripCategory"];
-                type?: components["schemas"]["TripType"];
+                /** @description One or more categories; a trip matches when it has any of them */
+                category?: components["schemas"]["TripCategory"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                categoryMode?: "include" | "exclude";
+                /** @description One or more trip types; any of them matches */
+                type?: components["schemas"]["TripType"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                typeMode?: "include" | "exclude";
                 /** @description Trips linked to this destination */
                 destinationId?: string;
-                published?: boolean;
-                featured?: boolean;
+                /** @description Published, draft or featured. Values of one kind match any; different kinds must all match */
+                status?: ("published" | "draft" | "featured")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
                 /** @description true lists only archived trips */
                 archived?: boolean;
             };
@@ -8202,9 +9942,15 @@ export interface operations {
                 pageSize?: number;
                 /** @description Any part of the name */
                 q?: string;
-                type?: components["schemas"]["VehicleType"];
+                /** @description One or more vehicle types; any of them matches */
+                type?: components["schemas"]["VehicleType"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                typeMode?: "include" | "exclude";
                 vendorId?: string;
-                published?: boolean;
+                /** @description Published, draft, price shown or price hidden. Values of one kind match any; different kinds must all match */
+                status?: ("published" | "draft" | "price_shown" | "price_hidden")[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
                 /** @description true lists only archived vehicles */
                 archived?: boolean;
             };

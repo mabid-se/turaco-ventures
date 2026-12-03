@@ -1,6 +1,7 @@
 # M3-02 Vendors panel
 
-Status: draft
+Status: implemented
+Approved: December 3rd, 2026 (owner asked for implementation with Prompt B)
 Repo: web
 Related spec: API M3-01-vendors-crud, API M3-09-vendor-code-and-list-filters; web M3-08-m3-mockups (round 1), M2-14 (filter chips), M3-02b (next)
 Notes: `docs/specs/M3-02-vendors-panel-notes.md`
@@ -35,9 +36,10 @@ Staff keep the team's address book of vendors at `/admin/vendors`: find, add, op
 
 - New routes: `src/app/admin/vendors/` (list), `new/`, `[id]/`, each with route `_components`.
 - New shared admin form page parts (section card with summary and "Edit" dialog, At a glance, layout 2) in `src/app/admin/_components/`, for M3-03 to M3-06.
-- `src/hooks/`: the vendor list (URL state, query) and the vendor page (detail, save, archive).
-- `src/lib/auth/index.ts`: a `vendors` area (all staff roles) and the Vendors nav item under Content.
-- Reused: `FilterChip`, `SearchBox`, `DataTable`, `ListPages`, `ConfirmDialog`, `EmptyState`, `ErrorState`, `PhoneField`, `TextField`, `TextareaField`, `CityField`.
+- `src/hooks/`: the vendor list (URL state, query), the vendor page (detail, save, archive) and the Details form.
+- `src/lib/vendors.ts` (list state, texts) and `src/lib/vendor-form.ts` (form rules and bodies).
+- `src/lib/auth/index.ts`: a `vendors` area (all staff roles), a `vendor-editing` area (super admin, operations) and the Vendors nav item under Content.
+- Reused: `FilterChip`, `SearchBox`, `DataTable`, `ListPages`, `ConfirmDialog`, `EmptyState`, `ErrorState`, `PhoneField`, `TextField`, `TextareaField`. `FilterChip` gains typed values (Q2 A).
 - Generated client and schemas, synced from API `main` (M3-09 adds the filter modes).
 - Mockups: `m3-01-vendors-list.html`, `m3-02-vendor-form.html`.
 
@@ -102,15 +104,26 @@ No analytics events. No names, phones, addresses or notes in logs. No console er
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 | component (MSW) | `vendors/_components/VendorList.test.tsx` | count, tabs, rows A to Z with code |
-| AC-2 | hook + component | `use-vendor-list.test.ts`, VendorList test | `q` sent, page back to 1 |
-| AC-3, AC-4 | component (MSW) | VendorFilters test | type and city values with modes in the request |
-| AC-5 | hook | `use-vendor-list.test.ts` | URL in, URL out, clear |
-| AC-6 | component (MSW) | VendorList test | archived rows and date |
-| AC-7 | component (MSW) | VendorList and VendorPage tests | confirm, toast, row gone; failure kept |
-| AC-8 | component (MSW) | `new/_components/NewVendor.test.tsx` | required messages; create; goes to page |
-| AC-9 | component | VendorPage test | header, At a glance, Details summary |
-| AC-10 | component (MSW) | `DetailsDialog.test.tsx` | footer states, changed fields only, errors |
-| AC-11 | component | VendorPage test | linked lists, counts, phone links |
-| AC-12 | unit + component | `lib/auth/index.test.ts`, VendorList and VendorPage tests | read only, no actions, `/403`, not found |
-| AC-1, AC-7, AC-8, AC-10 | E2E | `.maestro/11_admin/ad03_vendors.yaml` | add, edit, archive |
+| AC-1 | component (MSW) | `vendors/_components/VendorsManager.test.tsx` | count, tabs, rows A to Z with code; pages |
+| AC-2 | component (MSW) | VendorsManager test | `q` sent, page back to 1 |
+| AC-3, AC-4 | component + unit | VendorsManager test, `shared/FilterChip.test.tsx` | type and city values with modes; "Add \"sk\"" |
+| AC-5 | unit + page | `lib/vendors.test.ts`, `vendors/page.test.tsx`, VendorsManager test | URL in, URL out, clear |
+| AC-6 | component (MSW) | VendorsManager test | archived rows, date and note |
+| AC-7 | component (MSW) | VendorsManager and `[id]/_components/VendorDetail.test.tsx` | confirm, toast, list again; failure kept; page goes back |
+| AC-8 | component (MSW) + page | `new/_components/NewVendor.test.tsx`, `lib/vendor-form.test.ts`, `new/page.test.tsx` | required messages; one create; goes to the page |
+| AC-9 | component | VendorDetail test, `admin/_components/FormPage/*.test.tsx` | header, At a glance, Details summary, layout 2 |
+| AC-10 | component (MSW) + unit | VendorDetail test, `lib/vendor-form.test.ts` | footer states, changed fields only, errors |
+| AC-11 | component | VendorDetail test | linked lists, counts, none; WhatsApp and Call |
+| AC-12 | unit + page + component | `lib/auth/index.test.ts`, the three page tests, VendorsManager and VendorDetail tests | read only, no actions, `/403`, not found |
+| AC-1, AC-7, AC-8, AC-10 | E2E | `.maestro/11_admin/ad03_vendors.yaml` | add, edit, archive (tag `full`, test API) |
+
+Red (December 3rd, 2026), against empty stubs: role areas 3 failed (no `vendors` area or menu item); `lib/vendors` 13 of 13 failed; VendorsManager 14 of 14 (nothing rendered); FilterChip 1 (no "Add"); NewVendor, VendorDetail and the new and `[id]` page tests 28 failed. The list page and its test, and the two FormPage test files, were written after their code.
+Green: full run 203 files, 1250 tests passed; lint, typecheck, format check and build clean. Two tests changed on purpose: the admin menu now lists Vendors for every staff role (`lib/auth/index.test.ts`, `AdminShell/index.test.tsx`).
+
+## Implementation notes
+
+- The client was regenerated from the API's `main` (M3-09 filter modes; the M4 quotation routes came along).
+- `src/lib/vendors.ts` was split: the form rules live in `src/lib/vendor-form.ts` (200-line limit).
+- Archive drops the vendor's page from the cache instead of asking again, so the page does not flash "Vendor not found".
+- Deviations from the mockup: "Archive vendor" is an outline button, not a "⋯" menu; the Hotels and vehicles line says "Linked on the hotel or vehicle page" until M3-02b; "Give both the code and the number, or neither." is the second phone's hint.
+- Not done here: the visual check at 375 and 1280 px and a run of `ad03_vendors` need the running API and a signed-in super admin.

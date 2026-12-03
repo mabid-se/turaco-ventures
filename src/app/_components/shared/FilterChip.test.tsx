@@ -19,9 +19,11 @@ const STATUSES = [
 const Harness = ({
   onChange = vi.fn(),
   options = SOURCES,
+  allowTyped = false,
 }: {
   onChange?: (value: ChipValue) => void
   options?: typeof SOURCES | typeof STATUSES
+  allowTyped?: boolean
 }) => {
   const [value, setValue] = useState<ChipValue>({ values: [], mode: 'include' })
   const label =
@@ -34,6 +36,7 @@ const Harness = ({
       noMatch="No sources match"
       options={options}
       value={value}
+      allowTyped={allowTyped}
       onChange={(next) => {
         setValue(next)
         onChange(next)
@@ -140,6 +143,35 @@ describe('FilterChip (spec M2-05 AC-5)', () => {
 
     const list = screen.getByRole('dialog', { name: 'Source' })
     expect(list).toHaveClass('origin-top', 'motion-reduce:animate-none')
+  })
+})
+
+describe('FilterChip with typed values (spec M3-02 AC-4, Q2 A)', () => {
+  it('offers the typed text as its own value and keeps it in the list once picked', async () => {
+    const onChange = vi.fn()
+    render(<Harness allowTyped onChange={onChange} />)
+    await userEvent.click(chip())
+
+    await userEvent.type(screen.getByRole('combobox', { name: 'Search sources' }), ' web ')
+    expect(screen.getByRole('option', { name: 'Website' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('option', { name: 'Add "web"' }))
+
+    expect(onChange).toHaveBeenLastCalledWith({ values: ['web'], mode: 'include' })
+    expect(screen.getByRole('option', { name: 'web' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('offers no "Add" for an empty search, an option already listed, or without allowTyped', async () => {
+    const { unmount } = render(<Harness allowTyped />)
+    await userEvent.click(chip())
+    expect(screen.queryByRole('option', { name: /^Add/ })).not.toBeInTheDocument()
+    await userEvent.type(screen.getByRole('combobox', { name: 'Search sources' }), 'website')
+    expect(screen.queryByRole('option', { name: /^Add/ })).not.toBeInTheDocument()
+    unmount()
+
+    render(<Harness />)
+    await userEvent.click(chip())
+    await userEvent.type(screen.getByRole('combobox', { name: 'Search sources' }), 'web')
+    expect(screen.queryByRole('option', { name: /^Add/ })).not.toBeInTheDocument()
   })
 })
 
