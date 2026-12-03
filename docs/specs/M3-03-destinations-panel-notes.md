@@ -20,3 +20,7 @@ Spec: `docs/specs/M3-03-destinations-panel.spec.md`. Mockups: `m3-07-content-lis
 | `leaflet` | 1.9.4 | BSD-2-Clause |
 | `@types/leaflet` (dev) | 1.9.23 | MIT |
 | `react-leaflet` | 5.0.0 | Hippocratic-2.1 (asked as Q4) |
+
+## Q4 (December 4th, 2026)
+
+- Owner: "M3-03 Q4 keep suggestion": A, `leaflet` alone with our own small map component; `react-leaflet` is not added.

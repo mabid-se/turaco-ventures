@@ -3,6 +3,7 @@
 Status: draft
 Repo: web
 Related spec: API M3-06-itinerary-inclusions-departures, API M3-10-trip-next-departure-and-day-zero; web M3-08-m3-mockups (round 3, PC, Q4 D), M3-06-trips-panel, M1-04-trips-list-and-detail (Day 0)
+Notes: `docs/specs/M3-07-itinerary-inclusions-departures-notes.md`
 
 ## Goal
 

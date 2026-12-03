@@ -77,10 +77,7 @@ No analytics events. No console errors.
 - Q1 C: the editor is MDXEditor (`@mdxeditor/editor`, MIT) with headings, bold, italic, links and lists; `react-markdown` (MIT) shows the text on public pages.
 - Q2 A: "Pick on map" uses Leaflet (`leaflet`, BSD-2) with free OpenStreetMap tiles.
 - Q3 A: public pages refresh every minute; no API change.
-
-## Open questions
-
-- Q4 `react-leaflet` (the React add-on for Leaflet in Q2 A) uses the Hippocratic licence: free to use, but with ethical-use terms that some companies avoid. A: use `leaflet` alone with our own small map component (only MIT and BSD packages); B: add `react-leaflet` as planned. Recommend A.
+- Q4 A: `leaflet` alone with our own small map component; no `react-leaflet` (Hippocratic licence). New packages: `@mdxeditor/editor`, `react-markdown`, `leaflet`, dev `@types/leaflet`.
 
 ## Assumptions
 

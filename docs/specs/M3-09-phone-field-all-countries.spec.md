@@ -28,7 +28,7 @@ Every phone box has one searchable country code list with every country, most us
 ## Affected modules
 
 - `src/app/_components/shared/form/PhoneField.tsx`: the second box goes.
-- The country list leaves `src/lib/constants.ts` (it is full): the first eight stay as data, the rest come from the source Q1 picks, in `src/lib/`.
+- The country list leaves `src/lib/constants.ts` (it is full): the first eight stay as data, the rest come from `libphonenumber-js` (Q1 A), in `src/lib/`.
 - `src/lib/contact-details.ts`, `src/lib/profile.ts`, `src/lib/vendor-form.ts`, `src/lib/quote-page.ts`: no "other" branch; a saved phone finds its country by code.
 - Forms using it: contact, quote dialogs, profile details, vendor details (fields only).
 - Mockups: `m1-03`, `m1-06`, `m1-07`, `m1-08`, `m1-10`, `m2-12` and `mockup.js` (the shared list).
@@ -55,9 +55,9 @@ Not applicable: the field is the same for everyone who sees the form.
 
 No analytics events. Phone numbers never go to logs. No console errors.
 
-## Open questions
+## Decisions (owner, December 4th, 2026)
 
-- Q1 Where the country list comes from, so new or removed codes arrive without our work (owner asked about a free API). A: the `libphonenumber-js` package (MIT, Google's phone data, updated often) for the codes, and the browser's built-in English country names; an update is a version bump. B: a free API such as REST Countries, called when a form opens; the contact form breaks when that site is down, and each visitor's browser calls a third party. C: the same API read once at build time; a build fails when it is down. Recommend A.
+- Q1 A: the codes come from `libphonenumber-js` (MIT; new package) and the names from the browser's built-in English country names; new or removed codes arrive with a package update. No outside call while a form is open.
 
 ## Assumptions
 

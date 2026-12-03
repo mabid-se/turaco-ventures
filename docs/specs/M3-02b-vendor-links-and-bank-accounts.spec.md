@@ -1,6 +1,7 @@
 # M3-02b Vendor links and bank accounts
 
-Status: draft
+Status: approved
+Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: API M3-01b-vendor-bank-accounts, API M3-03-hotels-room-types-and-rates, API M3-04-vehicles-and-rates; web M3-02-vendors-panel (Q1 A), M3-08-m3-mockups (Q8 B)
 

@@ -11,3 +11,7 @@ Spec: `docs/specs/M3-09-phone-field-all-countries.spec.md`.
   request; reading it at build time makes our builds depend on it. A maintained package gets the same updates through
   a version bump with neither risk. Q1 was asked again with A (`libphonenumber-js`, MIT, 1.13.18), B (free API at run
   time) and C (free API at build time).
+
+## Answer (December 4th, 2026)
+
+- Owner: "M3-09 Q1 keep suggestion": A, `libphonenumber-js` for the codes and the browser's built-in country names.
