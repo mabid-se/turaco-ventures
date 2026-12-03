@@ -2,7 +2,8 @@
 
 Status: draft
 Repo: web
-Related spec: API M3-01-vendors-crud, API M3-09-vendor-code-and-list-filters; web M3-08-m3-mockups (round 1), M2-14 (filter chips)
+Related spec: API M3-01-vendors-crud, API M3-09-vendor-code-and-list-filters; web M3-08-m3-mockups (round 1), M2-14 (filter chips), M3-02b (next)
+Notes: `docs/specs/M3-02-vendors-panel-notes.md`
 
 ## Goal
 
@@ -10,7 +11,7 @@ Staff keep the team's address book of vendors at `/admin/vendors`: find, add, op
 
 ## Non-goals
 
-- Linking and unlinking hotels and vehicles from the vendor page, and the bank accounts and wallets section: M3-02b (Q1).
+- Linking and unlinking hotels and vehicles from the vendor page, and the bank accounts and wallets section: `M3-02b-vendor-links-and-bank-accounts` (Q1 A).
 - Restoring an archived vendor (the API has no route). Phone and tablet layouts beyond interim layout 2: M8-09 and M8-10.
 - The one-box phone field with every country: web M3-09. This slice uses today's `PhoneField`.
 - A duplicate-phone warning while typing (API M3-01 allows shared phones).
@@ -20,7 +21,7 @@ Staff keep the team's address book of vendors at `/admin/vendors`: find, add, op
 - AC-1 Given 42 active and 2 archived vendors, when staff open `/admin/vendors`, then they see "42 vendors", the tabs "Active 42" and "Archived 2", and 20 rows A to Z: name with code (`TVN-001`), types, contact person and phone, city, "Open and edit", and "Archive".
 - AC-2 Given the search box, when staff type "tvn7", "Karim" or "0300 1234567", then the list shows the matching vendors (code, name or phone) and the page goes back to 1.
 - AC-3 Given the Type chip, when staff pick Hotel and Guide with Include or Exclude, then the list keeps vendors with any of them, or drops them; the chip reads "Type: Hotel +1" or "Type: not Hotel +1".
-- AC-4 Given the City chip, when staff type "sk" and add it, then the list keeps cities that contain it (any case), or drops them with Exclude; several values are allowed (Q2).
+- AC-4 Given the City chip, then it suggests Skardu, Hunza, Gilgit, Naran, Swat, Murree, Islamabad and Chitral and offers the typed text too ("sk"); the list keeps cities that contain any value (any case), or drops them with Exclude (Q2 A).
 - AC-5 Given filters, search, tab and page, then they are kept in the URL, so a reload or a shared link shows the same list; "Clear filters" resets them.
 - AC-6 Given the Archived tab, then rows show vendor and code, types, city and "Archived on" as "November 20th, 2026", with the note "Archived vendors are kept for old trips and payments. They cannot be restored yet." and no actions.
 - AC-7 Given "Archive" on a row or on the vendor page, then "Archive Karim Prado Skardu?" asks first; "Archive" shows "Archiving", then the toast "Vendor archived" and the vendor leaves the list (the vendor page goes back to the list). A failure keeps the dialog open with the API's message.
@@ -92,10 +93,10 @@ No analytics events. No names, phones, addresses or notes in logs. No console er
 - Motion follows DESIGN.md "Motion" (dialogs, sheets, chips, rows) in this slice.
 - The Maestro flow `ad03_vendors` (add, edit, archive as super admin) and the visual check at 375 and 1280 px come with this slice.
 
-## Open questions
+## Decisions (owner, December 3rd, 2026)
 
-- Q1 Scope. The vendor page has three sections (Details; Hotels and vehicles; Bank accounts). Building all three is about 18 criteria, over the spec limit. Example: Hina (accounts) adds Meezan Bank to Karim Hotel Skardu. A: this slice builds Details and lists the links; M3-02b builds Link a hotel or vehicle and bank accounts. B: one spec for all. Recommended: A.
-- Q2 City filter. The mockup lists 8 cities, but the API has no city list (API M3-09 Q1 C). Example: Usman types "sk" to find "Skardu" and "Skrdo". A: the chip suggests those 8 common cities and offers the typed text too. B: typed text only. Recommended: A.
+- Q1 A: this slice builds Details and lists the links; `M3-02b-vendor-links-and-bank-accounts` adds "Link a hotel", "Link a vehicle" and the bank accounts section.
+- Q2 A: the City chip suggests the mockup's 8 common cities and offers the typed text too, as AC-4.
 
 ## Test evidence
 
