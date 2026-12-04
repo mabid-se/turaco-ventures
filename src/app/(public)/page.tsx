@@ -16,8 +16,9 @@ import { PAGE_SEO, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
-// Featured trips and destinations come from the API; the prerendered page refreshes every five minutes (Decision 1).
-export const revalidate = 300
+// Featured trips and destinations come from the API; the prerendered page refreshes every minute (Decision 1, spec
+// M3-03 Q3 A).
+export const revalidate = 60
 
 // Spec M1-07 AC-1, AC-11: the search title and description, canonical URL and sharing card.
 export const metadata: Metadata = pageMetadata(PAGE_SEO.home)

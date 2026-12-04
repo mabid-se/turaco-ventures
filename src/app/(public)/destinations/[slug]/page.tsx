@@ -15,9 +15,9 @@ import { describeSeason, summarizeTrips } from '@/lib/utils'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-// Each destination page is rendered on its first visit, then cached and refreshed every five minutes; the build needs
-// no API (spec M1-03 Data and transaction behavior).
-export const revalidate = 300
+// Each destination page is rendered on its first visit, then cached and refreshed every minute; the build needs no API
+// (spec M1-03 Data and transaction behavior, M3-03 Q3 A).
+export const revalidate = 60
 export const generateStaticParams = async (): Promise<{ slug: string }[]> => []
 
 type DestinationPageProps = { params: Promise<{ slug: string }> }

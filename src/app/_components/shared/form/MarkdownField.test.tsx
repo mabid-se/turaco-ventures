@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import MarkdownField from './MarkdownField'
 
@@ -24,6 +24,10 @@ const Harness = ({ initial = '', error }: { initial?: string; error?: string }) 
 }
 
 const editor = () => screen.findByRole('textbox', { name: 'Description' })
+
+// The text editor is a large package. Loading it once here, with room for a busy machine, keeps that first load out
+// of each test's 5 second limit.
+beforeAll(() => import('@/app/_components/shared/form/MarkdownEditor'), 30_000)
 
 describe('MarkdownField, the text editor (spec M3-03 AC-7, Q1 C)', () => {
   it('shows the saved Markdown formatted, with the label, hint and count', async () => {

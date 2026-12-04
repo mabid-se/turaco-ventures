@@ -1,6 +1,7 @@
 import type { Destination } from '@/app/(public)/destinations/[slug]/_components/DestinationHero'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
-import { isAllowedImageUrl, splitParagraphs } from '@/lib/utils'
+import MarkdownText from '@/app/_components/shared/MarkdownText'
+import { isAllowedImageUrl } from '@/lib/utils'
 import { Lightbulb, Mountain } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -39,13 +40,7 @@ const AttractionMark = ({ attraction }: { attraction: Attraction }) => {
 const DestinationAbout = ({ destination }: { destination: Destination }) => (
   <div className="grid content-start gap-14">
     <Section id="about-title" eyebrow="About" title={`About ${destination.name}`}>
-      <div className="mt-5 grid max-w-2xl gap-4 text-lg">
-        {splitParagraphs(destination.description).map((paragraph) => (
-          <p key={paragraph} className="whitespace-pre-line">
-            {paragraph}
-          </p>
-        ))}
-      </div>
+      <MarkdownText text={destination.description} className="mt-5 max-w-2xl text-lg" />
     </Section>
     {destination.attractions.length > 0 && (
       <Section id="attractions-title" eyebrow="What to see" title="Attractions">

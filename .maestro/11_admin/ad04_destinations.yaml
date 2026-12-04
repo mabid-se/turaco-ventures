@@ -1,0 +1,77 @@
+# AD-04 — the super admin adds a destination, edits its details, adds an attraction and archives it (spec M3-03 AC-4,
+# AC-5, AC-6, AC-7, AC-10, AC-12). Photos are left out: uploads need storage on the test API.
+# Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD in .maestro/env/env). It creates and
+# archives a destination on the test API (a new name each run), so run it only there, never against production.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Fdestinations
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Search destinations'
+    timeout: 30000
+# Add destination (AC-4): the page heading and the submit button both read "Add destination"; the button comes second.
+- tapOn: 'Add destination'
+- extendedWaitUntil:
+    visible: 'Save the details first\..*'
+    timeout: 15000
+- tapOn: 'Name'
+- inputText: ${'Maestro Valley ' + Date.now()}
+- tapOn: 'Choose one'
+- tapOn: 'Punjab'
+- tapOn: 'Summary'
+- inputText: 'A quiet valley for a weekend.'
+# The text editor (AC-7): a real browser types into it like any field.
+- tapOn: 'Description'
+- inputText: 'Pine forests and a cold river.'
+# Best season (AC-6): one best month is enough.
+- tapOn: 'June: best'
+- assertVisible: 'Jun'
+- tapOn:
+    text: 'Add destination'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Destination added'
+    timeout: 15000
+# Edit details (AC-5): one changed switch, then Save.
+- tapOn: 'Edit details'
+- tapOn: 'Featured'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Details saved'
+    timeout: 15000
+# Attractions (AC-10): add one row, then save the list.
+- tapOn: 'Edit attractions'
+- tapOn: 'Add attraction'
+- tapOn: 'Name'
+- inputText: 'River bank'
+- tapOn: 'Description'
+- inputText: 'A flat spot by the river for tea.'
+- tapOn: 'Done'
+- tapOn: 'Save attractions'
+- extendedWaitUntil:
+    visible: 'Attractions saved'
+    timeout: 15000
+# Archive (AC-12): confirm, then the page goes back to the list.
+- tapOn: 'Archive destination'
+- tapOn: 'Archive'
+- extendedWaitUntil:
+    visible: 'Destination archived'
+    timeout: 15000
+- assertVisible: 'Search destinations'

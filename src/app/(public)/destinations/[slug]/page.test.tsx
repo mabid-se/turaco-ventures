@@ -43,9 +43,9 @@ const destinationWith = (change: Partial<typeof naranDetail>) =>
   )
 
 describe('Destination page (spec M1-03 AC-5 to AC-10)', () => {
-  it('renders on first visit and refreshes every five minutes', async () => {
+  it('renders on first visit and refreshes every minute, so a saved change shows within a minute (spec M3-03 Q3 A)', async () => {
     expect(await generateStaticParams()).toEqual([])
-    expect(revalidate).toBe(300)
+    expect(revalidate).toBe(60)
   })
 
   it('exports the title, summary and canonical URL', async () => {
