@@ -1,0 +1,80 @@
+import type { ChipFilter } from '@/lib/lead-inbox'
+
+// The shared content list (spec M3-03 AC-1 to AC-3, M3-08 Q1 C): destinations, hotels, transport and trips keep the
+// tab, search, chips and page in the URL with the API's own names, so each list only names its chips.
+
+export type ContentTab = 'active' | 'archived'
+
+/** Each chip's API name and the values it accepts, for example `{ region: ['punjab', …] }`. */
+export type ContentChips = Record<string, readonly string[]>
+
+export type ContentListState<Chips extends ContentChips = ContentChips> = {
+  tab: ContentTab
+  q: string
+  page: number
+  chips: { [Key in keyof Chips]: ChipFilter }
+}
+
+export const CONTENT_PAGE_SIZE = 20
+
+const keysOf = <Chips extends ContentChips>(chips: Chips) => Object.keys(chips) as (keyof Chips & string)[]
+
+export function defaultContentList<Chips extends ContentChips>(chips: Chips): ContentListState<Chips> {
+  const empty = Object.fromEntries(keysOf(chips).map((key) => [key, { values: [], mode: 'include' }]))
+  return { tab: 'active', q: '', page: 1, chips: empty as unknown as ContentListState<Chips>['chips'] }
+}
+
+/** The list state from the URL; unknown values, tabs and pages are dropped. */
+export function parseContentList<Chips extends ContentChips>(
+  params: URLSearchParams,
+  chips: Chips,
+): ContentListState<Chips> {
+  const page = Number(params.get('page'))
+  const read = (key: string, allowed: readonly string[]): ChipFilter => ({
+    values: [...new Set(params.getAll(key))].filter((value) => allowed.includes(value)),
+    mode: params.get(`${key}Mode`) === 'exclude' ? 'exclude' : 'include',
+  })
+  const parsed = Object.fromEntries(keysOf(chips).map((key) => [key, read(key, chips[key]!)]))
+  return {
+    tab: params.get('tab') === 'archived' ? 'archived' : 'active',
+    q: (params.get('q') ?? '').trim().slice(0, 100),
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+    chips: parsed as ContentListState<Chips>['chips'],
+  }
+}
+
+const chipEntries = (state: ContentListState) => Object.entries(state.chips).filter(([, chip]) => chip.values.length)
+
+/** `?tab=archived&q=…&region=punjab&regionMode=exclude&page=2`, with the defaults left out. */
+export function contentListSearch(state: ContentListState): string {
+  const params = new URLSearchParams()
+  if (state.tab === 'archived') params.set('tab', 'archived')
+  if (state.q) params.set('q', state.q)
+  for (const [key, chip] of chipEntries(state)) {
+    chip.values.forEach((value) => params.append(key, value))
+    if (chip.mode === 'exclude') params.set(`${key}Mode`, 'exclude')
+  }
+  if (state.page > 1) params.set('page', String(state.page))
+  const search = params.toString()
+  return search && `?${search}`
+}
+
+/** The list request: the page of 20, the search, each chip with its mode, and `archived` on the Archived tab. */
+export function contentListQuery(state: ContentListState): Record<string, string | number | boolean | string[]> {
+  const query: Record<string, string | number | boolean | string[]> = { page: state.page, pageSize: CONTENT_PAGE_SIZE }
+  if (state.q) query.q = state.q
+  for (const [key, chip] of chipEntries(state)) {
+    query[key] = chip.values
+    if (chip.mode === 'exclude') query[`${key}Mode`] = 'exclude'
+  }
+  if (state.tab === 'archived') query.archived = true
+  return query
+}
+
+/** A search or a chip is set: "Clear filters" shows, and an empty list is "no match". */
+export const isContentFiltered = (state: ContentListState) => state.q !== '' || chipEntries(state).length > 0
+
+export function clearedContentList<State extends ContentListState>(state: State): State {
+  const chips = Object.fromEntries(Object.keys(state.chips).map((key) => [key, { values: [], mode: 'include' }]))
+  return { ...state, q: '', page: 1, chips }
+}

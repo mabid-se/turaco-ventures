@@ -1,0 +1,74 @@
+'use client'
+
+import { useSignInOn } from '@/hooks/use-vendors'
+import {
+  type ContentChips,
+  contentListQuery,
+  contentListSearch,
+  type ContentListState,
+  type ContentTab,
+  parseContentList,
+} from '@/lib/content-list'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+
+export type ContentPage<Row> = { data: Row[]; meta: { page: number; pageSize: number; total: number } }
+export type ContentQuery = ReturnType<typeof contentListQuery>
+
+type ContentListOptions<Chips extends ContentChips, Row> = {
+  /** The resource's query key, for example `['admin', 'destinations']`; one invalidation refreshes it all. */
+  queryKey: readonly unknown[]
+  chips: Chips
+  initial: ContentListState<Chips>
+  fetchPage: (query: ContentQuery) => Promise<ContentPage<Row>>
+}
+
+/**
+ * A content list (spec M3-03 AC-1 to AC-3, M3-08 Q1 C): the tab, search, chips and page live in the URL; one list
+ * request per state, plus the two tab counts, which ignore the filters. A change adds a history entry; typing in the
+ * search replaces it, and Back restores the earlier state.
+ */
+export function useContentList<Chips extends ContentChips, Row>(options: ContentListOptions<Chips, Row>) {
+  const { queryKey, chips, initial, fetchPage } = options
+  const [state, setState] = useState(initial)
+
+  useEffect(() => {
+    const restore = () => setState(parseContentList(new URLSearchParams(window.location.search), chips))
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [chips])
+
+  const update = (next: ContentListState<Chips>, how: 'push' | 'replace' = 'push') => {
+    setState(next)
+    const url = `${window.location.pathname}${contentListSearch(next)}`
+    if (how === 'push') window.history.pushState(null, '', url)
+    else window.history.replaceState(null, '', url)
+  }
+
+  const query = contentListQuery(state)
+  const list = useQuery({
+    queryKey: [...queryKey, 'list', query],
+    queryFn: () => fetchPage(query),
+    placeholderData: keepPreviousData,
+  })
+  const count = (tab: ContentTab) => ({
+    queryKey: [...queryKey, 'count', tab],
+    queryFn: () => fetchPage({ page: 1, pageSize: 1, ...(tab === 'archived' && { archived: true }) }),
+    select: (answer: ContentPage<Row>) => answer.meta.total,
+  })
+  const active = useQuery(count('active'))
+  const archived = useQuery(count('archived'))
+  useSignInOn([list.error, active.error, archived.error])
+
+  return {
+    state,
+    update,
+    list,
+    counts: { active: active.data ?? null, archived: archived.data ?? null },
+    retry: () => void list.refetch(),
+  }
+}
+
+export type ContentList<Chips extends ContentChips = ContentChips, Row = unknown> = ReturnType<
+  typeof useContentList<Chips, Row>
+>

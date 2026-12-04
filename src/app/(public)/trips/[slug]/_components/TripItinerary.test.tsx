@@ -38,6 +38,16 @@ describe('TripItinerary (spec M1-04 AC-6, Decision Q4)', () => {
     ])
   })
 
+  it('shows day details written in the text editor formatted (spec M3-03 AC-7)', () => {
+    const [night, first, ...rest] = naranTrip.itineraryDays
+    const marked = { ...first!, details: 'Pack **warm clothes**.\n\n1. Pickup\n2. Lunch at Balakot' }
+    render(<TripItinerary days={[night!, marked, ...rest]} weekdays={WEEKDAYS} />)
+
+    const day = within(days()[1]!)
+    expect(day.getByText('warm clothes').tagName).toBe('STRONG')
+    expect(day.getByText('Lunch at Balakot').tagName).toBe('LI')
+  })
+
   it('hides the stops and the line that have no values', () => {
     render(<TripItinerary days={naranTrip.itineraryDays} weekdays={WEEKDAYS} />)
 

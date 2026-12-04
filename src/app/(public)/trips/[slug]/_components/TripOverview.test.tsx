@@ -20,6 +20,14 @@ describe('TripOverview (spec M1-04 AC-6)', () => {
     ).toEqual(['Jeep ride to Saif-ul-Malook Lake', 'Babusar Top at 4,173 m'])
   })
 
+  it('shows a description written in the text editor formatted (spec M3-03 AC-7)', () => {
+    render(<TripOverview trip={{ ...naranTrip, description: 'A *slow* trip with **two nights** in Naran.' }} />)
+
+    const overview = within(screen.getByRole('region', { name: 'About this trip' }))
+    expect(overview.getByText('slow').tagName).toBe('EM')
+    expect(overview.getByText('two nights').tagName).toBe('STRONG')
+  })
+
   it('hides the highlights when there are none', () => {
     render(<TripOverview trip={{ ...naranTrip, highlights: [] }} />)
 

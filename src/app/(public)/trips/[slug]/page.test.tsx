@@ -29,9 +29,9 @@ const tripWith = (change: Partial<typeof naranTrip>) =>
   http.get(apiUrl('/api/v1/public/trips/:slug'), () => HttpResponse.json({ data: { ...naranTrip, ...change } }))
 
 describe('Trip page (spec M1-04 AC-5 to AC-9)', () => {
-  it('renders on first visit and refreshes every five minutes', async () => {
+  it('renders on first visit and refreshes every minute, so a saved change shows within a minute (spec M3-03 Q3 A)', async () => {
     expect(await generateStaticParams()).toEqual([])
-    expect(revalidate).toBe(300)
+    expect(revalidate).toBe(60)
   })
 
   it('exports the title, the built description and the canonical URL', async () => {

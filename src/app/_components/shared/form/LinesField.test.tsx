@@ -1,0 +1,58 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { describe, expect, it } from 'vitest'
+
+import LinesField from './LinesField'
+
+const Harness = ({ initial, max = 20 }: { initial: string[]; max?: number }) => {
+  const [lines, setLines] = useState(initial)
+  return (
+    <>
+      <LinesField
+        legend="Travel tips"
+        hint="Up to 20 tips, in the order shown on the page."
+        addLabel="Add a tip"
+        placeholder="One short tip"
+        max={max}
+        value={lines}
+        onChange={setLines}
+        errors={[undefined, 'Use 200 characters or fewer']}
+      />
+      <output aria-label="Lines">{lines.join(' | ')}</output>
+    </>
+  )
+}
+
+const saved = () => screen.getByRole('status', { name: 'Lines' })
+
+describe('LinesField, a short list of lines (spec M3-03 AC-5)', () => {
+  it('shows each line with its count and a message under a bad line', () => {
+    render(<Harness initial={['Carry cash', 'Start early']} />)
+
+    expect(screen.getByRole('group', { name: 'Travel tips' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Travel tips 1' })).toHaveValue('Carry cash')
+    expect(screen.getByText('2 of 20')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Travel tips 2' })).toHaveAccessibleDescription(
+      'Use 200 characters or fewer',
+    )
+  })
+
+  it('adds, edits, moves and removes lines', async () => {
+    render(<Harness initial={['Carry cash', 'Start early']} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add a tip' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Travel tips 3' }), 'Book jeeps')
+    await userEvent.click(screen.getByRole('button', { name: 'Move line 3 up' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove line 1' }))
+
+    expect(saved()).toHaveTextContent('Book jeeps | Start early')
+    expect(screen.getByRole('button', { name: 'Move line 1 up' })).toBeDisabled()
+  })
+
+  it('stops adding at the most lines allowed', () => {
+    render(<Harness initial={['One', 'Two']} max={2} />)
+
+    expect(screen.getByRole('button', { name: 'Add a tip' })).toBeDisabled()
+  })
+})

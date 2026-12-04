@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  clearedContentList,
+  contentListQuery,
+  contentListSearch,
+  defaultContentList,
+  isContentFiltered,
+  parseContentList,
+} from './content-list'
+
+// The destinations list as the example (spec M3-03 AC-2): region and status chips, with the API's names.
+const CHIPS = {
+  region: ['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab'],
+  status: ['published', 'draft', 'featured'],
+} as const
+
+const params = (search: string) => new URLSearchParams(search)
+
+describe('the content list state in the URL (spec M3-03 AC-2, M3-08 Q1 C)', () => {
+  it('starts on the Active tab, page 1, with no search and empty chips', () => {
+    expect(defaultContentList(CHIPS)).toEqual({
+      tab: 'active',
+      q: '',
+      page: 1,
+      chips: { region: { values: [], mode: 'include' }, status: { values: [], mode: 'include' } },
+    })
+  })
+
+  it('reads the tab, search, chips with their modes and the page, dropping unknown values', () => {
+    const state = parseContentList(
+      params('tab=archived&q=+naran+&region=punjab&region=mars&regionMode=exclude&status=draft&page=3'),
+      CHIPS,
+    )
+
+    expect(state).toEqual({
+      tab: 'archived',
+      q: 'naran',
+      page: 3,
+      chips: {
+        region: { values: ['punjab'], mode: 'exclude' },
+        status: { values: ['draft'], mode: 'include' },
+      },
+    })
+    expect(parseContentList(params('page=-2&tab=old'), CHIPS)).toEqual(defaultContentList(CHIPS))
+  })
+
+  it('writes the URL with the defaults left out, so the plain list keeps a clean link', () => {
+    const state = parseContentList(params('q=hunza&status=published&status=featured&statusMode=exclude&page=2'), CHIPS)
+
+    expect(contentListSearch(state)).toBe('?q=hunza&status=published&status=featured&statusMode=exclude&page=2')
+    expect(contentListSearch(defaultContentList(CHIPS))).toBe('')
+  })
+
+  it('asks the API for a page of 20 with the same names, modes and the Archived tab', () => {
+    const state = parseContentList(params('tab=archived&q=swat&region=punjab&regionMode=exclude'), CHIPS)
+
+    expect(contentListQuery(state)).toEqual({
+      page: 1,
+      pageSize: 20,
+      q: 'swat',
+      region: ['punjab'],
+      regionMode: 'exclude',
+      archived: true,
+    })
+    expect(contentListQuery(defaultContentList(CHIPS))).toEqual({ page: 1, pageSize: 20 })
+  })
+
+  it('knows when a search or chip is set, and clears them but keeps the tab', () => {
+    const state = parseContentList(params('tab=archived&region=punjab&page=2'), CHIPS)
+
+    expect(isContentFiltered(state)).toBe(true)
+    expect(isContentFiltered(parseContentList(params('tab=archived&page=2'), CHIPS))).toBe(false)
+    expect(clearedContentList(state)).toEqual({ ...defaultContentList(CHIPS), tab: 'archived' })
+  })
+})
