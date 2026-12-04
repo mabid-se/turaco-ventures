@@ -20,6 +20,8 @@ export const LEADS_PAGE_LINK = '/admin/leads'
 export const STAFF_PAGE_LINK = '/admin/staff'
 export const VENDORS_PAGE_LINK = '/admin/vendors'
 export const NEW_VENDOR_PAGE_LINK = '/admin/vendors/new'
+export const DESTINATIONS_PAGE_LINK = '/admin/destinations'
+export const NEW_DESTINATION_PAGE_LINK = '/admin/destinations/new'
 export const HOTELS_PAGE_LINK = '/admin/hotels'
 export const TRANSPORT_PAGE_LINK = '/admin/transport'
 
@@ -63,15 +65,26 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
 /** The admin areas and the roles that may open them (spec M2-03 Authorization behavior, decision 29). */
 /**
  * `vendor-editing` is not a menu item: it gates "Add vendor", Edit and Archive (spec M3-02 AC-12). The two bank areas
- * show and change a vendor's bank accounts and wallets (spec M3-02b AC-10, decision 30).
+ * show and change a vendor's bank accounts and wallets (spec M3-02b AC-10, decision 30). `content` reads destinations,
+ * and later hotels, transport and trips; `content-editing` adds, edits and archives them (spec M3-03 AC-12).
  */
 export type AdminArea =
-  'dashboard' | 'leads' | 'staff' | 'vendors' | 'vendor-editing' | 'vendor-bank-accounts' | 'vendor-bank-editing'
+  | 'dashboard'
+  | 'leads'
+  | 'staff'
+  | 'content'
+  | 'content-editing'
+  | 'vendors'
+  | 'vendor-editing'
+  | 'vendor-bank-accounts'
+  | 'vendor-bank-editing'
 
 const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   leads: ['super_admin', 'admin', 'sales'],
   staff: ['super_admin'],
+  content: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  'content-editing': ['super_admin', 'operations'],
   vendors: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'vendor-editing': ['super_admin', 'operations'],
   'vendor-bank-accounts': ['super_admin', 'operations', 'accounts'],
@@ -96,6 +109,7 @@ export type AdminNavItem = {
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Dashboard', link: ADMIN_PAGE_LINK, area: 'dashboard', section: 'Home' },
   { name: 'Leads', link: LEADS_PAGE_LINK, area: 'leads', section: 'Sales' },
+  { name: 'Destinations', link: DESTINATIONS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Vendors', link: VENDORS_PAGE_LINK, area: 'vendors', section: 'Content' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]
