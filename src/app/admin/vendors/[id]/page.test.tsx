@@ -1,9 +1,15 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { meHandler, staffUser } from '@/test/handlers/me'
-import { KARIM, vendorDetailHandler } from '@/test/handlers/vendors'
+import {
+  bankAccountsHandler,
+  hotelOptionsHandler,
+  KARIM,
+  vehicleOptionsHandler,
+  vendorDetailHandler,
+} from '@/test/handlers/vendors'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { SESSION_COOKIE, setRequestCookie } from '@/test/server-request'
@@ -45,5 +51,37 @@ describe('/admin/vendors/[id] (spec M3-02 AC-9, AC-12)', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Karim Hotel Skardu' })).toBeInTheDocument()
     expect(screen.getByText('Read only')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['accounts', true],
+    ['super_admin', true],
+    ['operations', false],
+  ] as const)('shows %s the bank accounts, with Edit: %s (spec M3-02b AC-10)', async (role, canEditAccounts) => {
+    signInAs(role)
+    server.use(
+      vendorDetailHandler().handler,
+      bankAccountsHandler().handler,
+      hotelOptionsHandler().handler,
+      vehicleOptionsHandler().handler,
+    )
+
+    renderWithQuery((await open())!)
+
+    const card = await screen.findByRole('region', { name: 'Bank accounts and wallets' })
+    expect(await within(card).findByText('Meezan Bank')).toBeInTheDocument()
+    expect(within(card).queryAllByRole('button', { name: 'Edit bank accounts and wallets' }).length > 0).toBe(
+      canEditAccounts,
+    )
+  })
+
+  it.each(['admin', 'sales'] as const)('never shows %s the bank accounts (spec M3-02b AC-10)', async (role) => {
+    signInAs(role)
+    server.use(vendorDetailHandler().handler)
+
+    renderWithQuery((await open())!)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Karim Hotel Skardu' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Bank accounts and wallets' })).not.toBeInTheDocument()
   })
 })

@@ -8,24 +8,34 @@ import { Skeleton } from '@/app/_components/ui/skeleton'
 import AtAGlance from '@/app/admin/_components/FormPage/AtAGlance'
 import FormSection from '@/app/admin/_components/FormPage/FormSection'
 import ArchiveVendorDialog from '@/app/admin/vendors/_components/ArchiveVendorDialog'
+import { useBankAccounts } from '@/hooks/use-vendor-bank-accounts'
 import { useVendor } from '@/hooks/use-vendors'
 import { ApiError } from '@/lib/api'
 import { VENDORS_PAGE_LINK } from '@/lib/auth'
 import { formatDate } from '@/lib/format/formatDate'
+import { bankAccountsLine } from '@/lib/vendor-bank-accounts'
 import { linkedLine, type VendorDetail as Vendor } from '@/lib/vendors'
 import { Archive, ArrowLeft, Eye, SearchX } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import BankAccounts from './BankAccounts'
+import BankAccountsDialog from './BankAccountsDialog'
 import DetailsDialog from './DetailsDialog'
-import { detailsSummary, DetailsView, GlanceFacts, glanceSummary, LinkedView } from './VendorFacts'
+import { detailsSummary, DetailsView, GlanceFacts, glanceSummary } from './VendorFacts'
+import VendorLinks from './VendorLinks'
 
 type VendorDetailProps = {
   id: string
   /** The super admin and operations edit and archive; every other staff role only reads (spec M3-02 AC-12). */
   canEdit: boolean
+  /** What the role does with the bank accounts: the super admin and accounts edit, operations read (spec M3-02b AC-10). */
+  bank?: BankAccess
 }
+
+type BankAccess = 'edit' | 'read' | 'none'
+type DialogName = 'details' | 'archive' | 'bank'
 
 const BackLink = () => (
   <Link
@@ -40,7 +50,7 @@ const BackLink = () => (
 /**
  * One vendor (spec M3-02 AC-7, AC-9 to AC-12, mockup `m3-02`): loading, not found, the load error, or the page.
  */
-const VendorDetail = ({ id, canEdit }: VendorDetailProps) => {
+const VendorDetail = ({ id, canEdit, bank = 'none' }: VendorDetailProps) => {
   const vendor = useVendor(id)
 
   if (vendor.error instanceof ApiError && vendor.error.status === 404) {
@@ -75,16 +85,19 @@ const VendorDetail = ({ id, canEdit }: VendorDetailProps) => {
       </div>
     )
   }
-  return <VendorPage vendor={vendor.data} canEdit={canEdit} />
+  return <VendorPage vendor={vendor.data} canEdit={canEdit} bank={bank} />
 }
 
-type VendorPageProps = { vendor: Vendor; canEdit: boolean }
+type VendorPageProps = { vendor: Vendor; canEdit: boolean; bank: BankAccess }
 
-const VendorPage = ({ vendor, canEdit }: VendorPageProps) => {
+const VendorPage = ({ vendor, canEdit, bank }: VendorPageProps) => {
   const router = useRouter()
-  const [dialog, setDialog] = useState<'details' | 'archive' | null>(null)
-  const openChange = (which: 'details' | 'archive') => (open: boolean) => setDialog(open ? which : null)
+  const [dialog, setDialog] = useState<DialogName | null>(null)
+  const accounts = useBankAccounts(vendor.id, bank !== 'none')
+  const openChange = (which: DialogName) => (open: boolean) => setDialog(open ? which : null)
   const edit = canEdit ? () => setDialog('details') : undefined
+  const editAccounts = bank === 'edit' && accounts.data ? () => setDialog('bank') : undefined
+  const accountsLine = accounts.data ? bankAccountsLine(accounts.data) : null
 
   return (
     <>
@@ -114,7 +127,7 @@ const VendorPage = ({ vendor, canEdit }: VendorPageProps) => {
       </header>
       <div className="mt-6 xl:flex xl:items-start xl:gap-8">
         <AtAGlance summary={glanceSummary(vendor)}>
-          <GlanceFacts vendor={vendor} />
+          <GlanceFacts vendor={vendor} bankLine={accountsLine} />
         </AtAGlance>
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-6">
           <FormSection
@@ -129,13 +142,32 @@ const VendorPage = ({ vendor, canEdit }: VendorPageProps) => {
           <FormSection
             id="panel-linked"
             title="Hotels and vehicles"
-            line="Linked on the hotel or vehicle page. Archived ones are not shown."
+            line="Link them here or on the hotel or vehicle page. Archived ones are not shown."
             summary={linkedLine(vendor)}
           >
-            <LinkedView vendor={vendor} />
+            <VendorLinks vendor={vendor} canEdit={canEdit} />
           </FormSection>
+          {bank !== 'none' && (
+            <FormSection
+              id="panel-bank-accounts"
+              title="Bank accounts and wallets"
+              line="Where we pay this vendor, in order. Seen only by the super admin, accounts and operations."
+              summary={accountsLine ?? 'Loading'}
+              onEdit={editAccounts}
+            >
+              <BankAccounts accounts={accounts} canEdit={bank === 'edit'} />
+            </FormSection>
+          )}
         </div>
       </div>
+      {editAccounts && (
+        <BankAccountsDialog
+          vendor={vendor}
+          saved={accounts.data ?? []}
+          open={dialog === 'bank'}
+          onOpenChange={openChange('bank')}
+        />
+      )}
       {canEdit && (
         <>
           <DetailsDialog vendor={vendor} open={dialog === 'details'} onOpenChange={openChange('details')} />

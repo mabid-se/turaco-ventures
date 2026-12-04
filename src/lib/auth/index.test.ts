@@ -174,6 +174,16 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('vendor-editing')).toEqual(['super_admin', 'operations'])
   })
 
+  it('shows bank accounts to the super admin, operations and accounts, and lets the super admin and accounts change them (spec M3-02b AC-10)', () => {
+    const rolesFor = (area: AdminArea) =>
+      (['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'] as const).filter((role) =>
+        canSee(role, area),
+      )
+
+    expect(rolesFor('vendor-bank-accounts')).toEqual(['super_admin', 'operations', 'accounts'])
+    expect(rolesFor('vendor-bank-editing')).toEqual(['super_admin', 'accounts'])
+  })
+
   it('lists Staff, under Admin, for the super admin only (M2-06 AC-1)', () => {
     expect(adminNavFor('super_admin').map((item) => [item.name, item.link, item.section])).toEqual([
       ['Dashboard', '/admin', 'Home'],

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
+import type { components } from '@/lib/api/generated/schema'
 import type { VendorDetail, VendorRow } from '@/lib/vendors'
 import { pageUrl } from './me'
 import { page } from './staff'
@@ -72,7 +73,7 @@ export const archivedRows: VendorRow[] = [
 ]
 
 /** Records a clone of each request, so a test can read its query or body after the answer. */
-function recorded(method: 'get' | 'post' | 'patch' | 'delete', path: string, answer: Answer) {
+function recorded(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, answer: Answer) {
   const requests: Request[] = []
   const handler = http[method](pageUrl(path), ({ request }) => {
     requests.push(request.clone())
@@ -118,3 +119,109 @@ export const updateVendorHandler = (
 export const archiveVendorHandler = (
   answer: Answer = () => HttpResponse.json({ ...KARIM, archivedAt: '2026-12-03T09:30:00.000Z' }),
 ) => recorded('delete', '/api/v1/admin/vendors/:id', answer)
+
+type HotelRow = components['schemas']['AdminHotelListItemDto']
+type VehicleRow = components['schemas']['AdminVehicleListItemDto']
+type BankAccountRow = components['schemas']['VendorBankAccountDto']
+
+const hotelRow = (overrides: Partial<HotelRow> & Pick<HotelRow, 'id' | 'name'>): HotelRow => ({
+  address: 'Main road',
+  starRating: null,
+  destination: { id: 'd-hunza', name: 'Hunza Valley' },
+  isPublished: true,
+  isPricePublic: true,
+  archivedAt: null,
+  updatedAt: '2026-11-28T09:30:00.000Z',
+  vendor: null,
+  coverImageUrl: null,
+  roomTypeCount: 1,
+  ...overrides,
+})
+
+/** The mockup's "Link a hotel" list: Karim's own hotel, one free and one linked to Hunza Apricot Guest House. */
+export const hotelRows: HotelRow[] = [
+  hotelRow({ id: 'h-apricot', name: 'Apricot Garden Hotel' }),
+  hotelRow({
+    id: 'h-attabad',
+    name: 'Attabad Lakeside Huts',
+    vendor: { id: 'v-apricot', name: 'Hunza Apricot Guest House' },
+  }),
+  hotelRow({
+    id: KARIM.hotels[0]!.id,
+    name: 'Karim Hotel Skardu',
+    destination: { id: 'd-skardu', name: 'Skardu' },
+    vendor: { id: KARIM.id, name: KARIM.name },
+  }),
+]
+
+const vehicleRow = (overrides: Partial<VehicleRow> & Pick<VehicleRow, 'id' | 'name'>): VehicleRow => ({
+  type: 'jeep',
+  capacity: 6,
+  isPublished: true,
+  isPricePublic: true,
+  archivedAt: null,
+  updatedAt: '2026-11-28T09:30:00.000Z',
+  vendor: null,
+  coverImageUrl: null,
+  rateCount: 1,
+  ...overrides,
+})
+
+export const vehicleRows: VehicleRow[] = [
+  vehicleRow({ id: 'c-prado', name: 'Toyota Prado' }),
+  vehicleRow({ id: 'c-hiace', name: 'Toyota Hiace', type: 'van', capacity: 12 }),
+]
+
+/** Answers `GET /api/v1/admin/hotels` with the "Link a hotel" rows. */
+export const hotelOptionsHandler = (answer: Answer = () => HttpResponse.json(page(hotelRows, { total: 3 }))) =>
+  recorded('get', '/api/v1/admin/hotels', answer)
+
+/** Answers `GET /api/v1/admin/vehicles` with the "Link a vehicle" rows. */
+export const vehicleOptionsHandler = (answer: Answer = () => HttpResponse.json(page(vehicleRows, { total: 2 }))) =>
+  recorded('get', '/api/v1/admin/vehicles', answer)
+
+/** Answers `PATCH /api/v1/admin/hotels/:id` (link or unlink); the web reads nothing from the answer. */
+export const updateHotelHandler = (answer: Answer = () => HttpResponse.json({ id: 'hotel' })) =>
+  recorded('patch', '/api/v1/admin/hotels/:id', answer)
+
+/** Answers `PATCH /api/v1/admin/vehicles/:id` (link or unlink). */
+export const updateVehicleHandler = (answer: Answer = () => HttpResponse.json({ id: 'vehicle' })) =>
+  recorded('patch', '/api/v1/admin/vehicles/:id', answer)
+
+/** Karim's accounts, as the mockup `m3-02` lists them. */
+export const karimAccounts: BankAccountRow[] = [
+  {
+    id: '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d',
+    bankName: 'Meezan Bank',
+    accountTitle: 'Karim Baig',
+    accountNumber: 'PK36MEZN0001234567890123',
+    branch: 'Skardu Main Bazaar',
+    notes: null,
+  },
+  {
+    id: '8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d1e',
+    bankName: 'JazzCash',
+    accountTitle: 'Karim Baig',
+    accountNumber: '03001234567',
+    branch: null,
+    notes: 'For small payments on the trip',
+  },
+]
+
+/** Answers `GET /api/v1/admin/vendors/:id/bank-accounts` with Karim's two accounts. */
+export const bankAccountsHandler = (answer: Answer = () => HttpResponse.json({ data: karimAccounts })) =>
+  recorded('get', '/api/v1/admin/vendors/:id/bank-accounts', answer)
+
+/** Answers `PUT /api/v1/admin/vendors/:id/bank-accounts` with the sent list, new rows given ids. */
+export const saveBankAccountsHandler = (
+  answer: Answer = async (request) => {
+    const { bankAccounts } = (await request.json()) as { bankAccounts: Partial<BankAccountRow>[] }
+    const data = bankAccounts.map((row, index) => ({
+      branch: null,
+      notes: null,
+      ...row,
+      id: row.id ?? `new-account-${index}`,
+    }))
+    return HttpResponse.json({ data })
+  },
+) => recorded('put', '/api/v1/admin/vendors/:id/bank-accounts', answer)

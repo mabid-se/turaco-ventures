@@ -1,4 +1,5 @@
-# AD-03 — the super admin adds a vendor, edits its details and archives it (spec M3-02 AC-1, AC-7, AC-8, AC-10).
+# AD-03 — the super admin adds a vendor, edits its details, adds a bank account and archives it (spec M3-02 AC-1, AC-7,
+# AC-8, AC-10; M3-02b AC-7, AC-9). Linking a hotel or vehicle is left out: it needs one on the test API.
 # Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD in .maestro/env/env). It creates and
 # archives a vendor on the test API (a new name each run), so run it only there, never against production.
 # Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
@@ -48,6 +49,20 @@ tags:
 - tapOn: 'Save'
 - extendedWaitUntil:
     visible: 'Details saved'
+    timeout: 15000
+# Bank accounts (M3-02b AC-7, AC-9): add one row, then save the list.
+- tapOn: 'Edit bank accounts and wallets'
+- tapOn: 'Add account or wallet'
+- tapOn: 'Bank or wallet'
+- inputText: 'JazzCash'
+- tapOn: 'Account title'
+- inputText: 'Maestro Driver'
+- tapOn: 'Account number or IBAN'
+- inputText: '0300 1234567'
+- tapOn: 'Done'
+- tapOn: 'Save accounts'
+- extendedWaitUntil:
+    visible: 'Bank accounts saved'
     timeout: 15000
 # Archive (AC-7): confirm, then the page goes back to the list.
 - tapOn: 'Archive vendor'
