@@ -27,7 +27,7 @@ export const vendorFailureOf = (error: unknown) => {
 }
 
 /** Sends a signed-out person to sign in, back to this page with its URL state after. */
-function useSignInOn(errors: unknown[]) {
+export function useSignInOn(errors: unknown[]) {
   const router = useRouter()
   const signedOut = errors.some((error) => error instanceof ApiError && error.isUnauthorized)
   useEffect(() => {
@@ -85,12 +85,12 @@ export function useVendorList(initial: VendorListState) {
 }
 
 const refreshVendors = (client: QueryClient) => client.invalidateQueries({ queryKey: VENDORS_QUERY_KEY })
-const detailKey = (id: string) => [...VENDORS_QUERY_KEY, 'detail', id]
+export const vendorDetailKey = (id: string) => [...VENDORS_QUERY_KEY, 'detail', id]
 
 /** One vendor with its linked hotels and vehicles (spec M3-02 AC-9, AC-11). */
 export function useVendor(id: string) {
   const vendor = useQuery({
-    queryKey: detailKey(id),
+    queryKey: vendorDetailKey(id),
     queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/vendors/{id}', { params: { path: { id } } })),
   })
   useSignInOn([vendor.error])
@@ -103,7 +103,7 @@ export function useCreateVendor() {
   const create = useMutation({
     mutationFn: (body: CreateVendor) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/vendors', { body })),
     onSuccess: (vendor) => {
-      client.setQueryData(detailKey(vendor.id), vendor)
+      client.setQueryData(vendorDetailKey(vendor.id), vendor)
       void refreshVendors(client)
     },
   })
@@ -118,7 +118,7 @@ export function useUpdateVendor(id: string) {
     mutationFn: (body: VendorChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/vendors/{id}', { params: { path: { id } }, body })),
     onSuccess: (vendor: VendorDetail) => {
-      client.setQueryData(detailKey(id), vendor)
+      client.setQueryData(vendorDetailKey(id), vendor)
       void client.invalidateQueries({ queryKey: [...VENDORS_QUERY_KEY, 'list'] })
     },
   })
@@ -136,7 +136,7 @@ export function useArchiveVendor(id: string) {
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/vendors/{id}', { params: { path: { id } } })),
     onSuccess: () => {
-      client.removeQueries({ queryKey: detailKey(id) })
+      client.removeQueries({ queryKey: vendorDetailKey(id) })
       void refreshVendors(client)
     },
   })

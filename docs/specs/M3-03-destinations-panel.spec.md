@@ -1,6 +1,7 @@
 # M3-03 Destinations panel
 
-Status: draft
+Status: approved
+Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: API M3-02-destinations-crud-and-images, API M3-09-vendor-code-and-list-filters; web M3-08-m3-mockups (round 2; Q1 C, Q5 A, Q9 A, Q11 F), M3-01-image-uploader, M3-02-vendors-panel
 Notes: `docs/specs/M3-03-destinations-panel-notes.md`
@@ -22,7 +23,7 @@ Staff manage destinations at `/admin/destinations`: list, add, edit details, pho
 - AC-3 Given the Archived tab, then rows show region, "Archived November 21st, 2026" and "/destinations/deosai-plains stays reserved", with the mockup's note and no actions.
 - AC-4 Given "Add destination", then `/admin/destinations/new` shows Details only; on save the toast "Destination added" / "It is a draft. Add photos, then publish it." appears and the new page opens.
 - AC-5 Given the Details dialog, then it holds name, region, web address, summary, description, best season, travel tips (up to 20), location, Published, Featured and sort order; Save sends only the changed fields and toasts "Details saved" / "The website shows the change within a minute.".
-- AC-6 Given the best season grid (design F), when staff pick Best, Possible or Closed and tap months, then the line "Shown on the website as May–Sep" updates; at least one best month is required.
+- AC-6 Given the best season grid (design F: rows Best, Possible and Closed, a radio per month), when staff mark the months, then "Shown on the website as May–Sep" updates as the API builds it; at least one best month is required.
 - AC-7 Given the description field, then the text editor (Q1) offers headings, bold, italic, links, bulleted and numbered lists, and saves Markdown (M3-08 Q5 A); public pages show these fields formatted, and old plain text still shows as paragraphs.
 - AC-8 Given the Location field, when staff paste coordinates or a map link, or press "Pick on map" and "Use this spot", then one point is saved; text with no point shows "We could not find a place in this link…".
 - AC-9 Given "Edit photos", then the M3-01 photo editor saves the destination's photos; the toast is "Photos saved" / "The first photo is the cover.".

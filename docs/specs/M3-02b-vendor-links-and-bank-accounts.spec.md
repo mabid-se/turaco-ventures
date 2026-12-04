@@ -1,6 +1,6 @@
 # M3-02b Vendor links and bank accounts
 
-Status: approved
+Status: implemented
 Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: API M3-01b-vendor-bank-accounts, API M3-03-hotels-room-types-and-rates, API M3-04-vehicles-and-rates; web M3-02-vendors-panel (Q1 A), M3-08-m3-mockups (Q8 B)
@@ -82,7 +82,7 @@ No analytics events. Account numbers, titles and phones never go to logs. No con
 - Linking is the hotel's or vehicle's `vendorId` (M3-08 saving check); no new API route.
 - The hotel and vehicle rows carry the vendor's name, not its code, so the picker shows the name where the mockup shows "TVN-004".
 - Motion follows DESIGN.md "Motion" for the dialogs and rows.
-- Maestro `11_admin/ad03_vendors.yaml` gains link, unlink and save accounts steps (tag `full`).
+- Maestro `11_admin/ad03_vendors.yaml` gains the save accounts steps (tag `full`).
 
 ## Test evidence
 
@@ -92,6 +92,18 @@ No analytics events. Account numbers, titles and phones never go to logs. No con
 | AC-5 | component (MSW) | VendorLinks test | vehicles; no Transport type |
 | AC-6 | component (MSW) | `vendors/[id]/_components/BankAccounts.test.tsx` | summary, rows, default, copy |
 | AC-7, AC-9 | component (MSW) | BankAccounts test | add, move, remove, one PUT, toast |
-| AC-8 | unit + component | `lib/vendor-form.test.ts`, BankAccounts test | rules and messages |
-| AC-10 | unit + component | `lib/auth/index.test.ts`, BankAccounts and VendorDetail tests | read only, hidden |
-| AC-2, AC-7 | E2E | `.maestro/11_admin/ad03_vendors.yaml` | link a hotel, save accounts |
+| AC-8 | unit + component | `lib/vendor-bank-accounts.test.ts`, BankAccounts test | rules and messages |
+| AC-10 | unit + component + page | `lib/auth/index.test.ts`, BankAccounts test, `vendors/[id]/page.test.tsx` | read only, hidden |
+| AC-7, AC-9 | E2E | `.maestro/11_admin/ad03_vendors.yaml` | add an account, save the list |
+
+Red (December 5th, 2026): 22 new tests failed for the missing behavior: `lib/vendor-bank-accounts` could not be imported; the role areas had no `vendor-bank-accounts` (TypeError in `canSee`); VendorLinks 8 of 8 (no "Link a hotel" combobox), BankAccounts 11 of 11 and the page's 3 bank tests (no "Bank accounts and wallets" region).
+Green: VendorLinks 8, BankAccounts 11, the vendor page tests and the lib tests pass. Full run 206 files, 1281 tests; lint, typecheck, format check and build clean. One full run first had 5 time-outs in untouched files (`QuoteDialog`, `StaffManager`); they pass alone and in the next full run.
+
+## Implementation notes
+
+- The picker fetches up to 50 active hotels or vehicles once and searches them in the list (no `q` per keystroke); the vendor's own are left out.
+- Linked hotel and vehicle names link to `/admin/hotels/<id>` and `/admin/transport/<id>`, which M3-04 and M3-05 build.
+- The generated client types bank account `branch` and `notes` as objects (the API's OpenAPI lacks `type: string`); one cast in `src/lib/vendor-bank-accounts.ts` covers it until the API fixes its schema (logged in the API's open items).
+- The Maestro flow does not link a hotel or vehicle: that needs one on the test API.
+- Not done here: the visual check at 375 and 1280 px and an `ad03` run (need the running API).
+

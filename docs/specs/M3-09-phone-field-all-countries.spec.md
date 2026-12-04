@@ -1,6 +1,7 @@
 # M3-09 Phone field with all countries
 
-Status: draft
+Status: approved
+Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: web M1-02 (phone field), M2-13 (one box), M3-08-m3-mockups (Q7 A), M3-02-vendors-panel
 Notes: `docs/specs/M3-09-phone-field-all-countries-notes.md`

@@ -34,8 +34,8 @@ const PhoneLinks = ({ phone, who }: { phone: string; who: string }) => (
   </span>
 )
 
-/** At a glance: code, types, contact, city, links and dates (spec M3-02 AC-9; mockup `m3-02`). */
-export const GlanceFacts = ({ vendor }: { vendor: VendorDetail }) => (
+/** At a glance: code, types, contact, city, links, bank accounts when the role sees them, and dates (M3-02 AC-9, M3-02b AC-10). */
+export const GlanceFacts = ({ vendor, bankLine }: { vendor: VendorDetail; bankLine?: string | null }) => (
   <dl className="grid gap-3 px-4 py-3">
     <GlanceFact term="Code">
       <span className="text-info tabular-nums">{vendor.code}</span>
@@ -52,6 +52,13 @@ export const GlanceFacts = ({ vendor }: { vendor: VendorDetail }) => (
         {linkedLine(vendor)}
       </a>
     </GlanceFact>
+    {bankLine && (
+      <GlanceFact term="Bank accounts">
+        <a href="#panel-bank-accounts" className="underline underline-offset-4">
+          {bankLine}
+        </a>
+      </GlanceFact>
+    )}
     <GlanceFact term="Added · changed">
       {formatDate(vendor.createdAt)} · {formatDate(vendor.updatedAt)}
     </GlanceFact>
@@ -91,36 +98,5 @@ export const DetailsView = ({ vendor }: { vendor: VendorDetail }) => {
         {vendor.notes && <span className="font-normal whitespace-pre-line">{vendor.notes}</span>}
       </Fact>
     </dl>
-  )
-}
-
-const LinkList = ({ title, items, none }: { title: string; items: VendorDetail['hotels']; none: string }) => (
-  <div className="grid gap-2">
-    <h3 className="font-sans text-base font-semibold">
-      {title} <span className="text-muted-foreground tabular-nums">{items.length}</span>
-    </h3>
-    {items.length === 0 && <p className="text-sm text-muted-foreground">{none}</p>}
-    {items.length > 0 && (
-      <ul className="divide-y rounded-xl border">
-        {items.map((item) => (
-          <li key={item.id} className="px-4 py-3 text-sm font-semibold">
-            {item.name}
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-)
-
-/** The linked hotels and vehicles, read only here; linking from this page is M3-02b (spec M3-02 AC-11). */
-export const LinkedView = ({ vendor }: { vendor: VendorDetail }) => {
-  if (vendor.hotels.length === 0 && vendor.vehicles.length === 0) {
-    return <p className="text-sm text-muted-foreground">No hotels or vehicles linked yet.</p>
-  }
-  return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      <LinkList title="Hotels" items={vendor.hotels} none="No hotels linked." />
-      <LinkList title="Vehicles" items={vendor.vehicles} none="No vehicles linked." />
-    </div>
   )
 }

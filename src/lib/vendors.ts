@@ -122,3 +122,25 @@ export const typesText = (types: readonly VendorType[]) =>
   inTypeOrder(types)
     .map((type) => VENDOR_TYPE_LABELS[type])
     .join(', ')
+
+// Linking hotels and vehicles from the vendor page (spec M3-02b AC-1 to AC-5).
+
+export type LinkKind = 'hotel' | 'vehicle'
+
+/** A hotel or vehicle to link, with its destination or vehicle type as the place. */
+export type LinkRow = { id: string; name: string; place: string; vendor: { id: string; name: string } | null }
+export type LinkOption = { value: string; label: string; name: string; movesFrom: string | null }
+
+/** The pick list: rows not linked to this vendor, "Name · Place", with "· now Other Vendor" when linked elsewhere. */
+export const linkOptionsOf = (rows: readonly LinkRow[], vendorId: string): LinkOption[] =>
+  rows
+    .filter((row) => row.vendor?.id !== vendorId)
+    .map((row) => {
+      const movesFrom = row.vendor?.name ?? null
+      const label = [row.name, row.place, movesFrom && `now ${movesFrom}`].filter(Boolean).join(' · ')
+      return { value: row.id, label, name: row.name, movesFrom }
+    })
+
+/** The warning before a hotel or vehicle moves from another vendor (AC-3). */
+export const moveWarning = (option: Pick<LinkOption, 'name' | 'movesFrom'>) =>
+  `${option.name} is linked to ${option.movesFrom}. Linking moves it to this vendor.`

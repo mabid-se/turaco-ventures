@@ -1,6 +1,7 @@
 # M3-06 Trips panel
 
-Status: draft
+Status: approved
+Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: API M3-05-trips-crud, API M3-09-vendor-code-and-list-filters, API M3-10-trip-next-departure-and-day-zero; web M3-08-m3-mockups (round 3, PC), M3-03-destinations-panel (content list, editor), M3-07 (next)
 Notes: `docs/specs/M3-06-trips-panel-notes.md`

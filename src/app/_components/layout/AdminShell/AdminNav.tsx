@@ -9,6 +9,8 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   staff: Users,
   vendors: Briefcase,
   'vendor-editing': Briefcase,
+  'vendor-bank-accounts': Briefcase,
+  'vendor-bank-editing': Briefcase,
 }
 
 type AdminNavProps = {

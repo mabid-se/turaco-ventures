@@ -1,6 +1,7 @@
 # M3-05 Transport panel
 
-Status: draft
+Status: approved
+Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: API M3-04-vehicles-and-rates, API M3-09-vendor-code-and-list-filters; web M3-08-m3-mockups (round 3, PC), M3-03-destinations-panel (content list, editor), M3-04-hotels-panel (rate dialog)
 
