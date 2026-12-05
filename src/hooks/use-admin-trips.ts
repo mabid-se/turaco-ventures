@@ -38,7 +38,8 @@ export function useTripDestinations() {
   return destinations
 }
 
-const refreshLists = (client: QueryClient) =>
+/** Asks the trips lists and tab counts again. */
+export const refreshLists = (client: QueryClient) =>
   Promise.all([
     client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'list'] }),
     client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'count'] }),

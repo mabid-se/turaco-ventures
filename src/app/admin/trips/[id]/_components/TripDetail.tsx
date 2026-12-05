@@ -23,7 +23,10 @@ import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import { formatDate } from '@/lib/format/formatDate'
 import { type TripDetail as Trip, tripDetailsLine, tripGlanceLine, tripHeaderLine } from '@/lib/trips-admin'
 
+import Departures from './Departures'
 import DetailsDialog from './DetailsDialog'
+import Inclusions from './Inclusions'
+import Itinerary from './Itinerary'
 import { DetailsView, GlanceFacts, PhotosView } from './TripFacts'
 
 type TripDetailProps = {
@@ -44,7 +47,7 @@ export const BackLink = () => (
   </Link>
 )
 
-/** One trip (spec M3-06 AC-4 to AC-9, mockup `m3-06`): loading, not found, the load error, or the page. */
+/** One trip (spec M3-06 AC-4 to AC-9, M3-07, mockup `m3-06`): loading, not found, the load error, or the page. */
 const TripDetail = ({ id, canEdit }: TripDetailProps) => {
   const trip = useTrip(id)
 
@@ -150,6 +153,9 @@ const TripPage = ({ trip, canEdit }: TripPageProps) => {
           >
             <PhotosView trip={trip} />
           </FormSection>
+          <Itinerary trip={trip} canEdit={canEdit} />
+          <Inclusions trip={trip} canEdit={canEdit} />
+          <Departures trip={trip} canEdit={canEdit} />
         </div>
       </div>
       {canEdit && (

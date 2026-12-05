@@ -4,11 +4,12 @@ import type { components } from '@/lib/api/generated/schema'
 import { pageUrl } from './me'
 import { page } from './staff'
 
-type Answer = (request: Request) => Response | Promise<Response>
+export type Answer = (request: Request) => Response | Promise<Response>
 type TripDetail = components['schemas']['AdminTripDetailDto']
 type TripRow = components['schemas']['AdminTripListItemDto']
 type Departure = components['schemas']['AdminDepartureDto']
 type DestinationRow = components['schemas']['AdminDestinationListItemDto']
+type Day = components['schemas']['AdminTripDayDto']
 
 const CHANGED = '2026-11-26T09:30:00.000Z'
 
@@ -16,7 +17,7 @@ export const NARAN_DESTINATION = { id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', n
 export const HUNZA_DESTINATION = { id: 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', name: 'Hunza Valley' }
 export const KUMRAT_DESTINATION = { id: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f', name: 'Kumrat Valley' }
 
-const departure = (overrides: Partial<Departure> & Pick<Departure, 'id' | 'startDate'>): Departure => ({
+export const departure = (overrides: Partial<Departure> & Pick<Departure, 'id' | 'startDate'>): Departure => ({
   tripId: '7f6e5d4c-3b2a-4190-8f7e-6d5c4b3a2f1e',
   seatsTotal: 25,
   seatsTaken: 0,
@@ -25,6 +26,53 @@ const departure = (overrides: Partial<Departure> & Pick<Departure, 'id' | 'start
   updatedAt: CHANGED,
   ...overrides,
 })
+
+export const day = (dayNumber: number, overrides: Partial<Day> & Pick<Day, 'title'>): Day => ({
+  id: `day-${dayNumber}`,
+  dayNumber,
+  details: 'A day in the valley.',
+  meals: [],
+  overnightPlace: null,
+  travelTime: null,
+  stops: [],
+  ...overrides,
+})
+
+/** The mockup's three days (spec M3-07 AC-1). */
+export const NARAN_DAYS: Day[] = [
+  day(1, {
+    title: 'Islamabad to Naran',
+    details: 'The road climbs through Abbottabad, Mansehra and Balakot.',
+    meals: ['dinner'],
+    overnightPlace: 'Naran',
+    travelTime: 'About 9 hours',
+    stops: [
+      { id: 's1', sortOrder: 0, time: '07:00', label: 'Pickup in Islamabad' },
+      { id: 's2', sortOrder: 1, time: '18:00', label: 'Check in at Naran' },
+    ],
+  }),
+  day(2, {
+    title: 'Saif-ul-Malook, Lulusar and Babusar Top',
+    meals: ['breakfast', 'dinner'],
+    overnightPlace: 'Naran',
+    travelTime: 'About 6 hours',
+  }),
+  day(3, { title: 'Naran to Islamabad', meals: ['breakfast'], travelTime: 'About 9 hours' }),
+]
+
+/** The mockup's lines: 5 included and 4 not included (spec M3-07 AC-6). */
+const INCLUDED = [
+  'Transport from Islamabad in a Coaster or Hiace',
+  '2 nights in a Naran hotel, shared rooms',
+  'Breakfast and dinner',
+  'Jeep to Saif-ul-Malook Lake',
+  'Tour guide and first aid',
+]
+const EXCLUDED = ['Lunch and snacks', 'Horse and boat rides', 'Personal shopping', 'Anything not listed as included']
+export const NARAN_INCLUSIONS: TripDetail['inclusions'] = [
+  ...INCLUDED.map((text) => ({ kind: 'included' as const, text })),
+  ...EXCLUDED.map((text) => ({ kind: 'excluded' as const, text })),
+].map((line, sortOrder) => ({ ...line, id: `inc-${sortOrder}`, sortOrder }))
 
 /** The Naran trip as the mockup `m3-06` shows it: one past, one cancelled and two upcoming departures. */
 export const NARAN_TRIP: TripDetail = {
@@ -54,14 +102,14 @@ export const NARAN_TRIP: TripDetail = {
     { id: 'ti2', url: 'https://turacoventures.vercel.app/images/web/2.jpg', caption: 'Babusar Top', sortOrder: 1 },
     { id: 'ti3', url: 'https://turacoventures.vercel.app/images/web/3.jpg', caption: null, sortOrder: 2 },
   ],
-  days: [],
+  days: NARAN_DAYS,
   startsNightBefore: false,
-  inclusions: [],
+  inclusions: NARAN_INCLUSIONS,
   departures: [
     departure({ id: 'd-past', startDate: '2026-10-01', seatsTaken: 25, status: 'completed' }),
     departure({ id: 'd-cancelled', startDate: '2027-04-29', status: 'cancelled' }),
     departure({ id: 'd-next', startDate: '2027-05-06', seatsTaken: 23 }),
-    departure({ id: 'd-later', startDate: '2027-05-13', seatsTaken: 4 }),
+    departure({ id: 'd-later', startDate: '2027-05-13', seatsTaken: 4, priceOverride: 18000 }),
   ],
 }
 
@@ -111,7 +159,7 @@ export const archivedTripRows: TripRow[] = [
   tripRow({ id: 't-swat', title: 'Swat and Kalam', archivedAt: '2026-11-23T09:30:00.000Z' }),
 ]
 
-function recorded(method: 'get' | 'post' | 'patch' | 'delete', path: string, answer: Answer) {
+export function recorded(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, answer: Answer) {
   const requests: Request[] = []
   const handler = http[method](pageUrl(path), ({ request }) => {
     requests.push(request.clone())

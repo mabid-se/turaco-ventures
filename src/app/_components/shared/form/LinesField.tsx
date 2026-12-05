@@ -10,6 +10,8 @@ type LinesFieldProps = {
   addLabel: string
   placeholder: string
   max: number
+  /** Shown in place of "2 of 20" when lists share one limit, such as "9 of 40" (spec M3-07 AC-6). */
+  count?: string
   value: readonly string[]
   onChange: (lines: string[]) => void
   /** A message under a line, by its place in the list. */
@@ -27,7 +29,17 @@ const moved = (lines: readonly string[], from: number, to: number) => {
  * A short list of one-line texts, such as travel tips (spec M3-03 AC-5, mockup `m3-03`): edit each line, add one up
  * to the most allowed, move it up or down, or remove it. Empty lines are dropped when saved.
  */
-const LinesField = ({ legend, hint, addLabel, placeholder, max, value, onChange, errors = [] }: LinesFieldProps) => {
+const LinesField = ({
+  legend,
+  hint,
+  addLabel,
+  placeholder,
+  max,
+  count,
+  value,
+  onChange,
+  errors = [],
+}: LinesFieldProps) => {
   const id = useId()
   const change = (index: number, line: string) => onChange(value.map((old, at) => (at === index ? line : old)))
 
@@ -100,9 +112,7 @@ const LinesField = ({ legend, hint, addLabel, placeholder, max, value, onChange,
           <Plus aria-hidden="true" />
           {addLabel}
         </Button>
-        <p className="text-sm text-muted-foreground">
-          {value.length} of {max}
-        </p>
+        <p className="text-sm text-muted-foreground">{count ?? `${value.length} of ${max}`}</p>
       </div>
       <p className="text-sm text-muted-foreground">{hint}</p>
     </fieldset>
