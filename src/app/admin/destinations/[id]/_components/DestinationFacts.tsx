@@ -1,9 +1,7 @@
-import { Check, Circle } from 'lucide-react'
-
 import MarkdownText from '@/app/_components/shared/MarkdownText'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Badge } from '@/app/_components/ui/badge'
-import { GlanceFact } from '@/app/admin/_components/FormPage/AtAGlance'
+import { GlanceFact, ReadyChecks } from '@/app/admin/_components/FormPage/AtAGlance'
 import { REGION_NAMES } from '@/lib/constants'
 import { formatLocation } from '@/lib/destination-form'
 import { attractionsLine, type DestinationDetail, readyChecks } from '@/lib/destinations'
@@ -19,31 +17,6 @@ const countsLine = ({ images, attractions, travelTips }: DestinationDetail) =>
 
 const pointOf = ({ latitude, longitude }: DestinationDetail) =>
   latitude != null && longitude != null ? formatLocation(latitude, longitude) : 'Not set'
-
-/** "Ready for the website": what the destination page still needs (spec M3-03 AC-11). */
-const ReadyChecks = ({ destination }: FactsProps) => (
-  <div className="grid gap-2 border-t px-4 py-3">
-    <h3 id="ready-checks" className="text-sm font-semibold">
-      Ready for the website
-    </h3>
-    <ul aria-labelledby="ready-checks" className="grid gap-1.5">
-      {readyChecks(destination).map((check) => (
-        <li key={check.label} data-done={check.done} className="group/check flex items-start gap-2 text-sm">
-          <Check
-            aria-hidden="true"
-            className="mt-0.5 hidden size-4 shrink-0 text-success group-data-[done=true]/check:block"
-          />
-          <Circle
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-muted-foreground group-data-[done=true]/check:hidden"
-          />
-          {check.label}
-          <span className="sr-only">: {check.done ? 'done' : 'not yet'}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-)
 
 /** At a glance (spec M3-03 AC-11, mockup `m3-03`): status, cover, region, web address, season, counts and location. */
 export const GlanceFacts = ({ destination }: FactsProps) => (
@@ -72,7 +45,7 @@ export const GlanceFacts = ({ destination }: FactsProps) => (
         <span className="tabular-nums">{pointOf(destination)}</span>
       </GlanceFact>
     </dl>
-    <ReadyChecks destination={destination} />
+    <ReadyChecks checks={readyChecks(destination)} />
   </>
 )
 

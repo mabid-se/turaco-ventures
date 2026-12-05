@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { Hotel } from 'lucide-react'
+import Link from 'next/link'
 import { describe, expect, it } from 'vitest'
 
 import EmptyState from './EmptyState'
@@ -11,7 +12,7 @@ describe('EmptyState', () => {
         icon={<Hotel />}
         title="No hotels yet"
         description="Add the first hotel to show it on the website."
-        action={<a href="/admin/hotels/new">Add hotel</a>}
+        action={<Link href="/admin/hotels/new">Add hotel</Link>}
       />,
     )
 

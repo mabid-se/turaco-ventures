@@ -7,11 +7,12 @@ import LinesField from '@/app/_components/shared/form/LinesField'
 import MarkdownField from '@/app/_components/shared/form/MarkdownField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
+import { SectionTitle } from '@/app/admin/_components/FormPage/SwitchCard'
 import SeasonGrid from '@/app/admin/_components/SeasonGrid'
 import type { DestinationForm } from '@/hooks/use-destination-form'
 import { REGION_NAMES } from '@/lib/constants'
 
-import WebsiteFields, { SectionTitle } from './WebsiteFields'
+import WebsiteFields from './WebsiteFields'
 
 const REGION_OPTIONS = Object.entries(REGION_NAMES).map(([value, label]) => ({ value, label }))
 
