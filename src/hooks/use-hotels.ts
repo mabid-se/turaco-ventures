@@ -5,12 +5,13 @@ import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
 import type { ContentListState } from '@/lib/content-list'
-import type { HotelChanges, RateBody, RoomTypeBody } from '@/lib/hotel-form'
+import type { HotelChanges, RoomTypeBody } from '@/lib/hotel-form'
 import { HOTEL_CHIPS, type HotelDetail } from '@/lib/hotels'
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 type CreateHotel = components['schemas']['CreateHotelDto']
 type ListQuery = operations['listAdminHotels']['parameters']['query']
+type RateBody = components['schemas']['CreateHotelRateDto']
 
 /** Every hotel query starts with this key, so one invalidation refreshes the lists, counts and pages. */
 export const HOTELS_QUERY_KEY = ['admin', 'hotels'] as const

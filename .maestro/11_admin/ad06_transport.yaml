@@ -1,0 +1,63 @@
+# AD-06 — the super admin adds a vehicle and an always-valid day rate, then archives the vehicle (spec M3-05 AC-3,
+# AC-7, AC-9). Photos are left out: uploads need storage on the test API.
+# Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD in .maestro/env/env). It creates and
+# archives a vehicle on the test API (a new name each run), so run it only there, never against production. Tagged
+# `full`, so CI (smoke only, no API) skips it; run it at the milestone end.
+url: ${APP_URL}/login?next=%2Fadmin%2Ftransport
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Search vehicles'
+    timeout: 30000
+# Add vehicle (AC-3): the page heading and the submit button both read "Add vehicle"; the button comes second.
+- tapOn: 'Add vehicle'
+- extendedWaitUntil:
+    visible: 'Save the details first\..*'
+    timeout: 15000
+- tapOn: 'Name'
+- inputText: ${'Maestro Prado ' + Date.now()}
+- tapOn: 'Passenger seats'
+- inputText: '6'
+- tapOn: '4x4 jeep'
+# The text editor: a real browser types into it like any field.
+- tapOn: 'Description'
+- inputText: 'A jeep with a local driver for Skardu.'
+- tapOn:
+    text: 'Add vehicle'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Vehicle added'
+    timeout: 15000
+# Add an always-valid day rate (AC-7).
+- tapOn: 'Add day rate'
+- tapOn: 'Price per day'
+- inputText: '18000'
+- tapOn: 'Save rate'
+- extendedWaitUntil:
+    visible: 'Rate saved'
+    timeout: 15000
+- assertVisible: 'PKR 18,000 a day, always\.'
+# Archive (AC-9): confirm, then the page goes back to the list.
+- tapOn: 'Archive vehicle'
+- tapOn: 'Archive'
+- extendedWaitUntil:
+    visible: 'Vehicle archived'
+    timeout: 15000
+- assertVisible: 'Search vehicles'

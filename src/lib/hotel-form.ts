@@ -1,14 +1,13 @@
 import type { components } from '@/lib/api/generated/schema'
-import type { HotelDetail, HotelRate } from '@/lib/hotels'
+import type { HotelDetail } from '@/lib/hotels'
 import { z } from 'zod'
 
-// The hotel's Details, room type and rate forms (spec M3-04 AC-3, AC-4, AC-7, AC-8): the rules with the mockup's
+// The hotel's Details and room type forms (spec M3-04 AC-3, AC-4, AC-7; the rate form is shared, `lib/rates`): the rules with the mockup's
 // words (`m3-04`) and the request bodies.
 
 type CreateHotel = components['schemas']['CreateHotelDto']
 export type HotelChanges = components['schemas']['UpdateHotelDto']
 export type RoomTypeBody = components['schemas']['CreateHotelRoomTypeDto']
-export type RateBody = components['schemas']['CreateHotelRateDto']
 
 export const STAR_CHOICES = ['', '1', '2', '3', '4', '5'] as const
 
@@ -85,48 +84,4 @@ export type RoomTypeFormInput = z.input<typeof roomTypeSchema>
 export const roomTypeDefaults = (roomType?: { name: string; capacity: number }): RoomTypeFormInput => ({
   name: roomType?.name ?? '',
   capacity: roomType ? String(roomType.capacity) : '2',
-})
-
-const MAX_PRICE = 10_000_000
-const isRupees = (text: string, min: number) =>
-  /^\d{1,8}$/.test(text) && Number(text) >= min && Number(text) <= MAX_PRICE
-
-/** Every rule in one check, so the price and the dates are told together. Both days count. */
-export const rateSchema = z
-  .object({
-    pricePerNight: z.string().trim(),
-    costPrice: z.string().trim(),
-    validFrom: z.string(),
-    validTo: z.string(),
-    seasonLabel: z.string().trim(),
-  })
-  .superRefine((rate, context) => {
-    const issue = (path: string, message: string) => context.addIssue({ code: 'custom', path: [path], message })
-    if (!isRupees(rate.pricePerNight, 1)) issue('pricePerNight', 'Enter the price per night')
-    if (rate.costPrice && !isRupees(rate.costPrice, 0)) issue('costPrice', 'Enter the cost price in whole rupees')
-    if (rate.validFrom && !rate.validTo) issue('validTo', 'Pick both dates, or neither')
-    if (!rate.validFrom && rate.validTo) issue('validFrom', 'Pick both dates, or neither')
-    if (rate.validFrom && rate.validTo && rate.validTo < rate.validFrom) {
-      issue('validTo', 'Pick a To date on or after the From date')
-    }
-    if (rate.seasonLabel.length > 60) issue('seasonLabel', 'Use 60 characters or fewer')
-  })
-
-export type RateFormValues = z.output<typeof rateSchema>
-
-export const rateDefaults = (rate?: HotelRate): RateFormValues => ({
-  pricePerNight: rate ? String(rate.pricePerNight) : '',
-  costPrice: rate?.costPrice != null ? String(rate.costPrice) : '',
-  validFrom: rate?.validFrom ?? '',
-  validTo: rate?.validTo ?? '',
-  seasonLabel: rate?.seasonLabel ?? '',
-})
-
-/** The rate as the API takes it; the cost price only from the super admin (the API answers 403 otherwise). */
-export const rateBody = (values: RateFormValues, showCost: boolean): RateBody => ({
-  pricePerNight: Number(values.pricePerNight),
-  ...(showCost && { costPrice: values.costPrice === '' ? null : Number(values.costPrice) }),
-  validFrom: values.validFrom || null,
-  validTo: values.validTo || null,
-  seasonLabel: values.seasonLabel || null,
 })

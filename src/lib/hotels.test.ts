@@ -11,9 +11,7 @@ import {
   hotelHeaderLine,
   hotelReadyChecks,
   lowestRate,
-  rateLine,
   rateSavedLine,
-  rateValidity,
   roomsSummary,
   roomTypeLine,
   starsText,
@@ -59,13 +57,6 @@ describe('room types and rates (spec M3-04 AC-6, AC-8)', () => {
     expect(roomTypeLine(deluxe)).toBe('Up to 2 guests · from PKR 9,500 a night · 2 rates')
     expect(roomTypeLine(family)).toBe('Up to 4 guests · from PKR 14,500 a night · 1 rate')
     expect(roomTypeLine(twin)).toBe('Up to 2 guests · no rate yet')
-  })
-
-  it('writes when a rate is valid, its season and, when asked, its cost', () => {
-    expect(rateValidity(always)).toBe('Always')
-    expect(rateValidity(summer)).toBe('June 1st, 2026 to August 31st, 2026')
-    expect(rateLine(always, true)).toBe('Always · cost PKR 7,000')
-    expect(rateLine(summer, false)).toBe('June 1st, 2026 to August 31st, 2026 · Summer peak')
   })
 
   it('writes the "Rate saved" line', () => {

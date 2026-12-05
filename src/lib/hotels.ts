@@ -1,6 +1,6 @@
 import type { components } from '@/lib/api/generated/schema'
-import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
+import { rateValidity } from '@/lib/rates'
 
 // The hotels panel (spec M3-04): the types, the list's chips and the page's lines, with the texts of the mockups
 // `m3-07` and `m3-04` (rooms design C).
@@ -47,18 +47,6 @@ export function roomTypeLine(roomType: RoomType) {
   if (lowest === null) return `${guests} · no rate yet`
   return [guests, fromLine(lowest), plural(roomType.rates.length, 'rate', 'rates')].join(' · ')
 }
-
-/** "Always", or "June 1st, 2026 to August 31st, 2026". */
-export const rateValidity = (rate: Pick<HotelRate, 'validFrom' | 'validTo'>) =>
-  rate.validFrom && rate.validTo
-    ? `${formatCalendarDate(rate.validFrom)} to ${formatCalendarDate(rate.validTo)}`
-    : 'Always'
-
-/** The line under a rate's price: when, the season, and the cost price for the super admin (decision 30). */
-export const rateLine = (rate: HotelRate, showCost: boolean) =>
-  [rateValidity(rate), rate.seasonLabel, showCost && rate.costPrice != null && `cost ${formatPKR(rate.costPrice)}`]
-    .filter(Boolean)
-    .join(' · ')
 
 /** The "Rate saved" toast's line (AC-8). */
 export function rateSavedLine(roomTypeName: string, rate: HotelRate) {

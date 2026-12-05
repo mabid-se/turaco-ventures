@@ -3,53 +3,53 @@
 import { ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
-import { toast } from 'sonner'
 
 import FormAlert from '@/app/_components/shared/FormAlert'
 import DateField from '@/app/_components/shared/form/DateField'
 import TextField from '@/app/_components/shared/form/TextField'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
-import { useRateForm } from '@/hooks/use-hotel-form'
-import { type HotelDetail, type HotelRate, rateSavedLine, type RoomType } from '@/lib/hotels'
-
-type Editing = { roomType: RoomType; rate?: HotelRate }
+import { type RateSave, useRateForm } from '@/hooks/use-rate-form'
+import type { RateUnit, SavedRate } from '@/lib/rates'
 
 type RateDialogProps = {
-  hotel: HotelDetail
-  /** The room type and the rate to change (none for "Add rate"), or nothing when closed. */
-  editing: Editing | null
+  open: boolean
+  /** "Rate for Deluxe double", "Day rate for Toyota Prado". */
+  title: string
+  /** The line under the title, such as "Karim Hotel Skardu · up to 2 guests". */
+  line: string
+  unit: RateUnit
+  /** The hint under the price, such as "In PKR. What the customer pays for one room for one night." */
+  priceHint: string
   /** Only the super admin sees and sets the cost price (decision 30). */
   showCost: boolean
+  /** The rate to change, its price under `price`; none for "Add". */
+  rate?: SavedRate & { price: number }
+  save: RateSave
   onClose: () => void
 }
 
-/** "Rate for Deluxe double" (spec M3-04 AC-8, mockup `m3-04`): price, optional dates, season and cost price. */
-const RateDialog = ({ hotel, editing, showCost, onClose }: RateDialogProps) => (
-  <Dialog open={editing !== null} onOpenChange={(next) => !next && onClose()}>
-    <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-lg">
-      {editing && <RateForm hotel={hotel} editing={editing} showCost={showCost} onClose={onClose} />}
-    </DialogContent>
-  </Dialog>
-)
+/**
+ * The rate dialog of hotels and vehicles (spec M3-04 AC-8, M3-05 AC-7, mockups `m3-04` and `m3-05`): the price, the
+ * cost price for the super admin, optional dates and a season label. Each rate saves on its own.
+ */
+const RateDialog = ({ open, save, onClose, ...form }: RateDialogProps) => {
+  const close = () => {
+    save.reset()
+    onClose()
+  }
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
+      <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-lg">
+        {open && <RateForm {...form} save={save} onClose={close} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
 
-const guestsLine = (capacity: number) => `up to ${capacity} ${capacity === 1 ? 'guest' : 'guests'}`
-
-type RateFormProps = Omit<RateDialogProps, 'editing'> & { editing: Editing }
-
-const RateForm = ({ hotel, editing, showCost, onClose }: RateFormProps) => {
-  const { roomType, rate } = editing
-  const save = useRateForm({
-    hotelId: hotel.id,
-    roomTypeId: roomType.id,
-    rate,
-    showCost,
-    onSaved: (saved) => {
-      toast.success('Rate saved', { description: rateSavedLine(roomType.name, saved) })
-      onClose()
-    },
-  })
-  const { register, control, formState } = save.form
+const RateForm = ({ title, line, unit, priceHint, showCost, rate, save, onClose }: Omit<RateDialogProps, 'open'>) => {
+  const edit = useRateForm({ unit, rate, showCost, save, onSaved: onClose })
+  const { register, control, formState } = edit.form
   const { errors } = formState
   const from = useWatch({ control, name: 'validFrom' })
   const [datesOpen, setDatesOpen] = useState(Boolean(rate?.validFrom))
@@ -57,22 +57,20 @@ const RateForm = ({ hotel, editing, showCost, onClose }: RateFormProps) => {
   const showDates = datesOpen || Boolean(errors.validFrom || errors.validTo)
 
   return (
-    <form noValidate onSubmit={save.submit} className="grid gap-5 p-5 sm:p-6">
+    <form noValidate onSubmit={edit.submit} className="grid gap-5 p-5 sm:p-6">
       <div className="border-b pb-3">
-        <DialogTitle className="font-sans text-lg font-semibold">Rate for {roomType.name}</DialogTitle>
-        <DialogDescription className="mt-0.5 text-sm text-muted-foreground">
-          {hotel.name} · {guestsLine(roomType.capacity)}
-        </DialogDescription>
+        <DialogTitle className="font-sans text-lg font-semibold">{title}</DialogTitle>
+        <DialogDescription className="mt-0.5 text-sm text-muted-foreground">{line}</DialogDescription>
       </div>
       <TextField
-        label="Price per night"
+        label={`Price per ${unit}`}
         required
         inputMode="numeric"
         autoComplete="off"
         placeholder="PKR"
-        description="In PKR. What the customer pays for one room for one night."
-        error={errors.pricePerNight?.message}
-        {...register('pricePerNight')}
+        description={priceHint}
+        error={errors.price?.message}
+        {...register('price')}
       />
       {showCost && (
         <TextField
@@ -139,7 +137,7 @@ const RateForm = ({ hotel, editing, showCost, onClose }: RateFormProps) => {
         error={errors.seasonLabel?.message}
         {...register('seasonLabel')}
       />
-      {save.failure && <FormAlert>{save.failure}</FormAlert>}
+      {edit.failure && <FormAlert>{edit.failure}</FormAlert>}
       <div className="flex justify-end gap-2 border-t pt-4">
         <Button type="button" variant="ghost" disabled={save.isPending} onClick={onClose}>
           Cancel

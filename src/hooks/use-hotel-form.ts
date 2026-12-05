@@ -1,6 +1,6 @@
 'use client'
 
-import { useCreateHotel, useSaveRate, useSaveRoomType, useUpdateHotel } from '@/hooks/use-hotels'
+import { useCreateHotel, useSaveRoomType, useUpdateHotel } from '@/hooks/use-hotels'
 import { vendorFailureOf } from '@/hooks/use-vendors'
 import { ApiError } from '@/lib/api'
 import {
@@ -11,15 +11,11 @@ import {
   type HotelFormInput,
   type HotelFormValues,
   hotelSchema,
-  rateBody,
-  rateDefaults,
-  type RateFormValues,
-  rateSchema,
   roomTypeDefaults,
   type RoomTypeFormInput,
   roomTypeSchema,
 } from '@/lib/hotel-form'
-import type { HotelDetail, HotelRate, RoomType } from '@/lib/hotels'
+import type { HotelDetail, RoomType } from '@/lib/hotels'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type UseFormReturn, useWatch } from 'react-hook-form'
 
@@ -99,29 +95,5 @@ export function useRoomTypeForm(hotelId: string, roomType: RoomType | undefined,
     )
   })
   const failure = isConflict(save.error) ? null : vendorFailureOf(save.error)
-  return { form, submit, isPending: save.isPending, failure }
-}
-
-export const RATE_CLASH = 'Another rate already covers these dates. Only one rate can have no dates.'
-
-type RateFormOptions = {
-  hotelId: string
-  roomTypeId: string
-  rate: HotelRate | undefined
-  /** The super admin sees and sends the cost price (decision 30). */
-  showCost: boolean
-  onSaved: (saved: HotelRate) => void
-}
-
-/** "Add rate" or a rate's Edit (spec M3-04 AC-8); a 409 is a clash with another rate's dates. */
-export function useRateForm({ hotelId, roomTypeId, rate, showCost, onSaved }: RateFormOptions) {
-  const save = useSaveRate(hotelId)
-  const form = useForm<RateFormValues>({ resolver: zodResolver(rateSchema), defaultValues: rateDefaults(rate) })
-
-  const submit = form.handleSubmit((values) => {
-    if (save.isPending) return
-    save.mutate({ roomTypeId, rateId: rate?.id, body: rateBody(values, showCost) }, { onSuccess: onSaved })
-  })
-  const failure = isConflict(save.error) ? RATE_CLASH : vendorFailureOf(save.error)
   return { form, submit, isPending: save.isPending, failure }
 }

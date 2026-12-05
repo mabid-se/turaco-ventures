@@ -75,8 +75,28 @@ No analytics events. Cost prices never go to logs. No console errors.
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-1, AC-2 | component (MSW) + unit | `transport/_components/VehiclesManager.test.tsx`, `lib/vehicles.test.ts` | rows, filters, URL |
-| AC-3, AC-4 | component (MSW) | `new/_components/NewVehicle.test.tsx`, `[id]/_components/VehicleDetail.test.tsx` | add, changed fields, vendor picker |
-| AC-5 | component (MSW) | VehicleDetail test | photos saved |
-| AC-6, AC-7 | component (MSW) | `[id]/_components/DayRates.test.tsx`, `admin/_components/RateDialog.test.tsx` | rates, cost price, archive, 409 |
+| AC-3, AC-4 | component (MSW) + hook + unit | `new/_components/NewVehicle.test.tsx`, `[id]/_components/VehicleDetail.test.tsx`, `hooks/use-vehicle-form.test.ts`, `lib/vehicles.test.ts` | add, changed fields, vendor picker, rules |
+| AC-5 | component (MSW) | VehicleDetail test | photo editor opens |
+| AC-6, AC-7 | component (MSW) + unit | `[id]/_components/DayRates.test.tsx`, `admin/_components/RateDialog.test.tsx`, `lib/rates.test.ts` | rates, cost price, archive, 409 |
 | AC-8, AC-9 | component + page | VehicleDetail test, page tests | glance, archive, read only, 403, 404 |
 | AC-3, AC-7 | E2E | `.maestro/11_admin/ad06_transport.yaml` | vehicle and rate |
+
+Red then green (December 5th, 2026): each new test file first failed on its missing module, `vehicles.test.ts` on the
+missing helpers, and the menu tests on the missing Transport item; then all passed. `use-vehicle-form.test.ts` was
+added after the hook, because jsdom cannot type into the empty text editor (see the notes). Final run: 242 test
+files, 1496 tests; lint, typecheck, format check and build clean.
+
+## Implementation notes (December 5th, 2026)
+
+- The rate dialog moved to `src/app/admin/_components/RateDialog.tsx` with its form hook `hooks/use-rate-form.ts` and
+  rules in `lib/rates.ts` (`rateValidity`, `rateLine` and `RATE_CLASH` moved there from the hotel files). The form
+  calls the price `price`; each page maps it to `pricePerNight` or `pricePerDay`. Hotel tests unchanged apart from
+  the moved rate rule tests.
+- The Details form rules live in `src/lib/vehicles.ts` with the list and texts (as the spec's Affected modules say).
+- The Day rates card is a list of rows (as the hotel rates), not the mockup's PC table; the same facts show.
+- The add page's component test cannot type the description (an empty MDXEditor takes no keys in jsdom, as M3-03
+  found); `use-vehicle-form.test.ts` sends a whole vehicle, and `ad06` adds one in a browser.
+- The list rows show the vendor's name (the API's row has no code); the page shows name and code.
+- Not shown, because the API's vehicle detail has no such field: "changed by" in At a glance (only the date).
+- "View on website" opens the public `/transport` page.
+- Not done here: the visual check at 375 and 1280 px and an `ad06` run (need the running API).
