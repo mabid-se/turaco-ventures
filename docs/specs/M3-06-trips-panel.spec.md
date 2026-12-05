@@ -81,8 +81,26 @@ No analytics events. No console errors.
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-1, AC-2 | component (MSW) + unit | `trips/_components/TripsManager.test.tsx`, `lib/trips-admin.test.ts` | rows, filters, URL |
-| AC-3 to AC-5 | component (MSW) + unit | `new/_components/NewTrip.test.tsx`, `[id]/_components/TripDetail.test.tsx`, `lib/trips-admin.test.ts` | add, rules, changed fields, `null` |
+| AC-3 to AC-5 | component (MSW) + hook + unit | `new/_components/NewTrip.test.tsx`, `[id]/_components/TripDetail.test.tsx`, `hooks/use-trip-form.test.ts`, `lib/trip-form.test.ts` | add, rules, changed fields, `null`, 409 |
 | AC-6 | component (MSW) | TripDetail test | photos saved |
 | AC-7, AC-8 | component | TripDetail test | glance, price on request |
 | AC-9 | component + page | TripDetail test, page tests | archive, read only, 403, 404 |
 | AC-3, AC-5 | E2E | `.maestro/11_admin/ad07_trips.yaml` | add and publish |
+
+Red then green (December 5th, 2026): each new test file first failed on its missing module, and the menu tests on the
+missing Trips item; then all passed. Final run: 251 test files, 1555 tests; lint, typecheck and format check clean.
+
+## Implementation notes (December 5th, 2026)
+
+- The client was regenerated from the API's `main` (`openapi.json` as committed after PR #72; the API's working copy
+  holds unfinished M6-02 changes). It also brings the M4 and M5 routes the web had not synced yet.
+- The Details form rules live in `src/lib/trip-form.ts`: `lib/trips-admin.ts` with them passed the 200-line lint limit.
+- Departure cities are required (1 to 5), as the API asks; the mockup marks them optional. Each city once, 60
+  characters at most (a web limit; the API sets none).
+- A scheduled or Both trip with no upcoming departure shows "None yet" in the list; a flexible one "None (flexible)".
+- The archive dialog reads "Archive Naran, Kaghan & Babusar Top?", as M3-03 and M3-05 do.
+- The price switch says "Off: “Price on request”." (AC-8); the mockup said "Ask for price".
+- Not shown until M3-07: the itinerary line and checks in At a glance, and "An upcoming departure" in the ready
+  checks. Not shown, because the API has no such field: "changed by" (only the date).
+- "View on website" shows only for a published trip. The page's next departure uses today in Pakistan.
+- Not done here: the visual check at 375 and 1280 px and an `ad07` run (need the running API).

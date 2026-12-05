@@ -310,6 +310,29 @@ const PublicQuoteDto = z
   })
   .strict()
   .passthrough()
+const PublicReviewAuthorDto = z.object({ displayName: z.string(), city: z.string().nullable() }).strict().passthrough()
+const PublicReviewTripDto = z.object({ slug: z.string(), title: z.string() }).strict().passthrough()
+const PublicReviewDto = z
+  .object({
+    id: z.string().uuid(),
+    rating: z.number(),
+    text: z.string(),
+    travelMonth: z.string().nullable(),
+    author: PublicReviewAuthorDto,
+    trip: PublicReviewTripDto.nullable(),
+    travelledWithUs: z.boolean(),
+    publishedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const PublicReviewSummaryDto = z
+  .object({ averageRating: z.number().nullable(), count: z.number() })
+  .strict()
+  .passthrough()
+const PublicReviewListDto = z
+  .object({ data: z.array(PublicReviewDto), meta: PaginationMetaDto, summary: PublicReviewSummaryDto.nullable() })
+  .strict()
+  .passthrough()
 const StaffInviteInviterDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const StaffInviteResponseDto = z
   .object({
@@ -611,6 +634,23 @@ const LeadNoteResponseDto = z
   })
   .strict()
   .passthrough()
+const LeadAccountMatchDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    email: z.string(),
+    phone: z.string().nullable(),
+    image: z.string().nullable(),
+    matchedOn: z.array(z.enum(['phone', 'email'])),
+    createdAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const LeadAccountMatchListDto = z
+  .object({ data: z.array(LeadAccountMatchDto) })
+  .strict()
+  .passthrough()
+const LinkLeadUserDto = z.object({ userId: z.string().uuid() }).strict().passthrough()
 const QuotationLeadRefDto = z
   .object({ id: z.string().uuid(), leadNumber: z.string(), name: z.string() })
   .strict()
@@ -776,6 +816,42 @@ const QuotationWhatsappTextDto = z
   .object({ lang: z.enum(['en', 'ur']), text: z.string() })
   .strict()
   .passthrough()
+const MyQuoteListItemDto = z
+  .object({
+    id: z.string().uuid(),
+    number: z.string(),
+    status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    issuedOn: z.string(),
+    travelStartDate: z.string().nullable(),
+    validUntil: z.string(),
+    total: z.number(),
+  })
+  .strict()
+  .passthrough()
+const MyQuoteListDto = z
+  .object({ data: z.array(MyQuoteListItemDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const MyQuoteDto = z
+  .object({
+    number: z.string(),
+    status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
+    type: z.enum(['trip', 'hotel', 'transport', 'custom']),
+    issuedOn: z.string(),
+    customerName: z.string(),
+    travelStartDate: z.string().nullable(),
+    validUntil: z.string(),
+    items: z.array(PublicQuoteItemDto),
+    subtotal: z.number(),
+    discount: z.number(),
+    total: z.number(),
+    notes: z.string().nullable(),
+    terms: z.array(z.string()),
+    id: z.string().uuid(),
+  })
+  .strict()
+  .passthrough()
 const EmergencyContactDto = z.object({ name: z.string(), phone: z.string() }).strict().passthrough()
 const MeResponseDto = z
   .object({
@@ -928,6 +1004,200 @@ const DashboardInsightsResponseDto = z
     byCity: z.array(CityInsightsDto),
     highlights: InsightsHighlightsDto,
   })
+  .strict()
+  .passthrough()
+const CreateBookingRequestDto = z
+  .object({
+    tripId: z.string().uuid().optional(),
+    hotelId: z.string().uuid().optional(),
+    vehicleId: z.string().uuid().optional(),
+    travelStartDate: z.string(),
+    travelEndDate: z.string().optional(),
+    people: z.number().gte(1).lte(50),
+    notes: z.string().max(1000).optional(),
+  })
+  .strict()
+  .passthrough()
+const BookingItemDto = z
+  .object({
+    id: z.string().uuid(),
+    slug: z.string().nullable(),
+    name: z.string(),
+    coverImageUrl: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const BookingQuotationRefDto = z.object({ id: z.string().uuid(), number: z.string() }).strict().passthrough()
+const BookingRequestDto = z
+  .object({
+    id: z.string().uuid(),
+    status: z.enum(['pending', 'confirmed', 'cancelled']),
+    kind: z.enum(['trip', 'hotel', 'vehicle']),
+    item: BookingItemDto,
+    travelStartDate: z.string(),
+    travelEndDate: z.string().nullable(),
+    people: z.number(),
+    notes: z.string().nullable(),
+    cancelReason: z.string().nullable(),
+    quotation: BookingQuotationRefDto.nullable(),
+    createdAt: z.string(),
+    cancelledAt: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const BookingRequestListDto = z
+  .object({ data: z.array(BookingRequestDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const BookingRequestStatus = z.enum(['pending', 'confirmed', 'cancelled'])
+const BookingItemKind = z.enum(['trip', 'hotel', 'vehicle'])
+const BookingCustomerDto = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    email: z.string(),
+    phone: z.string().nullable(),
+    image: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const BookingStaffRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const AdminBookingRequestDto = z
+  .object({
+    id: z.string().uuid(),
+    status: z.enum(['pending', 'confirmed', 'cancelled']),
+    kind: z.enum(['trip', 'hotel', 'vehicle']),
+    item: BookingItemDto,
+    travelStartDate: z.string(),
+    travelEndDate: z.string().nullable(),
+    people: z.number(),
+    notes: z.string().nullable(),
+    cancelReason: z.string().nullable(),
+    quotation: BookingQuotationRefDto.nullable(),
+    createdAt: z.string(),
+    cancelledAt: z.string().nullable(),
+    customer: BookingCustomerDto,
+    updatedBy: BookingStaffRefDto.nullable(),
+    updatedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const AdminBookingRequestListDto = z
+  .object({ data: z.array(AdminBookingRequestDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const BookingRequestStatusChange = z.enum(['confirmed', 'cancelled'])
+const UpdateBookingRequestDto = z
+  .object({ status: BookingRequestStatusChange, cancelReason: z.string(), quotationId: z.string().uuid().nullable() })
+  .partial()
+  .strict()
+  .passthrough()
+const CreateReviewDto = z
+  .object({
+    rating: z.number().gte(1).lte(5),
+    text: z.string().max(1000),
+    tripId: z.string().uuid().optional(),
+    travelMonth: z.string().optional(),
+  })
+  .strict()
+  .passthrough()
+const ReviewTripRefDto = z.object({ id: z.string().uuid(), slug: z.string(), title: z.string() }).strict().passthrough()
+const MyReviewDto = z
+  .object({
+    id: z.string().uuid(),
+    rating: z.number(),
+    text: z.string(),
+    travelMonth: z.string().nullable(),
+    trip: ReviewTripRefDto.nullable(),
+    status: z.enum(['pending', 'published', 'rejected']),
+    rejectionReason: z.string().nullable(),
+    travelledWithUs: z.boolean(),
+    createdAt: z.string(),
+    publishedAt: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const MyReviewListDto = z
+  .object({ data: z.array(MyReviewDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const UpdateReviewDto = z
+  .object({ rating: z.number().gte(1).lte(5), text: z.string().max(1000), travelMonth: z.string().nullable() })
+  .partial()
+  .strict()
+  .passthrough()
+const ReviewStatus = z.enum(['pending', 'published', 'rejected'])
+const ReviewCustomerDto = z
+  .object({ id: z.string().uuid(), name: z.string(), email: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const ReviewModeratorDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const AdminReviewDto = z
+  .object({
+    id: z.string().uuid(),
+    rating: z.number(),
+    text: z.string(),
+    travelMonth: z.string().nullable(),
+    trip: ReviewTripRefDto.nullable(),
+    status: z.enum(['pending', 'published', 'rejected']),
+    rejectionReason: z.string().nullable(),
+    travelledWithUs: z.boolean(),
+    createdAt: z.string(),
+    publishedAt: z.string().nullable(),
+    isFeatured: z.boolean(),
+    customer: ReviewCustomerDto,
+    moderatedBy: ReviewModeratorDto.nullable(),
+  })
+  .strict()
+  .passthrough()
+const AdminReviewListDto = z
+  .object({ data: z.array(AdminReviewDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const ReviewModerationStatus = z.enum(['published', 'rejected'])
+const ModerateReviewDto = z
+  .object({ status: ReviewModerationStatus, rejectionReason: z.string(), isFeatured: z.boolean() })
+  .partial()
+  .strict()
+  .passthrough()
+const ItineraryTripDto = z
+  .object({ slug: z.string(), title: z.string(), coverImageUrl: z.string().nullable() })
+  .strict()
+  .passthrough()
+const ItineraryStopDto = z.object({ time: z.string(), label: z.string() }).strict().passthrough()
+const ItineraryDayDto = z
+  .object({
+    dayNumber: z.number(),
+    date: z.string().nullable(),
+    title: z.string(),
+    details: z.string(),
+    meals: z.array(z.enum(['breakfast', 'lunch', 'dinner'])),
+    overnightPlace: z.string().nullable(),
+    travelTime: z.string().nullable(),
+    stops: z.array(ItineraryStopDto),
+  })
+  .strict()
+  .passthrough()
+const ItineraryDto = z
+  .object({
+    quotationId: z.string().uuid(),
+    quotationNumber: z.string(),
+    trip: ItineraryTripDto,
+    startDate: z.string().nullable(),
+    endDate: z.string().nullable(),
+    people: z.number(),
+    days: z.array(ItineraryDayDto),
+  })
+  .strict()
+  .passthrough()
+const ItineraryListDto = z
+  .object({ data: z.array(ItineraryDto), meta: PaginationMetaDto })
   .strict()
   .passthrough()
 const VendorListItemDto = z
@@ -1339,6 +1609,7 @@ const AdminTripListItemDto = z
     updatedAt: z.string(),
     coverImageUrl: z.string().nullable(),
     destinations: z.array(TripDestinationRefDto),
+    nextDepartureDate: z.string().nullable(),
   })
   .strict()
   .passthrough()
@@ -1437,6 +1708,7 @@ const AdminTripDetailDto = z
     destinations: z.array(TripDestinationDetailDto),
     images: z.array(AdminTripImageDto),
     days: z.array(AdminTripDayDto),
+    startsNightBefore: z.boolean(),
     inclusions: z.array(AdminTripInclusionDto),
     departures: z.array(AdminDepartureDto),
     createdAt: z.string(),
@@ -1490,11 +1762,11 @@ const TripDayInputDto = z
   .strict()
   .passthrough()
 const ReplaceTripDaysDto = z
-  .object({ days: z.array(TripDayInputDto).max(30) })
+  .object({ days: z.array(TripDayInputDto).max(31), startsNightBefore: z.boolean().optional().default(false) })
   .strict()
   .passthrough()
 const TripDayListResponseDto = z
-  .object({ data: z.array(AdminTripDayDto) })
+  .object({ data: z.array(AdminTripDayDto), startsNightBefore: z.boolean() })
   .strict()
   .passthrough()
 const TripInclusionInputDto = z
@@ -1698,6 +1970,11 @@ export const schemas = {
   CreateContactRequestDto,
   PublicQuoteItemDto,
   PublicQuoteDto,
+  PublicReviewAuthorDto,
+  PublicReviewTripDto,
+  PublicReviewDto,
+  PublicReviewSummaryDto,
+  PublicReviewListDto,
   StaffInviteInviterDto,
   StaffInviteResponseDto,
   StaffPaginationMetaDto,
@@ -1729,6 +2006,9 @@ export const schemas = {
   UpdateLeadDto,
   CreateLeadNoteDto,
   LeadNoteResponseDto,
+  LeadAccountMatchDto,
+  LeadAccountMatchListDto,
+  LinkLeadUserDto,
   QuotationLeadRefDto,
   QuotationListItemDto,
   QuotationListResponseDto,
@@ -1746,6 +2026,9 @@ export const schemas = {
   ChangeQuotationStatusDto,
   QuotationShareLinkDto,
   QuotationWhatsappTextDto,
+  MyQuoteListItemDto,
+  MyQuoteListDto,
+  MyQuoteDto,
   EmergencyContactDto,
   MeResponseDto,
   EmergencyContactInputDto,
@@ -1764,6 +2047,36 @@ export const schemas = {
   TopPersonDto,
   InsightsHighlightsDto,
   DashboardInsightsResponseDto,
+  CreateBookingRequestDto,
+  BookingItemDto,
+  BookingQuotationRefDto,
+  BookingRequestDto,
+  BookingRequestListDto,
+  BookingRequestStatus,
+  BookingItemKind,
+  BookingCustomerDto,
+  BookingStaffRefDto,
+  AdminBookingRequestDto,
+  AdminBookingRequestListDto,
+  BookingRequestStatusChange,
+  UpdateBookingRequestDto,
+  CreateReviewDto,
+  ReviewTripRefDto,
+  MyReviewDto,
+  MyReviewListDto,
+  UpdateReviewDto,
+  ReviewStatus,
+  ReviewCustomerDto,
+  ReviewModeratorDto,
+  AdminReviewDto,
+  AdminReviewListDto,
+  ReviewModerationStatus,
+  ModerateReviewDto,
+  ItineraryTripDto,
+  ItineraryStopDto,
+  ItineraryDayDto,
+  ItineraryDto,
+  ItineraryListDto,
   VendorListItemDto,
   VendorListResponseDto,
   CreateVendorDto,
@@ -1854,6 +2167,196 @@ export const schemas = {
 // @zodios/core needs zod 3 and this app runs zod 4. Requests go through
 // the openapi-fetch client in src/lib/api.
 export const endpoints = [
+  {
+    method: 'get',
+    path: '/api/v1/admin/booking-requests',
+    alias: 'listBookingRequests',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.array(BookingRequestStatus).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'kind',
+        type: 'Query',
+        schema: z.array(BookingItemKind).optional(),
+      },
+      {
+        name: 'kindMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: AdminBookingRequestListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/booking-requests/:id',
+    alias: 'getBookingRequest',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminBookingRequestDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Booking request not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/booking-requests/:id',
+    alias: 'updateBookingRequest',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateBookingRequestDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminBookingRequestDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, no cancel reason, or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Booking request not found or Quotation not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This request is already confirmed or cancelled`,
+        schema: z.void(),
+      },
+      {
+        status: 422,
+        description: `This quotation belongs to another customer`,
+        schema: z.void(),
+      },
+    ],
+  },
   {
     method: 'get',
     path: '/api/v1/admin/dashboard',
@@ -3261,6 +3764,121 @@ You do not have permission to do this`,
     ],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/leads/:id/account-matches',
+    alias: 'listLeadAccountMatches',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: LeadAccountMatchListDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/leads/:id/link-user',
+    alias: 'linkLeadToUser',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: z.object({ userId: z.string().uuid() }).strict().passthrough(),
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: LeadDetailResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id or userId`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found or Customer not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This lead is already linked to another account`,
+        schema: z.void(),
+      },
+      {
+        status: 422,
+        description: `This account does not match the lead&#x27;s phone or email`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
     method: 'post',
     path: '/api/v1/admin/leads/:id/notes',
     alias: 'createLeadNote',
@@ -3879,6 +4497,136 @@ You do not have permission to do this`,
       {
         status: 404,
         description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/reviews',
+    alias: 'listReviews',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.array(ReviewStatus).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'tripId',
+        type: 'Query',
+        schema: z.array(z.string().uuid()).optional(),
+      },
+      {
+        name: 'featured',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: AdminReviewListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/reviews/:id',
+    alias: 'moderateReview',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ModerateReviewDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AdminReviewDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, no rejection reason or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Review not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `Already in that status, or Only published reviews can be featured`,
         schema: z.void(),
       },
     ],
@@ -5983,6 +6731,651 @@ You do not have permission to do this`,
   },
   {
     method: 'post',
+    path: '/api/v1/me/booking-requests',
+    alias: 'createMyBookingRequest',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateBookingRequestDto,
+      },
+    ],
+    response: BookingRequestDto,
+    errors: [
+      {
+        status: 400,
+        description: `Choose one trip, hotel or vehicle, or a wrong date or people count`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip, hotel or vehicle not found (or not published)`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `You already have a pending request for this`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `More than 10 requests in 24 hours`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/booking-requests',
+    alias: 'listMyBookingRequests',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.enum(['pending', 'confirmed', 'cancelled']).optional(),
+      },
+    ],
+    response: BookingRequestListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid status, page or pageSize`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/booking-requests/:id',
+    alias: 'getMyBookingRequest',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: BookingRequestDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Booking request not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/me/booking-requests/:id/cancel',
+    alias: 'cancelMyBookingRequest',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: BookingRequestDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Booking request not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `Only pending requests can be cancelled`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/itineraries',
+    alias: 'listMyItineraries',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+    ],
+    response: ItineraryListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid page or pageSize`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/quotes',
+    alias: 'listMyQuotes',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+    ],
+    response: MyQuoteListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid page or pageSize`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/quotes/:id',
+    alias: 'getMyQuote',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MyQuoteDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quote not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/quotes/:id/pdf',
+    alias: 'getMyQuotePdf',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quote not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/me/reviews',
+    alias: 'createMyReview',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateReviewDto,
+      },
+    ],
+    response: MyReviewDto,
+    errors: [
+      {
+        status: 400,
+        description: `Wrong rating, text length or month`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found (or not published)`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `You have already reviewed this trip / You have already posted a general review`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `More than 5 reviews in 24 hours`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/reviews',
+    alias: 'listMyReviews',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+    ],
+    response: MyReviewListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid page or pageSize`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/me/reviews/:id',
+    alias: 'updateMyReview',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateReviewDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MyReviewDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, a wrong field or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Review not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `Published reviews cannot be changed`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/me/reviews/:id',
+    alias: 'deleteMyReview',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Review not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `Published reviews cannot be changed`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
     path: '/api/v1/public/contact',
     alias: 'createPublicContactLead',
     requestFormat: 'json',
@@ -6153,6 +7546,42 @@ You do not have permission to do this`,
       {
         status: 429,
         description: `Too many requests`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/public/reviews',
+    alias: 'listPublicReviews',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'trip',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'featured',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: PublicReviewListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameters (standard error shape)`,
         schema: z.void(),
       },
     ],
