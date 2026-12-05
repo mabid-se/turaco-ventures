@@ -6,7 +6,8 @@ import ConfirmDialog from '@/app/_components/shared/ConfirmDialog'
 import { useArchiveRoomItem } from '@/hooks/use-hotels'
 import { vendorFailureOf } from '@/hooks/use-vendors'
 import { formatPKR } from '@/lib/format/formatPKR'
-import { type HotelRate, rateValidity, type RoomType } from '@/lib/hotels'
+import type { HotelRate, RoomType } from '@/lib/hotels'
+import { rateValidity } from '@/lib/rates'
 
 type Archiving = { roomType: RoomType; rate?: HotelRate }
 

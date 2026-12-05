@@ -2,12 +2,16 @@
 
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 
 import { Button } from '@/app/_components/ui/button'
-import type { HotelDetail, HotelRate, RoomType } from '@/lib/hotels'
+import RateDialog from '@/app/admin/_components/RateDialog'
+import { useSaveRate } from '@/hooks/use-hotels'
+import type { RateSave } from '@/hooks/use-rate-form'
+import { type HotelDetail, type HotelRate, rateSavedLine, type RoomType } from '@/lib/hotels'
+import { pricedAs } from '@/lib/rates'
 
 import ArchiveRoomItemDialog from './ArchiveRoomItemDialog'
-import RateDialog from './RateDialog'
 import RoomTypeDialog from './RoomTypeDialog'
 import RoomTypeItem from './RoomTypeItem'
 
@@ -18,6 +22,8 @@ type RoomTypesProps = {
   /** Only the super admin sees and sets cost prices (decision 30). */
   showCost: boolean
 }
+
+const guestsLine = (capacity: number) => `up to ${capacity} ${capacity === 1 ? 'guest' : 'guests'}`
 
 /** Which dialog is open: a room type (none for "Add room type"), a rate (none for "Add rate"), or an archive. */
 type Editing =
@@ -33,6 +39,7 @@ const RoomTypes = ({ hotel, canEdit, showCost }: RoomTypesProps) => {
   const [editing, setEditing] = useState<Editing | null>(null)
   const close = () => setEditing(null)
   const rating = editing?.kind === 'rate' ? editing : null
+  const rateSave = useHotelRateSave(hotel.id, rating)
   const archiving = editing?.kind === 'archive' ? editing : null
 
   return (
@@ -80,12 +87,43 @@ const RoomTypes = ({ hotel, canEdit, showCost }: RoomTypesProps) => {
             roomType={editing?.roomType}
             onClose={close}
           />
-          <RateDialog hotel={hotel} editing={rating} showCost={showCost} onClose={close} />
+          <RateDialog
+            open={rating !== null}
+            title={`Rate for ${rating?.roomType.name}`}
+            line={`${hotel.name} · ${guestsLine(rating?.roomType.capacity ?? 0)}`}
+            unit="night"
+            priceHint="In PKR. What the customer pays for one room for one night."
+            showCost={showCost}
+            rate={rating?.rate && { ...rating.rate, price: rating.rate.pricePerNight }}
+            save={rateSave}
+            onClose={close}
+          />
           <ArchiveRoomItemDialog hotelId={hotel.id} editing={archiving} onClose={close} />
         </>
       )}
     </div>
   )
+}
+
+/** Saves a room type's rate with the API's `pricePerNight`, and toasts "Rate saved" (spec M3-04 AC-8). */
+function useHotelRateSave(hotelId: string, rating: { roomType: RoomType; rate?: HotelRate } | null): RateSave {
+  const save = useSaveRate(hotelId)
+  return {
+    isPending: save.isPending,
+    error: save.error,
+    reset: save.reset,
+    send: (body, onSaved) => {
+      if (!rating) return
+      const { roomType, rate } = rating
+      const input = { roomTypeId: roomType.id, rateId: rate?.id, body: pricedAs('pricePerNight', body) }
+      save.mutate(input, {
+        onSuccess: (saved) => {
+          toast.success('Rate saved', { description: rateSavedLine(roomType.name, saved as HotelRate) })
+          onSaved()
+        },
+      })
+    },
+  }
 }
 
 export default RoomTypes

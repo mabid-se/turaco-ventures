@@ -11,7 +11,8 @@ import {
   DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu'
 import { formatPKR } from '@/lib/format/formatPKR'
-import { type HotelRate, rateLine, type RoomType, roomTypeLine } from '@/lib/hotels'
+import { type HotelRate, type RoomType, roomTypeLine } from '@/lib/hotels'
+import { rateLine } from '@/lib/rates'
 
 type RoomTypeItemProps = {
   roomType: RoomType
