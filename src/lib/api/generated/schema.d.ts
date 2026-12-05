@@ -191,6 +191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published reviews (trip and featured filters) and a trip average rating */
+        get: operations["listPublicReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/staff/invites": {
         parameters: {
             query?: never;
@@ -365,6 +382,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/leads/{id}/account-matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active customer accounts whose phone or email matches the lead's */
+        get: operations["listLeadAccountMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads/{id}/link-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link the lead and its quotations to a matching customer account */
+        post: operations["linkLeadToUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/quotations": {
         parameters: {
             query?: never;
@@ -503,6 +554,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My quotations, newest first */
+        get: operations["listMyQuotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/quotes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my quotations */
+        get: operations["getMyQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/quotes/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the PDF of my quotation */
+        get: operations["getMyQuotePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -547,6 +649,180 @@ export interface paths {
         };
         /** Lead insights for a period: per person and team, by month, trip, source and city, with highlights */
         get: operations["getAdminDashboardInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/booking-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My booking requests */
+        get: operations["listMyBookingRequests"];
+        put?: never;
+        /** Ask to book one trip, hotel or vehicle */
+        post: operations["createMyBookingRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/booking-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my booking requests */
+        get: operations["getMyBookingRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/booking-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cancel my pending request */
+        patch: operations["cancelMyBookingRequest"];
+        trace?: never;
+    };
+    "/api/v1/admin/booking-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Booking requests, newest first, with filters and search */
+        get: operations["listBookingRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/booking-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One booking request */
+        get: operations["getBookingRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Confirm or cancel (with a reason), and link or unlink a quotation */
+        patch: operations["updateBookingRequest"];
+        trace?: never;
+    };
+    "/api/v1/me/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My reviews with their status */
+        get: operations["listMyReviews"];
+        put?: never;
+        /** Post a review; staff check it first */
+        post: operations["createMyReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete my pending or rejected review */
+        delete: operations["deleteMyReview"];
+        options?: never;
+        head?: never;
+        /** Edit my pending or rejected review; it goes back to pending */
+        patch: operations["updateMyReview"];
+        trace?: never;
+    };
+    "/api/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reviews, newest first, with filters */
+        get: operations["listReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Publish, reject (with a reason) or feature a review */
+        patch: operations["moderateReview"];
+        trace?: never;
+    };
+    "/api/v1/me/itineraries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Day-by-day plans of my booked trips (accepted quotations with a trip) */
+        get: operations["listMyItineraries"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1754,6 +2030,52 @@ export interface components {
             /** @description The standard terms, printed in order */
             terms: string[];
         };
+        PublicReviewAuthorDto: {
+            /**
+             * @description First name and the initial of the last
+             * @example Ayesha K.
+             */
+            displayName: string;
+            /** @example Lahore */
+            city: string | null;
+        };
+        PublicReviewTripDto: {
+            /** @example hunza-explorer */
+            slug: string;
+            /** @example Hunza Explorer */
+            title: string;
+        };
+        PublicReviewDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 5 */
+            rating: number;
+            text: string;
+            /** @example 2026-08 */
+            travelMonth: string | null;
+            author: components["schemas"]["PublicReviewAuthorDto"];
+            trip: components["schemas"]["PublicReviewTripDto"] | null;
+            /** @description "Travelled with us" badge; always false until M6 */
+            travelledWithUs: boolean;
+            /** @example 2026-12-03T10:05:00.000Z */
+            publishedAt: string;
+        };
+        PublicReviewSummaryDto: {
+            /**
+             * @description One decimal
+             * @example 4.3
+             */
+            averageRating: number | null;
+            /** @example 12 */
+            count: number;
+        };
+        PublicReviewListDto: {
+            /** @description Newest published first */
+            data: components["schemas"]["PublicReviewDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+            /** @description The trip average, only with the `trip` filter */
+            summary: components["schemas"]["PublicReviewSummaryDto"] | null;
+        };
         StaffInviteInviterDto: {
             /** Format: uuid */
             id: string;
@@ -2345,6 +2667,38 @@ export interface components {
             /** @example 2026-11-12T10:05:00.000Z */
             createdAt: string;
         };
+        LeadAccountMatchDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example ayesha@example.com */
+            email: string;
+            /** @example +923001112233 */
+            phone: string | null;
+            /** @description Photo URL, if any */
+            image: string | null;
+            /**
+             * @description What matches the lead: phone, email or both
+             * @example [
+             *       "phone"
+             *     ]
+             */
+            matchedOn: ("phone" | "email")[];
+            /** @example 2026-11-12T10:05:00.000Z */
+            createdAt: string;
+        };
+        LeadAccountMatchListDto: {
+            /** @description Best match first, at most 10 */
+            data: components["schemas"]["LeadAccountMatchDto"][];
+        };
+        LinkLeadUserDto: {
+            /**
+             * Format: uuid
+             * @description The customer account to link (from the matches)
+             */
+            userId: string;
+        };
         QuotationLeadRefDto: {
             /** Format: uuid */
             id: string;
@@ -2695,6 +3049,84 @@ export interface components {
              */
             text: string;
         };
+        MyQuoteListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example QT-2026-0001 */
+            number: string;
+            /**
+             * @description Never draft; a sent quotation past its validity date shows as expired
+             * @example sent
+             * @enum {string}
+             */
+            status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            type: "trip" | "hotel" | "transport" | "custom";
+            /**
+             * @description The Pakistan day it was sent
+             * @example 2026-12-02
+             */
+            issuedOn: string;
+            /** @example 2027-07-05 */
+            travelStartDate: string | null;
+            /** @example 2026-12-09 */
+            validUntil: string;
+            /**
+             * @description Whole PKR
+             * @example 330000
+             */
+            total: number;
+        };
+        MyQuoteListDto: {
+            /** @description Newest issued first */
+            data: components["schemas"]["MyQuoteListItemDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        MyQuoteDto: {
+            /** @example QT-2026-0001 */
+            number: string;
+            /**
+             * @description A sent quotation past its validity date shows as expired
+             * @example sent
+             * @enum {string}
+             */
+            status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            type: "trip" | "hotel" | "transport" | "custom";
+            /**
+             * @description The Pakistan day it was sent, else today
+             * @example 2026-12-02
+             */
+            issuedOn: string;
+            /** @example Ayesha Khan */
+            customerName: string;
+            /** @example 2027-07-05 */
+            travelStartDate: string | null;
+            /** @example 2026-12-09 */
+            validUntil: string;
+            items: components["schemas"]["PublicQuoteItemDto"][];
+            /**
+             * @description Whole PKR
+             * @example 336000
+             */
+            subtotal: number;
+            /**
+             * @description Whole PKR
+             * @example 6000
+             */
+            discount: number;
+            /**
+             * @description Whole PKR
+             * @example 330000
+             */
+            total: number;
+            /** @example Breakfast included. */
+            notes: string | null;
+            /** @description The standard terms, printed in order */
+            terms: string[];
+            /** Format: uuid */
+            id: string;
+        };
         EmergencyContactDto: {
             /** @example Usman Khan */
             name: string;
@@ -3038,6 +3470,341 @@ export interface components {
             /** @description Top 10 by handled, then one other row */
             byCity: components["schemas"]["CityInsightsDto"][];
             highlights: components["schemas"]["InsightsHighlightsDto"];
+        };
+        CreateBookingRequestDto: {
+            /**
+             * Format: uuid
+             * @description A published trip
+             */
+            tripId?: string;
+            /**
+             * Format: uuid
+             * @description A published hotel
+             */
+            hotelId?: string;
+            /**
+             * Format: uuid
+             * @description A published vehicle
+             */
+            vehicleId?: string;
+            /**
+             * @description Today (Pakistan date) or later
+             * @example 2027-05-12
+             */
+            travelStartDate: string;
+            /**
+             * @description Not before the start date
+             * @example 2027-05-16
+             */
+            travelEndDate?: string;
+            /** @example 2 */
+            people: number;
+            /** @example Two rooms, one with an extra bed */
+            notes?: string;
+        };
+        BookingItemDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Trips only
+             * @example hunza-explorer
+             */
+            slug: string | null;
+            /** @example Hunza Explorer */
+            name: string;
+            coverImageUrl: string | null;
+        };
+        BookingQuotationRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example QT-2026-0001 */
+            number: string;
+        };
+        BookingRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled";
+            /** @enum {string} */
+            kind: "trip" | "hotel" | "vehicle";
+            item: components["schemas"]["BookingItemDto"];
+            /** @example 2027-05-12 */
+            travelStartDate: string;
+            /** @example 2027-05-16 */
+            travelEndDate: string | null;
+            /** @example 2 */
+            people: number;
+            notes: string | null;
+            /** @description Staff's reason when they cancel */
+            cancelReason: string | null;
+            /** @description The linked quotation; hidden from the customer while it is a draft */
+            quotation: components["schemas"]["BookingQuotationRefDto"] | null;
+            /** @example 2026-12-03T10:05:00.000Z */
+            createdAt: string;
+            /** @example 2026-12-04T10:05:00.000Z */
+            cancelledAt: string | null;
+        };
+        BookingRequestListDto: {
+            /** @description Newest first */
+            data: components["schemas"]["BookingRequestDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        /** @enum {string} */
+        BookingRequestStatus: "pending" | "confirmed" | "cancelled";
+        /** @enum {string} */
+        BookingItemKind: "trip" | "hotel" | "vehicle";
+        BookingCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example ayesha@example.com */
+            email: string;
+            /** @example +923001112233 */
+            phone: string | null;
+            image: string | null;
+        };
+        BookingStaffRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Sara Ali */
+            name: string;
+            image: string | null;
+        };
+        AdminBookingRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled";
+            /** @enum {string} */
+            kind: "trip" | "hotel" | "vehicle";
+            item: components["schemas"]["BookingItemDto"];
+            /** @example 2027-05-12 */
+            travelStartDate: string;
+            /** @example 2027-05-16 */
+            travelEndDate: string | null;
+            /** @example 2 */
+            people: number;
+            notes: string | null;
+            /** @description Staff's reason when they cancel */
+            cancelReason: string | null;
+            /** @description The linked quotation; hidden from the customer while it is a draft */
+            quotation: components["schemas"]["BookingQuotationRefDto"] | null;
+            /** @example 2026-12-03T10:05:00.000Z */
+            createdAt: string;
+            /** @example 2026-12-04T10:05:00.000Z */
+            cancelledAt: string | null;
+            customer: components["schemas"]["BookingCustomerDto"];
+            /** @description Who last changed it */
+            updatedBy: components["schemas"]["BookingStaffRefDto"] | null;
+            /** @example 2026-12-03T10:05:00.000Z */
+            updatedAt: string;
+        };
+        AdminBookingRequestListDto: {
+            /** @description Newest first */
+            data: components["schemas"]["AdminBookingRequestDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        /** @enum {string} */
+        BookingRequestStatusChange: "confirmed" | "cancelled";
+        UpdateBookingRequestDto: {
+            status?: components["schemas"]["BookingRequestStatusChange"];
+            /**
+             * @description Required when cancelling: 5 to 300 characters, shown to the customer
+             * @example The hotel is fully booked on these dates
+             */
+            cancelReason?: string;
+            /**
+             * Format: uuid
+             * @description A quotation of the same customer; `null` unlinks
+             */
+            quotationId?: string | null;
+        };
+        CreateReviewDto: {
+            /** @example 5 */
+            rating: number;
+            /** @description 20 to 1,000 characters after trimming */
+            text: string;
+            /**
+             * Format: uuid
+             * @description A published trip; leave out for a general review
+             */
+            tripId?: string;
+            /**
+             * @description When they travelled
+             * @example 2026-08
+             */
+            travelMonth?: string;
+        };
+        ReviewTripRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example hunza-explorer */
+            slug: string;
+            /** @example Hunza Explorer */
+            title: string;
+        };
+        MyReviewDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 5 */
+            rating: number;
+            text: string;
+            /** @example 2026-08 */
+            travelMonth: string | null;
+            /** @description `null` for a general review */
+            trip: components["schemas"]["ReviewTripRefDto"] | null;
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "published" | "rejected";
+            /** @description Staff's reason when rejected */
+            rejectionReason: string | null;
+            /** @description "Travelled with us" badge; always false until trip runs (M6) */
+            travelledWithUs: boolean;
+            /** @example 2026-12-03T10:05:00.000Z */
+            createdAt: string;
+            publishedAt: string | null;
+        };
+        MyReviewListDto: {
+            /** @description Newest first */
+            data: components["schemas"]["MyReviewDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        UpdateReviewDto: {
+            /** @example 4 */
+            rating?: number;
+            /** @description 20 to 1,000 characters after trimming */
+            text?: string;
+            /**
+             * @description `null` clears it
+             * @example 2026-08
+             */
+            travelMonth?: string | null;
+        };
+        /** @enum {string} */
+        ReviewStatus: "pending" | "published" | "rejected";
+        ReviewCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+            /** @example ayesha@example.com */
+            email: string;
+            image: string | null;
+        };
+        ReviewModeratorDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Sara Ali */
+            name: string;
+            image: string | null;
+        };
+        AdminReviewDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 5 */
+            rating: number;
+            text: string;
+            /** @example 2026-08 */
+            travelMonth: string | null;
+            /** @description `null` for a general review */
+            trip: components["schemas"]["ReviewTripRefDto"] | null;
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "published" | "rejected";
+            /** @description Staff's reason when rejected */
+            rejectionReason: string | null;
+            /** @description "Travelled with us" badge; always false until trip runs (M6) */
+            travelledWithUs: boolean;
+            /** @example 2026-12-03T10:05:00.000Z */
+            createdAt: string;
+            publishedAt: string | null;
+            isFeatured: boolean;
+            customer: components["schemas"]["ReviewCustomerDto"];
+            moderatedBy: components["schemas"]["ReviewModeratorDto"] | null;
+        };
+        AdminReviewListDto: {
+            /** @description Newest first */
+            data: components["schemas"]["AdminReviewDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        /** @enum {string} */
+        ReviewModerationStatus: "published" | "rejected";
+        ModerateReviewDto: {
+            status?: components["schemas"]["ReviewModerationStatus"];
+            /**
+             * @description Required when rejecting: 5 to 300 characters, shown to the customer
+             * @example Please remove the phone number from the text
+             */
+            rejectionReason?: string;
+            /** @description Show on the landing page (published reviews only) */
+            isFeatured?: boolean;
+        };
+        ItineraryTripDto: {
+            /** @example naran-kaghan-explorer */
+            slug: string;
+            /** @example Naran Kaghan Explorer */
+            title: string;
+            coverImageUrl: string | null;
+        };
+        ItineraryStopDto: {
+            /**
+             * @description Pakistan local time
+             * @example 07:00
+             */
+            time: string;
+            /** @example Pickup in Islamabad */
+            label: string;
+        };
+        ItineraryDayDto: {
+            /** @example 1 */
+            dayNumber: number;
+            /** @example 2027-07-05 */
+            date: string | null;
+            /** @example Islamabad to Naran */
+            title: string;
+            details: string;
+            meals: ("breakfast" | "lunch" | "dinner")[];
+            /** @example Naran */
+            overnightPlace: string | null;
+            /** @example About 7 hours on the road */
+            travelTime: string | null;
+            stops: components["schemas"]["ItineraryStopDto"][];
+        };
+        ItineraryDto: {
+            /**
+             * Format: uuid
+             * @description The accepted quotation it comes from
+             */
+            quotationId: string;
+            /** @example QT-2026-0001 */
+            quotationNumber: string;
+            trip: components["schemas"]["ItineraryTripDto"];
+            /** @example 2027-07-05 */
+            startDate: string | null;
+            /** @example 2027-07-09 */
+            endDate: string | null;
+            /**
+             * @description Adults and children on the trip line
+             * @example 2
+             */
+            people: number;
+            days: components["schemas"]["ItineraryDayDto"][];
+        };
+        ItineraryListDto: {
+            /** @description Upcoming soonest first, then past latest first, then undated */
+            data: components["schemas"]["ItineraryDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
         };
         VendorListItemDto: {
             /** Format: uuid */
@@ -3822,6 +4589,11 @@ export interface components {
             coverImageUrl: string | null;
             /** @description Active linked destinations */
             destinations: components["schemas"]["TripDestinationRefDto"][];
+            /**
+             * @description M3-10: the earliest scheduled departure from today (Pakistan), full or not; null when none
+             * @example 2027-05-06
+             */
+            nextDepartureDate: string | null;
         };
         AdminTripListResponseDto: {
             data: components["schemas"]["AdminTripListItemDto"][];
@@ -3982,6 +4754,11 @@ export interface components {
             images: components["schemas"]["AdminTripImageDto"][];
             /** @description The itinerary by day number (M3-06) */
             days: components["schemas"]["AdminTripDayDto"][];
+            /**
+             * @description M3-10: true when the itinerary starts at Day 0 (the night before)
+             * @example false
+             */
+            startsNightBefore: boolean;
             /** @description Included and excluded lines in order */
             inclusions: components["schemas"]["AdminTripInclusionDto"][];
             /** @description Every departure, past, cancelled and completed too, by start date */
@@ -4124,10 +4901,21 @@ export interface components {
             stops?: components["schemas"]["TripDayStopInputDto"][];
         };
         ReplaceTripDaysDto: {
+            /** @description One day per trip day, plus Day 0 first when `startsNightBefore` is true */
             days: components["schemas"]["TripDayInputDto"][];
+            /**
+             * @description M3-10: the trip leaves the night before, so the first day is Day 0
+             * @default false
+             */
+            startsNightBefore: boolean;
         };
         TripDayListResponseDto: {
             data: components["schemas"]["AdminTripDayDto"][];
+            /**
+             * @description M3-10: true when the itinerary starts at Day 0 (the night before)
+             * @example false
+             */
+            startsNightBefore: boolean;
         };
         TripInclusionInputDto: {
             /** @example included */
@@ -4827,6 +5615,41 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicReviews: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description Trip slug; adds the average rating */
+                trip?: string;
+                /** @description `true`: only reviews featured on the landing page */
+                featured?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReviewListDto"];
+                };
+            };
+            /** @description Invalid query parameters (standard error shape) */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5895,6 +6718,179 @@ export interface operations {
             };
         };
     };
+    listLeadAccountMatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadAccountMatchListDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    linkLeadToUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkLeadUserDto"];
+            };
+        };
+        responses: {
+            /** @description The lead, now with its account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponseDto"];
+                };
+            };
+            /** @description A non-UUID id or userId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found or Customer not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This lead is already linked to another account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This account does not match the lead's phone or email */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listQuotations: {
         parameters: {
             query?: {
@@ -6706,6 +7702,234 @@ export interface operations {
             };
         };
     };
+    listMyQuotes: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyQuoteListDto"];
+                };
+            };
+            /** @description Invalid page or pageSize */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getMyQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyQuoteDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quote not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyQuotePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file, named like QT-2026-0001.pdf */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quote not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -6927,6 +8151,1169 @@ export interface operations {
                 };
             };
             /** @description A bad or too long period */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listMyBookingRequests: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description Only this status */
+                status?: "pending" | "confirmed" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingRequestListDto"];
+                };
+            };
+            /** @description Invalid status, page or pageSize */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createMyBookingRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookingRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingRequestDto"];
+                };
+            };
+            /** @description Choose one trip, hotel or vehicle, or a wrong date or people count */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip, hotel or vehicle not found (or not published) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You already have a pending request for this */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than 10 requests in 24 hours */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyBookingRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingRequestDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Booking request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelMyBookingRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingRequestDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Booking request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only pending requests can be cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listBookingRequests: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description One or more statuses */
+                status?: components["schemas"]["BookingRequestStatus"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
+                /** @description Trip, hotel or vehicle requests */
+                kind?: components["schemas"]["BookingItemKind"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                kindMode?: "include" | "exclude";
+                /** @description Customer's name, email or phone */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBookingRequestListDto"];
+                };
+            };
+            /** @description Invalid query parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getBookingRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBookingRequestDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Booking request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateBookingRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBookingRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBookingRequestDto"];
+                };
+            };
+            /** @description Empty body, no cancel reason, or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Booking request not found or Quotation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This request is already confirmed or cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This quotation belongs to another customer */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyReviews: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReviewListDto"];
+                };
+            };
+            /** @description Invalid page or pageSize */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createMyReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReviewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReviewDto"];
+                };
+            };
+            /** @description Wrong rating, text length or month */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found (or not published) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You have already reviewed this trip / You have already posted a general review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than 5 reviews in 24 hours */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteMyReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted (archived) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Review not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Published reviews cannot be changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMyReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReviewDto"];
+                };
+            };
+            /** @description Empty body, a wrong field or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Review not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Published reviews cannot be changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listReviews: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description One or more statuses */
+                status?: components["schemas"]["ReviewStatus"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
+                /** @description Reviews of these trips */
+                tripId?: string[];
+                /** @description `true`: featured only; `false`: not featured */
+                featured?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewListDto"];
+                };
+            };
+            /** @description Invalid query parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    moderateReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewDto"];
+                };
+            };
+            /** @description Empty body, no rejection reason or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Review not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already in that status, or Only published reviews can be featured */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyItineraries: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItineraryListDto"];
+                };
+            };
+            /** @description Invalid page or pageSize */
             400: {
                 headers: {
                     [name: string]: unknown;

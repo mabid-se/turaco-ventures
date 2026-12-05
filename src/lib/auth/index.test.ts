@@ -197,6 +197,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Dashboard', '/admin', 'Home'],
       ['Leads', '/admin/leads', 'Sales'],
       ['Destinations', '/admin/destinations', 'Content'],
+      ['Trips', '/admin/trips', 'Content'],
       ['Hotels', '/admin/hotels', 'Content'],
       ['Transport', '/admin/transport', 'Content'],
       ['Vendors', '/admin/vendors', 'Content'],
@@ -204,12 +205,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     ])
   })
 
-  it('lists only built items: Leads for lead roles, Destinations, Hotels, Transport and Vendors under Content for every staff role, nothing for a customer (M2-05 AC-1, M3-02 to M3-05)', () => {
+  it('lists only built items: Leads for lead roles, Destinations, Trips, Hotels, Transport and Vendors under Content for every staff role, nothing for a customer (M2-05 AC-1, M3-02 to M3-06)', () => {
     for (const role of ['admin', 'sales'] as const) {
       expect(adminNavFor(role).map((item) => [item.name, item.link, item.section])).toEqual([
         ['Dashboard', '/admin', 'Home'],
         ['Leads', '/admin/leads', 'Sales'],
         ['Destinations', '/admin/destinations', 'Content'],
+        ['Trips', '/admin/trips', 'Content'],
         ['Hotels', '/admin/hotels', 'Content'],
         ['Transport', '/admin/transport', 'Content'],
         ['Vendors', '/admin/vendors', 'Content'],
@@ -219,6 +221,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       expect(adminNavFor(role).map((item) => item.name)).toEqual([
         'Dashboard',
         'Destinations',
+        'Trips',
         'Hotels',
         'Transport',
         'Vendors',
