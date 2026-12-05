@@ -49,6 +49,20 @@ describe('the vendor form (spec M3-02 AC-8, AC-10)', () => {
     })
   })
 
+  it('opens a phone saved with any code under its country, the first for a shared code (spec M3-09 AC-5, AC-6)', () => {
+    const abroad = { ...karim, phone: '+4915112345678', secondaryPhone: '+74951234567' }
+    const values = vendorDefaults(abroad)
+
+    expect(values).toMatchObject({ country: 'de', phoneNumber: '15112345678' })
+    expect(values).toMatchObject({ secondCountry: 'ru', secondPhoneNumber: '4951234567' })
+    expect(values).not.toHaveProperty('otherCode')
+    expect(vendorChanges(values, { ...values })).toEqual({})
+    expect(vendorChanges(values, { ...values, country: 'gb' })).toEqual({
+      countryCode: '+44',
+      phoneNumber: '15112345678',
+    })
+  })
+
   it('asks for the name, a type and the phone, with the mockup words', () => {
     const result = vendorSchema.safeParse(vendorDefaults())
     const messages = result.success ? {} : Object.fromEntries(result.error.issues.map((i) => [i.path[0], i.message]))

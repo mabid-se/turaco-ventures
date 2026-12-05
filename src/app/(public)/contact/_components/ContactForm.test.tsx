@@ -58,13 +58,14 @@ describe('ContactForm fields (spec M1-02 AC-4)', () => {
     expect(within(form).getByRole('button', { name: 'Send message' })).toBeInTheDocument()
   })
 
-  it('shows the code input for Other countries', async () => {
+  it('offers every country in the code list, with no second code box (spec M3-09 AC-3)', async () => {
     renderForm()
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Country code' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Other countries' }))
 
-    expect(screen.getByRole('textbox', { name: 'Country code' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Germany +49' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Other countries' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Country code' })).not.toBeInTheDocument()
   })
 })
 
@@ -109,6 +110,22 @@ describe('ContactForm sending (spec M1-02 AC-6, AC-7)', () => {
       preferredContact: 'call',
       city: 'Lahore',
     })
+  })
+
+  it('sends Germany as +49 with the number (spec M3-09 AC-4)', async () => {
+    const onBody = vi.fn()
+    server.use(contactCreatedHandler(onBody))
+    renderForm()
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your name' }), 'Lena Fischer')
+    await userEvent.click(screen.getByRole('combobox', { name: 'Country code' }))
+    await userEvent.paste('germ')
+    await userEvent.click(screen.getByRole('option', { name: 'Germany +49' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Phone' }), '1512 3456789')
+    await send()
+
+    await waitFor(() => expect(onBody).toHaveBeenCalledTimes(1))
+    expect(onBody).toHaveBeenCalledWith(expect.objectContaining({ countryCode: '+49', phoneNumber: '1512 3456789' }))
   })
 
   it('shows Sending… and sends once on a double press', async () => {

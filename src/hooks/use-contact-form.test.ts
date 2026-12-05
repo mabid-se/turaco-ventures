@@ -5,7 +5,6 @@ import { contactFormSchema, toContactRequest, type ContactFormInput } from './us
 const VALID: ContactFormInput = {
   name: 'Ayesha Khan',
   country: 'pk',
-  otherCode: '',
   phoneNumber: '300 1234567',
   preferredContact: 'whatsapp',
   email: '',
@@ -34,7 +33,7 @@ describe('contactFormSchema (spec M1-02 AC-5)', () => {
     expect(errorsOf({ name: 'A'.repeat(121) })).toEqual({ name: 'Use at most 120 characters' })
   })
 
-  it('rejects a bad phone and country code', () => {
+  it('rejects a bad phone', () => {
     expect(errorsOf({ phoneNumber: '12345' })).toEqual({
       phoneNumber: 'Enter a phone number, for example 300 1234567',
     })
@@ -42,18 +41,6 @@ describe('contactFormSchema (spec M1-02 AC-5)', () => {
       phoneNumber: 'Enter a phone number, for example 300 1234567',
     })
     expect(errorsOf({ phoneNumber: '(0300) 123-4567' })).toEqual({})
-    expect(errorsOf({ country: 'other', otherCode: '49x' })).toEqual({
-      otherCode: 'Enter a country code, for example +49',
-    })
-    expect(errorsOf({ country: 'other', otherCode: '+49' })).toEqual({})
-    expect(errorsOf({ country: 'pk', otherCode: 'ignored' })).toEqual({})
-  })
-
-  it('reports the country code together with the other bad fields', () => {
-    expect(errorsOf({ name: '', country: 'other', otherCode: '' })).toEqual({
-      name: 'Enter your name',
-      otherCode: 'Enter a country code, for example +49',
-    })
   })
 
   it('rejects a bad email and long optional fields', () => {
@@ -83,8 +70,8 @@ describe('toContactRequest (spec M1-02 AC-6)', () => {
     })
   })
 
-  it('sends the typed code for Other countries', () => {
-    const body = toContactRequest(contactFormSchema.parse({ ...VALID, country: 'other', otherCode: '+49' }))
+  it('sends the code of any chosen country, Germany as +49 (spec M3-09 AC-4)', () => {
+    const body = toContactRequest(contactFormSchema.parse({ ...VALID, country: 'de' }))
 
     expect(body.countryCode).toBe('+49')
   })

@@ -263,21 +263,6 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
 /** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
 export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]
 
-export type PhoneCountryOption = { value: string; label: string; code: string | null }
-
-/** Country code choices of the phone field (spec M1-02 AC-4); M1-06 reuses them. */
-export const PHONE_COUNTRY_CODES: PhoneCountryOption[] = [
-  { value: 'pk', label: 'Pakistan +92', code: '+92' },
-  { value: 'ae', label: 'UAE +971', code: '+971' },
-  { value: 'sa', label: 'Saudi Arabia +966', code: '+966' },
-  { value: 'qa', label: 'Qatar +974', code: '+974' },
-  { value: 'om', label: 'Oman +968', code: '+968' },
-  { value: 'uk', label: 'UK +44', code: '+44' },
-  { value: 'us', label: 'USA +1', code: '+1' },
-  { value: 'ca', label: 'Canada +1', code: '+1' },
-  { value: 'other', label: 'Other countries', code: null },
-]
-
 /** Cloudflare Turnstile, rendered explicitly (spec M1-02 AC-9; API guide public-form-setup.md 5.5). */
 export const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 /** Cloudflare's dummy token: the API accepts it with an empty or test secret (guide 4.3 and 5.2; Decision 3). */

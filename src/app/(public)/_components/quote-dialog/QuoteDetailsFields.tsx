@@ -6,16 +6,15 @@ import PhoneField from '@/app/_components/shared/form/PhoneField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
 import type { Turnstile } from '@/hooks/use-turnstile'
-import { PHONE_COUNTRY_CODES } from '@/lib/constants'
 import type { UseFormRegisterReturn } from 'react-hook-form'
 
-type DetailsName = 'name' | 'country' | 'otherCode' | 'phoneNumber' | 'preferredContact' | 'email' | 'notes' | 'website'
+type DetailsName = 'name' | 'country' | 'phoneNumber' | 'preferredContact' | 'email' | 'notes' | 'website'
 
 export type QuoteDetailsFieldsProps = {
   /** `(name) => form.register(name)` of a form with these fields. */
   register: (name: DetailsName) => UseFormRegisterReturn
   errors: Partial<Record<DetailsName | 'city' | 'turnstileToken', { message?: string }>>
-  /** The chosen country code value; "other" shows the typed code. */
+  /** The chosen country code value (spec M3-09: any country in the list). */
   country: string
   /** Sets the country code in the caller's form (the searchable dropdown, spec M2-13). */
   onCountryChange: (value: string) => void
@@ -35,8 +34,6 @@ export type QuoteDetailsFieldsProps = {
  */
 const QuoteDetailsFields = (props: QuoteDetailsFieldsProps) => {
   const { register, errors, country, turnstile, city } = props
-  const otherCode =
-    country === 'other' ? { error: errors.otherCode?.message, inputProps: register('otherCode') } : undefined
 
   return (
     <>
@@ -48,10 +45,8 @@ const QuoteDetailsFields = (props: QuoteDetailsFieldsProps) => {
           label="Phone"
           description={props.phoneHint}
           error={errors.phoneNumber?.message}
-          options={PHONE_COUNTRY_CODES}
           country={{ value: country, onChange: props.onCountryChange }}
           numberProps={{ placeholder: '300 1234567', ...register('phoneNumber') }}
-          otherCode={otherCode}
         />
       </div>
       <div className="col-span-2">

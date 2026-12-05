@@ -11,7 +11,6 @@ const corolla = vehicles.find((vehicle) => vehicle.type === 'car')!
 const details = {
   name: 'Ayesha Khan',
   country: 'pk',
-  otherCode: '',
   phoneNumber: '300 1234567',
   preferredContact: 'whatsapp' as const,
   email: '',
@@ -113,12 +112,6 @@ describe('quoteFormSchema: vehicle (spec M1-05 AC-8)', () => {
     })
     expect(errorsOf({ ...vehicleForm, pickup: 'Karachi', otherCity: '' })).toEqual({})
   })
-
-  it('asks for the code of Other countries', () => {
-    expect(errorsOf({ ...vehicleForm, country: 'other', otherCode: '' })).toEqual({
-      otherCode: 'Enter a country code, for example +49',
-    })
-  })
 })
 
 const parse = (values: QuoteFormInput) => quoteFormSchema(TODAY).parse(values)
@@ -142,15 +135,14 @@ describe('toQuoteRequest (spec M1-05 AC-9)', () => {
     })
   })
 
-  it('sends the chosen room type, the typed code, and email and notes when filled', () => {
+  it('sends the chosen room type, the code of any country (spec M3-09 AC-4), and email and notes when filled', () => {
     const roomTypeId = apricot.roomTypes[1]!.id
     const body = toQuoteRequest(
       parse({
         ...hotelForm,
         roomTypeId,
         rooms: '2',
-        country: 'other',
-        otherCode: '+49',
+        country: 'de',
         email: 'ayesha@example.com',
         notes: 'Late arrival',
       }),

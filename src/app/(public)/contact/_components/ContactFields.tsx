@@ -5,8 +5,7 @@ import PhoneField from '@/app/_components/shared/form/PhoneField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
 import type { ContactFormInput, ContactFormValues } from '@/hooks/use-contact-form'
-import { PHONE_COUNTRY_CODES } from '@/lib/constants'
-import { Controller, type UseFormReturn, useWatch } from 'react-hook-form'
+import { Controller, type UseFormReturn } from 'react-hook-form'
 
 type ContactFieldsProps = { form: UseFormReturn<ContactFormInput, unknown, ContactFormValues> }
 
@@ -17,9 +16,6 @@ const ContactFields = ({ form }: ContactFieldsProps) => {
     control,
     formState: { errors },
   } = form
-  const country = useWatch({ control, name: 'country' })
-  const otherCode =
-    country === 'other' ? { error: errors.otherCode?.message, inputProps: register('otherCode') } : undefined
 
   return (
     <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
@@ -36,10 +32,8 @@ const ContactFields = ({ form }: ContactFieldsProps) => {
               required
               description="Pakistani or international number. We reply on it."
               error={errors.phoneNumber?.message}
-              options={PHONE_COUNTRY_CODES}
               country={field}
               numberProps={{ placeholder: '300 1234567', ...register('phoneNumber') }}
-              otherCode={otherCode}
             />
           )}
         />

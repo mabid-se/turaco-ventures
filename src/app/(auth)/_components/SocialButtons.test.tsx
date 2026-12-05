@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { authError, authHandler, bareServerError } from '@/test/handlers/auth'
@@ -30,8 +30,13 @@ describe('SocialButtons (spec M2-02)', () => {
   })
 
   it('turns both buttons busy and sends one request (AC-2)', async () => {
+    // The answer waits until the busy state was checked, so a slow test run cannot skip past it.
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const start = authHandler('sign-in/social', async () => {
-      await delay(50)
+      await gate
       return providerPage()
     })
     server.use(start.handler)
@@ -45,6 +50,7 @@ describe('SocialButtons (spec M2-02)', () => {
     expect(google).toHaveAttribute('aria-busy', 'true')
     expect(google).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('button', { name: 'Continue with Facebook' })).toHaveAttribute('aria-disabled', 'true')
+    release()
     await waitFor(() => expect(window.location.hash).toBe('#provider-page'))
     expect(start.bodies).toHaveLength(1)
   })

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
 import { OTHER_CITY, ROOM_TYPE_ANY } from '@/lib/constants'
-import { contactDetailsShape, hasOtherCode, optionalText, OTHER_CODE_ISSUE, phoneOf } from '@/lib/contact-details'
+import { contactDetailsShape, optionalText, phoneOf } from '@/lib/contact-details'
 import type { schemas } from '@/types/schemas'
 
 /*
@@ -73,7 +73,6 @@ export const quoteFormSchema = (today: string) =>
       notes: optionalText(2000, 'Use at most 2,000 characters'),
       ...contactDetailsShape,
     })
-    .refine(hasOtherCode, OTHER_CODE_ISSUE)
     .superRefine(
       (values, ctx) => {
         for (const [field, message] of itemIssues(values, today))

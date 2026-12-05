@@ -7,7 +7,7 @@ import PhoneField from '@/app/_components/shared/form/PhoneField'
 import TextField from '@/app/_components/shared/form/TextField'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { OTHER_CITY, PHONE_COUNTRY_CODES } from '@/lib/constants'
+import { OTHER_CITY } from '@/lib/constants'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import type { ProfileFormInput } from '@/lib/profile'
 import { Phone, Trash2 } from 'lucide-react'
@@ -15,8 +15,8 @@ import type { ReactNode } from 'react'
 import { Controller, type UseFormReturn, useWatch } from 'react-hook-form'
 
 type ProfileForm = UseFormReturn<ProfileFormInput>
-type PhoneNames = { country: 'country' | 'secondCountry' | 'emergencyCountry' } & {
-  otherCode: 'otherCode' | 'secondOtherCode' | 'emergencyOtherCode'
+type PhoneNames = {
+  country: 'country' | 'secondCountry' | 'emergencyCountry'
   phoneNumber: 'phoneNumber' | 'secondPhoneNumber' | 'emergencyPhoneNumber'
 }
 
@@ -40,14 +40,9 @@ const Part = ({ title, line, children }: { title: string; line?: string; childre
 
 type PhonePartProps = { form: ProfileForm; label: string; names: PhoneNames; description?: string }
 
-/** A phone with its country code; "Other countries" asks for the code (shared PhoneField). */
+/** A phone with its country code from every country (shared PhoneField, spec M3-09). */
 const ProfilePhone = ({ form, label, names, description }: PhonePartProps) => {
   const { register, control, formState } = form
-  const country = useWatch({ control, name: names.country })
-  const otherCode =
-    country === 'other'
-      ? { error: formState.errors[names.otherCode]?.message, inputProps: register(names.otherCode) }
-      : undefined
   return (
     <Controller
       control={control}
@@ -57,10 +52,8 @@ const ProfilePhone = ({ form, label, names, description }: PhonePartProps) => {
           label={label}
           description={description}
           error={formState.errors[names.phoneNumber]?.message}
-          options={PHONE_COUNTRY_CODES}
           country={field}
           numberProps={{ placeholder: '300 1234567', ...register(names.phoneNumber) }}
-          otherCode={otherCode}
         />
       )}
     />
@@ -153,18 +146,14 @@ const DetailsFields = ({ form }: { form: ProfileForm }) => {
       <Part title="Contact">
         <TextField label="Name" autoComplete="name" error={formState.errors.name?.message} {...register('name')} />
         <div className="grid gap-2">
-          <ProfilePhone
-            form={form}
-            label="Phone"
-            names={{ country: 'country', otherCode: 'otherCode', phoneNumber: 'phoneNumber' }}
-          />
+          <ProfilePhone form={form} label="Phone" names={{ country: 'country', phoneNumber: 'phoneNumber' }} />
           <RemovePhone form={form} />
         </div>
         <ProfilePhone
           form={form}
           label="Second phone (optional)"
           description="For example a family member who travels with you."
-          names={{ country: 'secondCountry', otherCode: 'secondOtherCode', phoneNumber: 'secondPhoneNumber' }}
+          names={{ country: 'secondCountry', phoneNumber: 'secondPhoneNumber' }}
         />
         <ChoiceField legend="Preferred contact" options={CONTACT_OPTIONS} inputProps={register('preferredContact')} />
       </Part>
@@ -184,7 +173,7 @@ const DetailsFields = ({ form }: { form: ProfileForm }) => {
         <ProfilePhone
           form={form}
           label="Phone"
-          names={{ country: 'emergencyCountry', otherCode: 'emergencyOtherCode', phoneNumber: 'emergencyPhoneNumber' }}
+          names={{ country: 'emergencyCountry', phoneNumber: 'emergencyPhoneNumber' }}
         />
       </Part>
     </>

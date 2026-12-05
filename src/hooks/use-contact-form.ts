@@ -3,16 +3,9 @@
 import { getTurnstileMode, useTurnstile } from '@/hooks/use-turnstile'
 import { apiClient, ApiError, apiRequest } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
-import { PHONE_COUNTRY_CODES, TURNSTILE_DUMMY_TOKEN, WHATSAPP_LINK } from '@/lib/constants'
-import {
-  cityRule,
-  contactDetailsShape,
-  hasOtherCode,
-  optionalText,
-  OTHER_CODE_ISSUE,
-  phoneOf,
-  TURNSTILE_FAILED,
-} from '@/lib/contact-details'
+import { TURNSTILE_DUMMY_TOKEN, WHATSAPP_LINK } from '@/lib/constants'
+import { cityRule, contactDetailsShape, optionalText, phoneOf, TURNSTILE_FAILED } from '@/lib/contact-details'
+import { PHONE_COUNTRIES } from '@/lib/phone-countries'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { type BaseSyntheticEvent, useRef, useState } from 'react'
@@ -23,18 +16,16 @@ import { z } from 'zod'
 type ContactRequest = components['schemas']['CreateContactRequestDto']
 
 /** The contact form's rules (spec M1-02 AC-5). The body sent to the API is typed by the generated client. */
-export const contactFormSchema = z
-  .object({
-    ...contactDetailsShape,
-    city: cityRule,
-    message: optionalText(2000, 'Use at most 2,000 characters'),
-  })
-  .refine(hasOtherCode, OTHER_CODE_ISSUE)
+export const contactFormSchema = z.object({
+  ...contactDetailsShape,
+  city: cityRule,
+  message: optionalText(2000, 'Use at most 2,000 characters'),
+})
 
 export type ContactFormInput = z.input<typeof contactFormSchema>
 export type ContactFormValues = z.output<typeof contactFormSchema>
 
-/** The request body (spec M1-02 AC-6): the chosen or typed code, and optional fields only when filled. */
+/** The request body (spec M1-02 AC-6): the chosen country's code, and optional fields only when filled. */
 export function toContactRequest(values: ContactFormValues): ContactRequest {
   const { email, city, message } = values
   return {
@@ -75,8 +66,7 @@ export function useContactForm({ siteKey, isProduction }: { siteKey?: string; is
   const turnstileMode = getTurnstileMode(siteKey, isProduction)
   const [defaults] = useState<ContactFormInput>(() => ({
     name: '',
-    country: PHONE_COUNTRY_CODES[0]?.value ?? 'pk',
-    otherCode: '',
+    country: PHONE_COUNTRIES[0]?.value ?? 'pk',
     phoneNumber: '',
     preferredContact: 'whatsapp',
     email: '',
