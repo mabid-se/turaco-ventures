@@ -24,6 +24,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M8-08-large-screen-scale` (owner, December 2nd, 2026): on QHD and wider screens (2560 px and up) the fonts and spaces look too big; reduce the large-display scale slightly (today 125% from 2200 px and 137.5% on ultrawide, DESIGN.md "Large displays scale up") and check every screen at 2560 and 3440 px. Mockups and the app change together (`mockup.css` and `globals.css`). Needs its approved spec first
 - `M8-09-admin-forms-phone-tablet-mockups` (owner, December 2nd, 2026): mockups of the M3 admin forms (vendor, destination, hotel, vehicle, trip) for phones and tablets, below 1280 px, in a few options (Tests: n/a, mockup). The M3-08 mockups are confirmed for PC only; until this slice the forms use the interim phone layout 2 (a list of sections that open full screen)
 - `M8-10-admin-forms-phone-tablet-build`: build the phone and tablet layout the owner approves in M8-09 into the M3 admin forms (strict TDD). Waits for `M8-09-admin-forms-phone-tablet-mockups`
+- `M8-11-leads-board-drag` (owner, December 6th, 2026, M4-01 Q2): drag a lead card to another column on the `M4-01` leads board, besides its "Move to" menu. Needs a new package (`@dnd-kit/core` proposed, owner approval in its spec) and its approved spec first. Waits for `M4-01-leads-tracker-list`
 
 ---
 

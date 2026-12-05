@@ -133,6 +133,14 @@ New web slice (owner, December 1st, 2026, M3-08 Q7 A): `M3-09-phone-field-all-co
 
 Then the panel slices, each with its own approved spec and each waiting for its `M3-08-m3-mockups` round: `M3-01-image-uploader`, `M3-02-vendors-panel`, `M3-02b-vendor-links-and-bank-accounts`, `M3-03-destinations-panel`, `M3-04-hotels-panel`, `M3-05-transport-panel`, `M3-06-trips-panel`, `M3-07-itinerary-inclusions-departures`. The API side is built (API `M3-01-vendors-crud` to `M3-07-uploads-presign`); API `M3-08-ci-minutes` is a different slice (the repos number slices separately).
 
+### M4, leads and quotations
+
+The API side of M4 is built (API `M4-01-manual-leads-and-filters` to `M4-09-fast-local-e2e`).
+
+- `M4-01-leads-tracker-list`: the board view on `/admin/leads`. Spec `docs/specs/M4-01-leads-tracker-list.spec.md` drafted December 6th, 2026; owner's answers the same day (Q1 A, Q2 B, Q3 A, Q4 A; notes `M4-01-leads-tracker-list-notes.md`); waits for the owner's approval and for `M4-09-m4-mockups` round 1. No API change.
+- `M4-09-m4-mockups` (new, owner, December 6th, 2026, M4-01 Q1 A): the batch 4 mockups, round 1 the leads board. Needs its approved spec first; comes before `M4-01` is built.
+- `M8-11-leads-board-drag` (new, owner, December 6th, 2026, M4-01 Q2): dragging lead cards on the board; recorded in the M8 milestone. Needs a new package, approved in its spec.
+
 ### M1 owner checks (close M1)
 
 Owner checks to close M1:
