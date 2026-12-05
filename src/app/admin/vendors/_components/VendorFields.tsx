@@ -3,17 +3,13 @@
 import PhoneField from '@/app/_components/shared/form/PhoneField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
-import { PHONE_COUNTRY_CODES } from '@/lib/constants'
 import type { VendorFormInput } from '@/lib/vendor-form'
 import { VENDOR_TYPE_LABELS } from '@/lib/vendors'
 import { Check, CircleAlert } from 'lucide-react'
 import { Controller, type UseFormReturn, useWatch } from 'react-hook-form'
 
 type VendorForm = UseFormReturn<VendorFormInput>
-type PhoneNames = { country: 'country' | 'secondCountry' } & {
-  otherCode: 'otherCode' | 'secondOtherCode'
-  phoneNumber: 'phoneNumber' | 'secondPhoneNumber'
-}
+type PhoneNames = { country: 'country' | 'secondCountry'; phoneNumber: 'phoneNumber' | 'secondPhoneNumber' }
 
 const TYPE_OPTIONS = Object.entries(VENDOR_TYPE_LABELS)
 
@@ -58,14 +54,9 @@ const TypesField = ({ form }: { form: VendorForm }) => {
 
 type VendorPhoneProps = { form: VendorForm; label: string; names: PhoneNames; required?: boolean; description: string }
 
-/** A phone with its country code; "Other countries" asks for the code (shared PhoneField). */
+/** A phone with its country code from every country (shared PhoneField, spec M3-09). */
 const VendorPhone = ({ form, label, names, required, description }: VendorPhoneProps) => {
   const { register, control, formState } = form
-  const country = useWatch({ control, name: names.country })
-  const otherCode =
-    country === 'other'
-      ? { error: formState.errors[names.otherCode]?.message, inputProps: register(names.otherCode) }
-      : undefined
   return (
     <Controller
       control={control}
@@ -76,10 +67,8 @@ const VendorPhone = ({ form, label, names, required, description }: VendorPhoneP
           description={description}
           required={required}
           error={formState.errors[names.phoneNumber]?.message}
-          options={PHONE_COUNTRY_CODES}
           country={field}
           numberProps={{ placeholder: '300 1234567', ...register(names.phoneNumber) }}
-          otherCode={otherCode}
         />
       )}
     />
@@ -124,7 +113,7 @@ const VendorFields = ({ form }: { form: VendorForm }) => {
         label="Phone"
         required
         description="Expected to be on WhatsApp."
-        names={{ country: 'country', otherCode: 'otherCode', phoneNumber: 'phoneNumber' }}
+        names={{ country: 'country', phoneNumber: 'phoneNumber' }}
       />
       <TextField
         label="Second contact (optional)"
@@ -137,7 +126,7 @@ const VendorFields = ({ form }: { form: VendorForm }) => {
         form={form}
         label="Second phone (optional)"
         description="Give both the code and the number, or neither."
-        names={{ country: 'secondCountry', otherCode: 'secondOtherCode', phoneNumber: 'secondPhoneNumber' }}
+        names={{ country: 'secondCountry', phoneNumber: 'secondPhoneNumber' }}
       />
       <TextField
         label="City (optional)"

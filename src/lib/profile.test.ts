@@ -33,17 +33,26 @@ const errorsOf = (values: ProfileFormInput) => {
 
 describe('splitPhone (spec M2-07 Data behavior)', () => {
   it('splits a saved Pakistani number into the code and "300 1234567"', () => {
-    expect(splitPhone('+923001234567')).toEqual({ country: 'pk', otherCode: '', phoneNumber: '300 1234567' })
+    expect(splitPhone('+923001234567')).toEqual({ country: 'pk', phoneNumber: '300 1234567' })
   })
 
-  it('finds a listed code, +1 as the USA', () => {
-    expect(splitPhone('+971501234567')).toEqual({ country: 'ae', otherCode: '', phoneNumber: '501234567' })
-    expect(splitPhone('+14165550123')).toEqual({ country: 'us', otherCode: '', phoneNumber: '4165550123' })
+  it('finds one of the most used codes', () => {
+    expect(splitPhone('+971501234567')).toEqual({ country: 'ae', phoneNumber: '501234567' })
   })
 
-  it('puts an unlisted code under "Other countries", and no phone as an empty Pakistani number', () => {
-    expect(splitPhone('+4915112345678')).toEqual({ country: 'other', otherCode: '+49', phoneNumber: '15112345678' })
-    expect(splitPhone(null)).toEqual({ country: 'pk', otherCode: '', phoneNumber: '' })
+  it('finds any other country by its code, as typed before under "Other countries" (spec M3-09 AC-5)', () => {
+    expect(splitPhone('+4915112345678')).toEqual({ country: 'de', phoneNumber: '15112345678' })
+    expect(splitPhone('+3831234567')).toEqual({ country: 'xk', phoneNumber: '1234567' })
+  })
+
+  it('picks the first country for a code several share: USA +1, Russia +7, UK +44 (spec M3-09 AC-6)', () => {
+    expect(splitPhone('+14165550123')).toEqual({ country: 'us', phoneNumber: '4165550123' })
+    expect(splitPhone('+74951234567')).toEqual({ country: 'ru', phoneNumber: '4951234567' })
+    expect(splitPhone('+447911123456')).toEqual({ country: 'gb', phoneNumber: '7911123456' })
+  })
+
+  it('shows no phone as an empty Pakistani number', () => {
+    expect(splitPhone(null)).toEqual({ country: 'pk', phoneNumber: '' })
   })
 })
 
@@ -52,10 +61,8 @@ describe('profileDefaults (spec M2-07 AC-3)', () => {
     expect(profileDefaults(amna)).toEqual({
       name: 'Amna Siddiqui',
       country: 'pk',
-      otherCode: '',
       phoneNumber: '300 1234567',
       secondCountry: 'pk',
-      secondOtherCode: '',
       secondPhoneNumber: '321 7654321',
       preferredContact: 'whatsapp',
       city: 'Lahore',
@@ -63,7 +70,6 @@ describe('profileDefaults (spec M2-07 AC-3)', () => {
       dateOfBirth: '1994-03-14',
       emergencyName: 'Ali Siddiqui',
       emergencyCountry: 'pk',
-      emergencyOtherCode: '',
       emergencyPhoneNumber: '321 7654321',
     })
   })
@@ -97,8 +103,7 @@ describe('profileChanges (spec M2-07 AC-4, AC-5)', () => {
     const current = {
       ...saved,
       name: ' Amna S. ',
-      country: 'other',
-      otherCode: '+49',
+      country: 'de',
       preferredContact: 'call' as const,
       dateOfBirth: '1994-03-15',
       emergencyName: 'Usman Khan',
@@ -149,12 +154,6 @@ describe('profileSchema (spec M2-07 AC-6)', () => {
       name: 'Enter your name',
       phoneNumber: 'Enter a phone number like 300 1234567',
       secondPhoneNumber: 'Enter a phone number like 300 1234567',
-    })
-  })
-
-  it('asks for a country code with "Other countries"', () => {
-    expect(errorsOf({ ...saved, country: 'other', otherCode: '' })).toEqual({
-      otherCode: 'Enter a country code, for example +49',
     })
   })
 

@@ -64,6 +64,10 @@ No analytics events. Phone numbers never go to logs. No console errors.
 
 - Country names are the short English names ("UK", "USA", "UAE" for the first eight, as today; others like "Germany").
 - Mockup changes are Tests: n/a (mockups); the code changes follow strict TDD.
+- AC-6 "first in the list": the eight most used come first; any other shared code takes libphonenumber-js's main
+  country for it, so +7 opens as Russia, not Kazakhstan (first A to Z). The list value is the ISO code ("gb", "de").
+- The search tests paste the text: filtering the 245 countries takes about 2 s in jsdom (milliseconds in a browser).
+  `vitest.config.mts` gives every test 15 s, since the pre-commit hook's parallel run pushed screen tests past 5 s.
 
 ## Test evidence
 
@@ -73,4 +77,9 @@ No analytics events. Phone numbers never go to logs. No console errors.
 | AC-4 | component (MSW) | `contact/_components/ContactForm.test.tsx`, quote dialog test | sends +49 |
 | AC-5, AC-6 | unit | `lib/profile.test.ts`, `lib/vendor-form.test.ts` | code to country, shared codes |
 | AC-7 | visual | mockups at 375 and 1280 px | Tests: n/a (mockup) |
-| AC-4 | E2E | `.maestro` contact smoke flow | still passes |
+| AC-4 | E2E | `.maestro` contact smoke flow | still passes (not run: needs the running API; no flow names "Other countries") |
+
+Red (December 5th, 2026): `PhoneField.test.tsx` 8 failed (`options` undefined: the field held no list); the lib, hook
+and form tests 18 failed (`otherCode` still required, +49 read as "other", no Germany option).
+Green: the 9 changed files 114 passed; full run 255 files, 1598 tests passed; lint, typecheck and format check clean.
+Mockups (AC-7): checked at 375 and 1280 px; each phone list has 245 countries, "germ" finds Germany +49.

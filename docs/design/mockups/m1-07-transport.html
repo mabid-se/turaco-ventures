@@ -16,7 +16,7 @@
              details; it sends a transport quote request (request_type = transport), which the API saves as a lead;
              staff prepare the quote (quote-flow decision, November 7th, 2026).
              M0-17 (November 14th, 2026): cards and the dialog say "Up to <n> passengers" ("Coaster, up to 22
-             passengers"); "Other countries" shows the country code input; the dialog preview has a "Too many" state
+             passengers"); the phone code list has every country (M3-09); the dialog preview has a "Too many" state
              (429: the details stay); the start date is a Date Picker (the open calendar sample is on the hotels page).
              Contact numbers (spec M0-17): +92 305 3554532 is WhatsApp only (a wa.me link, never tel:); +92 330 5978097
              takes calls and WhatsApp ("Call or WhatsApp", the only tel: link). The footer shows the full office address. Vehicle list, seats, rates and facts are
@@ -1509,13 +1509,13 @@
                   </svg>Enter your name
                 </p>
               </div>
-              <div class="group/phone" data-phone data-other="false">
+              <div class="group/phone" data-phone>
                 <label for="qq-phone" class="ui-label">Phone</label>
                 <div role="group" aria-label="Phone"
                   class="mt-2 flex h-11 min-w-0 rounded-md border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35 group-data-[state=errors]/qq:border-destructive group-data-[state=errors]/qq:ring-3 group-data-[state=errors]/qq:ring-destructive/20">
                   <label for="qq-country" class="sr-only">Country code</label>
-                  <div id="qq-country-box" class="group/cb relative h-full w-36 shrink-0" data-combobox data-value="pk"
-                    data-default="pk" data-set="false" data-other-code><button type="button" id="qq-country"
+                  <div id="qq-country-box" class="group/cb relative h-full w-36 shrink-0" data-combobox data-phone-countries data-value="pk"
+                    data-default="pk" data-set="false"><button type="button" id="qq-country"
                       data-disclosure data-menu aria-controls="qq-country-list" aria-expanded="false"
                       aria-haspopup="listbox" data-empty="false"
                       class="group/trig flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-l-md border-r border-input bg-transparent px-3.5 text-left text-base transition-colors focus-visible:bg-accent focus-visible:outline-none aria-expanded:bg-accent"><span
@@ -1598,14 +1598,6 @@
                               aria-hidden="true">
                               <use href="#i-check" />
                             </svg></button></li>
-                        <li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option
-                            data-value="other" data-name="Other countries"
-                            class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-selected:font-semibold data-[match=false]:hidden"><span
-                              data-option-label class="min-w-0 flex-1">Other countries</span><svg
-                              class="size-4 shrink-0 text-primary opacity-0 group-aria-selected/opt:opacity-100"
-                              aria-hidden="true">
-                              <use href="#i-check" />
-                            </svg></button></li>
                       </ul>
                       <p
                         class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
@@ -1622,19 +1614,6 @@
                     <use href="#i-alert" />
                   </svg>Enter a phone number, for example 300 1234567
                 </p>
-                <!-- "Other countries" shows the country code input (spec M0-17 AC-3; PhoneField in the app) -->
-                <div
-                  class="mt-4 hidden group-data-[other=true]/phone:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-                  <label for="qq-code" class="ui-label">Country code</label>
-                  <div class="mt-2"><input id="qq-code" type="text" inputmode="tel" autocomplete="tel-country-code"
-                      placeholder="+49" class="ui-input group-data-[state=errors]/qq:border-destructive" /></div>
-                  <p
-                    class="mt-1.5 hidden items-center gap-1.5 text-sm text-destructive group-data-[state=errors]/qq:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-                    <svg class="size-4 shrink-0" aria-hidden="true">
-                      <use href="#i-alert" />
-                    </svg>Enter a country code, for example +49
-                  </p>
-                </div>
               </div>
               <fieldset class="sm:col-span-2">
                 <legend class="ui-label">How should we contact you?</legend>

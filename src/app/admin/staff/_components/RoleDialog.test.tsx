@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -75,9 +75,14 @@ describe('RoleDialog (spec M2-06 AC-8)', () => {
   })
 
   it('sends only the role, confirms with a toast, closes and refreshes staff, leads and the dashboard', async () => {
+    // The answer waits until the busy state was checked, so a slow test run cannot skip past it.
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const { update, onOpenChange, client } = renderRole({
       answer: async (request) => {
-        await delay(20)
+        await gate
         return HttpResponse.json({ ...BILAL, ...((await request.json()) as object) })
       },
     })
@@ -87,6 +92,7 @@ describe('RoleDialog (spec M2-06 AC-8)', () => {
     await userEvent.click(save())
 
     expect(await within(dialog()).findByRole('button', { name: 'Saving' })).toBeDisabled()
+    release()
     expect((await screen.findAllByText('Role changed'))[0]).toBeInTheDocument()
     expect(screen.getAllByText('Bilal Ahmed is now Admin.')[0]).toBeInTheDocument()
     expect(onOpenChange).toHaveBeenCalledWith(false)

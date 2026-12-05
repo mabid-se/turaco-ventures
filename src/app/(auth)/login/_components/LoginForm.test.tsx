@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -75,8 +75,13 @@ describe('LoginForm (spec M2-01 AC-2, AC-10)', () => {
   })
 
   it('ignores a second press while signing in', async () => {
+    // The answer waits until the busy state was checked, so a slow test run cannot skip past it.
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const signInRoute = authHandler('sign-in/email', async () => {
-      await delay(50)
+      await gate
       return signedIn()
     })
     server.use(signInRoute.handler, sessionMeHandler(() => HttpResponse.json(customerUser)).handler)
@@ -85,6 +90,7 @@ describe('LoginForm (spec M2-01 AC-2, AC-10)', () => {
     await signIn()
     expect(screen.getByRole('button', { name: 'Signing in…' })).toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Signing in…' }))
+    release()
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/'))
     expect(signInRoute.bodies).toHaveLength(1)

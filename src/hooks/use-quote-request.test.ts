@@ -99,9 +99,14 @@ describe('useQuoteRequest (spec M1-05 AC-9, AC-10; reused by M1-06)', () => {
   })
 
   it('reports busy while sending', async () => {
+    // The answer waits until the busy state was checked, so a slow test run cannot skip past it.
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     server.use(
       http.post(quoteRequestsUrl, async () => {
-        await delay(50)
+        await gate
         return HttpResponse.json({ data: { leadId: 'lead', requestType: 'transport' } }, { status: 201 })
       }),
     )
@@ -112,6 +117,7 @@ describe('useQuoteRequest (spec M1-05 AC-9, AC-10; reused by M1-06)', () => {
       pending = result.current.send(BODY)
     })
     await waitFor(() => expect(result.current.isSending).toBe(true))
+    release()
     await act(async () => {
       await pending
     })

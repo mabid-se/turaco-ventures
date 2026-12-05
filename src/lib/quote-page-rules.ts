@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { cityRule, contactDetailsShape, hasOtherCode, optionalText, OTHER_CODE_ISSUE } from '@/lib/contact-details'
+import { cityRule, contactDetailsShape, optionalText } from '@/lib/contact-details'
 import { isCount, itemIssues, otherCityIssues } from '@/lib/quote-form'
 import { PRIVATE_DATES, type QuoteNeed, QUOTE_NEEDS, type QuotePageInput, SOMEWHERE_ELSE } from '@/lib/quote-page'
 
@@ -63,7 +63,6 @@ export const quotePageSchema = (today: string) =>
       notes: optionalText(2000, 'Use at most 2,000 characters'),
       ...contactDetailsShape,
     })
-    .refine(hasOtherCode, OTHER_CODE_ISSUE)
     .superRefine(
       (values, ctx) => {
         for (const [field, message] of needIssues(values, today))

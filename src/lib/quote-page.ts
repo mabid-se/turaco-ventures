@@ -3,13 +3,13 @@ import type { components } from '@/lib/api/generated/schema'
 import {
   CUSTOM_TRIP_ITEM,
   OTHER_CITY,
-  PHONE_COUNTRY_CODES,
   PICKUP_CITIES,
   ROOM_TYPE_ANY,
   TRIP_CATEGORY_ITEMS,
   vehicleTypeName,
 } from '@/lib/constants'
 import { formatCalendarDate, formatCalendarWeekday } from '@/lib/format/formatCalendarDate'
+import { PHONE_COUNTRIES } from '@/lib/phone-countries'
 
 /*
   The quote form's lists, defaults and link prefill (spec M1-06 AC-2 to AC-5). The rules are in quote-page-rules.ts and
@@ -46,7 +46,7 @@ export const quotePageDefaults = (turnstileToken: string) => ({
   ...{ hotel: '', roomTypeId: ROOM_TYPE_ANY, rooms: '1', checkIn: '', checkOut: '' },
   ...{ vehicle: '', vehicles: '1', pickup: PICKUP_CITIES[0]!.value, otherCity: '', startDate: '', days: '3' },
   ...{ adults: '2', childCount: '0' },
-  ...{ name: '', country: PHONE_COUNTRY_CODES[0]?.value ?? 'pk', otherCode: '', phoneNumber: '' },
+  ...{ name: '', country: PHONE_COUNTRIES[0]?.value ?? 'pk', phoneNumber: '' },
   ...{ preferredContact: 'whatsapp' as 'whatsapp' | 'call', email: '', city: '', notes: '', website: '' },
   turnstileToken,
 })

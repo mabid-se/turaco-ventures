@@ -606,10 +606,15 @@ describe('QuoteForm other answers (spec M1-06 AC-10)', () => {
   })
 
   it('shows Sending… while the request is on its way', async () => {
+    // The answer waits until the busy state was checked, so a slow test run cannot skip past it.
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     server.use(quoteNetworkErrorHandler)
     server.use(
       http.post('*/api/v1/public/quote-requests', async () => {
-        await delay(100)
+        await gate
         return HttpResponse.json({ data: { leadId: 'lead', requestType: 'trip' } }, { status: 201 })
       }),
     )
@@ -617,6 +622,7 @@ describe('QuoteForm other answers (spec M1-06 AC-10)', () => {
     await sendTrip(user)
 
     expect(screen.getByRole('button', { name: 'Sending…' })).toHaveAttribute('aria-disabled', 'true')
+    release()
     await screen.findByRole('heading', { name: 'Thank you, we have your request' })
   })
 })

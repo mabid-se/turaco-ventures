@@ -15,7 +15,7 @@ import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import QuoteDialog from './QuoteDialog'
@@ -281,10 +281,34 @@ describe('QuoteDialog sends the request (spec M1-05 AC-9)', () => {
     expect(bodies[0]).not.toHaveProperty('email')
   })
 
+  it('sends any chosen country, Germany as +49 (spec M3-09 AC-4)', async () => {
+    const bodies: QuoteRequest[] = []
+    server.use(quoteCreatedHandler((body) => bodies.push(body)))
+    const user = showPage()
+    await openFor(user, 'Quote Apricot')
+
+    await pickDate(user, 'Check-in', /November 20th, 2026/)
+    await pickDate(user, 'Check-out', /November 22nd, 2026/)
+    await user.type(screen.getByRole('textbox', { name: 'Your name' }), 'Lena Fischer')
+    await user.click(screen.getByRole('combobox', { name: 'Country code' }))
+    await user.paste('+49')
+    await user.click(screen.getByRole('option', { name: 'Germany +49' }))
+    await user.type(screen.getByRole('textbox', { name: 'Phone' }), '1512 3456789')
+    await send(user)
+
+    await screen.findByRole('heading', { name: 'Request sent' })
+    expect(bodies[0]).toMatchObject({ countryCode: '+49', phoneNumber: '1512 3456789' })
+  })
+
   it('shows Sending… while the request is on its way', async () => {
+    // The answer waits until Sending… was seen, so a slow test run cannot skip past it.
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     server.use(
       http.post(quoteRequestsUrl, async () => {
-        await delay(100)
+        await gate
         return HttpResponse.json({ data: { leadId: 'lead', requestType: 'hotel' } }, { status: 201 })
       }),
     )
@@ -294,6 +318,7 @@ describe('QuoteDialog sends the request (spec M1-05 AC-9)', () => {
     await send(user)
 
     expect(await screen.findByRole('button', { name: 'Sending…' })).toHaveAttribute('aria-disabled', 'true')
+    release()
     await screen.findByRole('heading', { name: 'Request sent' })
   })
 

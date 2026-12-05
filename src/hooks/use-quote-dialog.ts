@@ -2,9 +2,10 @@
 
 import { useQuoteRequest } from '@/hooks/use-quote-request'
 import { getTurnstileMode, useTurnstile } from '@/hooks/use-turnstile'
-import { PHONE_COUNTRY_CODES, PICKUP_CITIES, ROOM_TYPE_ANY, TURNSTILE_DUMMY_TOKEN } from '@/lib/constants'
+import { PICKUP_CITIES, ROOM_TYPE_ANY, TURNSTILE_DUMMY_TOKEN } from '@/lib/constants'
 import { TURNSTILE_FAILED } from '@/lib/contact-details'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
+import { PHONE_COUNTRIES } from '@/lib/phone-countries'
 import {
   type QuoteFormInput,
   type QuoteFormValues,
@@ -68,7 +69,7 @@ export function useQuoteDialog({ siteKey, isProduction }: { siteKey?: string; is
     defaultValues: {
       kind: 'hotel',
       ...ITEM_DEFAULTS,
-      ...{ name: '', country: PHONE_COUNTRY_CODES[0]?.value ?? 'pk', otherCode: '', phoneNumber: '' },
+      ...{ name: '', country: PHONE_COUNTRIES[0]?.value ?? 'pk', phoneNumber: '' },
       ...{ preferredContact: 'whatsapp', email: '', website: '', turnstileToken: freshToken },
     },
   })

@@ -2,8 +2,9 @@ import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
 import { nameRule, newPasswordRule } from '@/lib/auth'
-import { OTHER_CITY, PHONE_COUNTRY_CODES, PICKUP_CITIES } from '@/lib/constants'
-import { hasOtherCode, OTHER_CODE_ISSUE, phoneOf } from '@/lib/contact-details'
+import { OTHER_CITY, PICKUP_CITIES } from '@/lib/constants'
+import { phoneOf } from '@/lib/contact-details'
+import { countryOfPhone } from '@/lib/phone-countries'
 
 /*
   The profile page's form rules and the request it sends (spec M2-07). The API limits are API M2-14's; the texts are
@@ -17,10 +18,8 @@ export type ProfileChanges = components['schemas']['UpdateMeDto']
 export type ProfileFormInput = {
   name: string
   country: string
-  otherCode: string
   phoneNumber: string
   secondCountry: string
-  secondOtherCode: string
   secondPhoneNumber: string
   preferredContact: '' | 'whatsapp' | 'call'
   city: string
@@ -28,28 +27,21 @@ export type ProfileFormInput = {
   dateOfBirth: string
   emergencyName: string
   emergencyCountry: string
-  emergencyOtherCode: string
   emergencyPhoneNumber: string
 }
 
 const PAKISTAN = 'pk'
-// The longest code first, so +971 wins over a shorter code; +1 is the USA (listed before Canada).
-const LISTED_CODES = PHONE_COUNTRY_CODES.filter((option) => option.code).sort(
-  (a, b) => (b.code?.length ?? 0) - (a.code?.length ?? 0),
-)
 
-/** A saved E.164 phone as the phone field's country, typed code and number ("+923001234567" → pk, "300 1234567"). */
+/**
+ * A saved E.164 phone as the phone field's country and number ("+923001234567" → pk, "300 1234567"). Any code finds
+ * its country, the first in the list for a shared code (spec M3-09 AC-5, AC-6).
+ */
 export function splitPhone(phone: string | null) {
-  if (!phone) return { country: PAKISTAN, otherCode: '', phoneNumber: '' }
-  const listed = LISTED_CODES.find((option) => phone.startsWith(option.code ?? ''))
-  if (!listed) {
-    // Unlisted codes: assume the API's country codes have one to three digits; two is the most common.
-    const match = /^(\+\d{2})(\d+)$/.exec(phone)
-    return { country: 'other', otherCode: match?.[1] ?? '', phoneNumber: match?.[2] ?? phone }
-  }
-  const number = phone.slice(listed.code?.length ?? 0)
-  const pakistani = listed.value === PAKISTAN && /^(\d{3})(\d{7})$/.exec(number)
-  return { country: listed.value, otherCode: '', phoneNumber: pakistani ? `${pakistani[1]} ${pakistani[2]}` : number }
+  if (!phone) return { country: PAKISTAN, phoneNumber: '' }
+  const found = countryOfPhone(phone)
+  if (!found) return { country: PAKISTAN, phoneNumber: phone }
+  const pakistani = found.country === PAKISTAN && /^(\d{3})(\d{7})$/.exec(found.number)
+  return { country: found.country, phoneNumber: pakistani ? `${pakistani[1]} ${pakistani[2]}` : found.number }
 }
 
 const isListedCity = (city: string) => PICKUP_CITIES.some((option) => option.value === city && city !== OTHER_CITY)
@@ -64,7 +56,6 @@ export function profileDefaults(me: Me): ProfileFormInput {
     name: me.name,
     ...phone,
     secondCountry: second.country,
-    secondOtherCode: second.otherCode,
     secondPhoneNumber: second.phoneNumber,
     preferredContact: me.preferredContact ?? '',
     city: !city || isListedCity(city) ? city : OTHER_CITY,
@@ -72,23 +63,22 @@ export function profileDefaults(me: Me): ProfileFormInput {
     dateOfBirth: me.dateOfBirth ?? '',
     emergencyName: me.emergencyContact?.name ?? '',
     emergencyCountry: emergency.country,
-    emergencyOtherCode: emergency.otherCode,
     emergencyPhoneNumber: emergency.phoneNumber,
   }
 }
 
-const pairOf = (country: string, otherCode: string, phoneNumber: string) =>
-  phoneNumber.trim() ? phoneOf({ country, otherCode: otherCode.trim(), phoneNumber: phoneNumber.trim() }) : null
+const pairOf = (country: string, phoneNumber: string) =>
+  phoneNumber.trim() ? phoneOf({ country, phoneNumber: phoneNumber.trim() }) : null
 
 /** What each form value means to the API, one entry per `PATCH /me` field group. */
 function apiValues(values: ProfileFormInput) {
-  const emergencyPhone = pairOf(values.emergencyCountry, values.emergencyOtherCode, values.emergencyPhoneNumber)
+  const emergencyPhone = pairOf(values.emergencyCountry, values.emergencyPhoneNumber)
   const emergencyName = values.emergencyName.trim()
   const city = values.city === OTHER_CITY ? values.otherCity.trim() : values.city
   return {
     name: values.name.trim(),
-    phone: pairOf(values.country, values.otherCode, values.phoneNumber),
-    second: pairOf(values.secondCountry, values.secondOtherCode, values.secondPhoneNumber),
+    phone: pairOf(values.country, values.phoneNumber),
+    second: pairOf(values.secondCountry, values.secondPhoneNumber),
     city: city || null,
     preferredContact: values.preferredContact || null,
     dateOfBirth: values.dateOfBirth || null,
@@ -129,11 +119,7 @@ const PHONE_MESSAGE = 'Enter a phone number like 300 1234567'
 const BOTH_MESSAGE = 'Enter both a name and a phone, or leave both empty'
 const TOO_LONG = 'Use at most 100 characters'
 
-const PHONES = [
-  ['country', 'otherCode', 'phoneNumber'],
-  ['secondCountry', 'secondOtherCode', 'secondPhoneNumber'],
-  ['emergencyCountry', 'emergencyOtherCode', 'emergencyPhoneNumber'],
-] as const
+const PHONE_NUMBERS = ['phoneNumber', 'secondPhoneNumber', 'emergencyPhoneNumber'] as const
 
 /** Field checks before sending (spec M2-07 AC-6); every optional field may stay empty. */
 const text = z.string()
@@ -144,10 +130,8 @@ export const profileSchema = (today: string) =>
     .object({
       name: nameRule,
       country: text,
-      otherCode: text,
       phoneNumber: text,
       secondCountry: text,
-      secondOtherCode: text,
       secondPhoneNumber: text,
       preferredContact: z.enum(['', 'whatsapp', 'call']),
       city: text,
@@ -155,17 +139,14 @@ export const profileSchema = (today: string) =>
       dateOfBirth: text,
       emergencyName: z.string().trim().max(100, TOO_LONG),
       emergencyCountry: text,
-      emergencyOtherCode: text,
       emergencyPhoneNumber: text,
     })
     .superRefine((values, context) => {
       const issue = (path: keyof ProfileFormInput, message: string) =>
         context.addIssue({ code: 'custom', path: [path], message })
-      for (const [country, otherCode, phoneNumber] of PHONES) {
+      for (const phoneNumber of PHONE_NUMBERS) {
         const number = values[phoneNumber].trim()
         if (number && !PHONE_PATTERN.test(number)) issue(phoneNumber, PHONE_MESSAGE)
-        if (number && !hasOtherCode({ country: values[country], otherCode: values[otherCode] }))
-          issue(otherCode, OTHER_CODE_ISSUE.message)
       }
       const hasName = Boolean(values.emergencyName.trim())
       const hasPhone = Boolean(values.emergencyPhoneNumber.trim())
