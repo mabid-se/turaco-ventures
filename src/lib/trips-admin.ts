@@ -2,14 +2,19 @@ import type { components } from '@/lib/api/generated/schema'
 import { TRIP_CATEGORY_ITEMS } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
+import { departureSpan, formatMeals } from '@/lib/trips'
 
 // The trips panel (spec M3-06): the types, the list's chips and the page's lines, with the texts of the mockups `m3-07`
-// and `m3-06`. The Details form's rules are in `trip-form.ts`.
+// and `m3-06`, and the itinerary, inclusions and departures lines (spec M3-07). The forms' rules are in `trip-form.ts`
+// and `trip-content.ts`.
 
 export type TripRow = components['schemas']['AdminTripListItemDto']
 export type TripDetail = components['schemas']['AdminTripDetailDto']
 export type TripType = components['schemas']['TripType']
 export type TripDeparture = TripDetail['departures'][number]
+export type TripDay = TripDetail['days'][number]
+export type TripInclusion = TripDetail['inclusions'][number]
+export type DepartureStatus = TripDeparture['status']
 /** The six categories a trip can have; "Custom trip" is for leads only (M1 notes). */
 export type TripListCategory = Exclude<components['schemas']['TripCategory'], 'custom'>
 
@@ -124,17 +129,119 @@ export function departureCitiesLine(cities: readonly string[]) {
 export const tripCardLine = (trip: Pick<TripDetail, 'scheduleLabel' | 'bestSeason' | 'cardNote'>) =>
   [trip.scheduleLabel, trip.bestSeason, trip.cardNote].filter(Boolean).join(' · ') || 'Nothing yet'
 
-/** "Ready for the website" in At a glance; the itinerary and departure checks come with M3-07. */
-export function tripReadyChecks(trip: TripDetail) {
+/** The days the itinerary needs: one a trip day, plus Day 0 when the trip starts the night before (API M3-10). */
+export const itineraryLength = (trip: Pick<TripDetail, 'durationDays' | 'startsNightBefore'>) =>
+  trip.durationDays + (trip.startsNightBefore ? 1 : 0)
+
+const itineraryMatches = (trip: TripDetail) => trip.days.length === itineraryLength(trip)
+
+/** "Ready for the website" in At a glance (mockup `m3-06`); a flexible trip needs no departure. */
+export function tripReadyChecks(trip: TripDetail, today: string) {
   const { images } = trip
   const checks = [
     { label: 'Description and highlights', done: Boolean(trip.description.trim()) && trip.highlights.length > 0 },
+    { label: `Itinerary matches the ${daysText(trip.durationDays)}`, done: itineraryMatches(trip) },
     { label: 'A cover photo', done: images.length > 0 },
   ]
+  if (trip.type !== 'flexible') {
+    checks.push({ label: 'An upcoming departure', done: upcomingDeparture(trip, today) !== null })
+  }
   if (images.length === 0) return checks
   const captioned = images.filter((image) => image.caption).length
   return [
     ...checks,
     { label: `Captions on every photo (${captioned} of ${images.length})`, done: captioned === images.length },
   ]
+}
+
+/** "3 of 3 days", "3 of 4 days, from Day 0" or "No days yet": the Itinerary summary (spec M3-07 AC-1). */
+export function itineraryLine(trip: Pick<TripDetail, 'days' | 'durationDays' | 'startsNightBefore'>) {
+  if (trip.days.length === 0) return 'No days yet'
+  const line = `${trip.days.length} of ${daysText(itineraryLength(trip))}`
+  return trip.startsNightBefore ? `${line}, from Day 0` : line
+}
+
+/** The empty itinerary's line (mockup `m3-06`): "No days yet. Add 3 days, one for each day of the trip." */
+export function noDaysLine(trip: Pick<TripDetail, 'durationDays' | 'startsNightBefore'>) {
+  const days = itineraryLength(trip)
+  return `No days yet. ${days === 1 ? 'Add 1 day for the trip.' : `Add ${days} days, one for each day of the trip.`}`
+}
+
+/** "Day 1 · Islamabad to Naran". */
+export const dayHeading = (dayNumber: number, title: string) => `Day ${dayNumber} · ${title}`
+
+const lowerFirst = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`
+
+/** "Breakfast and dinner · night in Naran · about 6 hours", or null when the day sets none of them. */
+export const dayFactsLine = (day: Pick<TripDay, 'meals' | 'overnightPlace' | 'travelTime'>) =>
+  [
+    formatMeals(day.meals),
+    day.overnightPlace && `night in ${day.overnightPlace}`,
+    day.travelTime && lowerFirst(day.travelTime),
+  ]
+    .filter(Boolean)
+    .join(' · ') || null
+
+/**
+ * The itinerary dialog's warning when the day count differs from the trip (spec M3-07 AC-4); none for an empty
+ * itinerary, which the API takes.
+ */
+export function dayCountWarning(count: number, durationDays: number, startsNightBefore: boolean) {
+  const needed = durationDays + (startsNightBefore ? 1 : 0)
+  if (count === 0 || count === needed) return null
+  const trip = `${daysText(durationDays)}${startsNightBefore ? ' and Day 0' : ''}`
+  const fix = count > needed ? 'Remove a day' : 'Add a day'
+  return `This trip has ${trip}; the itinerary has ${count}. ${fix}, or change the duration in Details, then save.`
+}
+
+/** "5 included · 4 not included", or "No lines yet" (spec M3-07 AC-6). */
+export function inclusionsLine(inclusions: readonly Pick<TripInclusion, 'kind'>[]) {
+  if (inclusions.length === 0) return 'No lines yet'
+  const included = inclusions.filter((line) => line.kind === 'included').length
+  return `${included} included · ${inclusions.length - included} not included`
+}
+
+/** "3 of 3 days · 5 included · 4 not included": the Itinerary and lists fact in At a glance (spec M3-07 AC-11). */
+export const tripContentLine = (trip: TripDetail) => `${itineraryLine(trip)} · ${inclusionsLine(trip.inclusions)}`
+
+export const DEPARTURE_STATUS_LABELS: Record<DepartureStatus, string> = {
+  scheduled: 'Scheduled',
+  cancelled: 'Cancelled',
+  completed: 'Completed',
+}
+
+/** Every departure, past, cancelled and completed too, by start date (spec M3-07 AC-7). */
+export const departuresByDate = (trip: Pick<TripDetail, 'departures'>) =>
+  [...trip.departures].sort((a, b) => a.startDate.localeCompare(b.startDate))
+
+type TripLength = Pick<TripDetail, 'durationDays' | 'startsNightBefore'>
+
+/** "May 6th, 2027 · Thursday to Saturday", as the public trip page counts the days (M1-04 Day 0). */
+export const departureWhen = (startDate: string, trip: TripLength) =>
+  `${formatCalendarDate(startDate)} · ${departureSpan(startDate, trip.durationDays, trip.startsNightBefore).weekdays}`
+
+/** "18 of 20 taken". */
+export const seatsTakenText = (departure: Pick<TripDeparture, 'seatsTaken' | 'seatsTotal'>) =>
+  `${departure.seatsTaken} of ${departure.seatsTotal} taken`
+
+/** The price per person: the departure's own price, or the trip's base price. */
+export const departurePrice = (departure: Pick<TripDeparture, 'priceOverride'>, basePrice: number) =>
+  departure.priceOverride === null
+    ? { price: formatPKR(basePrice), note: '(base)' }
+    : { price: formatPKR(departure.priceOverride), note: 'Own price' }
+
+/** "Ends May 15th, 2027 (3 days, Thursday to Saturday)." under the start date (spec M3-07 AC-8). */
+export function departureEndLine(startDate: string, trip: TripLength) {
+  const span = departureSpan(startDate, trip.durationDays, trip.startsNightBefore)
+  return `Ends ${formatCalendarDate(span.endDate ?? startDate)} (${daysText(trip.durationDays)}, ${span.weekdays}).`
+}
+
+/** "4 dates · next May 6th, 2027": the Departures summary. */
+export function departuresLine(trip: Pick<TripDetail, 'type' | 'departures'>, today: string) {
+  const { length } = trip.departures
+  if (length === 0) return trip.type === 'flexible' ? 'Flexible: no fixed dates' : 'No dates yet'
+  const next = upcomingDeparture(trip, today)
+  return [plural(length, 'date', 'dates'), next && `next ${formatCalendarDate(next.startDate)}`]
+    .filter(Boolean)
+    .join(' · ')
 }

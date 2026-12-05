@@ -70,10 +70,13 @@ describe('TripDetail, the page (spec M3-06 AC-7, AC-8)', () => {
     expect(glance().getByText('Friends and solo')).toBeInTheDocument()
     expect(glance().getByText('May 6th, 2027 · 2 seats left')).toBeInTheDocument()
     expect(glance().getByText('November 26th, 2026')).toBeInTheDocument()
+    expect(glance().getByText('3 of 3 days · 5 included · 4 not included')).toBeInTheDocument()
     const checks = within(glance().getByRole('list', { name: 'Ready for the website' })).getAllByRole('listitem')
     expect(checks.map((check) => check.textContent)).toEqual([
       'Description and highlights: done',
+      'Itinerary matches the 3 days: done',
       'A cover photo: done',
+      'An upcoming departure: done',
       'Captions on every photo (2 of 3): not yet',
     ])
   })
@@ -86,7 +89,7 @@ describe('TripDetail, the page (spec M3-06 AC-7, AC-8)', () => {
     expect(screen.queryByRole('link', { name: 'View on website' })).not.toBeInTheDocument()
   })
 
-  it('shows the Details and Photos sections with their summaries, and no itinerary yet', async () => {
+  it('shows the Details, Photos, Itinerary, Included and Departures sections (M3-07 AC-11)', async () => {
     showTrip()
 
     await screen.findByRole('heading', { level: 1, name: NARAN })
@@ -98,7 +101,9 @@ describe('TripDetail, the page (spec M3-06 AC-7, AC-8)', () => {
     expect(details.getByText('Babusar Top at 4,173 m')).toBeInTheDocument()
     expect(details.getByRole('link', { name: 'Naran & Kaghan' })).toHaveAttribute('href', '/destinations/naran-kaghan')
     expect(within(section('Photos')).getByText('Babusar Top')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Itinerary' })).not.toBeInTheDocument()
+    expect(within(section('Itinerary')).getByText('Day 1 · Islamabad to Naran')).toBeInTheDocument()
+    expect(within(section('Included and not included')).getByText('Breakfast and dinner')).toBeInTheDocument()
+    expect(within(section('Departures')).getByText('May 6th, 2027 · Thursday to Saturday')).toBeInTheDocument()
   })
 
   it('opens the photo editor from "Edit photos" (AC-6)', async () => {
@@ -170,7 +175,8 @@ describe('TripDetail, roles and states (spec M3-06 AC-9)', () => {
 
     await screen.findByRole('heading', { level: 1, name: NARAN })
     expect(screen.getByText('Read only')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Edit|Archive/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Edit|Archive|Add departure|^Change the/ })).not.toBeInTheDocument()
+    expect(within(section('Itinerary')).getByText('Day 1 · Islamabad to Naran')).toBeInTheDocument()
   })
 
   it('shows "Trip not found" for an unknown id', async () => {

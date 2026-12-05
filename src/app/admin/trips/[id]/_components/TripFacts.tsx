@@ -17,6 +17,7 @@ import {
   tripCardLine,
   type TripDetail,
   tripFactsLine,
+  tripContentLine,
   tripReadyChecks,
   tripWebsitePrice,
   upcomingDeparture,
@@ -41,8 +42,8 @@ const nextDepartureLine = (trip: TripDetail) => {
 }
 
 /**
- * At a glance (spec M3-06 AC-7, AC-8, mockup `m3-06`): status, cover, the website price, the trip, categories, the
- * next departure, when it changed, and what the website still needs.
+ * At a glance (spec M3-06 AC-7, AC-8, M3-07 AC-11, mockup `m3-06`): status, cover, the website price, the trip,
+ * categories, the next departure, the itinerary and lists, when it changed, and what the website still needs.
  */
 export const GlanceFacts = ({ trip }: FactsProps) => (
   <>
@@ -63,9 +64,10 @@ export const GlanceFacts = ({ trip }: FactsProps) => (
         <CategoryBadges categories={trip.categories} />
       </GlanceFact>
       <GlanceFact term="Next departure">{nextDepartureLine(trip)}</GlanceFact>
+      <GlanceFact term="Itinerary and lists">{tripContentLine(trip)}</GlanceFact>
       <GlanceFact term="Changed">{formatDate(trip.updatedAt)}</GlanceFact>
     </dl>
-    <ReadyChecks checks={tripReadyChecks(trip)} />
+    <ReadyChecks checks={tripReadyChecks(trip, pakistanToday())} />
   </>
 )
 

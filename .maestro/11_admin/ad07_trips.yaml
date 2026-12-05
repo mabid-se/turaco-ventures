@@ -1,5 +1,6 @@
-# AD-07 — the super admin adds a trip, publishes it from "Edit details", then archives it (spec M3-06 AC-3, AC-5,
-# AC-9). Photos are left out: uploads need storage on the test API.
+# AD-07 — the super admin adds a 5-day trip, writes its itinerary, adds a departure, publishes it from "Edit details",
+# then archives it (spec M3-06 AC-3, AC-5, AC-9; M3-07 AC-2, AC-8). Photos are left out: uploads need storage on the
+# test API.
 # Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD in .maestro/env/env) and the starter
 # destination Skardu. It creates and archives a trip on the test API (a new title each run), so run it only there,
 # never against production. Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end.
@@ -40,7 +41,7 @@ tags:
     timeout: 15000
 - tapOn: 'Skardu'
 - tapOn: 'Duration in days'
-- inputText: '3'
+- inputText: '5'
 - tapOn: 'Base price per person'
 - inputText: '16500'
 - tapOn: 'Add a city'
@@ -54,6 +55,34 @@ tags:
     index: 1
 - extendedWaitUntil:
     visible: 'Trip added'
+    timeout: 15000
+# The itinerary (M3-07 AC-2, AC-3): five days, each in its own dialog, saved as a whole once.
+- tapOn: 'Edit itinerary'
+- repeat:
+    times: 5
+    commands:
+      - tapOn: 'Add day'
+      - tapOn: 'Title'
+      - inputText: 'A day in the valley'
+      - tapOn: 'Details'
+      - inputText: 'Drive, walk and rest.'
+      - tapOn: 'Done'
+- assertVisible: '5 of 5 days'
+- tapOn: 'Save itinerary'
+- extendedWaitUntil:
+    visible: 'Itinerary saved'
+    timeout: 15000
+- assertVisible: '5 days, shown on the trip page\.'
+# A departure (M3-07 AC-8, AC-9): the 15th of next month is always today or later; each run is a new trip, so no clash.
+- tapOn: 'Add departure'
+- tapOn: 'Start date'
+- tapOn: 'Go to the Next Month'
+- tapOn: '15'
+- tapOn: 'Seats in total'
+- inputText: '20'
+- tapOn: 'Save departure'
+- extendedWaitUntil:
+    visible: 'Departure saved'
     timeout: 15000
 # Publish it (AC-5): only the changed switch is sent.
 - tapOn: 'Edit details'

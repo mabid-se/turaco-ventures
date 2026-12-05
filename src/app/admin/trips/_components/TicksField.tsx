@@ -9,13 +9,15 @@ type TicksFieldProps = {
   value: readonly string[]
   onChange: (values: string[]) => void
   error?: string
+  /** Shows the required star; the day's meals are optional (spec M3-07 AC-3). */
+  required?: boolean
 }
 
 /**
  * Several picks as chips that tick on and off (mockup `m3-06` categories and destinations, like the vendor types).
  * Native checkboxes; the list keeps the options' order whatever the order of the clicks.
  */
-const TicksField = ({ legend, hint, options, value, onChange, error }: TicksFieldProps) => {
+const TicksField = ({ legend, hint, options, value, onChange, error, required = true }: TicksFieldProps) => {
   const id = useId()
   const toggle = (picked: string, on: boolean) =>
     onChange(options.map((option) => option.value).filter((item) => (item === picked ? on : value.includes(item))))
@@ -24,9 +26,11 @@ const TicksField = ({ legend, hint, options, value, onChange, error }: TicksFiel
     <fieldset aria-describedby={`${id}-hint ${id}-error`} className="grid gap-2">
       <legend className="mb-2 text-sm leading-tight font-semibold">
         {legend}{' '}
-        <span aria-hidden="true" className="text-destructive">
-          *
-        </span>
+        {required && (
+          <span aria-hidden="true" className="text-destructive">
+            *
+          </span>
+        )}
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (

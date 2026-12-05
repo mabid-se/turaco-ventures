@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import LinesField from './LinesField'
 
-const Harness = ({ initial, max = 20 }: { initial: string[]; max?: number }) => {
+const Harness = ({ initial, max = 20, count }: { initial: string[]; max?: number; count?: string }) => {
   const [lines, setLines] = useState(initial)
   return (
     <>
@@ -15,6 +15,7 @@ const Harness = ({ initial, max = 20 }: { initial: string[]; max?: number }) => 
         addLabel="Add a tip"
         placeholder="One short tip"
         max={max}
+        count={count}
         value={lines}
         onChange={setLines}
         errors={[undefined, 'Use 200 characters or fewer']}
@@ -48,6 +49,13 @@ describe('LinesField, a short list of lines (spec M3-03 AC-5)', () => {
 
     expect(saved()).toHaveTextContent('Book jeeps | Start early')
     expect(screen.getByRole('button', { name: 'Move line 1 up' })).toBeDisabled()
+  })
+
+  it('shows a shared count in place of its own, for lists that share one limit (spec M3-07 AC-6)', () => {
+    render(<Harness initial={['One', 'Two']} max={31} count="9 of 40" />)
+
+    expect(screen.getByText('9 of 40')).toBeInTheDocument()
+    expect(screen.queryByText('2 of 31')).not.toBeInTheDocument()
   })
 
   it('stops adding at the most lines allowed', () => {
