@@ -1,0 +1,129 @@
+# M4-09 Batch 4 mockups (M4 leads and quotations)
+
+Status: draft
+Repo: web
+Related spec: web M3-08-m3-mockups (round pattern, admin shell layout A), M4-01-leads-tracker-list (round 1). API: M4-01 to M4-08, all built.
+Drafted: December 6th, 2026. Owner's answers the same day (Q1 A, Q2 A, Q3 A, Q4 A). Notes: `M4-09-m4-mockups-notes.md`.
+Tests: n/a (mockup). `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts` still scan `docs/design/mockups`.
+
+## Goal
+
+Give the owner a reviewable HTML mockup for every M4 screen (leads board, add lead, quotations, sharing, dashboard insights), so the web M4 slices are built from approved screens. Five rounds; each is approved before the next starts.
+
+## Non-goals
+
+- No design system change: a missing token goes through skill `design-system`. No file in `src/`.
+- No fields or actions beyond the API's M4 contract. No dragging on the board (web M8-11).
+- No change to the PDF itself: the API draws it (API M4-05).
+- Phones and tablets for admin screens: a usable stacked layout only; full redesign later, as M3-08 (Assumptions).
+
+## Acceptance criteria
+
+AC-1 (Round 1: leads board) Given `m4-01-leads-board.html` (Q1) at `/admin/leads?view=board`, when opened, then it shows the M2-09 title line, search and filter chips, a "Table / Board" switch, and one column per status in the status filter (Open five, Finished four, All nine with sideways scroll), each with its badge and total ("Quoted · 12").
+
+AC-2 (Round 1: board cards) Given a column, when it renders, then each card shows the name, lead number, place and persons, expected dates, received date and (for admins) the assignee; a "Move to" menu lists the other eight statuses; "Show 20 more" ends a long column; and the switch shows moving, moved toast, refused toast, column loading, empty, no match and one failed column with "Try again".
+
+AC-3 (Round 2: add lead) Given `m4-02-lead-form.html` (`/admin/leads/new`), when opened, then it shows the request type, the m1-08 quote fields (phone required, one phone box), Source (WhatsApp, Call, Walk-in, Facebook, Instagram) and, for admins only, "Assigned to" (searchable, may stay unassigned); saving shows the new lead number in a toast and opens its page.
+
+AC-4 (Round 2: lead page additions) Given `m2-10-lead-detail.html`, when opened, then it gains "Edit details" (opens the AC-3 form filled in, one Save; Q3), "Archive" behind a confirm dialog, "Create quotation", and a Quotations card (number, status, total, valid until) linking to round 3; `m2-09` and the board gain the "Add lead" button.
+
+AC-5 (Round 3: quotation builder) Given `m4-03-quotation-builder.html` (`/admin/quotations/new?leadId=` and `/[id]`), when opened, then it shows the lead summary, type (trip, hotel, transport, custom), Quick or Detailed, travel start date, valid until, notes, discount, and lines: trip (trip, departure, adults, children, child price), hotel (hotel, room type, rooms, nights), vehicle (vehicle, count, days), extra (description, quantity, unit price).
+
+AC-6 (Round 3: prices and totals) Given the builder, when a line changes, then its rate fills in from M3 and can be overridden; the totals panel shows subtotal, discount and total "from the server" with an updating state; the super admin also sees cost total and margin; the errors "The discount cannot be more than the subtotal" and "No rate for Deluxe Room on May 12th, 2026" show on their field.
+
+AC-7 (Round 3: status and copies) Given a saved quotation, when its status switch is used, then a draft is editable with "Mark as sent"; sent, accepted, rejected and expired ones are a read view with their badge and the allowed next step (Accepted, Rejected); "Duplicate" makes a new draft; editing a non-draft shows the 409 message.
+
+AC-8 (Round 3: quotations list) Given `m4-04-quotations-list.html` (`/admin/quotations`, Q4), when opened, then it shows the m3-07 list frame with search (number or name), Status, Type and Quick / Detailed chips, a "Quick" tag on quick quotes, and columns number, lead, type, status, total (right-aligned), valid until and created date.
+
+AC-9 (Round 4: sharing) Given a saved quotation in the builder, when "Share" is used, then it offers "Download PDF", "Copy link" (create, or replace with a warning that the old link stops working) and the WhatsApp dialog: English and Urdu tabs (Urdu right to left), the API text editable before "Copy" and "Open in WhatsApp".
+
+AC-10 (Round 4: public quote) Given `m4-05-public-quote.html` (`/q/[token]`, no login, phone first), when opened, then it shows the public site header, quote number, status, issue date, customer name, travel date, valid until, lines, subtotal, discount, total, notes and terms, a WhatsApp contact button, and "Quote not found" and expired versions; no staff data.
+
+AC-11 (Round 5: dashboard insights) Given `m4-06-dashboard-insights.html` (`/admin`), when opened, then the m2-07 dashboard gains a period picker (this month, last 3 months, this year, custom), team totals, a people table (handled, confirmed, success rate, quotations sent and accepted), month, trip, source and city charts with hover details, highlight lines, and a click on a bar or number linking to the filtered leads list.
+
+AC-12 (Shared rules) Given any new screen at 375, 768 and 1280 px in light and dark, when viewed, then there is no sideways scrolling (except the nine-column board), one amber primary action, labels on inputs, field errors with `aria-invalid`, saving and toast states, 44 px tap targets, "PKR 45,000", "December 6th, 2026", made-up data, the DESIGN.md motion, and the header comment, index and README rows as in M3-08 AC-10.
+
+## Affected modules
+
+- `docs/design/mockups/`: new `m4-01` to `m4-06` (names as in the criteria); edits to `m2-09`, `m2-10`, `index.html`, `README.md`, and `mockup.js` only for a new toggle.
+- `docs/design/DESIGN.md`: component rows (board column, totals panel, share menu, chart widgets) once approved.
+- `docs/PROGRESS.md`: one line per round.
+
+## API contract
+
+Not applicable: static mockups. The screens show only these API operations and fields:
+
+| Screen | API (operations) | Fields shown |
+| --- | --- | --- |
+| Board | M2-13 `listLeads` (one status per column), `updateLead` (status) | rows, `meta.total` |
+| Add lead, lead page | M4-01 `createLead`, `updateLead`, `archiveLead` | quote fields, `source`, `assignedToId` |
+| Builder, list | M4-03 list, preview, create, read, update, duplicate; M4-04 `changeQuotationStatus` | `costTotal`, `margin` super admin only |
+| Sharing | M4-05 `getQuotationPdf`, M4-06 `createQuotationShareLink`, M4-07 `getQuotationWhatsappText` | `shareUrl`, `text` |
+| Public quote | M4-06 `getPublicQuote` | the public quote fields only |
+| Insights | M4-08 `getAdminDashboardInsights` | `team`, `people`, `byMonth`, `byTrip`, `bySource`, `byCity`, `highlights` |
+
+## Data and transaction behavior
+
+Not applicable: sample data is hard-coded; forms never submit (`data-mock-form`). Every total and insight number is shown as coming from the API, never as counted on the page.
+
+## Authorization behavior
+
+Mockups have no sign-in; a "Mockup only" Role switch shows each view. The API decides access in the end.
+
+| Area | Super admin, admin | Sales | Operations, accounts |
+| --- | --- | --- | --- |
+| Board, add lead, lead edits | all leads; assignee field | own leads; no assignee field | `/403` |
+| Quotations (build, status, share) | all | own leads' quotes | read only |
+| Cost total, margin | super admin only | hidden | hidden |
+| Insights | every person and the team | own numbers only | no insight widgets |
+
+## Error behavior
+
+Lists have loading, empty, no match and error versions. Forms have field errors (400), saving, saved and failed toasts, "not found" (404), the 409 text of AC-7, and "We could not reach the server. Please try again in a minute." The public page has "Quote not found" and the 429 "Too many requests" version.
+
+## Observability behavior
+
+Not applicable: mockups send and log nothing. Every screen opens with no console errors.
+
+## Rounds
+
+| Round | Screens | Unblocks |
+| --- | --- | --- |
+| 1 | board (AC-1, AC-2) | web M4-01 |
+| 2 | `m4-02` add lead, `m2-10` additions | web M4-02 |
+| 3 | `m4-03` builder, `m4-04` list | web M4-03, M4-07 |
+| 4 | sharing in `m4-03`, `m4-05` public quote | web M4-04, M4-05, M4-06 |
+| 5 | `m4-06` insights | web M4-08 |
+
+## Assumptions
+
+- One spec for five rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.
+- Admin screens are confirmed for PC (1280 px and up) as in M3-08; the board shows from 1024 px (M4-01). The public quote page is phone first.
+- Sample "today" is Sunday, December 6th, 2026; sample leads follow `m2-09`.
+
+## Decisions (owner, December 6th, 2026)
+
+- Q1 A: the board is a new file, `m4-01-leads-board.html`; `m2-09` only gains the Table / Board switch linking to it.
+- Q2 A: no PDF mockup; the API's PDF (API M4-05) stays as built, and the public quote page shows the same content.
+- Q3 A: "Edit details" opens the add-lead form filled in, saved in one request.
+- Q4 A: the quotations list is mocked up in round 3 (AC-8).
+
+## Open questions
+
+None. Every question answered on December 6th, 2026 (see Decisions).
+
+## Test evidence
+
+Tests: n/a (mockup). Evidence per round: screenshots at 375 and 1280 px in light and dark (`.playwright-mcp/m4-09/`, gitignored), a scripted browser check and the checklist in `docs/reference/mockup-brief.md` 10.5.
+
+| AC | Check |
+| --- | --- |
+| AC-1, AC-2 | Columns per status filter; badge and total; card facts; menu, show more and every state (round 1) |
+| AC-3, AC-4 | Lead form fields per role; lead page buttons, archive dialog, quotations card (round 2) |
+| AC-5 to AC-8 | Builder fields and lines; totals and errors; each status view; list chips and columns (round 3) |
+| AC-9, AC-10 | Share menu, link replace warning, WhatsApp tabs; public page and its not found and expired versions (round 4) |
+| AC-11 | Period picker, people table, charts, links to filtered leads (round 5) |
+| Roles | Each role on each screen matches the Authorization table |
+| AC-12 | `scrollWidth == innerWidth` at each width and theme; tap targets; labels; no console errors; grep 0 `style`, 0 `<style>`, 0 hex |
+
+Repo checks after each round: the two convention tests, `npm run format:check`, `npm run lint`, `npm run typecheck`.

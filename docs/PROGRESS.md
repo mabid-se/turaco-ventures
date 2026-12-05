@@ -138,7 +138,7 @@ Then the panel slices, each with its own approved spec and each waiting for its 
 The API side of M4 is built (API `M4-01-manual-leads-and-filters` to `M4-09-fast-local-e2e`).
 
 - `M4-01-leads-tracker-list`: the board view on `/admin/leads`. Spec `docs/specs/M4-01-leads-tracker-list.spec.md` drafted December 6th, 2026; owner's answers the same day (Q1 A, Q2 B, Q3 A, Q4 A; notes `M4-01-leads-tracker-list-notes.md`); waits for the owner's approval and for `M4-09-m4-mockups` round 1. No API change.
-- `M4-09-m4-mockups` (new, owner, December 6th, 2026, M4-01 Q1 A): the batch 4 mockups, round 1 the leads board. Needs its approved spec first; comes before `M4-01` is built.
+- `M4-09-m4-mockups` (new, owner, December 6th, 2026, M4-01 Q1 A): the batch 4 mockups, round 1 the leads board. Spec `docs/specs/M4-09-m4-mockups.spec.md` drafted December 6th, 2026 (five rounds); owner's answers the same day (Q1 A, Q2 A, Q3 A, Q4 A; notes `M4-09-m4-mockups-notes.md`); waits for the owner's approval. Comes before `M4-01` is built.
 - `M8-11-leads-board-drag` (new, owner, December 6th, 2026, M4-01 Q2): dragging lead cards on the board; recorded in the M8 milestone. Needs a new package, approved in its spec.
 
 ### M1 owner checks (close M1)
