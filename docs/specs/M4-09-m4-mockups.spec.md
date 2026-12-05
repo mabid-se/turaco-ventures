@@ -1,9 +1,10 @@
 # M4-09 Batch 4 mockups (M4 leads and quotations)
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: web M3-08-m3-mockups (round pattern, admin shell layout A), M4-01-leads-tracker-list (round 1). API: M4-01 to M4-08, all built.
 Drafted: December 6th, 2026. Owner's answers the same day (Q1 A, Q2 A, Q3 A, Q4 A). Notes: `M4-09-m4-mockups-notes.md`.
+Approved: December 6th, 2026 (owner, in chat: "approved, go ahead")
 Tests: n/a (mockup). `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts` still scan `docs/design/mockups`.
 
 ## Goal
@@ -95,11 +96,13 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 | 4 | sharing in `m4-03`, `m4-05` public quote | web M4-04, M4-05, M4-06 |
 | 5 | `m4-06` insights | web M4-08 |
 
+Round 1 drafted on December 6th, 2026, waiting for the owner's review: `m4-01-leads-board.html`, and the Table / Board switch in `m2-09`. Convention tests, format, lint and typecheck green; scripted browser check at 375, 768, 1024 and 1280 px in light and dark clean (every role, tab, board and move state; no sideways page scroll; no console errors).
+
 ## Assumptions
 
 - One spec for five rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.
 - Admin screens are confirmed for PC (1280 px and up) as in M3-08; the board shows from 1024 px (M4-01). The public quote page is phone first.
-- Sample "today" is Sunday, December 6th, 2026; sample leads follow `m2-09`.
+- Sample leads and "today" (Tuesday, November 17th, 2026) follow `m2-09`, so the two views match.
 
 ## Decisions (owner, December 6th, 2026)
 

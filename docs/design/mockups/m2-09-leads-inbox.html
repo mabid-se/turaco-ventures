@@ -24,6 +24,8 @@
              Q4 A, recommended). Sample "today" is Tuesday, November 17th, 2026, as in m2-07.
   Quality:   the Tendly dashboard reference (DESIGN.md, owner, November 25th, 2026); the Basecamp tokens still apply.
   Notes:     sample people, phones, emails and lead numbers are made up. Rows and cards open m2-10 (one sample lead).
+  M4-09:     round 1 (December 6th, 2026): a Table / Board switch from 1024 px on the title line; Board opens
+             m4-01-leads-board.html.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -344,6 +346,19 @@
         <path d="m16 11 2 2 4-4" />
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
         <circle cx="9" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-kanban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 5v11" />
+        <path d="M12 5v6" />
+        <path d="M18 5v14" />
+      </symbol>
+      <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18" />
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M3 9h18" />
+        <path d="M3 15h18" />
       </symbol>
     </defs>
   </svg>
@@ -859,6 +874,17 @@
                             class="font-semibold text-foreground">0 leads</strong></span><span
                           class="hidden group-data-[state=nomatch]/view:inline"><strong
                             class="font-semibold text-foreground">0 leads</strong> match these filters</span></p>
+                    </div>
+                    <!-- View switch (spec M4-09 round 1, M4-01 AC-1): from 1024 px. Board opens m4-01. -->
+                    <div class="hidden lg:block">
+                      <div class="ui-tabs-list" role="group" aria-label="View"><button type="button"
+                          class="ui-tabs-trigger min-h-11 gap-2" aria-pressed="true"><svg class="size-4 shrink-0"
+                            aria-hidden="true">
+                            <use href="#i-table" />
+                          </svg>Table</button><a href="m4-01-leads-board.html" class="ui-tabs-trigger min-h-11 gap-2"><svg
+                            class="size-4 shrink-0" aria-hidden="true">
+                            <use href="#i-kanban" />
+                          </svg>Board</a></div>
                     </div>
                   </div>
 
