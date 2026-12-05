@@ -66,6 +66,15 @@ describe('the content list state in the URL (spec M3-03 AC-2, M3-08 Q1 C)', () =
     expect(contentListQuery(defaultContentList(CHIPS))).toEqual({ page: 1, pageSize: 20 })
   })
 
+  it('takes a check instead of a fixed list for chips of ids, such as the hotels Destination chip (spec M3-04 AC-2)', () => {
+    const chips = { destinationId: (value: string) => value.startsWith('d-'), status: ['draft'] }
+
+    const state = parseContentList(params('destinationId=d-1&destinationId=mars&destinationIdMode=exclude'), chips)
+
+    expect(state.chips.destinationId).toEqual({ values: ['d-1'], mode: 'exclude' })
+    expect(defaultContentList(chips).chips.destinationId).toEqual({ values: [], mode: 'include' })
+  })
+
   it('knows when a search or chip is set, and clears them but keeps the tab', () => {
     const state = parseContentList(params('tab=archived&region=punjab&page=2'), CHIPS)
 

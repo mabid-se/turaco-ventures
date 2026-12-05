@@ -1,6 +1,6 @@
 # M3-04 Hotels panel
 
-Status: approved
+Status: implemented
 Approved: December 4th, 2026 (owner: "approved, go ahead")
 Repo: web
 Related spec: API M3-03-hotels-room-types-and-rates, API M3-09-vendor-code-and-list-filters; web M3-08-m3-mockups (round 2, Q12 C), M3-03-destinations-panel (content list, editor)
@@ -79,9 +79,23 @@ No analytics events. Cost prices never go to logs. No console errors.
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1, AC-2 | component (MSW) + unit | `hotels/_components/HotelsManager.test.tsx`, `lib/hotels.test.ts` | rows, filters, URL |
-| AC-3, AC-4 | component (MSW) | `new/_components/NewHotel.test.tsx`, `[id]/_components/HotelDetail.test.tsx` | add, changed fields, pickers |
+| AC-1, AC-2 | component (MSW) + unit | `hotels/_components/HotelsManager.test.tsx`, `lib/hotels.test.ts`, `lib/content-list.test.ts` | rows, filters, URL, destination ids |
+| AC-3, AC-4 | component (MSW) + unit | `new/_components/NewHotel.test.tsx`, `[id]/_components/HotelDetail.test.tsx`, `lib/hotel-form.test.ts` | add, changed fields, pickers, rules |
 | AC-5 | component (MSW) | HotelDetail test | photos saved |
 | AC-6 to AC-9 | component (MSW) | `[id]/_components/RoomTypes.test.tsx` | rows, add, rename, rates, cost price, archive, 409 |
 | AC-10, AC-11 | component + page | HotelDetail test, page tests | glance, archive, read only, 403, 404 |
 | AC-3, AC-7, AC-8 | E2E | `.maestro/11_admin/ad05_hotels.yaml` | hotel, room type, rate |
+
+Red then green (December 5th, 2026): each new test file first failed on the missing module (`content-list` on
+`allowed.includes is not a function`), then passed. Final run: 231 test files, 1431 tests; lint, typecheck, format check
+and build clean.
+
+## Implementation notes (December 5th, 2026)
+
+- The form rules live in `src/lib/hotel-form.ts` (as `destination-form.ts`); `src/lib/hotels.ts` keeps the list and texts.
+- The content list's chips also take a check, so the Destination chip keeps any destination id from the URL.
+- `SwitchCard` and `SectionTitle` moved to `admin/_components/FormPage/SwitchCard.tsx`, `ReadyChecks` to `AtAGlance`.
+- Not shown, because the API's hotel detail has no such field: "changed by" in At a glance (only the date).
+- "View on website" opens the public `/hotels` page: the hotel detail has no destination slug to filter by.
+- Not done here: the visual check at 375 and 1280 px and an `ad05` run (need the running API).
+

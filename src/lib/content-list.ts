@@ -5,8 +5,11 @@ import type { ChipFilter } from '@/lib/lead-inbox'
 
 export type ContentTab = 'active' | 'archived'
 
-/** Each chip's API name and the values it accepts, for example `{ region: ['punjab', …] }`. */
-export type ContentChips = Record<string, readonly string[]>
+/**
+ * Each chip's API name and the values it accepts, for example `{ region: ['punjab', …] }`, or a check for chips of ids
+ * that only the API knows, such as the hotels' destinations (spec M3-04 AC-2).
+ */
+export type ContentChips = Record<string, readonly string[] | ((value: string) => boolean)>
 
 export type ContentListState<Chips extends ContentChips = ContentChips> = {
   tab: ContentTab
@@ -30,8 +33,10 @@ export function parseContentList<Chips extends ContentChips>(
   chips: Chips,
 ): ContentListState<Chips> {
   const page = Number(params.get('page'))
-  const read = (key: string, allowed: readonly string[]): ChipFilter => ({
-    values: [...new Set(params.getAll(key))].filter((value) => allowed.includes(value)),
+  const read = (key: string, allowed: Chips[string]): ChipFilter => ({
+    values: [...new Set(params.getAll(key))].filter((value) =>
+      typeof allowed === 'function' ? allowed(value) : allowed.includes(value),
+    ),
     mode: params.get(`${key}Mode`) === 'exclude' ? 'exclude' : 'include',
   })
   const parsed = Object.fromEntries(keysOf(chips).map((key) => [key, read(key, chips[key]!)]))

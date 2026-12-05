@@ -1,0 +1,73 @@
+# AD-05 — the super admin adds a hotel, a room type with an always-valid rate, and archives the hotel (spec M3-04
+# AC-3, AC-7, AC-8, AC-11). Photos are left out: uploads need storage on the test API.
+# Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD in .maestro/env/env) and the starter
+# destination Skardu. It creates and archives a hotel on the test API (a new name each run), so run it only there,
+# never against production. Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end.
+url: ${APP_URL}/login?next=%2Fadmin%2Fhotels
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Search hotels'
+    timeout: 30000
+# Add hotel (AC-3): the page heading and the submit button both read "Add hotel"; the button comes second.
+- tapOn: 'Add hotel'
+- extendedWaitUntil:
+    visible: 'Save the details first\..*'
+    timeout: 15000
+- tapOn: 'Name'
+- inputText: ${'Maestro Lodge ' + Date.now()}
+- tapOn: 'Choose one'
+- tapOn: 'Skardu'
+- tapOn: 'Address'
+- inputText: 'Main Bazaar, Skardu'
+- tapOn: '3 stars'
+- tapOn:
+    text: 'Add hotel'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Hotel added'
+    timeout: 15000
+# Add room type (AC-7).
+- tapOn: 'Add room type'
+- tapOn: 'Name'
+- inputText: 'Deluxe double'
+- tapOn:
+    text: 'Add room type'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Room type added'
+    timeout: 15000
+# Add an always-valid rate (AC-8): open the room type, then "Add rate".
+- tapOn: 'Deluxe double.*'
+- tapOn: 'Add rate'
+- tapOn: 'Price per night'
+- inputText: '9500'
+- tapOn: 'Save rate'
+- extendedWaitUntil:
+    visible: 'Rate saved'
+    timeout: 15000
+- assertVisible: 'Deluxe double: PKR 9,500 a night, always\.'
+# Archive (AC-11): confirm, then the page goes back to the list.
+- tapOn: 'Archive hotel'
+- tapOn: 'Archive'
+- extendedWaitUntil:
+    visible: 'Hotel archived'
+    timeout: 15000
+- assertVisible: 'Search hotels'

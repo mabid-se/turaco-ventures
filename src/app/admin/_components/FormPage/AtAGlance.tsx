@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Circle } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
 
 type AtAGlanceProps = {
@@ -52,6 +52,31 @@ export const GlanceFact = ({ term, children }: { term: string; children: ReactNo
   <div className="grid gap-0.5">
     <dt className="text-xs text-muted-foreground">{term}</dt>
     <dd className="text-sm font-semibold">{children}</dd>
+  </div>
+)
+
+/** "Ready for the website": what the page still needs before it is published (spec M3-03 AC-11, M3-04 AC-10). */
+export const ReadyChecks = ({ checks }: { checks: { label: string; done: boolean }[] }) => (
+  <div className="grid gap-2 border-t px-4 py-3">
+    <h3 id="ready-checks" className="text-sm font-semibold">
+      Ready for the website
+    </h3>
+    <ul aria-labelledby="ready-checks" className="grid gap-1.5">
+      {checks.map((check) => (
+        <li key={check.label} data-done={check.done} className="group/check flex items-start gap-2 text-sm">
+          <Check
+            aria-hidden="true"
+            className="mt-0.5 hidden size-4 shrink-0 text-success group-data-[done=true]/check:block"
+          />
+          <Circle
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground group-data-[done=true]/check:hidden"
+          />
+          {check.label}
+          <span className="sr-only">: {check.done ? 'done' : 'not yet'}</span>
+        </li>
+      ))}
+    </ul>
   </div>
 )
 
