@@ -150,3 +150,16 @@ Choices made while drafting, for the owner's review:
   reads more easily, with a short line for each but Valid. Buttons: WhatsApp (+92 305 3554532, with the quote number in
   the message) and Call (+92 330 5978097), as M0-17. No breadcrumb and noindex: the page is reached only by its link.
 
+### Phone and tablet stepper (December 6th, 2026)
+
+Owner: "draft the mobile-tablet mockup again by implementing a real stepper. with 2-4 fields max per step." Below
+1024 px the quotation form is a stepper; from 1024 px the approved three-step D stays.
+
+- Steps (the sample draft): 1 Details (type, travel start, valid until), 2 Trip (trip and departure, adults, children),
+  3 Trip price (price a person, child price), 4 Hotel (hotel and room, rooms, nights, price), 5 Transport (vehicle,
+  vehicles, days, price), 6 Extra (description, quantity, unit price), 7 Discount and notes, 8 Review.
+- One step a service; the trip takes two so no step has more than 4 fields. "Add a service" on Review adds a step before
+  "Discount and notes"; "Remove this service" sits on the service's step.
+- Numbered circles joined by lines; finished steps show a tick and stay tappable (a 44 px tap area). Back and Next sit
+  in a bar at the bottom with the total; the last step saves. In the app Next checks the step's fields first.
+
