@@ -14,7 +14,7 @@ Give the owner a reviewable HTML mockup for every M4 screen (leads board, add le
 ## Non-goals
 
 - No design system change: a missing token goes through skill `design-system`. No file in `src/`.
-- No fields or actions beyond the API's M4 contract. No dragging on the board (web M8-11).
+- No fields or actions beyond the API's M4 contract.
 - No change to the PDF itself: the API draws it (API M4-05).
 - Phones and tablets for admin screens: a usable stacked layout only; full redesign later, as M3-08 (Assumptions).
 
@@ -22,7 +22,7 @@ Give the owner a reviewable HTML mockup for every M4 screen (leads board, add le
 
 AC-1 (Round 1: leads board) Given `m4-01-leads-board.html` (Q1) at `/admin/leads?view=board`, when opened, then it shows the M2-09 title line, search and filter chips, a "Table / Board" switch, and one column per status in the status filter (Open five, Finished four, All nine with sideways scroll), each with its badge and total ("Quoted · 12").
 
-AC-2 (Round 1: board cards) Given a column, when it renders, then each card shows the name, lead number, place and persons, expected dates, received date and (for admins) the assignee; a "Move to" menu lists the other eight statuses; "Show 20 more" ends a long column; and the switch shows moving, moved toast, refused toast, column loading, empty, no match and one failed column with "Try again".
+AC-2 (Round 1: board cards) Given a column, when it renders, then each card shows the name, lead number, place and persons, expected dates, received date and (for admins) the assignee; a "Move to" menu lists the other eight statuses; "Show 20 more" ends a long column; and the switch shows moving, moved toast, refused toast, column loading, empty, no match one failed column with "Try again", and a "Dragging" state (the lifted card, its old place dashed, the drop target outlined; M4-01 AC-11).
 
 AC-3 (Round 2: add lead) Given `m4-02-lead-form.html` (`/admin/leads/new`), when opened, then it shows the request type, the m1-08 quote fields (phone required, one phone box), Source (WhatsApp, Call, Walk-in, Facebook, Instagram) and, for admins only, "Assigned to" (searchable, may stay unassigned); saving shows the new lead number in a toast and opens its page.
 
@@ -46,7 +46,7 @@ AC-12 (Shared rules) Given any new screen at 375, 768 and 1280 px in light and d
 
 ## Affected modules
 
-- `docs/design/mockups/`: new `m4-01` to `m4-06` (names as in the criteria); edits to `m2-09`, `m2-10`, `index.html`, `README.md`, and `mockup.js` only for a new toggle.
+- `docs/design/mockups/`: new `m4-01` to `m4-06` (names as in the criteria); edits to `m2-09`, `m2-10`, `index.html`, `README.md`, and `mockup.js` only for a new toggle or the board drag (round 1).
 - `docs/design/DESIGN.md`: component rows (board column, totals panel, share menu, chart widgets) once approved.
 - `docs/PROGRESS.md`: one line per round.
 
@@ -98,7 +98,7 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 drafted on December 6th, 2026: `m4-01-leads-board.html`, and the Table / Board switch in `m2-09`.
 
-Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned, out-dated and messy". Revision 1 (waiting for review and Q5, Q6): a lighter page (no card around filters and board; status views as a segmented control with the sort beside them) and three designs on a "Design" switch: A Clean, B Pipeline, C Compact and preview. Convention tests, format, lint and typecheck green; scripted browser check at 375, 768, 1024 and 1280 px in light and dark clean (every design, role, view, board and move state; no sideways page scroll; no console errors).
+Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned, out-dated and messy". Revision 1: a lighter page (no card around filters and board; status views as a segmented control with the sort beside them) and three card designs. Owner's review: "all same with just different contents inside cards". Revision 2 (waiting for review and Q5, Q6): three board structures on the "Design" switch: A Kanban and pipeline, B Status lanes, C Split view. Convention tests and format green; browser check not yet run for revision 2. Then the owner moved dragging into M4 ("let's implement the darg and drop in milestone 4. not later"): a "Dragging" state on the Move switch in all three designs, and at the owner's request ("add drag and drop in mockups so that I can better choose") the cards really drag: a drop moves the card and its counts with the toast, an unassigned New lead is refused, and "Move to" moves the card too (`mockup.js` "Board drag"; checked with jsdom, not yet in a browser).
 
 ## Assumptions
 
@@ -115,7 +115,7 @@ Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned,
 
 ## Open questions
 
-- Q5 Board design. Example: Ayesha scans the New column on Monday morning. A Clean: quiet cards, avatar, actions on hover. B Pipeline: bigger cards with Travel and People facts, an "Unassigned" flag. C Compact and preview: two-line cards; a click opens a side preview (changes M4-01 AC-4 and AC-7). Recommend A.
+- Q5 Board structure. Example: Ayesha checks the new leads on Monday morning. A Kanban and pipeline: a pipeline bar, open columns that collapse, finished statuses in one side panel. B Status lanes: one full-width row per status, cards scroll sideways in the row. C Split view: statuses left, that status's leads in the middle, the chosen lead on the right with WhatsApp, Call and "Move to" (changes M4-01 AC-4 and AC-7). Recommend A.
 - Q6 The lighter toolbar (segmented Open / New / Finished / All, sort beside it, no card around the filters): A use it on the table too (a small web change to the built M2-05 page). B board only. Recommend A, so the two views match.
 
 ## Test evidence

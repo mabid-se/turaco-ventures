@@ -43,3 +43,26 @@ control with the sort on the same line; search and chips on the next line; the e
 Dates stay in the one format ("December 4th, 2026"); the cards show the travel start date and the day count (from
 `countCalendarDays`) instead of the whole range, and the received date without the time (the time is on the lead page
 and in design C's preview). The first draft is replaced, not kept beside the three designs.
+
+## Owner's review of revision 1 (December 6th, 2026)
+
+Owner: "these are all same with just different contents inside cards. Can you please look into some over all 3
+different mockups for board."
+
+Revision 2 keeps the page and the card from revision 1 and changes the board's structure:
+
+- A Kanban and pipeline: a pipeline bar on top (every status's share and count, from the API totals), open
+  columns that collapse to their header, and the four finished statuses stacked in one side panel.
+- B Status lanes: one full-width row per status (open ones expanded, finished and empty ones closed); cards
+  scroll sideways inside the lane, so nine statuses never make the page wide.
+- C Split view (mail-client pattern): statuses on the left with a share bar, the chosen status's leads as a list
+  in the middle, the chosen lead on the right; below 1280 px the right pane drops out and an arrow opens the lead.
+
+Dragging (owner, the same day: "let's implement the darg and drop in milestone 4. not later"): web `M8-11` is folded into `M4-01` (AC-11), so the board mockup gains a
+"Dragging" state on the Move switch: Faisal Mahmood lifted over Quoted (A: a column, B: a lane, C: the status in the
+left list), the drop target outlined, the card's old place dashed. Letting go leads to the Moving and Moved states.
+
+Owner, the same day: "can't you add darg and drop in mockups so that I can better choose". The cards now really drag
+in all three designs (`mockup.js` "Board drag", HTML drag and drop, so a mouse; most phones do not drag this way): a
+drop on another status moves the card, changes both counts and shows "Lead updated"; Hamza Iqbal (unassigned, New)
+is refused with the API's message; the "Move to" menu items move the card the same way. A reload resets the board.

@@ -15,7 +15,7 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M4-01-leads-tracker-list`: builds on the M2-05 inbox (its table, filters and sorting); adds the board (columns follow the status filter, a "Move to" menu, "Show 20 more"; owner, December 6th, 2026). Waits for `M4-09-m4-mockups` round 1. Dragging is `M8-11-leads-board-drag`
+- `M4-01-leads-tracker-list`: builds on the M2-05 inbox (its table, filters and sorting); adds the board (columns follow the status filter, a "Move to" menu, "Show 20 more"; owner, December 6th, 2026) and dragging cards to another status (owner, December 6th, 2026: moved here from `M8-11-leads-board-drag`; new package `@dnd-kit/core`, approved with the spec). Waits for `M4-09-m4-mockups` round 1
 - `M4-02-add-lead-and-lead-detail`: notes timeline, activity log
 - `M4-03-quotation-builder`: line items, rates auto-fill, live total from the preview endpoint
 - `M4-04-quotation-sharing`: PDF download and share link

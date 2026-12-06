@@ -3,7 +3,7 @@
 Status: draft
 Repo: web
 Related spec: web M2-05 (the inbox this builds on). API: M2-13 (filters, sort), M2-10 (lead scope), M4-01 (built; no new endpoint needed).
-Drafted: December 6th, 2026. Owner's answers the same day (Q1 A, Q2 B, Q3 A, Q4 A). Notes: `M4-01-leads-tracker-list-notes.md`.
+Drafted: December 6th, 2026. Owner's answers the same day (Q1 A, Q2 B then A, Q3 A, Q4 A). Notes: `M4-01-leads-tracker-list-notes.md`.
 Waits for: web `M4-09-m4-mockups` round 1 (the board), approved.
 
 ## Goal
@@ -14,7 +14,8 @@ Staff with lead access can switch `/admin/leads` between the M2-05 table and a b
 
 - The "Add lead" form, editing details and archive (M4-02). Quotations (M4-03 on).
 - Any change to the table, its filters or the lead detail page (M2-05).
-- Drag and drop: web `M8-11-leads-board-drag` (Q2). Board animations beyond DESIGN.md "Motion" (M8-06).
+- Dragging with the keyboard: keyboard and screen-reader users move a lead with "Move to" (WCAG 2.5.7). Board animations beyond DESIGN.md "Motion" (M8-06).
+- Changing the order of cards inside a column: the column keeps the chosen sort.
 - Any API change.
 
 ## Acceptance criteria
@@ -69,6 +70,11 @@ Given the board is loading, empty, has no match or a column fails
 When it renders
 Then each column shows skeleton cards, "No leads" or its own "Try again"; a board with no leads at all shows the M2-05 empty states.
 
+AC-11 Drag a lead (Q2 A)
+Given a card the person may change, with a mouse or touch
+When they drag it onto another status (a column, lane or status list, as the chosen board design shows) and let go
+Then it is the AC-8 move with the AC-9 answers; letting go on its own status, outside the board or pressing Escape sends nothing; a click still opens the lead and a touch drag starts after a short press, so the board still scrolls.
+
 ## UI states
 
 | Part | Shows |
@@ -76,6 +82,7 @@ Then each column shows skeleton cards, "No leads" or its own "Try again"; a boar
 | View switch | Two buttons, "Table" and "Board", with icons, next to the title line |
 | Column | Status badge, total, cards in the current sort, "No leads" when empty |
 | Card menu | "Move to", listing the other eight statuses |
+| Dragging | The lifted card follows the pointer, its old place dashed, the status under it outlined |
 | Phones (below 1024 px) | No switch; the M2-05 cards, even with `view=board` in the URL |
 
 ## Affected modules
@@ -83,6 +90,7 @@ Then each column shows skeleton cards, "No leads" or its own "Try again"; a boar
 - `src/app/admin/leads/_components`: the view switch, board, column and card menu; `LeadsInbox` picks the view.
 - `src/hooks`: board columns (one list per status) and the status move; `src/lib/lead-inbox.ts` (the `view` value).
 - MSW handlers; one Maestro step in `.maestro/11_admin/ad01_leads_inbox.yaml`.
+- New package `@dnd-kit/core` for dragging (mouse and touch sensors); approving this spec approves it.
 - Mockup: the board round of `M4-09-m4-mockups` (Q1 A; file name set there).
 
 ## API contract
@@ -97,7 +105,8 @@ Then each column shows skeleton cards, "No leads" or its own "Try again"; a boar
 - The URL keeps every M2-05 value plus `view`; the board ignores `page` and `pageSize`.
 - Query keys: `['admin', 'leads', 'list', <query>]`, one per column, so table and board share the cache.
 - A move refetches the lead's old and new columns, the table, the detail and the dashboard. No optimistic move.
-- The menu is off while a move runs (no double send). Totals come from the API, never counted on the web.
+- The menu and dragging are off for a card while its move runs (no double send). Totals come from the API, never counted on the web.
+- A dropped card waits, busy, in the status it was dropped on; a refusal or failure puts it back.
 
 ## Authorization behavior
 
@@ -128,7 +137,7 @@ No new logging. No lead names, phones or search text in logs or the console; no 
 ## Decisions (owner, December 6th, 2026)
 
 - Q1 A: a batch 4 mockup slice, `M4-09-m4-mockups`, comes first; its round 1 is the board.
-- Q2 B: "Move to" menu only; drag and drop recorded as web `M8-11-leads-board-drag`.
+- Q2 B, then A (owner, December 6th, 2026: "let's implement the darg and drop in milestone 4. not later"): the "Move to" menu and dragging; web `M8-11-leads-board-drag` is folded into this slice.
 - Q3 A: the columns follow the status filter.
 - Q4 A: "Show 20 more" at a column's end.
 
@@ -146,6 +155,7 @@ No new logging. No lead names, phones or search text in logs or the console; no 
 | AC-8 | Component (MSW) | status-only request; busy; card in new column; toast; menu off while busy |
 | AC-9 | Component (MSW) | 400 message in toast; 500 toast; card stays |
 | AC-10 | Component (MSW) | skeletons; empty column; no match; one failed column with "Try again" |
+| AC-11 | Hook, component (MSW) | the drop handler sends status only; own status, outside and Escape send nothing; card waits busy, goes back on 400; checked by hand with a mouse and touch |
 | AC-1, AC-8 | Maestro | switch to Board, move a lead to In discussion |
 
 Red and green results: after the build.
