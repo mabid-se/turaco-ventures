@@ -6,8 +6,8 @@
   Audience:  Super admin and admin: every quotation. Sales: the quotations of the leads assigned to them (decision 29).
              Operations and accounts: read only ("Read only" badge). Nobody adds here: a quotation starts from a lead.
   API:       GET /admin/quotations (listQuotations: page, pageSize, q on number, lead number or name, status, type and
-             level with their Include or Exclude mode). Newest first. Totals come from the API.
-  Columns:   number (with the Quick tag), lead (name and number), type, status, total (right), valid until, created.
+             type with their Include or Exclude mode). Newest first. Totals come from the API.
+  Columns:   number, lead (name and number), type, status, total (right), valid until, created.
              A row opens the quotation (m4-03; the link presets its status view).
   States:    "Mockup only" switches: Role and List (ready, loading, none yet, no match, error). The search and chips
              filter the sample rows.
@@ -899,131 +899,120 @@
     <div class="flex items-center justify-between gap-2 border-t p-2"><button type="button" class="ui-button" data-variant="ghost" data-combobox-clear="qt-type">Clear</button><button type="button" class="ui-button" data-variant="secondary" data-close="qt-type-list" data-return-focus>Done</button></div>
   </div>
 </div>
-<div class="group/cb relative" data-combobox data-key="qt-level" data-filter-combobox data-multiple data-values="" data-mode="include" data-pick="off" data-placeholder="Any">
-  <button type="button" id="qt-level" data-disclosure data-menu aria-controls="qt-level-list" aria-expanded="false" aria-haspopup="listbox"
-    class="group/trig inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-input px-4 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground active:scale-95 aria-expanded:bg-accent group-data-[pick=in]/cb:border-solid group-data-[pick=in]/cb:border-transparent group-data-[pick=in]/cb:bg-secondary group-data-[pick=in]/cb:text-secondary-foreground group-data-[pick=out]/cb:border-solid group-data-[pick=out]/cb:border-destructive group-data-[pick=out]/cb:text-destructive motion-reduce:transition-none"><svg class="size-4 shrink-0 group-data-[pick=in]/cb:hidden group-data-[pick=out]/cb:hidden" aria-hidden="true"><use href="#i-plus" /></svg><span>Quick or detailed<span class="hidden group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">:</span></span><span class="hidden font-normal group-data-[pick=out]/cb:inline">not</span><span data-combobox-label class="hidden max-w-40 truncate font-normal group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">Any</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
-  <div id="qt-level-list" data-state="closed" class="absolute left-0 top-full mt-2 z-30 hidden w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
-    <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search levels" aria-label="Search levels" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div>
-    <div class="border-b p-2"><div class="ui-tabs-list flex w-full" role="group" aria-label="Include or exclude"><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="include" aria-pressed="true"><svg class="size-4" aria-hidden="true"><use href="#i-check" /></svg>Include</button><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="exclude" aria-pressed="false"><svg class="size-4" aria-hidden="true"><use href="#i-x" /></svg>Exclude</button></div></div>
-    <ul role="listbox" aria-multiselectable="true" aria-label="Levels" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="lv-quick" data-name="Quick" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Quick</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="lv-detailed" data-name="Detailed" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Detailed</span></button></li></ul>
-    <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">No levels match</p>
-    <div class="flex items-center justify-between gap-2 border-t p-2"><button type="button" class="ui-button" data-variant="ghost" data-combobox-clear="qt-level">Clear</button><button type="button" class="ui-button" data-variant="secondary" data-close="qt-level-list" data-return-focus>Done</button></div>
-  </div>
-</div>
         <button type="reset" class="hidden min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground group-data-[changed=true]/quotationsf:inline-flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-x" /></svg>Clear filters</button>
       </form>
       <div id="quotations-results" data-results="some" class="group/quotationsr group-data-[state=loading]/view:hidden group-data-[state=error]/view:hidden group-data-[state=nomatch]/view:hidden group-data-[state=empty]/view:hidden">
         <div class="group-data-[results=none]/quotationsr:hidden">
           <div class="hidden lg:block"><table class="ui-table"><caption class="sr-only">Quotations</caption><thead><tr><th scope="col">Number</th><th scope="col">Lead</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" data-align="end">Total</th><th scope="col">Valid until</th><th scope="col">Created</th></tr></thead><tbody>
-<tr data-tags="st-draft ty-trip lv-detailed" data-text="qt-2026-0014 tv 2611.58 hamza iqbal" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+<tr data-tags="st-draft ty-trip" data-text="qt-2026-0014 tv 2611.58 hamza iqbal" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
   <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=draft" class="font-semibold tabular-nums hover:underline">QT-2026-0014</a></span></td>
   <td><span class="block font-semibold">Hamza Iqbal</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.58</span></td>
   <td>Trip</td><td><span class="ui-badge" data-variant="secondary">Draft</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 186,500</td>
   <td class="whitespace-nowrap">December 1st, 2026</td><td class="whitespace-nowrap">November 16th, 2026</td>
 </tr>
-<tr data-tags="st-sent ty-hotel lv-detailed" data-text="qt-2026-0013 tv 2611.52 bilal ahmed" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+<tr data-tags="st-sent ty-hotel" data-text="qt-2026-0013 tv 2611.52 bilal ahmed" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
   <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=sent" class="font-semibold tabular-nums hover:underline">QT-2026-0013</a></span></td>
   <td><span class="block font-semibold">Bilal Ahmed</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.52</span></td>
   <td>Hotel</td><td><span class="ui-badge" data-variant="info">Sent</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 96,000</td>
   <td class="whitespace-nowrap">November 27th, 2026</td><td class="whitespace-nowrap">November 16th, 2026</td>
 </tr>
-<tr data-tags="st-sent ty-trip lv-quick" data-text="qt-2026-0012 tv 2611.58 hamza iqbal" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=sent" class="font-semibold tabular-nums hover:underline">QT-2026-0012</a><span class="ui-badge" data-variant="outline">Quick</span></span></td>
+<tr data-tags="st-sent ty-trip" data-text="qt-2026-0012 tv 2611.58 hamza iqbal" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=sent" class="font-semibold tabular-nums hover:underline">QT-2026-0012</a></span></td>
   <td><span class="block font-semibold">Hamza Iqbal</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.58</span></td>
   <td>Trip</td><td><span class="ui-badge" data-variant="info">Sent</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 172,000</td>
   <td class="whitespace-nowrap">November 24th, 2026</td><td class="whitespace-nowrap">November 15th, 2026</td>
 </tr>
-<tr data-tags="st-draft ty-transport lv-quick" data-text="qt-2026-0011 tv 2611.47 sana malik" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=draft" class="font-semibold tabular-nums hover:underline">QT-2026-0011</a><span class="ui-badge" data-variant="outline">Quick</span></span></td>
+<tr data-tags="st-draft ty-transport" data-text="qt-2026-0011 tv 2611.47 sana malik" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=draft" class="font-semibold tabular-nums hover:underline">QT-2026-0011</a></span></td>
   <td><span class="block font-semibold">Sana Malik</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.47</span></td>
   <td>Transport</td><td><span class="ui-badge" data-variant="secondary">Draft</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 54,000</td>
   <td class="whitespace-nowrap">November 22nd, 2026</td><td class="whitespace-nowrap">November 15th, 2026</td>
 </tr>
-<tr data-tags="st-accepted ty-trip lv-detailed" data-text="qt-2026-0010 tv 2611.41 usman tariq" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+<tr data-tags="st-accepted ty-trip" data-text="qt-2026-0010 tv 2611.41 usman tariq" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
   <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=accepted" class="font-semibold tabular-nums hover:underline">QT-2026-0010</a></span></td>
   <td><span class="block font-semibold">Usman Tariq</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.41</span></td>
   <td>Trip</td><td><span class="ui-badge" data-variant="success">Accepted</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 412,000</td>
   <td class="whitespace-nowrap">November 20th, 2026</td><td class="whitespace-nowrap">November 13th, 2026</td>
 </tr>
-<tr data-tags="st-rejected ty-hotel lv-quick" data-text="qt-2026-0009 tv 2611.36 fatima zahra" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=rejected" class="font-semibold tabular-nums hover:underline">QT-2026-0009</a><span class="ui-badge" data-variant="outline">Quick</span></span></td>
+<tr data-tags="st-rejected ty-hotel" data-text="qt-2026-0009 tv 2611.36 fatima zahra" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=rejected" class="font-semibold tabular-nums hover:underline">QT-2026-0009</a></span></td>
   <td><span class="block font-semibold">Fatima Zahra</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.36</span></td>
   <td>Hotel</td><td><span class="ui-badge" data-variant="destructive">Rejected</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 38,500</td>
   <td class="whitespace-nowrap">November 18th, 2026</td><td class="whitespace-nowrap">November 11th, 2026</td>
 </tr>
-<tr data-tags="st-accepted ty-custom lv-detailed" data-text="qt-2026-0008 tv 2611.30 imran qureshi" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+<tr data-tags="st-accepted ty-custom" data-text="qt-2026-0008 tv 2611.30 imran qureshi" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
   <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=accepted" class="font-semibold tabular-nums hover:underline">QT-2026-0008</a></span></td>
   <td><span class="block font-semibold">Imran Qureshi</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.30</span></td>
   <td>Custom</td><td><span class="ui-badge" data-variant="success">Accepted</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 250,000</td>
   <td class="whitespace-nowrap">November 17th, 2026</td><td class="whitespace-nowrap">November 10th, 2026</td>
 </tr>
-<tr data-tags="st-expired ty-trip lv-detailed" data-text="qt-2026-0007 tv 2611.22 mehwish ali" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+<tr data-tags="st-expired ty-trip" data-text="qt-2026-0007 tv 2611.22 mehwish ali" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
   <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=expired" class="font-semibold tabular-nums hover:underline">QT-2026-0007</a></span></td>
   <td><span class="block font-semibold">Mehwish Ali</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.22</span></td>
   <td>Trip</td><td><span class="ui-badge" data-variant="outline">Expired</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 145,000</td>
   <td class="whitespace-nowrap">November 14th, 2026</td><td class="whitespace-nowrap">November 7th, 2026</td>
 </tr>
-<tr data-tags="st-sent ty-transport lv-detailed" data-text="qt-2026-0006 tv 2611.18 kamran shah" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+<tr data-tags="st-sent ty-transport" data-text="qt-2026-0006 tv 2611.18 kamran shah" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
   <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=sent" class="font-semibold tabular-nums hover:underline">QT-2026-0006</a></span></td>
   <td><span class="block font-semibold">Kamran Shah</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.18</span></td>
   <td>Transport</td><td><span class="ui-badge" data-variant="info">Sent</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 67,500</td>
   <td class="whitespace-nowrap">November 26th, 2026</td><td class="whitespace-nowrap">November 6th, 2026</td>
 </tr>
-<tr data-tags="st-expired ty-hotel lv-quick" data-text="qt-2026-0005 tv 2611.11 zainab hussain" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
-  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=expired" class="font-semibold tabular-nums hover:underline">QT-2026-0005</a><span class="ui-badge" data-variant="outline">Quick</span></span></td>
+<tr data-tags="st-expired ty-hotel" data-text="qt-2026-0005 tv 2611.11 zainab hussain" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td><span class="flex flex-wrap items-center gap-2"><a href="m4-03-quotation-builder.html?view=expired" class="font-semibold tabular-nums hover:underline">QT-2026-0005</a></span></td>
   <td><span class="block font-semibold">Zainab Hussain</span><span class="block text-sm tabular-nums text-muted-foreground">TV 2611.11</span></td>
   <td>Hotel</td><td><span class="ui-badge" data-variant="outline">Expired</span></td>
   <td data-align="end" class="whitespace-nowrap font-semibold tabular-nums">PKR 28,000</td>
   <td class="whitespace-nowrap">November 12th, 2026</td><td class="whitespace-nowrap">November 5th, 2026</td>
 </tr></tbody></table></div>
           <ul class="divide-y lg:hidden" aria-label="Quotations">
-<li data-tags="st-draft ty-trip lv-detailed" data-text="qt-2026-0014 tv 2611.58 hamza iqbal" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=draft" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+<li data-tags="st-draft ty-trip" data-text="qt-2026-0014 tv 2611.58 hamza iqbal" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=draft" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
   <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0014</span><span class="ui-badge" data-variant="secondary">Draft</span></span><span class="mt-1 block text-sm">Hamza Iqbal <span class="tabular-nums text-muted-foreground">· TV 2611.58</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until December 1st, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 186,500</span></a>
 </li>
-<li data-tags="st-sent ty-hotel lv-detailed" data-text="qt-2026-0013 tv 2611.52 bilal ahmed" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=sent" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+<li data-tags="st-sent ty-hotel" data-text="qt-2026-0013 tv 2611.52 bilal ahmed" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=sent" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
   <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0013</span><span class="ui-badge" data-variant="info">Sent</span></span><span class="mt-1 block text-sm">Bilal Ahmed <span class="tabular-nums text-muted-foreground">· TV 2611.52</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Hotel · valid until November 27th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 96,000</span></a>
 </li>
-<li data-tags="st-sent ty-trip lv-quick" data-text="qt-2026-0012 tv 2611.58 hamza iqbal" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=sent" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
-  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0012</span><span class="ui-badge" data-variant="info">Sent</span> <span class="ui-badge" data-variant="outline">Quick</span></span><span class="mt-1 block text-sm">Hamza Iqbal <span class="tabular-nums text-muted-foreground">· TV 2611.58</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until November 24th, 2026</span></span>
+<li data-tags="st-sent ty-trip" data-text="qt-2026-0012 tv 2611.58 hamza iqbal" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=sent" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0012</span><span class="ui-badge" data-variant="info">Sent</span></span><span class="mt-1 block text-sm">Hamza Iqbal <span class="tabular-nums text-muted-foreground">· TV 2611.58</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until November 24th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 172,000</span></a>
 </li>
-<li data-tags="st-draft ty-transport lv-quick" data-text="qt-2026-0011 tv 2611.47 sana malik" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=draft" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
-  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0011</span><span class="ui-badge" data-variant="secondary">Draft</span> <span class="ui-badge" data-variant="outline">Quick</span></span><span class="mt-1 block text-sm">Sana Malik <span class="tabular-nums text-muted-foreground">· TV 2611.47</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Transport · valid until November 22nd, 2026</span></span>
+<li data-tags="st-draft ty-transport" data-text="qt-2026-0011 tv 2611.47 sana malik" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=draft" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0011</span><span class="ui-badge" data-variant="secondary">Draft</span></span><span class="mt-1 block text-sm">Sana Malik <span class="tabular-nums text-muted-foreground">· TV 2611.47</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Transport · valid until November 22nd, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 54,000</span></a>
 </li>
-<li data-tags="st-accepted ty-trip lv-detailed" data-text="qt-2026-0010 tv 2611.41 usman tariq" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=accepted" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+<li data-tags="st-accepted ty-trip" data-text="qt-2026-0010 tv 2611.41 usman tariq" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=accepted" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
   <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0010</span><span class="ui-badge" data-variant="success">Accepted</span></span><span class="mt-1 block text-sm">Usman Tariq <span class="tabular-nums text-muted-foreground">· TV 2611.41</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until November 20th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 412,000</span></a>
 </li>
-<li data-tags="st-rejected ty-hotel lv-quick" data-text="qt-2026-0009 tv 2611.36 fatima zahra" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=rejected" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
-  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0009</span><span class="ui-badge" data-variant="destructive">Rejected</span> <span class="ui-badge" data-variant="outline">Quick</span></span><span class="mt-1 block text-sm">Fatima Zahra <span class="tabular-nums text-muted-foreground">· TV 2611.36</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Hotel · valid until November 18th, 2026</span></span>
+<li data-tags="st-rejected ty-hotel" data-text="qt-2026-0009 tv 2611.36 fatima zahra" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=rejected" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0009</span><span class="ui-badge" data-variant="destructive">Rejected</span></span><span class="mt-1 block text-sm">Fatima Zahra <span class="tabular-nums text-muted-foreground">· TV 2611.36</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Hotel · valid until November 18th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 38,500</span></a>
 </li>
-<li data-tags="st-accepted ty-custom lv-detailed" data-text="qt-2026-0008 tv 2611.30 imran qureshi" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=accepted" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+<li data-tags="st-accepted ty-custom" data-text="qt-2026-0008 tv 2611.30 imran qureshi" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=accepted" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
   <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0008</span><span class="ui-badge" data-variant="success">Accepted</span></span><span class="mt-1 block text-sm">Imran Qureshi <span class="tabular-nums text-muted-foreground">· TV 2611.30</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Custom · valid until November 17th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 250,000</span></a>
 </li>
-<li data-tags="st-expired ty-trip lv-detailed" data-text="qt-2026-0007 tv 2611.22 mehwish ali" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=expired" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+<li data-tags="st-expired ty-trip" data-text="qt-2026-0007 tv 2611.22 mehwish ali" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=expired" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
   <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0007</span><span class="ui-badge" data-variant="outline">Expired</span></span><span class="mt-1 block text-sm">Mehwish Ali <span class="tabular-nums text-muted-foreground">· TV 2611.22</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until November 14th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 145,000</span></a>
 </li>
-<li data-tags="st-sent ty-transport lv-detailed" data-text="qt-2026-0006 tv 2611.18 kamran shah" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=sent" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+<li data-tags="st-sent ty-transport" data-text="qt-2026-0006 tv 2611.18 kamran shah" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=sent" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
   <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0006</span><span class="ui-badge" data-variant="info">Sent</span></span><span class="mt-1 block text-sm">Kamran Shah <span class="tabular-nums text-muted-foreground">· TV 2611.18</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Transport · valid until November 26th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 67,500</span></a>
 </li>
-<li data-tags="st-expired ty-hotel lv-quick" data-text="qt-2026-0005 tv 2611.11 zainab hussain" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=expired" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
-  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0005</span><span class="ui-badge" data-variant="outline">Expired</span> <span class="ui-badge" data-variant="outline">Quick</span></span><span class="mt-1 block text-sm">Zainab Hussain <span class="tabular-nums text-muted-foreground">· TV 2611.11</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Hotel · valid until November 12th, 2026</span></span>
+<li data-tags="st-expired ty-hotel" data-text="qt-2026-0005 tv 2611.11 zainab hussain" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a href="m4-03-quotation-builder.html?view=expired" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-accent">
+  <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span class="font-semibold tabular-nums">QT-2026-0005</span><span class="ui-badge" data-variant="outline">Expired</span></span><span class="mt-1 block text-sm">Zainab Hussain <span class="tabular-nums text-muted-foreground">· TV 2611.11</span></span><span class="mt-0.5 block text-sm text-muted-foreground">Hotel · valid until November 12th, 2026</span></span>
   <span class="shrink-0 font-semibold tabular-nums">PKR 28,000</span></a>
 </li></ul>
         </div>

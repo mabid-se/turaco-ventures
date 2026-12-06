@@ -112,3 +112,22 @@ which form design. The "Form design" switch on `m4-03` shows four; the read view
 - D Steps: details, lines, then discount and notes, one at a time, with the totals always on the right. Lines fold open
   one at a time.
 
+Q8 (owner, December 6th, 2026): "the purpose of having two different quotes was to entertain the user by friendly and simple experience".
+A quick quote is what a guest sends from the website with limited details (it cannot be final); a salesperson calls back,
+gathers the rest, and staff build the detailed quote, which the customer can accept. So the staff screens lose the
+Quick or Detailed choice (builder), the "Quick or detailed" chip and Quick tag (list) and the Quick tag (lead page).
+Website leads get a "Quick quote" label ("very essential because these are basically leads too"), and the website
+quick-quote form is redefined: both in `M4-07-quick-quote-review`. Q9 open: keep the API's `level` (always `detailed`)
+or remove it in an API slice; the website request already has its own endpoint (`POST /public/quote-requests`).
+
+Q9 A (owner, December 6th, 2026): API `M4-10-drop-quotation-level` removes `level`. The quick quote keeps its own endpoint
+(`POST /public/quote-requests`); it changes only if the redefined form makes a field required that is optional today.
+Quick-quote fields ("email city and contact details are necessary in quick-quote also"): what for (trip, hotel or transport; filled in when opened from a trip, hotel or vehicle), which one, when (rough dates), people (adults, children), name, phone (WhatsApp), email, city, preferred contact (WhatsApp or call) and an optional note.
+
+Q7 D (owner, December 6th, 2026): "I will choose D for quote form. don't delete code a b c comment it". As with the board, the "Form
+design" switch is commented out in the mockup bar and A to C stay in the file, hidden, marked "not chosen; kept for
+reference". Two changes to D the same day: Type is four cards (icon, name, one line), the add-lead form's request type
+pattern, not a tabs control ("dont use tab for type field"); and the lines step is "Services" ("rename lines steps to a
+suitable word"), since trip, hotel, transport and extras are all services ("Add a service", "Remove service"). The read
+view's card says "Services" too.
+

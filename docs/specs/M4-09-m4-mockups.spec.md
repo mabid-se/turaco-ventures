@@ -28,13 +28,13 @@ AC-3 (Round 2: add lead) Given `m4-02-lead-form.html` (`/admin/leads/new`), when
 
 AC-4 (Round 2: lead page additions) Given `m2-10-lead-detail.html`, when opened, then it gains "Edit details" (opens the AC-3 form filled in, one Save; Q3), "Archive" behind a confirm dialog, "Create quotation", and a Quotations card (number, status, total, valid until) linking to round 3; `m2-09` and the board gain the "Add lead" button.
 
-AC-5 (Round 3: quotation builder) Given `m4-03-quotation-builder.html` (`/admin/quotations/new?leadId=` and `/[id]`), when opened, then it shows the lead summary, type (trip, hotel, transport, custom), Quick or Detailed, travel start date, valid until, notes, discount, and lines: trip (trip, departure, adults, children, child price), hotel (hotel, room type, rooms, nights), vehicle (vehicle, count, days), extra (description, quantity, unit price).
+AC-5 (Round 3: quotation builder) Given `m4-03-quotation-builder.html` (`/admin/quotations/new?leadId=` and `/[id]`), when opened, then it shows the lead summary, type (trip, hotel, transport, custom), travel start date, valid until, notes, discount, and lines: trip (trip, departure, adults, children, child price), hotel (hotel, room type, rooms, nights), vehicle (vehicle, count, days), extra (description, quantity, unit price).
 
 AC-6 (Round 3: prices and totals) Given the builder, when a line changes, then its rate fills in from M3 and can be overridden; the totals panel shows subtotal, discount and total "from the server" with an updating state; the super admin also sees cost total and margin; the errors "The discount cannot be more than the subtotal" and "No rate for Deluxe Room on May 12th, 2026" show on their field.
 
 AC-7 (Round 3: status and copies) Given a saved quotation, when its status switch is used, then a draft is editable with "Mark as sent"; sent, accepted, rejected and expired ones are a read view with their badge and the allowed next step (Accepted, Rejected); "Duplicate" makes a new draft; editing a non-draft shows the 409 message.
 
-AC-8 (Round 3: quotations list) Given `m4-04-quotations-list.html` (`/admin/quotations`, Q4), when opened, then it shows the m3-07 list frame with search (number or name), Status, Type and Quick / Detailed chips, a "Quick" tag on quick quotes, and columns number, lead, type, status, total (right-aligned), valid until and created date.
+AC-8 (Round 3: quotations list) Given `m4-04-quotations-list.html` (`/admin/quotations`, Q4), when opened, then it shows the m3-07 list frame with search (number or name), Status and Type chips, and columns number, lead, type, status, total (right-aligned), valid until and created date.
 
 AC-9 (Round 4: sharing) Given a saved quotation in the builder, when "Share" is used, then it offers "Download PDF", "Copy link" (create, or replace with a warning that the old link stops working) and the WhatsApp dialog: English and Urdu tabs (Urdu right to left), the API text editable before "Copy" and "Open in WhatsApp".
 
@@ -102,7 +102,7 @@ Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned,
 
 Round 2 drafted on December 6th, 2026: `m4-02-lead-form.html` (Add lead; `?view=edit` is Edit details, route `/admin/leads/[id]/edit`), and in `m2-10` Edit details, "Archive lead" with a confirm dialog and the Quotations card; "Add lead" on `m2-09` and `m4-01`. Convention tests and format green; HTML and jsdom checks clean; not yet seen in a browser. Approved by the owner the same day (in chat: "round 2 approved, go ahead").
 
-Round 3 drafted on December 6th, 2026: `m4-03-quotation-builder.html` (a draft, `?view=new` from the lead, and the read view for sent, accepted, rejected and expired) and `m4-04-quotations-list.html` on the m3-07 frame; `m2-10`'s quotation rows and "Create quotation" open `m4-03`. The AC-6 errors use the API wording with the sample's room and day ("No rate for Deluxe double on December 4th, 2026"). HTML, jsdom and convention checks clean; not yet seen in a browser. Owner's review the same day: "The quote form you created is too large. draft 3 more mockups for the form". Revision: a "Form design" switch with A full form (the first draft), B line table, C summaries and dialogs and D steps (Q7, waiting for the owner's choice).
+Round 3 drafted on December 6th, 2026: `m4-03-quotation-builder.html` (a draft, `?view=new` from the lead, and the read view for sent, accepted, rejected and expired) and `m4-04-quotations-list.html` on the m3-07 frame; `m2-10`'s quotation rows and "Create quotation" open `m4-03`. The AC-6 errors use the API wording with the sample's room and day ("No rate for Deluxe double on December 4th, 2026"). HTML, jsdom and convention checks clean; not yet seen in a browser. Owner's review the same day: "The quote form you created is too large. draft 3 more mockups for the form". Revision: a "Form design" switch with A full form (the first draft), B line table, C summaries and dialogs and D steps (Q7, waiting for the owner's choice). Then Q8 the same day: the Quick or Detailed choice and the Quick tag left the builder, the list and the lead page's Quotations card.
 
 ## Assumptions
 
@@ -118,10 +118,14 @@ Round 3 drafted on December 6th, 2026: `m4-03-quotation-builder.html` (a draft, 
 - Q4 A: the quotations list is mocked up in round 3 (AC-8).
 - Q5 C ("i like the c. don't delete code of a and b comment it"): the board is the split view: statuses left, the chosen status's leads in the middle, the chosen lead on the right. A and B stay in the file with their switch commented out. M4-01 AC-2 to AC-4, AC-7, AC-8 and AC-11 follow it.
 - Q6 A (owner, in chat: "keep the suggestion"): the table in `m2-09` gets the board's lighter toolbar, so switching views keeps the top of the page; M4-01 AC-12 builds it.
+- Q8 (owner, December 6th, 2026): a quick quote is the guest's request from the website (it becomes a lead; nothing is final); a detailed quote is the one staff build after talking to the customer, the only one the customer can accept. So staff quotations have no Quick or Detailed choice and no Quick tag (removed from `m4-03`, `m4-04` and `m2-10`). The website quick-quote form is to be redefined, and website leads get a "Quick quote" label (slice `M4-07`).
+- Q9 A (owner, December 6th, 2026): API `M4-10-drop-quotation-level` removes `level` from quotations. Quick-quote fields (owner, the same day, "email city and contact details are necessary in quick-quote also"): what for (trip, hotel or transport; filled in when opened from a trip, hotel or vehicle), which one, when (rough dates), people (adults, children), name, phone (WhatsApp), email, city, preferred contact (WhatsApp or call) and an optional note.
+- Q10 A (owner, December 6th, 2026, "keep suggestion"): city and preferred contact are required, email optional; API `M4-11-quick-quote-required-fields`.
+- Q7 D (owner, December 6th, 2026: "I will choose D for quote form. don't delete code a b c comment it"; "dont use tab for type field"; "rename lines steps to a suitable word"): D Steps (details, services, discount and notes one at a time; services fold open one at a time). A, B and C stay in the file with their switch commented out. Type is four cards, not tabs; the lines step is called "Services".
 
 ## Open questions
 
-- Q7: which quotation form design on `m4-03`: A full form, B line table, C summaries and dialogs, or D steps (notes file, round 3).
+None.
 
 ## Test evidence
 

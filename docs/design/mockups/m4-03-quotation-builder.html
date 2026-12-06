@@ -20,7 +20,12 @@
              draft), B line table (details on one line, one row per line with a grouped "hotel and room" or "trip and
              departure" picker, notes folded, totals and Save in a bar at the bottom), C summaries and dialogs (one line
              a row, the pencil or "Add line" opens a dialog, as the M3 forms' layout B; every line opens the hotel sample),
-             D steps (details, lines, discount and notes one at a time; lines fold open one at a time). B shows first.
+             D steps (details, lines, discount and notes one at a time; lines fold open one at a time).
+  Chosen:    D Steps (owner, December 6th, 2026: "I will choose D for quote form. don't delete code a b c comment it").
+             A, B and C stay in the file, hidden; their switch is commented out in the mockup bar. In D the Type field
+             is four cards, not tabs ("dont use tab for type field"), and the lines step is "Services" ("rename lines
+             steps to a suitable word"): trip, hotel, transport and extras are all services. The read view says
+             Services too.
   States:    "Mockup only" switches: Role, Form design, Page (draft, new from a lead, sent, accepted, rejected, expired, loading, not
              found, error), Totals (ready, updating, the discount error, the no-rate error, preview failed), Cost (super
              admin: not known because a line has no cost, or known), Save (ready, saving, saved, failed, 409) and Status
@@ -398,11 +403,16 @@
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
           aria-label="Preview page state"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="draft" aria-pressed="true">Draft</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="new" aria-pressed="false">New from a lead</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent" aria-pressed="false">Sent</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="accepted" aria-pressed="false">Accepted</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="rejected" aria-pressed="false">Rejected</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="expired" aria-pressed="false">Expired</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="loading" aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="notfound" aria-pressed="false">Not found</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="error" aria-pressed="false">Error</button></div>
       </div>
+      <p class="text-muted-foreground"><span class="font-semibold text-foreground">Form design (chosen):</span> D
+        Steps</p>
+      <!-- Form designs A (full form), B (line table) and C (summaries and dialogs), not chosen (owner, December 6th,
+           2026: "I will choose D for quote form. don't delete code a b c comment it"); kept for reference.
+           Uncomment to preview them again.
       <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#design"><span
           class="shrink-0 font-semibold">Form design</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
-          aria-label="Preview form design"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="false">A Full form</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="true">B Line table</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C Summaries and dialogs</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="d" aria-pressed="false">D Steps</button></div>
-      </div>
+          aria-label="Preview form design"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="a" aria-pressed="false">A Full form</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="b" aria-pressed="false">B Line table</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="c" aria-pressed="false">C Summaries and dialogs</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="d" aria-pressed="true">D Steps</button></div>
+      </div> -->
       <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#tot"><span
           class="shrink-0 font-semibold">Totals</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
@@ -887,7 +897,7 @@
                   <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 <div id="cost" data-state="unknown" class="group/cost">
                 <div id="act" data-state="none" class="group/act">
-                <div id="design" data-state="b" class="group/design">
+                <div id="design" data-state="d" class="group/design">
                 <nav aria-label="Breadcrumb">
                   <ol class="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
                     <li><a href="m4-04-quotations-list.html"
@@ -961,7 +971,7 @@
                     </div>
                   </div>
                   <div class="hidden group-data-[state=new]/view:block">
-                    <!-- Form design A (full form): every field open -->
+                    <!-- Form design A (not chosen; kept for reference), full form: every field open -->
                     <div class="hidden group-data-[state=a]/design:block">
                   <form id="n-form" data-mock-form aria-label="Quotation"
                     class="grid mt-6 items-start gap-6 xl:grid-cols-end-96">
@@ -1003,11 +1013,6 @@
                       <div class="grid gap-x-4 gap-y-5 p-5 sm:grid-cols-2 sm:p-6">
                         <fieldset class="grid content-start gap-2 sm:col-span-2"><legend class="ui-label mb-2">Type</legend>
                           <div class="flex flex-wrap gap-2"><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="n-type" value="trip" class="sr-only" checked /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Trip</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="n-type" value="hotel" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Hotel</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="n-type" value="transport" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Transport</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="n-type" value="custom" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Custom</label></div>
-                        </fieldset>
-                        <fieldset class="grid content-start gap-2 sm:col-span-2"><legend class="ui-label mb-2">Level</legend>
-                          <div class="flex flex-wrap gap-2"><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="n-level" value="detailed" class="sr-only" checked /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Detailed</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="n-level" value="quick" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Quick</label></div>
-                          <p class="text-sm text-muted-foreground">Quick: a first price sent fast. It keeps a Quick tag until
-                            someone reviews it or builds a detailed one from it.</p>
                         </fieldset>
                         
                               <div class="grid content-start gap-2 "><label class="ui-label" for="n-start">Travel start date</label>
@@ -1086,7 +1091,7 @@
                                     id="n-l0-child" inputmode="numeric" value="" placeholder="Same as adults"
                                     class="h-full min-w-0 flex-1 rounded-r-md bg-transparent px-3 text-right text-base tabular-nums placeholder:text-muted-foreground focus-visible:outline-none" />
                                 </div>
-                                <p class="text-sm text-muted-foreground">A child price splits the line into adults and children.</p>
+                                <p class="text-sm text-muted-foreground">A child price shows adults and children apart.</p>
                               </div>
                             </div>
                             <ul
@@ -1266,7 +1271,7 @@
                             <use href="#i-alert" />
                           </svg>Fix the marked fields to see the totals.</p>
                         <div class="grid gap-4 transition-opacity group-data-[state=updating]/tot:opacity-50 group-data-[state=discount]/tot:opacity-40 group-data-[state=norate]/tot:opacity-40 group-data-[state=failed]/tot:opacity-40">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top</span><span class="shrink-0 tabular-nums">PKR 135,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 37,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top</span><span class="shrink-0 tabular-nums">PKR 135,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 37,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 200,500</dd></div>
@@ -1281,7 +1286,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -1303,7 +1308,7 @@
                     </div>
                   </form>
                     </div>
-                    <!-- Form design B (line table): one row per line, details on one line, totals in a bar at the bottom -->
+                    <!-- Form design B (not chosen; kept for reference), line table: one row per line, details on one line, totals in a bar at the bottom -->
                     <div class="hidden group-data-[state=b]/design:block">
                   <form id="nb-form" data-mock-form aria-label="Quotation" class="mt-6 grid gap-6">
                     <details class="group/req rounded-2xl border bg-card text-card-foreground shadow-sm">
@@ -1326,9 +1331,8 @@
                       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3">
                         <h2 class="font-sans text-base font-semibold">Details</h2>
                       </div>
-                      <div class="grid gap-x-4 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div>
-                        <div><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Level</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-level" value="detailed" class="sr-only" checked />Detailed</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-level" value="quick" class="sr-only" />Quick</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="nb-start">Travel start</label><button type="button" id="nb-start" aria-haspopup="dialog" data-empty="false"
+                      <div class="grid gap-x-4 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nb-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="nb-start">Travel start</label><button type="button" id="nb-start" aria-haspopup="dialog" data-empty="false"
                                   class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
                                     class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                                     <use href="#i-calendar" />
@@ -1465,7 +1469,7 @@
                     </div>
                   </form>
                     </div>
-                    <!-- Form design C (summaries and dialogs): each line is one row; Edit opens a dialog (as the M3 forms' layout B) -->
+                    <!-- Form design C (not chosen; kept for reference), summaries and dialogs: each line is one row; Edit opens a dialog (as the M3 forms' layout B) -->
                     <div class="hidden group-data-[state=c]/design:block">
                   <form id="nc-form" data-mock-form aria-label="Quotation" class="mt-6 grid items-start gap-6 xl:grid-cols-end-96">
                     <div class="grid min-w-0 gap-6">
@@ -1489,9 +1493,8 @@
                       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3">
                         <h2 class="font-sans text-base font-semibold">Details</h2><button type="button" class="ui-button" data-variant="outline" data-size="sm" data-disclosure aria-controls="c-details-dialog" aria-expanded="false" aria-haspopup="dialog"><svg class="" aria-hidden="true"><use href="#i-pencil" /></svg>Edit</button>
                       </div>
-                      <dl class="grid gap-x-6 gap-y-3 px-5 py-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                      <dl class="grid gap-x-6 gap-y-3 px-5 py-4 text-sm sm:grid-cols-3">
                         <div><dt class="text-muted-foreground">Type</dt><dd class="font-semibold">Trip</dd></div>
-                        <div><dt class="text-muted-foreground">Level</dt><dd class="font-semibold">Detailed</dd></div>
                         <div><dt class="text-muted-foreground">Travel start</dt><dd class="font-semibold">December 4th, 2026</dd></div>
                         <div><dt class="text-muted-foreground">Valid until</dt><dd class="font-semibold">November 24th, 2026 (7 days)</dd></div>
                       </dl>
@@ -1605,7 +1608,7 @@
                                   </svg>The discount cannot be more than the subtotal</p>
                         </div>
                         <div class="grid gap-4 transition-opacity group-data-[state=updating]/tot:opacity-50 group-data-[state=discount]/tot:opacity-40 group-data-[state=norate]/tot:opacity-40 group-data-[state=failed]/tot:opacity-40">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top</span><span class="shrink-0 tabular-nums">PKR 135,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 37,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top</span><span class="shrink-0 tabular-nums">PKR 135,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 37,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 200,500</dd></div>
@@ -1620,7 +1623,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -1642,7 +1645,8 @@
                     </div>
                   </form>
                     </div>
-                    <!-- Form design D (steps): details, lines, discount and notes one at a time; lines fold open one at a time -->
+                    <!-- Form design D (chosen, owner, December 6th, 2026), steps: details, services, discount and notes one at a time;
+                         services fold open one at a time. Type is a set of cards, not tabs (owner, the same day). -->
                     <div class="hidden group-data-[state=d]/design:block">
                   <form id="nd-form" data-mock-form aria-label="Quotation" class="mt-6 grid items-start gap-6 xl:grid-cols-end-96">
                     <div class="grid min-w-0 gap-6">
@@ -1665,9 +1669,9 @@
                     <div id="nd-step" data-state="lines" data-state-group="#nd-step" class="group/step grid gap-6">
                       <nav aria-label="Quotation steps"><ol class="grid gap-2 sm:grid-cols-3"><li><button type="button" data-set-state="details" aria-pressed="false" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
                               class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">1</span><span class="min-w-0"><span class="block text-sm font-semibold">Details</span><span
-                                class="block truncate text-xs text-muted-foreground">Trip · Detailed · December 4th, 2026</span></span></button></li><li><button type="button" data-set-state="lines" aria-pressed="true" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
-                              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">2</span><span class="min-w-0"><span class="block text-sm font-semibold">Lines</span><span
-                                class="block truncate text-xs text-muted-foreground">3 lines · PKR 200,500</span></span></button></li><li><button type="button" data-set-state="price" aria-pressed="false" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
+                                class="block truncate text-xs text-muted-foreground">Trip · December 4th, 2026</span></span></button></li><li><button type="button" data-set-state="lines" aria-pressed="true" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
+                              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">2</span><span class="min-w-0"><span class="block text-sm font-semibold">Services</span><span
+                                class="block truncate text-xs text-muted-foreground">3 services · PKR 200,500</span></span></button></li><li><button type="button" data-set-state="price" aria-pressed="false" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
                               class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">3</span><span class="min-w-0"><span class="block text-sm font-semibold">Discount and notes</span><span
                                 class="block truncate text-xs text-muted-foreground">Discount PKR 0</span></span></button></li></ol></nav>
                       <div class="hidden group-data-[state=details]/step:block">
@@ -1676,8 +1680,22 @@
                         <h2 class="font-sans text-base font-semibold">Details</h2>
                       </div>
                       <div class="grid gap-x-4 gap-y-5 p-5 sm:grid-cols-2">
-                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div>
-                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Level</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-level" value="detailed" class="sr-only" checked />Detailed</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-level" value="quick" class="sr-only" />Quick</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="nd-start">Travel start</label><button type="button" id="nd-start" aria-haspopup="dialog" data-empty="false"
+                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="trip" class="sr-only" checked /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-route" /></svg></span><span><span
+                                class="block font-semibold">Trip</span><span class="block text-sm text-muted-foreground">A group or private trip</span></span></label>
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="hotel" class="sr-only" /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bed" /></svg></span><span><span
+                                class="block font-semibold">Hotel</span><span class="block text-sm text-muted-foreground">Rooms only</span></span></label>
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="transport" class="sr-only" /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bus" /></svg></span><span><span
+                                class="block font-semibold">Transport</span><span class="block text-sm text-muted-foreground">A vehicle with a driver</span></span></label>
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="nd-type" value="custom" class="sr-only" /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-sliders" /></svg></span><span><span
+                                class="block font-semibold">Custom</span><span class="block text-sm text-muted-foreground">A mix of services</span></span></label>
+                        </div></fieldset></div>
+<div class="grid content-start gap-2"><label class="ui-label" for="nd-start">Travel start</label><button type="button" id="nd-start" aria-haspopup="dialog" data-empty="false"
                                   class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
                                     class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                                     <use href="#i-calendar" />
@@ -1687,13 +1705,13 @@
                                     <use href="#i-calendar" />
                                   </svg><span data-date-value class="min-w-0 truncate">Empty: 7 days after it is made</span></button></div>
                       </div>
-                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><span></span><button type="button" class="ui-button" data-variant="outline" data-set-state="lines">Next: lines<svg class="" aria-hidden="true"><use href="#i-chevron-right" /></svg></button></div>
+                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><span></span><button type="button" class="ui-button" data-variant="outline" data-set-state="lines">Next: services<svg class="" aria-hidden="true"><use href="#i-chevron-right" /></svg></button></div>
                     </section>
                       </div>
                       <div class="hidden group-data-[state=lines]/step:block">
                     <section class="rounded-2xl border bg-card text-card-foreground shadow-sm">
                       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3">
-                        <h2 class="font-sans text-base font-semibold">Lines</h2><p class="text-sm text-muted-foreground">One line opens at a time.</p>
+                        <h2 class="font-sans text-base font-semibold">Services</h2><p class="text-sm text-muted-foreground">One service opens at a time.</p>
                       </div>
                       <div class="grid gap-3 p-5">
                           <details name="nd-lines" class="group/ln rounded-xl border">
@@ -1736,11 +1754,11 @@
                                     id="nd-l0-child" inputmode="numeric" value="" placeholder="Same as adults"
                                     class="h-full min-w-0 flex-1 rounded-r-md bg-transparent px-3 text-right text-base tabular-nums placeholder:text-muted-foreground focus-visible:outline-none" />
                                 </div>
-                                <p class="text-sm text-muted-foreground">A child price splits the line into adults and children.</p>
+                                <p class="text-sm text-muted-foreground">A child price shows adults and children apart.</p>
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
                           <details name="nd-lines" class="group/ln rounded-xl border" open>
                             <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 details-marker:hidden"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bed" /></svg></span><span
@@ -1780,7 +1798,7 @@
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
                           <details name="nd-lines" class="group/ln rounded-xl border">
                             <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 details-marker:hidden"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bus" /></svg></span><span
@@ -1812,9 +1830,9 @@
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
-                        <div class="flex flex-wrap items-center gap-2 pt-1"><span class="mr-1 text-sm font-semibold">Add a line</span><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Trip</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Hotel</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Transport</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Extra</button></div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1"><span class="mr-1 text-sm font-semibold">Add a service</span><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Trip</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Hotel</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Transport</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Extra</button></div>
                       </div>
                       <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-set-state="details"><svg class="" aria-hidden="true"><use href="#i-chevron-left" /></svg>Details</button><button type="button" class="ui-button" data-variant="outline" data-set-state="price">Next: discount and notes<svg class="" aria-hidden="true"><use href="#i-chevron-right" /></svg></button></div>
                     </section>
@@ -1851,7 +1869,7 @@
                             class="ui-input min-h-24 py-2.5"></textarea>
                           <p class="text-sm text-muted-foreground">Shown on the PDF and the public quote page.</p></div>
                       </div>
-                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-set-state="lines"><svg class="" aria-hidden="true"><use href="#i-chevron-left" /></svg>Lines</button></div>
+                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-set-state="lines"><svg class="" aria-hidden="true"><use href="#i-chevron-left" /></svg>Services</button></div>
                     </section>
                       </div>
                     </div>
@@ -1889,7 +1907,7 @@
                             <use href="#i-alert" />
                           </svg>Fix the marked fields to see the totals.</p>
                         <div class="grid gap-4 transition-opacity group-data-[state=updating]/tot:opacity-50 group-data-[state=discount]/tot:opacity-40 group-data-[state=norate]/tot:opacity-40 group-data-[state=failed]/tot:opacity-40">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top</span><span class="shrink-0 tabular-nums">PKR 135,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 37,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top</span><span class="shrink-0 tabular-nums">PKR 135,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 37,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 200,500</dd></div>
@@ -1904,7 +1922,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -1928,7 +1946,7 @@
                     </div>
                   </div>
                   <div class="hidden group-data-[state=draft]/view:block group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
-                    <!-- Form design A (full form): every field open -->
+                    <!-- Form design A (not chosen; kept for reference), full form: every field open -->
                     <div class="hidden group-data-[state=a]/design:block">
                   <form id="d-form" data-mock-form aria-label="Quotation"
                     class="grid mt-6 items-start gap-6 xl:grid-cols-end-96">
@@ -1970,11 +1988,6 @@
                       <div class="grid gap-x-4 gap-y-5 p-5 sm:grid-cols-2 sm:p-6">
                         <fieldset class="grid content-start gap-2 sm:col-span-2"><legend class="ui-label mb-2">Type</legend>
                           <div class="flex flex-wrap gap-2"><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="d-type" value="trip" class="sr-only" checked /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Trip</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="d-type" value="hotel" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Hotel</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="d-type" value="transport" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Transport</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="d-type" value="custom" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Custom</label></div>
-                        </fieldset>
-                        <fieldset class="grid content-start gap-2 sm:col-span-2"><legend class="ui-label mb-2">Level</legend>
-                          <div class="flex flex-wrap gap-2"><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="d-level" value="detailed" class="sr-only" checked /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Detailed</label><label class="group/chip inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition hover:bg-accent active:scale-95 has-checked:border-transparent has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="d-level" value="quick" class="sr-only" /><svg class="hidden size-4 group-has-checked/chip:block" aria-hidden="true"><use href="#i-check" /></svg>Quick</label></div>
-                          <p class="text-sm text-muted-foreground">Quick: a first price sent fast. It keeps a Quick tag until
-                            someone reviews it or builds a detailed one from it.</p>
                         </fieldset>
                         
                               <div class="grid content-start gap-2 "><label class="ui-label" for="d-start">Travel start date</label>
@@ -2053,7 +2066,7 @@
                                     id="d-l0-child" inputmode="numeric" value="30,000" placeholder="Same as adults"
                                     class="h-full min-w-0 flex-1 rounded-r-md bg-transparent px-3 text-right text-base tabular-nums placeholder:text-muted-foreground focus-visible:outline-none" />
                                 </div>
-                                <p class="text-sm text-muted-foreground">A child price splits the line into adults and children.</p>
+                                <p class="text-sm text-muted-foreground">A child price shows adults and children apart.</p>
                               </div>
                             </div>
                             <ul
@@ -2271,7 +2284,7 @@
                             <use href="#i-alert" />
                           </svg>Fix the marked fields to see the totals.</p>
                         <div class="grid gap-4 transition-opacity group-data-[state=updating]/tot:opacity-50 group-data-[state=discount]/tot:opacity-40 group-data-[state=norate]/tot:opacity-40 group-data-[state=failed]/tot:opacity-40">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 189,500</dd></div>
@@ -2286,7 +2299,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -2308,7 +2321,7 @@
                     </div>
                   </form>
                     </div>
-                    <!-- Form design B (line table): one row per line, details on one line, totals in a bar at the bottom -->
+                    <!-- Form design B (not chosen; kept for reference), line table: one row per line, details on one line, totals in a bar at the bottom -->
                     <div class="hidden group-data-[state=b]/design:block">
                   <form id="db-form" data-mock-form aria-label="Quotation" class="mt-6 grid gap-6">
                     <details class="group/req rounded-2xl border bg-card text-card-foreground shadow-sm">
@@ -2331,9 +2344,8 @@
                       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3">
                         <h2 class="font-sans text-base font-semibold">Details</h2>
                       </div>
-                      <div class="grid gap-x-4 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div>
-                        <div><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Level</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-level" value="detailed" class="sr-only" checked />Detailed</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-level" value="quick" class="sr-only" />Quick</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="db-start">Travel start</label><button type="button" id="db-start" aria-haspopup="dialog" data-empty="false"
+                      <div class="grid gap-x-4 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="db-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="db-start">Travel start</label><button type="button" id="db-start" aria-haspopup="dialog" data-empty="false"
                                   class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
                                     class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                                     <use href="#i-calendar" />
@@ -2496,7 +2508,7 @@
                     </div>
                   </form>
                     </div>
-                    <!-- Form design C (summaries and dialogs): each line is one row; Edit opens a dialog (as the M3 forms' layout B) -->
+                    <!-- Form design C (not chosen; kept for reference), summaries and dialogs: each line is one row; Edit opens a dialog (as the M3 forms' layout B) -->
                     <div class="hidden group-data-[state=c]/design:block">
                   <form id="dc-form" data-mock-form aria-label="Quotation" class="mt-6 grid items-start gap-6 xl:grid-cols-end-96">
                     <div class="grid min-w-0 gap-6">
@@ -2520,9 +2532,8 @@
                       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3">
                         <h2 class="font-sans text-base font-semibold">Details</h2><button type="button" class="ui-button" data-variant="outline" data-size="sm" data-disclosure aria-controls="c-details-dialog" aria-expanded="false" aria-haspopup="dialog"><svg class="" aria-hidden="true"><use href="#i-pencil" /></svg>Edit</button>
                       </div>
-                      <dl class="grid gap-x-6 gap-y-3 px-5 py-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                      <dl class="grid gap-x-6 gap-y-3 px-5 py-4 text-sm sm:grid-cols-3">
                         <div><dt class="text-muted-foreground">Type</dt><dd class="font-semibold">Trip</dd></div>
-                        <div><dt class="text-muted-foreground">Level</dt><dd class="font-semibold">Detailed</dd></div>
                         <div><dt class="text-muted-foreground">Travel start</dt><dd class="font-semibold">December 4th, 2026</dd></div>
                         <div><dt class="text-muted-foreground">Valid until</dt><dd class="font-semibold">December 1st, 2026</dd></div>
                       </dl>
@@ -2646,7 +2657,7 @@
                                   </svg>The discount cannot be more than the subtotal</p>
                         </div>
                         <div class="grid gap-4 transition-opacity group-data-[state=updating]/tot:opacity-50 group-data-[state=discount]/tot:opacity-40 group-data-[state=norate]/tot:opacity-40 group-data-[state=failed]/tot:opacity-40">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 189,500</dd></div>
@@ -2661,7 +2672,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -2683,7 +2694,8 @@
                     </div>
                   </form>
                     </div>
-                    <!-- Form design D (steps): details, lines, discount and notes one at a time; lines fold open one at a time -->
+                    <!-- Form design D (chosen, owner, December 6th, 2026), steps: details, services, discount and notes one at a time;
+                         services fold open one at a time. Type is a set of cards, not tabs (owner, the same day). -->
                     <div class="hidden group-data-[state=d]/design:block">
                   <form id="dd-form" data-mock-form aria-label="Quotation" class="mt-6 grid items-start gap-6 xl:grid-cols-end-96">
                     <div class="grid min-w-0 gap-6">
@@ -2706,9 +2718,9 @@
                     <div id="dd-step" data-state="lines" data-state-group="#dd-step" class="group/step grid gap-6">
                       <nav aria-label="Quotation steps"><ol class="grid gap-2 sm:grid-cols-3"><li><button type="button" data-set-state="details" aria-pressed="false" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
                               class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">1</span><span class="min-w-0"><span class="block text-sm font-semibold">Details</span><span
-                                class="block truncate text-xs text-muted-foreground">Trip · Detailed · December 4th, 2026</span></span></button></li><li><button type="button" data-set-state="lines" aria-pressed="true" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
-                              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">2</span><span class="min-w-0"><span class="block text-sm font-semibold">Lines</span><span
-                                class="block truncate text-xs text-muted-foreground">4 lines · PKR 189,500</span></span></button></li><li><button type="button" data-set-state="price" aria-pressed="false" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
+                                class="block truncate text-xs text-muted-foreground">Trip · December 4th, 2026</span></span></button></li><li><button type="button" data-set-state="lines" aria-pressed="true" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
+                              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">2</span><span class="min-w-0"><span class="block text-sm font-semibold">Services</span><span
+                                class="block truncate text-xs text-muted-foreground">4 services · PKR 189,500</span></span></button></li><li><button type="button" data-set-state="price" aria-pressed="false" class="group/sb flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-left transition-colors hover:bg-accent aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"><span
                               class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tabular-nums group-aria-pressed/sb:bg-primary group-aria-pressed/sb:text-primary-foreground">3</span><span class="min-w-0"><span class="block text-sm font-semibold">Discount and notes</span><span
                                 class="block truncate text-xs text-muted-foreground">Discount PKR 3,000 · notes added</span></span></button></li></ol></nav>
                       <div class="hidden group-data-[state=details]/step:block">
@@ -2717,8 +2729,22 @@
                         <h2 class="font-sans text-base font-semibold">Details</h2>
                       </div>
                       <div class="grid gap-x-4 gap-y-5 p-5 sm:grid-cols-2">
-                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div>
-                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Level</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-level" value="detailed" class="sr-only" checked />Detailed</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-level" value="quick" class="sr-only" />Quick</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="dd-start">Travel start</label><button type="button" id="dd-start" aria-haspopup="dialog" data-empty="false"
+                        <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="trip" class="sr-only" checked /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-route" /></svg></span><span><span
+                                class="block font-semibold">Trip</span><span class="block text-sm text-muted-foreground">A group or private trip</span></span></label>
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="hotel" class="sr-only" /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bed" /></svg></span><span><span
+                                class="block font-semibold">Hotel</span><span class="block text-sm text-muted-foreground">Rooms only</span></span></label>
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="transport" class="sr-only" /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bus" /></svg></span><span><span
+                                class="block font-semibold">Transport</span><span class="block text-sm text-muted-foreground">A vehicle with a driver</span></span></label>
+                          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-input p-3 transition-colors hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="dd-type" value="custom" class="sr-only" /><span
+                              class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-sliders" /></svg></span><span><span
+                                class="block font-semibold">Custom</span><span class="block text-sm text-muted-foreground">A mix of services</span></span></label>
+                        </div></fieldset></div>
+<div class="grid content-start gap-2"><label class="ui-label" for="dd-start">Travel start</label><button type="button" id="dd-start" aria-haspopup="dialog" data-empty="false"
                                   class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
                                     class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                                     <use href="#i-calendar" />
@@ -2728,13 +2754,13 @@
                                     <use href="#i-calendar" />
                                   </svg><span data-date-value class="min-w-0 truncate">December 1st, 2026</span></button></div>
                       </div>
-                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><span></span><button type="button" class="ui-button" data-variant="outline" data-set-state="lines">Next: lines<svg class="" aria-hidden="true"><use href="#i-chevron-right" /></svg></button></div>
+                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><span></span><button type="button" class="ui-button" data-variant="outline" data-set-state="lines">Next: services<svg class="" aria-hidden="true"><use href="#i-chevron-right" /></svg></button></div>
                     </section>
                       </div>
                       <div class="hidden group-data-[state=lines]/step:block">
                     <section class="rounded-2xl border bg-card text-card-foreground shadow-sm">
                       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3">
-                        <h2 class="font-sans text-base font-semibold">Lines</h2><p class="text-sm text-muted-foreground">One line opens at a time.</p>
+                        <h2 class="font-sans text-base font-semibold">Services</h2><p class="text-sm text-muted-foreground">One service opens at a time.</p>
                       </div>
                       <div class="grid gap-3 p-5">
                           <details name="dd-lines" class="group/ln rounded-xl border">
@@ -2777,11 +2803,11 @@
                                     id="dd-l0-child" inputmode="numeric" value="30,000" placeholder="Same as adults"
                                     class="h-full min-w-0 flex-1 rounded-r-md bg-transparent px-3 text-right text-base tabular-nums placeholder:text-muted-foreground focus-visible:outline-none" />
                                 </div>
-                                <p class="text-sm text-muted-foreground">A child price splits the line into adults and children.</p>
+                                <p class="text-sm text-muted-foreground">A child price shows adults and children apart.</p>
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
                           <details name="dd-lines" class="group/ln rounded-xl border" open>
                             <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 details-marker:hidden"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bed" /></svg></span><span
@@ -2821,7 +2847,7 @@
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
                           <details name="dd-lines" class="group/ln rounded-xl border">
                             <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 details-marker:hidden"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-bus" /></svg></span><span
@@ -2854,7 +2880,7 @@
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
                           <details name="dd-lines" class="group/ln rounded-xl border">
                             <summary class="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 details-marker:hidden"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-4" aria-hidden="true"><use href="#i-receipt" /></svg></span><span
@@ -2882,9 +2908,9 @@
                               </div>
                             </div>
                             <div class="flex justify-end border-t px-4 py-2"><button type="button" class="ui-button text-destructive"
-                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove line</button></div>
+                                data-variant="ghost" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-trash" /></svg>Remove service</button></div>
                           </details>
-                        <div class="flex flex-wrap items-center gap-2 pt-1"><span class="mr-1 text-sm font-semibold">Add a line</span><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Trip</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Hotel</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Transport</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Extra</button></div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1"><span class="mr-1 text-sm font-semibold">Add a service</span><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Trip</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Hotel</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Transport</button><button type="button" class="ui-button" data-variant="outline" data-size="sm"><svg class="" aria-hidden="true"><use href="#i-plus" /></svg>Extra</button></div>
                       </div>
                       <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-set-state="details"><svg class="" aria-hidden="true"><use href="#i-chevron-left" /></svg>Details</button><button type="button" class="ui-button" data-variant="outline" data-set-state="price">Next: discount and notes<svg class="" aria-hidden="true"><use href="#i-chevron-right" /></svg></button></div>
                     </section>
@@ -2921,7 +2947,7 @@
                             class="ui-input min-h-24 py-2.5">Prices include driver, fuel and tolls. Hotel check-in from 2 PM. 50% advance confirms the booking.</textarea>
                           <p class="text-sm text-muted-foreground">Shown on the PDF and the public quote page.</p></div>
                       </div>
-                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-set-state="lines"><svg class="" aria-hidden="true"><use href="#i-chevron-left" /></svg>Lines</button></div>
+                      <div class="flex items-center justify-between gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-set-state="lines"><svg class="" aria-hidden="true"><use href="#i-chevron-left" /></svg>Services</button></div>
                     </section>
                       </div>
                     </div>
@@ -2959,7 +2985,7 @@
                             <use href="#i-alert" />
                           </svg>Fix the marked fields to see the totals.</p>
                         <div class="grid gap-4 transition-opacity group-data-[state=updating]/tot:opacity-50 group-data-[state=discount]/tot:opacity-40 group-data-[state=norate]/tot:opacity-40 group-data-[state=failed]/tot:opacity-40">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 189,500</dd></div>
@@ -2974,7 +3000,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -3035,7 +3061,6 @@
                       </div>
                       <dl class="grid gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-2 sm:p-6">
                         <div><dt class="text-muted-foreground">Type</dt><dd class="font-semibold">Trip</dd></div>
-                        <div><dt class="text-muted-foreground">Level</dt><dd class="font-semibold">Detailed</dd></div>
                         <div><dt class="text-muted-foreground">Travel start date</dt><dd class="font-semibold">December 4th, 2026</dd></div>
                         <div><dt class="text-muted-foreground">Valid until</dt><dd class="font-semibold"><span
                               class="group-data-[state=expired]/view:hidden">December 1st, 2026</span><span
@@ -3048,12 +3073,12 @@
                     <section class="rounded-2xl border bg-card text-card-foreground shadow-sm">
                       <div class="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4 sm:px-6">
                         <div class="min-w-0">
-                        <h2 class="font-sans text-lg font-semibold">Lines</h2>
+                        <h2 class="font-sans text-lg font-semibold">Services</h2>
                         </div>
                       </div>
                       <div class="overflow-x-auto p-5 sm:p-6">
                         <table class="w-full min-w-120 text-sm">
-                          <caption class="sr-only">Quotation lines, priced by the server</caption>
+                          <caption class="sr-only">Quotation services, priced by the server</caption>
                           <thead class="text-left text-xs uppercase tracking-eyebrow text-muted-foreground">
                             <tr class="border-b">
                               <th scope="col" class="pb-2 pr-3 font-semibold">Description</th>
@@ -3114,7 +3139,7 @@
                       </div>
                       <div class="grid gap-4 p-5">
                         <div class="grid gap-4 ">
-                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Lines"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
+                          <ul class="grid gap-1.5 text-sm text-muted-foreground" aria-label="Services"><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (adults)</span><span class="shrink-0 tabular-nums">PKR 90,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Naran, Kaghan &amp; Babusar Top (children)</span><span class="shrink-0 tabular-nums">PKR 30,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Pine Park Shogran - Deluxe double</span><span class="shrink-0 tabular-nums">PKR 28,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Toyota Hiace Grand Cabin</span><span class="shrink-0 tabular-nums">PKR 35,000</span></li><li class="flex justify-between gap-3"><span class="min-w-0 truncate">Jeep to Lake Saiful Muluk</span><span class="shrink-0 tabular-nums">PKR 6,500</span></li></ul>
                           <dl class="grid gap-2 border-t pt-4">
                             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd
                                 class="tabular-nums">PKR 189,500</dd></div>
@@ -3129,7 +3154,7 @@
                                 <use href="#i-lock" />
                               </svg>Only you see this</p>
                             <p class="mt-2 text-muted-foreground group-data-[state=known]/cost:hidden">Cost and margin: not known,
-                              because the trip and extra lines have no cost price.</p>
+                              because the trip and the extra have no cost price.</p>
                             <dl class="mt-2 hidden gap-1.5 group-data-[state=known]/cost:grid">
                               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Cost total</dt><dd
                                   class="tabular-nums">PKR 152,000</dd></div>
@@ -3296,14 +3321,14 @@
                     <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
                       <div>
                         <h2 id="c-details-dialog-title" class="font-sans text-lg font-semibold">Details</h2>
-                        <p id="c-details-dialog-text" class="mt-0.5 text-sm text-muted-foreground">Type, level, dates and the notes shown on the PDF.</p>
+                        <p id="c-details-dialog-text" class="mt-0.5 text-sm text-muted-foreground">Type, dates and the notes shown on the PDF.</p>
                       </div>
                       <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-close="c-details-dialog"
                         data-return-focus aria-label="Close"><svg class="" aria-hidden="true"><use href="#i-x" /></svg></button>
                     </div>
                     <div class="grid gap-x-4 gap-y-5 p-5 sm:grid-cols-2">
                       <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Type</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="cd-type" value="trip" class="sr-only" checked />Trip</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="cd-type" value="hotel" class="sr-only" />Hotel</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="cd-type" value="transport" class="sr-only" />Transport</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="cd-type" value="custom" class="sr-only" />Custom</label></div></fieldset></div>
-                      <div class="sm:col-span-2"><fieldset class="grid min-w-0 content-start gap-2"><legend class="ui-label mb-2">Level</legend><div class="ui-tabs-list flex w-full overflow-x-auto scrollbar-none"><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="cd-level" value="detailed" class="sr-only" checked />Detailed</label><label class="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"><input type="radio" name="cd-level" value="quick" class="sr-only" />Quick</label></div></fieldset></div><div class="grid content-start gap-2"><label class="ui-label" for="cd-start">Travel start</label><button type="button" id="cd-start" aria-haspopup="dialog" data-empty="false"
+<div class="grid content-start gap-2"><label class="ui-label" for="cd-start">Travel start</label><button type="button" id="cd-start" aria-haspopup="dialog" data-empty="false"
                                   class="ui-input cursor-pointer items-center gap-2 text-left aria-expanded:border-ring data-[empty=true]:text-muted-foreground"><svg
                                     class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                                     <use href="#i-calendar" />
