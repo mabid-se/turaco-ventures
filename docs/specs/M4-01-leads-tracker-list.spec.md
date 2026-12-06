@@ -12,7 +12,7 @@ Staff with lead access can switch `/admin/leads` between the M2-05 table and a b
 
 ## Non-goals
 
-- The "Add lead" form, editing details and archive (M4-02). Quotations (M4-03 on).
+- The "Add lead" form, editing details and archive (M4-02). Quotations (M4-03 on). The "Quick quote" tag on website leads (M4-07).
 - Any change to how the table, its filters or the lead detail page work (M2-05); only the toolbar's look changes (AC-12).
 - Dragging with the keyboard: keyboard and screen-reader users move a lead with "Move to" (WCAG 2.5.7). Board animations beyond DESIGN.md "Motion" (M8-06).
 - Changing the order of cards inside a column: the column keeps the chosen sort.

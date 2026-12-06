@@ -139,6 +139,7 @@ Then the panel slices, each with its own approved spec and each waiting for its 
 The API side of M4 is built (API `M4-01-manual-leads-and-filters` to `M4-09-fast-local-e2e`).
 
 - `M4-01-leads-tracker-list`: the board view on `/admin/leads`. Spec `docs/specs/M4-01-leads-tracker-list.spec.md` drafted December 6th, 2026; owner's answers the same day (Q1 A, Q2 B, Q3 A, Q4 A; notes `M4-01-leads-tracker-list-notes.md`); Q2 changed to A the same day (dragging comes in this slice, AC-11; new package `@dnd-kit/core`, approved with the spec); waits for the owner's approval (the `M4-09-m4-mockups` rounds are all approved). Next task. No API change.
+- Then the other web M4 slices, each needing its own approved spec, on the approved `M4-09-m4-mockups` screens: `M4-02-add-lead-and-lead-detail` (`m4-02`, `m2-10` additions), `M4-03-quotation-builder` (`m4-03`, `m4-04`; waits for API `M4-10-drop-quotation-level`), `M4-04-quotation-sharing` and `M4-05-whatsapp-text-dialog` (`m4-03` Share), `M4-06-public-quote-page` (`m4-05`), `M4-07-quick-quote-review` (`m4-07` and the "Quick quote" tag; with API `M4-11-quick-quote-required-fields`), `M4-08-dashboard-insights` (`m4-06`). No PDF mockup (M4-09 Q2 A: the API draws it).
 - `M8-11-leads-board-drag` (owner, December 6th, 2026, M4-01 Q2): moved into `M4-01-leads-tracker-list` the same day ("in milestone 4, not later"); nothing left in M8.
 
 ### M1 owner checks (close M1)
