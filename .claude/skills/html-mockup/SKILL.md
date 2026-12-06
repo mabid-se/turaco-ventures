@@ -26,6 +26,11 @@ Mockups are exempt from test-first; the spec says "Tests: n/a (mockup)".
    "PKR 45,000", dates written like "May 12th, 2026".
 8. Include loading, empty and error states where they apply.
 9. Add the screen to index.html and to README.md with status "needs review".
+10. If a form adds, drops or makes optional a field that the API receives, or adds
+    a "not sure" choice, compare it with the API's request rules (the DTO and the
+    validation code, not only openapi.json). Name each API change it needs in the
+    mockup spec, so the owner can log the API slice in the same round (M4-07 Q1,
+    December 7th, 2026).
 
 ## Do not
 
@@ -41,3 +46,4 @@ Mockups are exempt from test-first; the spec says "Tests: n/a (mockup)".
 - Opens directly in a browser with no errors
 - No sideways scrolling at 375px
 - Inputs have labels, focus is visible, tap targets are at least 44px
+- Form fields checked against the API's request rules (step 10)
