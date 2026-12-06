@@ -4,7 +4,7 @@ import type { components } from '@/lib/api/generated/schema'
 import { pageUrl } from './me'
 
 type LeadListItem = components['schemas']['LeadListItemDto']
-type Answer = () => Response | Promise<Response>
+type Answer = (request: Request) => Response | Promise<Response>
 
 /** A website lead as `GET /admin/leads` lists it (spec M2-04); override the fields a test is about. */
 export const leadItem = (overrides: Partial<LeadListItem> = {}): LeadListItem => ({
@@ -72,7 +72,7 @@ export function dashboardHandler(answer: Answer = () => HttpResponse.json(dashbo
   const requests: Request[] = []
   const handler = http.get(pageUrl('/api/v1/admin/dashboard'), ({ request }) => {
     requests.push(request)
-    return answer()
+    return answer(request)
   })
   return { handler, requests }
 }
@@ -84,10 +84,40 @@ export function leadsHandler(answer: Answer = () => HttpResponse.json(leadList(n
   const requests: Request[] = []
   const handler = http.get(pageUrl('/api/v1/admin/leads'), ({ request }) => {
     requests.push(request)
-    return answer()
+    return answer(request)
   })
   return { handler, requests }
 }
+
+type BoardColumnSample = { leads: LeadListItem[]; total?: number }
+
+/**
+ * A `listLeads` answer per status for the board (spec M4-01): each request asks for one status and a page of 20;
+ * a status left out answers no leads.
+ */
+export const boardAnswer =
+  (columns: Partial<Record<LeadListItem['status'], BoardColumnSample>>): Answer =>
+  (request) => {
+    const query = new URL(request.url).searchParams
+    const statuses = query.getAll('status') as LeadListItem['status'][]
+    const page = Number(query.get('page') ?? 1)
+    const column = statuses.length === 1 ? columns[statuses[0]!] : undefined
+    const leads = column?.leads ?? []
+    const rows = leads.slice((page - 1) * 20, page * 20)
+    return HttpResponse.json(leadList(rows, { page, pageSize: 20, total: column?.total ?? leads.length }))
+  }
+
+/** `count` leads in one status, numbered from TV 2611.01, for long lists. */
+export const manyLeads = (count: number, status: LeadListItem['status']) =>
+  Array.from({ length: count }, (_, index) => {
+    const number = String(index + 1).padStart(2, '0')
+    return leadItem({
+      id: `00000000-0000-4000-8000-0000000000${number}`,
+      leadNumber: `TV 2611.${number}`,
+      name: `Lead ${number}`,
+      status,
+    })
+  })
 
 export const leadList = (data: LeadListItem[], meta: { page?: number; pageSize?: number; total?: number } = {}) => ({
   data,

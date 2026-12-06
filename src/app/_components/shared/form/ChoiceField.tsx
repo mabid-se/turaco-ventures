@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react'
 import { cva } from 'class-variance-authority'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -13,6 +14,10 @@ type ChoiceFieldProps = {
    * `list`: stacked rows with a visible radio and a second line (the staff roles, M2-06).
    */
   variant?: ChoiceVariant
+  /** A star after the legend (spec M4-02 AC-2). */
+  required?: boolean
+  /** Shown under the options and describes the group (spec M4-02 AC-6). */
+  error?: string
 }
 
 type ChoiceVariant = 'chip' | 'card' | 'list'
@@ -70,30 +75,54 @@ const ChoiceText = ({ option, variant, id }: { option: ChoiceOption; variant: Ch
  * One choice from a few, as radio chips (spec M1-02 AC-4) or radio cards with a second line (spec M1-06 AC-3, where
  * the step heading shows the question, so the card legend is for screen readers only).
  */
-const ChoiceField = ({ legend, options, inputProps, variant = 'chip' }: ChoiceFieldProps) => (
-  <fieldset data-variant={variant} className="group/choice">
-    <legend className="text-sm leading-tight font-semibold group-data-[variant=card]/choice:sr-only">{legend}</legend>
-    <div className={choiceList({ variant })}>
-      {options.map((option) => {
-        // A card or list row is named by its first line ("A trip") and described by the second.
-        const id = `choice-${inputProps.name ?? legend}-${option.value}`
-        const isCard = variant !== 'chip'
-        return (
-          <label key={option.value} className={choice({ variant })}>
-            <input
-              type="radio"
-              value={option.value}
-              aria-labelledby={(isCard && `${id}-label`) || undefined}
-              aria-describedby={(isCard && option.line && `${id}-line`) || undefined}
-              className={radio({ variant })}
-              {...inputProps}
-            />
-            <ChoiceText option={option} variant={variant} id={id} />
-          </label>
-        )
-      })}
-    </div>
-  </fieldset>
-)
+const ChoiceField = ({ legend, options, inputProps, variant = 'chip', required, error }: ChoiceFieldProps) => {
+  const errorId = `choice-${inputProps.name ?? legend}-error`
+  // A card legend is for screen readers, unless the choice is required: then its star shows (spec M4-02 AC-2).
+  const legendShown = variant !== 'card' || Boolean(required)
+  return (
+    <fieldset
+      data-variant={variant}
+      data-legend-shown={legendShown}
+      aria-describedby={error && errorId}
+      className="group/choice"
+    >
+      <legend className="text-sm leading-tight font-semibold group-data-[legend-shown=false]/choice:sr-only">
+        {legend}
+        {required && (
+          <span aria-hidden="true" className="text-destructive">
+            {' '}
+            *
+          </span>
+        )}
+      </legend>
+      <div className={choiceList({ variant })}>
+        {options.map((option) => {
+          // A card or list row is named by its first line ("A trip") and described by the second.
+          const id = `choice-${inputProps.name ?? legend}-${option.value}`
+          const isCard = variant !== 'chip'
+          return (
+            <label key={option.value} className={choice({ variant })}>
+              <input
+                type="radio"
+                value={option.value}
+                aria-labelledby={(isCard && `${id}-label`) || undefined}
+                aria-describedby={(isCard && option.line && `${id}-line`) || undefined}
+                className={radio({ variant })}
+                {...inputProps}
+              />
+              <ChoiceText option={option} variant={variant} id={id} />
+            </label>
+          )
+        })}
+      </div>
+      {error && (
+        <p id={errorId} className="mt-2 flex gap-1.5 text-sm text-destructive">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      )}
+    </fieldset>
+  )
+}
 
 export default ChoiceField

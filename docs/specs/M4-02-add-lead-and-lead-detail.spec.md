@@ -1,8 +1,9 @@
 # M4-02 Add lead, edit details and archive
 
-Status: draft
+Status: implemented
 Repo: web
 Related spec: API `M4-01-manual-leads-and-filters` (built). Web M2-05 (the lead page), M4-01 (built with this slice; owner, December 7th, 2026: "do both in one go").
+Approved: December 7th, 2026 (owner, in chat: "approved")
 Drafted: December 7th, 2026. Notes: `M4-02-add-lead-and-lead-detail-notes.md`.
 
 ## Goal
@@ -151,4 +152,6 @@ No new logging. No names, phones, emails or notes in logs or the console; no con
 | AC-10 | Component (MSW) | save failure toast and values kept; archive failure alert, dialog open |
 | AC-4, AC-9 | Maestro | add a lead from a call, edit its city, archive it |
 
-Red and green results: after the build.
+Red (December 7th, 2026): `lead-form.test.ts` (module missing), `ChoiceField.test.tsx` (no required star or error), `NewLead.test.tsx` and `EditLead.test.tsx` (modules missing), five `LeadDetail` tests (no Edit details or More actions), two `LeadsInbox` tests (no Add lead), both page tests (no pages), then one more `lead-form` test (a removed hotel was sent as null).
+Green (December 7th, 2026): `lead-form.test.ts` 10, `ChoiceField.test.tsx` 6, `NewLead.test.tsx` 11, `EditLead.test.tsx` 9, `LeadDetail.test.tsx` 26, `LeadsInbox.test.tsx` 26, the two page tests 8. Full run: 263 files, 1676 tests; lint, typecheck and format check clean. Maestro `ad08_add_lead.yaml` written (runs against the test API at the milestone end).
+Build notes: the website quote form is unchanged (Non-goals). The staff Request card uses the same shared inputs and the website's lists and labels (`lib/quote-page`), without the website's required marks and rules, instead of moving the website's step components. The archive dialog closes with "Keep lead" or Escape (the shared ConfirmDialog has no X).

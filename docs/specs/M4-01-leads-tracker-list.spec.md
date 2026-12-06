@@ -1,10 +1,10 @@
 # M4-01 Leads tracker list and board
 
-Status: draft
+Status: implemented
 Repo: web
 Related spec: web M2-05 (the inbox this builds on). API: M2-13 (filters, sort), M2-10 (lead scope), M4-01 (built; no new endpoint needed).
-Drafted: December 6th, 2026; refreshed December 7th, 2026 after the approved mockups. Notes: `M4-01-leads-tracker-list-notes.md`.
-Built with: web `M4-02-add-lead-and-lead-detail` (owner, December 7th, 2026: "do both in one go").
+Approved: December 7th, 2026 (owner, in chat: "approved")
+Drafted: December 6th, 2026; refreshed December 7th, 2026. Notes: `M4-01-leads-tracker-list-notes.md`. Built with web `M4-02` ("do both in one go").
 
 ## Goal
 
@@ -158,3 +158,5 @@ No new logging. No lead names, phones or search text in logs or the console; no 
 | AC-12 | Component | segmented status views pressed state; the M2-05 filter and sort tests still pass |
 | AC-1, AC-8 | Maestro | switch to Board, move a lead to In discussion |
 
+Red (December 7th, 2026): the new tests failed before the code: `lead-inbox.test.ts` (no `view`, `boardStatuses`, `boardColumnQuery`), `use-lead-board.test.ts` and `LeadBoard.test.tsx` (modules missing), `SegmentedControl.test.tsx` (module missing), the `LeadsInbox` board tests (no View switch).
+Green (December 7th, 2026): `lead-inbox.test.ts` 18, `use-lead-board.test.ts` 7, `LeadBoard.test.tsx` 15, `SegmentedControl.test.tsx` 3, `LeadsInbox.test.tsx` 26 (the M2-05 tests unchanged). Full run with M4-02: 263 files, 1676 tests; lint, typecheck and format check clean. Maestro step added to `ad01_leads_inbox.yaml` (runs against the test API at the milestone end).

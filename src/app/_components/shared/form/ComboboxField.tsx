@@ -56,8 +56,8 @@ export type ComboboxProps = {
   disabled?: boolean
   /** The trigger, so react-hook-form can focus the field on an error (Controller's field.ref). */
   ref?: Ref<HTMLButtonElement>
-  /** The id and ARIA wiring from FieldFrame, or the joined box's own. */
-  control: Partial<FieldControlProps>
+  /** The id and ARIA wiring from FieldFrame, the joined box's own, or a name for a box with no label ("Sort"). */
+  control: Partial<FieldControlProps> & { 'aria-label'?: string }
   variant?: 'field' | 'inset'
   className?: string
 }

@@ -24,20 +24,22 @@ Spec: `docs/specs/M4-02-add-lead-and-lead-detail.spec.md`.
 
 ## Questions and answers (December 7th, 2026)
 
-Owner's reply: "1 a, 2 a, 3 a (but ask the staff i.e. admins to add the requested trip if possible)".
-
 | Q | Question (short) | Options | Recommended | Answer |
 | --- | --- | --- | --- | --- |
-| Q1 | Quotations card on the lead page | A in M4-03 with the builder; B here, "Create quotation" off | A | A |
-| Q2 | Save in Edit details with nothing changed | A open the lead page, send nothing; B Save off until a change | A | A |
-| Q3 | Trip, hotel and vehicle lists | A published only, as the website; B every one not archived | A | A, plus a hint |
+| Q1 | Quotations card on the lead page (Bilal opens TV 2611.58) | A in M4-03 with the builder; B here, "Create quotation" off until M4-03 | A | A |
+| Q2 | Save in Edit details with nothing changed (Sara presses Save) | A open the lead page, send nothing; B Save off until a change | A | A |
+| Q3 | Trip, hotel and vehicle lists (Ayesha takes a call about an unlisted trip) | A published only, as the website; B every one not archived (one request per trip or hotel) | A | A, plus a hint |
 
-Q3 addition: a hint under the trip, hotel and vehicle lists tells staff to choose "No specific trip" (or "Let us
-choose"), write the request in "What the customer said" and ask for it to be added. The owner wrote "admins", but in
-the API only the super admin and operations may add trips, hotels and vehicles (`content:create`), so the hint names
-them. A real request to them (a notification or task) would need an API slice; not in M4-02.
+Owner's words, in order:
 
-Owner, the same day: "super admin, operations and admins all can add trip. record in api also if needed." So the hint
-names an admin, operations or the super admin. Admins cannot add content yet (API `content:create` and
-`content:update` are super admin and operations; the web's `content-editing` area matches). Recorded as API
-`M4-12-admins-manage-content` and web `M4-10-admins-manage-content`; M4-02 does not wait for them (the hint is text).
+1. "1 a, 2 a, 3 a (but ask the staff i.e. admins to add the requested trip if possible)". Q3 gained a hint under the
+   trip, hotel and vehicle lists: choose "No specific trip" (or "Let us choose"), write the request in "What the
+   customer said" and ask for it to be added. In the API only the super admin and operations could add trips, hotels
+   and vehicles (`content:create`), so the first wording named them, and the owner was told. A real request to them
+   (a notification or task) would need an API slice; not in M4-02.
+2. "super admin, operations and admins all can add trip. record in api also if needed." The hint now names an admin,
+   operations or the super admin. Recorded as API `M4-12-admins-manage-content` (`admin` joins `content:create` and
+   `content:update`) and web `M4-10-admins-manage-content` (admins get the add and edit buttons on the content
+   panels). M4-02 does not wait for them: the hint is text. Left for the API `M4-12` spec: whether admins also delete
+   content, and whether the vendor keys follow.
+3. "record QnAs in notes. approved": this section; the spec is approved.

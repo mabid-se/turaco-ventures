@@ -92,4 +92,23 @@ describe('ChoiceField (spec M1-02 AC-4)', () => {
     )
     expect(screen.getByRole('radio', { name: 'Sales' })).not.toHaveClass('sr-only')
   })
+
+  it('marks a required choice and shows its error under the options (spec M4-02 AC-2, AC-6)', () => {
+    render(
+      <ChoiceField
+        legend="Source"
+        required
+        error="Choose where the lead came from"
+        options={[
+          { value: 'call', label: 'Call' },
+          { value: 'walk_in', label: 'Walk-in' },
+        ]}
+        inputProps={{ name: 'source' }}
+      />,
+    )
+
+    const group = screen.getByRole('group', { name: 'Source' })
+    expect(group).toHaveTextContent('*')
+    expect(group).toHaveAccessibleDescription('Choose where the lead came from')
+  })
 })

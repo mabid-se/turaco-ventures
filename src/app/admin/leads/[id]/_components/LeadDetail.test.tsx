@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  archiveLeadHandler,
   createLeadNoteHandler,
   LEAD_ID,
   leadDetail,
@@ -24,10 +25,12 @@ import LeadDetail from './LeadDetail'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 const replace = vi.fn()
+const push = vi.fn()
 
 beforeEach(() => {
   replace.mockReset()
-  vi.mocked(useRouter).mockReturnValue({ replace, push: vi.fn() } as unknown as ReturnType<typeof useRouter>)
+  push.mockReset()
+  vi.mocked(useRouter).mockReturnValue({ replace, push } as unknown as ReturnType<typeof useRouter>)
 })
 
 type Lead = ReturnType<typeof leadDetail>
@@ -401,5 +404,75 @@ describe('LeadDetail, states (spec M2-05 AC-16, AC-17)', () => {
     renderDetail()
     const lead = await screen.findByRole('article', { name: 'Hamza Iqbal' })
     expect(lead).toHaveClass('starting:opacity-0', 'motion-reduce:transition-none')
+  })
+})
+
+describe('LeadDetail, edit details and archive (spec M4-02 AC-7, AC-9, AC-10)', () => {
+  const archive = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'More actions for Hamza Iqbal' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Archive lead' }))
+    return screen.findByRole('alertdialog', { name: 'Archive this lead?' })
+  }
+
+  it('links Edit details to the edit page', async () => {
+    renderDetail()
+
+    expect(await screen.findByRole('link', { name: 'Edit details' })).toHaveAttribute(
+      'href',
+      `/admin/leads/${LEAD_ID}/edit`,
+    )
+  })
+
+  it('archives nothing when the person keeps the lead', async () => {
+    const remove = archiveLeadHandler()
+    server.use(remove.handler)
+    renderDetail()
+
+    const dialog = await archive()
+    expect(dialog).toHaveTextContent('The number TV 2611.58 is never used again. This cannot be undone.')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep lead' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(remove.requests).toHaveLength(0)
+  })
+
+  it('archives once, then opens the list with the toast', async () => {
+    const remove = archiveLeadHandler(async () => {
+      await delay(50)
+      return HttpResponse.json(leadDetail({ archivedAt: '2026-11-17T08:00:00.000Z' }))
+    })
+    server.use(remove.handler)
+    renderDetail()
+
+    const dialog = await archive()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Archive lead' }))
+
+    expect(within(dialog).getByRole('button', { name: 'Archiving' })).toBeDisabled()
+    expect(await screen.findByText('Lead TV 2611.58 archived')).toBeInTheDocument()
+    expect(push).toHaveBeenCalledWith('/admin/leads')
+    expect(remove.requests).toHaveLength(1)
+  })
+
+  it('keeps the dialog open with the reason when archiving fails', async () => {
+    server.use(archiveLeadHandler(() => apiError(500, 'Internal server error')).handler)
+    renderDetail()
+
+    const dialog = await archive()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Archive lead' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'We could not reach the server. Please try again in a minute.',
+    )
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it("shows a 403's message as a toast", async () => {
+    server.use(archiveLeadHandler(() => apiError(403, 'You cannot archive this lead')).handler)
+    renderDetail()
+
+    const dialog = await archive()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Archive lead' }))
+
+    expect(await screen.findByText('You cannot archive this lead')).toBeInTheDocument()
   })
 })

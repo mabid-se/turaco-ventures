@@ -92,7 +92,7 @@ export const leadDetail = (overrides: Partial<LeadDetail> = {}): LeadDetail => (
   ...overrides,
 })
 
-function recorded(method: 'get' | 'patch' | 'post', path: string, answer: Answer) {
+function recorded(method: 'get' | 'patch' | 'post' | 'delete', path: string, answer: Answer) {
   const requests: Request[] = []
   const handler = http[method](pageUrl(path), ({ request }) => {
     requests.push(request.clone())
@@ -131,3 +131,22 @@ export const createLeadNoteHandler = (
 /** Answers `GET /api/v1/admin/staff/options` (super admin and admins). */
 export const staffOptionsHandler = (answer: Answer = () => HttpResponse.json({ data: staffOptions })) =>
   recorded('get', '/api/v1/admin/staff/options', answer)
+
+/** The lead `POST /api/v1/admin/leads` adds in the tests (spec M4-02 AC-4). */
+export const NEW_LEAD_ID = '9d0e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a'
+
+/** Answers `POST /api/v1/admin/leads` with lead TV 2611.59, named and sourced as sent (API M4-01). */
+export const createLeadHandler = (
+  answer: Answer = async (request) => {
+    const body = (await request.json()) as { name: string; source: LeadDetail['source'] }
+    return HttpResponse.json(
+      leadDetail({ id: NEW_LEAD_ID, leadNumber: 'TV 2611.59', name: body.name, source: body.source, notes: [] }),
+      { status: 201 },
+    )
+  },
+) => recorded('post', '/api/v1/admin/leads', answer)
+
+/** Answers `DELETE /api/v1/admin/leads/:id` with the archived lead (API M4-01). */
+export const archiveLeadHandler = (
+  answer: Answer = () => HttpResponse.json(leadDetail({ archivedAt: '2026-11-17T08:00:00.000Z' })),
+) => recorded('delete', '/api/v1/admin/leads/:id', answer)

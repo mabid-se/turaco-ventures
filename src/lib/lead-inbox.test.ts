@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  boardColumnQuery,
+  boardStatuses,
   chipLabel,
   clearedInbox,
   DEFAULT_INBOX,
@@ -136,5 +138,55 @@ describe('chipLabel (spec M2-05 AC-5)', () => {
 
   it('says not when the chip excludes', () => {
     expect(chipLabel('Source', { values: ['facebook'], mode: 'exclude' }, labels)).toBe('Source: not Facebook')
+  })
+})
+
+describe('the board view (spec M4-01 AC-1, AC-2, AC-5)', () => {
+  it('reads and writes view=board, and no view means the table', () => {
+    expect(parse('').view).toBe('table')
+    expect(parse('view=list').view).toBe('table')
+    const board = parse('view=board&q=Hamza')
+    expect(board.view).toBe('board')
+    expect(leadInboxSearch(board)).toBe('?q=Hamza&view=board')
+    expect(leadInboxSearch({ ...board, view: 'table' })).toBe('?q=Hamza')
+  })
+
+  it('keeps the view out of the filters and through Clear filters', () => {
+    const board = parse('view=board')
+    expect(isFiltered(board)).toBe(false)
+    expect(clearedInbox(parse('view=board&q=Hamza')).view).toBe('board')
+  })
+
+  it('lists the statuses in the filter in the status order (Q3 A)', () => {
+    expect(boardStatuses(parse(''))).toEqual(['new', 'in_discussion', 'quoted', 'postponed', 'no_response'])
+    expect(boardStatuses(parse('status=quoted&status=new'))).toEqual(['new', 'quoted'])
+    expect(boardStatuses(parse('status=all'))).toHaveLength(9)
+    expect(boardStatuses(parse('status=new&status=invalid&statusMode=exclude'))).toEqual([
+      'in_discussion',
+      'quoted',
+      'postponed',
+      'no_response',
+      'confirmed',
+      'not_interested',
+      'cancelled',
+    ])
+  })
+
+  it('asks for one status with the filters and sort, 20 a page, whatever the table page', () => {
+    const state = parse('q=Hamza&status=new&status=quoted&source=call&sort=name&order=asc&pageSize=50&page=3')
+    expect(boardColumnQuery(state, 'quoted', 2)).toEqual({
+      page: 2,
+      pageSize: 20,
+      q: 'Hamza',
+      status: ['quoted'],
+      source: ['call'],
+      sort: 'name',
+      order: 'asc',
+    })
+    expect(boardColumnQuery(parse('status=new&statusMode=exclude'), 'quoted', 1)).toEqual({
+      page: 1,
+      pageSize: 20,
+      status: ['quoted'],
+    })
   })
 })

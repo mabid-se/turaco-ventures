@@ -346,3 +346,48 @@ describe('LeadsInbox, states (spec M2-05 AC-9)', () => {
     )
   })
 })
+
+describe('LeadsInbox, the board view (spec M4-01 AC-1, AC-5, AC-10, AC-12)', () => {
+  const views = () => screen.getByRole('group', { name: 'View' })
+
+  it('switches to the board and back, keeping it in the URL (AC-1)', async () => {
+    renderInbox()
+    await screen.findByText('134 leads')
+    expect(within(views()).getByRole('button', { name: 'Table' })).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(within(views()).getByRole('button', { name: 'Board' }))
+    expect(within(views()).getByRole('button', { name: 'Board' })).toHaveAttribute('aria-pressed', 'true')
+    expect(window.location.search).toBe('?view=board')
+    expect(await screen.findByRole('navigation', { name: 'Lead statuses' })).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Leads' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(views()).getByRole('button', { name: 'Table' }))
+    expect(window.location.search).toBe('')
+    expect(screen.queryByRole('navigation', { name: 'Lead statuses' })).not.toBeInTheDocument()
+  })
+
+  it('opens on the board from the URL, with the same toolbar and sort (AC-1, AC-12)', async () => {
+    renderInbox({ search: 'view=board' })
+
+    expect(await screen.findByRole('navigation', { name: 'Lead statuses' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Status' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search leads' })).toBeInTheDocument()
+  })
+
+  it('shows the M2-05 empty state on a board with no leads at all (AC-10)', async () => {
+    renderInbox({ search: 'view=board', answer: () => HttpResponse.json(leadList([])) })
+
+    expect(await screen.findByText('No leads yet')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Lead statuses' })).not.toBeInTheDocument()
+  })
+})
+
+describe('LeadsInbox, Add lead (spec M4-02 AC-1)', () => {
+  it.each(['', 'view=board'])('links Add lead to the new lead page (search "%s")', async (search) => {
+    renderInbox({ search })
+
+    expect(await screen.findByRole('link', { name: 'Add lead' })).toHaveAttribute('href', '/admin/leads/new')
+  })
+})
