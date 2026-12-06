@@ -177,6 +177,9 @@ Owner: "can you please do the same for quick quote also." New `m4-07-quick-quote
 - The dialog opens from a trip page with step 1 and the departure filled in; on phones it is a sheet from the bottom.
 - States as m1-08: sending, failed (toast, details kept), too many (429), sent (summary, a salesperson calls back) and
   duplicate (409). An "Errors" preview marks the open step's fields.
+- Not checked at the time (found December 7th, 2026, drafting web M4-07): the dropped fields and the "not sure" choices
+  break the API's per-type rules (a trip or destination, days, rooms, a vehicle and its count). Only city and contact
+  went to the API (Q10, M4-11). Web M4-07 Q1 A added API `M4-13-quick-quote-rules`.
 
 Owner's review the same day: "1 approved. 2 what's your call. 3 keep suggestion. 5. if user clicked on request quote it
 will get quick-quote, if user is on trips page and clicked quick-quote the trip is default selected same for hotels and
