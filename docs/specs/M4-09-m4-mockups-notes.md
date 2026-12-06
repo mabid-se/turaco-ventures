@@ -202,15 +202,19 @@ Round 4 approved: "m4-03 approved, m4-05 approved. go ahead for m4-06". The publ
 made while drafting, for the owner's review:
 
 - Period picker: This month (the API's default), Last 3 months, This year and Custom: one date-range field with a
-  range calendar (owner: "for custom range can we use one Date-Range field instead of 2 fields"). "Month by month"
+  range calendar (owner: "for custom range can we use one Date-Range field instead of 2 fields"). The heading, that field and the period buttons share one line (owner); on phones the field
+  drops below the buttons. "Month by month"
   shows only for periods longer than a month; a one-bar chart says nothing.
 - Five team tiles, then highlights (best month, top trip, top source; "Most confirmed" for admins only), the people
   table with a Team row, then the charts. The team total also counts leads not assigned to anyone; the page says so
   instead of working out how many (the web never counts).
-- Each bar is one lead group split into confirmed and the rest. First drawn in one hue (`chart-2` and a 55% tint);
-  owner's review: "can we use multiple colors for the bars", so confirmed is terracotta (`chart-5`) and the rest ocean
-  (`chart-2`), both at 95%: the palette validator passes them in light and dark (at 100% the dark pair sits 0.001 over
-  the lightness band). Pine and ocean failed (too alike); amber stays for the primary button.
+- Each bar is one lead group split into confirmed and the rest. Owner's review (December 6th, 2026): each trip,
+  source and city gets its own colour, "dark blue for confirmed and light blue for not confirmed". So: solid shade for
+  confirmed, a 60% shade for the rest (the legend says "Solid" and "Faded", because in dark mode the confirmed shade is
+  the brighter one). Colours follow the item, not its rank: ocean, terracotta, navy, pine in that order (the only order
+  that passes the colour-blind check between neighbours); "No trip chosen" and "Other cities" are grey; the month chart
+  stays ocean. Amber is left out (its faded shade disappears on the card) and kept for the primary button. Names stay
+  written on every bar, so colour never carries meaning alone.
 - Rows sort by leads, most first; "No trip chosen" sorts with the others. Cities past 10 fold into "Other cities".
 - Phones: month labels shorten to one letter; tooltips and tables keep the full names.
 - Sales see "Your leads only" with their own numbers; operations and accounts see only the `m2-07` card (API 403).
