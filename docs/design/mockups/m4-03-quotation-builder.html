@@ -26,6 +26,12 @@
              is four cards, not tabs ("dont use tab for type field"), and the lines step is "Services" ("rename lines
              steps to a suitable word"): trip, hotel, transport and extras are all services. The read view says
              Services too.
+  Share:     round 4 (spec M4-09 AC-9): "Share" beside the status actions on every saved quotation, any status. Download
+             PDF (GET .../pdf, QT-2026-0014.pdf; the API draws it, a draft prints "Draft"), Share link (POST
+             .../share-link: create, or make a new one after a warning that the old one stops working; super admin,
+             admin and sales only) and WhatsApp text (GET .../whatsapp-text?lang=en|ur: English and Urdu tabs, Urdu right
+             to left, editable, Copy text and Open in WhatsApp to the lead's phone). The texts are the API's templates
+             with this quotation. Switches inside the dialogs, and "Share" in the bar for the toasts.
   States:    "Mockup only" switches: Role, Form design, Page (draft, new from a lead, sent, accepted, rejected, expired, loading, not
              found, error), Totals (ready, updating, the discount error, the no-rate error, preview failed), Cost (super
              admin: not known because a line has no cost, or known), Save (ready, saving, saved, failed, 409) and Status
@@ -376,6 +382,9 @@
           d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
         <path d="m15 5 4 4" />
       </symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+      <symbol id="i-share-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
     </defs>
   </svg>
   <a href="#main"
@@ -432,6 +441,11 @@
           class="shrink-0 font-semibold">Status</span>
         <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
           aria-label="Preview status actions"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="none" aria-pressed="true">None</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="marking" aria-pressed="false">Marking</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="marked" aria-pressed="false">Marked as sent</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="refused" aria-pressed="false">Refused (409)</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="duplicated" aria-pressed="false">Duplicated</button></div>
+      </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#share"><span
+          class="shrink-0 font-semibold">Share</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview share messages"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="none" aria-pressed="true">None</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="pdf" aria-pressed="false">Downloading PDF</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="pdffailed" aria-pressed="false">PDF failed</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="linkcopied" aria-pressed="false">Link copied</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="linknew" aria-pressed="false">New link</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="wacopied" aria-pressed="false">Text copied</button></div>
       </div>
     </div>
   </div>
@@ -898,6 +912,7 @@
                 <div id="cost" data-state="unknown" class="group/cost">
                 <div id="act" data-state="none" class="group/act">
                 <div id="design" data-state="d" class="group/design">
+                <div id="share" data-state="none" class="group/share">
                 <nav aria-label="Breadcrumb">
                   <ol class="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
                     <li><a href="m4-04-quotations-list.html"
@@ -930,6 +945,29 @@
                           class="hidden group-data-[state=new]/view:inline">. Filled in from the lead's request; check the lines,
                           then create it.</span></p>
                     </div>
+                    <div class="flex flex-wrap items-start gap-2 group-data-[state=new]/view:hidden">
+                      <!-- Share (spec M4-09 AC-9): every saved quotation, any status (API M4-05 Q4, M4-06 Q2); a draft's PDF
+                           and page say "Draft". Operations and accounts get the PDF and the WhatsApp text, not a link. -->
+                      <div class="relative">
+                        <button type="button" class="ui-button" data-variant="outline" data-disclosure data-menu
+                          aria-controls="share-menu" aria-expanded="false"><svg class="" aria-hidden="true"><use href="#i-share-2" /></svg>Share<svg
+                            class="size-4 text-muted-foreground" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+                        <div id="share-menu" data-state="closed"
+                          class="absolute left-0 top-full z-30 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-sm font-semibold text-popover-foreground shadow-lg data-[state=open]:block sm:left-auto sm:right-0 origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                          <ul class="grid gap-1">
+                            <li><button type="button" data-close="share-menu" class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left hover:bg-accent"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-download" /></svg><span
+                                  class="min-w-0 flex-1">Download PDF<span class="block text-xs font-normal text-muted-foreground">QT-2026-0014.pdf</span></span></button></li>
+                            <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><button type="button" data-disclosure aria-controls="link-dialog" aria-expanded="false"
+                                aria-haspopup="dialog" class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left hover:bg-accent"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-link" /></svg><span class="min-w-0 flex-1">Share
+                                  link<span class="block text-xs font-normal text-muted-foreground">A page the customer opens, no
+                                    sign-in</span></span></button></li>
+                            <li><button type="button" data-disclosure aria-controls="wa-dialog" aria-expanded="false"
+                                aria-haspopup="dialog" class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left hover:bg-accent"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-whatsapp" /></svg><span
+                                  class="min-w-0 flex-1">WhatsApp text<span class="block text-xs font-normal text-muted-foreground">English
+                                    or Urdu, to copy or send</span></span></button></li>
+                          </ul>
+                        </div>
+                      </div>
                     <div class="flex flex-wrap gap-2 group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=new]/view:hidden">
                       <button type="button" class="ui-button active:scale-95 hidden group-data-[state=draft]/view:inline-flex group-data-[state=marking]/act:pointer-events-none group-data-[state=marking]/act:opacity-70 " data-variant="outline"><svg class=""
                           aria-hidden="true">
@@ -947,6 +985,7 @@
                           aria-hidden="true">
                           <use href="#i-copy" />
                         </svg>Duplicate</button>
+                    </div>
                     </div>
                   </div>
                   <p class="mt-4 hidden items-start gap-2 rounded-xl border bg-card p-3 text-sm group-data-[state=sent]/view:flex"><span
@@ -3344,6 +3383,204 @@
                       <button type="button" class="ui-button" data-variant="ghost" data-close="c-details-dialog" data-return-focus>Cancel</button>
                       <button type="button" class="ui-button" data-close="c-details-dialog" data-return-focus>Done</button>
                     </div>
+                  </div>
+                </div>
+                <!-- Share dialogs (spec M4-09 AC-9). Link: POST share-link creates one, or makes a new one that replaces the old
+                     (no other way to stop a link; API M4-06 Q3). WhatsApp: GET whatsapp-text?lang=en|ur, editable, copied as
+                     edited; "Open in WhatsApp" opens wa.me with the lead's phone and the shown text. -->
+                <div id="link-dialog" data-state="closed" class="group/link-dialog">
+                  <div
+                    class="fixed inset-0 z-60 hidden bg-inverse/40 backdrop-blur-sm group-data-[state=open]/link-dialog:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                    data-close="link-dialog" data-return-focus></div>
+                  <div role="dialog" aria-modal="true" aria-labelledby="link-dialog-title" aria-describedby="link-dialog-text"
+                    data-state-group="#link-body"
+                    class="fixed inset-x-4 bottom-4 z-60 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/link-dialog:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                    <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs"><span class="ui-badge"
+                        data-variant="outline">Mockup</span>
+                      <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+                        aria-label="Preview share link state"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="ready" aria-pressed="true">Has a link</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="none" aria-pressed="false">No link yet</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="replace" aria-pressed="false">Make a new one</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+                    </div>
+                    <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
+                      <div>
+                        <h2 id="link-dialog-title" class="font-sans text-lg font-semibold">Share link</h2>
+                        <p id="link-dialog-text" class="mt-0.5 text-sm text-muted-foreground">QT-2026-0014 for Hamza Iqbal</p>
+                      </div>
+                      <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-close="link-dialog"
+                        data-return-focus aria-label="Close"><svg class="" aria-hidden="true"><use href="#i-x" /></svg></button>
+                    </div>
+                    <div id="link-body" data-state="ready" class="group/lnk">
+                      <div class="grid gap-4 p-5 group-data-[state=failed]/lnk:hidden">
+                        <p class="text-sm group-data-[state=none]/lnk:hidden group-data-[state=replace]/lnk:hidden">Anyone with this link sees
+                          the quotation's services, prices and terms, with no sign-in. It never shows costs, staff notes or who made it, and it
+                          keeps working after the validity date, then shows "Expired".</p>
+                        <div class="hidden gap-2 group-data-[state=ready]/lnk:grid"><label class="ui-label" for="link-url">Link for Hamza
+                            Iqbal</label>
+                          <div class="flex gap-2"><input id="link-url" readonly value="https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ" class="ui-input min-w-0 flex-1 text-sm" /><button
+                              type="button" class="ui-button shrink-0" data-variant="outline"><svg class="" aria-hidden="true"><use href="#i-copy" /></svg>Copy</button></div>
+                        </div>
+                        <div class="grid gap-3 group-data-[state=ready]/lnk:hidden group-data-[state=replace]/lnk:hidden">
+                          <p class="text-sm">This quotation has no link yet. A link opens a page with its services, prices and terms; the
+                            customer needs no sign-in. Costs and staff notes are never shown.</p>
+                          <p class="text-sm text-muted-foreground">The WhatsApp text adds the link once it exists.</p>
+                        </div>
+                        <div class="ui-alert hidden items-start border-warning bg-warning/15 text-sm group-data-[state=replace]/lnk:flex"
+                          role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
+                          <div class="min-w-0 flex-1"><p class="font-semibold">Make a new link?</p><p class="mt-1">The old link stops
+                              working at once: anyone who opens it sees "Quote not found". Send the new link to Hamza Iqbal again.</p></div>
+                        </div>
+                      </div>
+                      <div class="ui-alert mx-5 mt-5 hidden items-start text-sm group-data-[state=failed]/lnk:flex" data-variant="destructive"
+                        role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
+                        <div class="min-w-0 flex-1"><p class="font-semibold">We could not make the link</p><p class="mt-1">We could not reach
+                            the server. Please try again in a minute.</p></div>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="ghost" data-close="link-dialog"
+                          data-return-focus>Close</button><button type="button" class="ui-button hidden active:scale-95 group-data-[state=none]/lnk:inline-flex group-data-[state=failed]/lnk:inline-flex"
+                          data-set-state="ready"><svg class="" aria-hidden="true"><use href="#i-link" /></svg>Create link</button><button type="button"
+                          class="ui-button hidden group-data-[state=ready]/lnk:inline-flex" data-variant="outline"
+                          data-set-state="replace"><svg class="" aria-hidden="true"><use href="#i-refresh" /></svg>Make a new link</button><button type="button"
+                          class="ui-button hidden group-data-[state=replace]/lnk:inline-flex" data-variant="outline"
+                          data-set-state="ready">Keep this link</button><button type="button"
+                          class="ui-button hidden active:scale-95 group-data-[state=replace]/lnk:inline-flex" data-variant="destructive"
+                          data-set-state="ready"><svg class="" aria-hidden="true"><use href="#i-refresh" /></svg>Make a new link</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div id="wa-dialog" data-state="closed" class="group/wa-dialog">
+                  <div
+                    class="fixed inset-0 z-60 hidden bg-inverse/40 backdrop-blur-sm group-data-[state=open]/wa-dialog:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                    data-close="wa-dialog" data-return-focus></div>
+                  <div role="dialog" aria-modal="true" aria-labelledby="wa-dialog-title" aria-describedby="wa-dialog-text"
+                    data-state-group="#wa-body"
+                    class="fixed inset-x-4 bottom-4 z-60 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/wa-dialog:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                    <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs"><span class="ui-badge"
+                        data-variant="outline">Mockup</span>
+                      <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+                        aria-label="Preview whatsapp text state"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="ready" aria-pressed="true">Ready</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="loading" aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+                    </div>
+                    <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
+                      <div>
+                        <h2 id="wa-dialog-title" class="font-sans text-lg font-semibold">WhatsApp text</h2>
+                        <p id="wa-dialog-text" class="mt-0.5 text-sm text-muted-foreground">For Hamza Iqbal, +92 301 4567890. Opens WhatsApp with this text.</p>
+                      </div>
+                      <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-close="wa-dialog"
+                        data-return-focus aria-label="Close"><svg class="" aria-hidden="true"><use href="#i-x" /></svg></button>
+                    </div>
+                    <div id="wa-body" data-state="ready" class="group/wa">
+                      <div class="hidden gap-3 p-5 group-data-[state=loading]/wa:grid" aria-busy="true" aria-label="Loading the text"><span
+                          class="ui-skeleton block h-11 w-48"></span><span class="ui-skeleton block h-80"></span></div>
+                      <div class="ui-alert mx-5 mt-5 hidden items-start text-sm group-data-[state=failed]/wa:flex" data-variant="destructive"
+                        role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>
+                        <div class="min-w-0 flex-1"><p class="font-semibold">We could not load the text</p><p class="mt-1">We could not reach
+                            the server. Please try again in a minute.</p></div>
+                      </div>
+                      <div class="grid gap-3 px-5 pb-5 group-data-[state=loading]/wa:hidden group-data-[state=failed]/wa:hidden">
+                        <div role="tablist" aria-label="Language" class="flex gap-6 border-b"><button type="button" role="tab"
+                            id="wa-tab-en" aria-selected="true" aria-controls="wa-panel-en" tabindex="0" class="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity aria-selected:after:opacity-100">English</button><button
+                            type="button" role="tab" id="wa-tab-ur" aria-selected="false" aria-controls="wa-panel-ur" tabindex="-1"
+                            class="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity aria-selected:after:opacity-100"><span lang="ur">اردو</span> Urdu</button></div>
+                        <div id="wa-panel-en" role="tabpanel" aria-labelledby="wa-tab-en" data-state="active"
+                          class="grid gap-2 data-[state=inactive]:hidden"><label class="sr-only" for="wa-text-en">English text</label><textarea
+                            id="wa-text-en" rows="16" class="ui-input min-h-80 py-2.5 text-sm">Assalam o Alaikum Hamza Iqbal,
+
+Thank you for choosing Turaco Ventures. Your quotation *QT-2026-0014*:
+
+📍 Destination: Naran, Kaghan &amp; Babusar Top
+📅 Travel: December 4th, 2026 (5 days)
+👥 People: 3 including 1 child (under 10)
+✅ Includes:
+• Naran, Kaghan &amp; Babusar Top (adults)
+• Naran, Kaghan &amp; Babusar Top (children)
+• Pine Park Shogran - Deluxe double
+• Toyota Hiace Grand Cabin
+• Jeep to Lake Saiful Muluk
+💰 Total: *PKR 186,500*
+⏳ Valid until: December 1st, 2026
+
+View your quote: https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ
+
+Questions? WhatsApp +92 305 3554532 or call +92 330 5978097.</textarea></div>
+                        <div id="wa-panel-ur" role="tabpanel" aria-labelledby="wa-tab-ur" data-state="inactive"
+                          class="grid gap-2 data-[state=inactive]:hidden"><label class="sr-only" for="wa-text-ur">Urdu text</label><textarea
+                            id="wa-text-ur" dir="rtl" lang="ur" rows="16" class="ui-input min-h-80 py-2.5 text-sm">السلام علیکم Hamza Iqbal،
+
+Turaco Ventures کا انتخاب کرنے کا شکریہ۔ آپ کی کوٹیشن *QT-2026-0014*:
+
+📍 منزل: Naran, Kaghan &amp; Babusar Top
+📅 سفر: December 4th, 2026 (5 دن)
+👥 افراد: 3 لوگ بمع 1 بچہ (10 سال سے کم عمر)
+✅ شامل ہے:
+• Naran, Kaghan &amp; Babusar Top (adults)
+• Naran, Kaghan &amp; Babusar Top (children)
+• Pine Park Shogran - Deluxe double
+• Toyota Hiace Grand Cabin
+• Jeep to Lake Saiful Muluk
+💰 کل رقم: *PKR 186,500*
+⏳ آخری تاریخ: December 1st, 2026
+
+اپنی کوٹیشن دیکھیں: https://turacoventures.vercel.app/q/3q2Y5x0mWkzv1pQ8rT6uYb9cN4dE7fG2hJ5kL8mN0pQ
+
+سوالات کے لیے واٹس ایپ کریں +92 305 3554532 یا کال کریں +92 330 5978097۔</textarea></div>
+                        <p class="text-sm text-muted-foreground">Change it here before you copy it; the change is not saved. The link
+                          line shows only when the quotation has a link.</p>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3"><button type="button" class="ui-button" data-variant="outline"><svg class="" aria-hidden="true"><use href="#i-copy" /></svg>Copy text</button><a
+                          class="ui-button group-data-[state=loading]/wa:pointer-events-none group-data-[state=loading]/wa:opacity-50"
+                          data-variant="whatsapp" href="https://wa.me/923014567890"><svg class="" aria-hidden="true"><use href="#i-whatsapp" /></svg>Open in WhatsApp</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                  <div class="pointer-events-none fixed inset-x-4 bottom-6 z-40 grid gap-3 sm:inset-x-auto sm:right-6 sm:w-96">
+            <div role="status"
+              class="hidden group-data-[state=pdf]/share:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+              <svg class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true">
+                <use href="#i-download" />
+              </svg>
+              <div class="flex-1">
+                <p class="font-semibold">Downloading QT-2026-0014.pdf</p>
+                <p class="mt-1 text-sm text-muted-foreground">The PDF has the logo, the services, the total, the validity date and the terms.</p>
+              </div>
+            </div>
+            <div role="alert"
+              class="hidden group-data-[state=pdffailed]/share:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+              <svg class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true">
+                <use href="#i-alert" />
+              </svg>
+              <div class="flex-1">
+                <p class="font-semibold">We could not make the PDF</p>
+                <p class="mt-1 text-sm text-muted-foreground">We could not reach the server. Please try again in a minute.</p>
+              </div>
+            </div>
+            <div role="status"
+              class="hidden group-data-[state=linkcopied]/share:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+              <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true">
+                <use href="#i-circle-check" />
+              </svg>
+              <div class="flex-1">
+                <p class="font-semibold">Link copied</p>
+              </div>
+            </div>
+            <div role="status"
+              class="hidden group-data-[state=linknew]/share:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+              <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true">
+                <use href="#i-circle-check" />
+              </svg>
+              <div class="flex-1">
+                <p class="font-semibold">New link ready</p>
+                <p class="mt-1 text-sm text-muted-foreground">The old link no longer works. Send this one to Hamza Iqbal.</p>
+              </div>
+            </div>
+            <div role="status"
+              class="hidden group-data-[state=wacopied]/share:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+              <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true">
+                <use href="#i-circle-check" />
+              </svg>
+              <div class="flex-1">
+                <p class="font-semibold">WhatsApp text copied</p>
+              </div>
+            </div>
                   </div>
                 </div>
                 </div>

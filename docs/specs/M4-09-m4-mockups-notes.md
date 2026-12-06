@@ -131,3 +131,22 @@ pattern, not a tabs control ("dont use tab for type field"); and the lines step 
 suitable word"), since trip, hotel, transport and extras are all services ("Add a service", "Remove service"). The read
 view's card says "Services" too.
 
+Round 3 approved (owner, December 6th, 2026: "round 3 approved."). `M4-07` quick quote, "keep suggestion": a dialog behind every quote
+button, and `/request-quote` stays a page with the same short form for direct links.
+
+## Round 4 (December 6th, 2026)
+
+Choices made while drafting, for the owner's review:
+
+- "Share" is one menu beside the status actions, on every saved quotation (the API shares every status; a draft's PDF
+  and page say "Draft"). Operations and accounts read quotations, so they get the PDF and the WhatsApp text, not a link
+  (the API refuses them a link).
+- The PDF is drawn by the API (API M4-05), so there is no PDF mockup; "Download PDF" saves QT-2026-0014.pdf.
+- The link dialog shows the link with Copy. "Make a new link" warns first, because the old link then shows "Quote not
+  found" (the API has no other way to stop a link).
+- The WhatsApp texts are the API's own English and Urdu templates filled with this quotation, so the mockup shows the
+  real wording. Urdu is right to left. Edits are for this copy only. "Open in WhatsApp" goes to the lead's phone.
+- The public page calls the statuses Valid (sent), Draft, Accepted, Declined (rejected) and Expired, words a customer
+  reads more easily, with a short line for each but Valid. Buttons: WhatsApp (+92 305 3554532, with the quote number in
+  the message) and Call (+92 330 5978097), as M0-17. No breadcrumb and noindex: the page is reached only by its link.
+
