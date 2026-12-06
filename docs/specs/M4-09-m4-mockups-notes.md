@@ -163,3 +163,33 @@ Owner: "draft the mobile-tablet mockup again by implementing a real stepper. wit
 - Numbered circles joined by lines; finished steps show a tick and stay tappable (a 44 px tap area). Back and Next sit
   in a bar at the bottom with the total; the last step saves. In the app Next checks the step's fields first.
 
+The owner approved the stepper the same day: "mobile is approved".
+
+### Quick quote stepper (December 6th, 2026)
+
+Owner: "can you please do the same for quick quote also." New `m4-07-quick-quote.html` (web M4-07):
+
+- 1 What you need: trip, hotel or transport (cards), then which one (one list, by the choice). 2 When and who: a trip
+  picks a departure (or "My own dates"); a hotel or transport gets "Around when?" and nights or days; adults and
+  children. 3 About you: name, phone (WhatsApp), email (optional). 4 How we reach you: city and WhatsApp or call
+  (required, Q10), a note (optional), then Send request.
+- A stepper at every width: the form is short and the dialog is phone-wide anyway.
+- The dialog opens from a trip page with step 1 and the departure filled in; on phones it is a sheet from the bottom.
+- States as m1-08: sending, failed (toast, details kept), too many (429), sent (summary, a salesperson calls back) and
+  duplicate (409). An "Errors" preview marks the open step's fields.
+
+Owner's review the same day: "1 approved. 2 what's your call. 3 keep suggestion. 5. if user clicked on request quote it
+will get quick-quote, if user is on trips page and clicked quick-quote the trip is default selected same for hotels and
+transport. 6 check yourself."
+
+- Claude's call (2): a stepper at every width (the form is short and the dialog is phone-wide), and children under 10,
+  the age the quotation's WhatsApp text and child prices already use (`m1-08` said under 12). Owner: "2 keep
+  suggestions".
+- Kept (3): "usually within a day" in the sent message and the "Not sure, suggest one" options.
+- Openings (5): the header's "Request a quote" opens the dialog empty; a trip, hotel or vehicle page opens it with that
+  item chosen. The dialog's "Opened from" switch previews all four; the footer link keeps the `/request-quote` page.
+- Browser check (6), 375, 768 and 1280 px: the quick quote's step 3, the `m4-03` phone form ("The lead asked for") and
+  its read view were wider than 375 px, because a one-column grid grew to its widest line; they now use one shrinkable
+  column. `m4-05`'s "Ask about this quote on WhatsApp" did not fit at 375 px; it is now "Ask on WhatsApp". On the page,
+  Back and Next end the step instead of sticking, because the floating WhatsApp button covered Next.
+

@@ -40,6 +40,8 @@ AC-9 (Round 4: sharing) Given a saved quotation in the builder, when "Share" is 
 
 AC-10 (Round 4: public quote) Given `m4-05-public-quote.html` (`/q/[token]`, no login, phone first), when opened, then it shows the public site header, quote number, status, issue date, customer name, travel date, valid until, lines, subtotal, discount, total, notes and terms, a WhatsApp contact button, and "Quote not found" and expired versions; no staff data.
 
+AC-13 (Round 4: quick quote, owner December 6th, 2026) Given `m4-07-quick-quote.html` (`/request-quote` and the quote dialog), when opened, then the quick quote is the approved stepper with 2 to 4 fields a step: what you need, when and who, about you (email optional), how we reach you (city and WhatsApp or call required), with sending, failed, too many, sent and duplicate states; the dialog fills in from the item.
+
 AC-11 (Round 5: dashboard insights) Given `m4-06-dashboard-insights.html` (`/admin`), when opened, then the m2-07 dashboard gains a period picker (this month, last 3 months, this year, custom), team totals, a people table (handled, confirmed, success rate, quotations sent and accepted), month, trip, source and city charts with hover details, highlight lines, and a click on a bar or number linking to the filtered leads list.
 
 AC-12 (Shared rules) Given any new screen at 375, 768 and 1280 px in light and dark, when viewed, then there is no sideways scrolling (except the nine-column board), one amber primary action, labels on inputs, field errors with `aria-invalid`, saving and toast states, 44 px tap targets, "PKR 45,000", "December 6th, 2026", made-up data, the DESIGN.md motion, and the header comment, index and README rows as in M3-08 AC-10.
@@ -104,7 +106,7 @@ Round 2 drafted on December 6th, 2026: `m4-02-lead-form.html` (Add lead; `?view=
 
 Round 3 drafted on December 6th, 2026: `m4-03-quotation-builder.html` (a draft, `?view=new` from the lead, and the read view for sent, accepted, rejected and expired) and `m4-04-quotations-list.html` on the m3-07 frame; `m2-10`'s quotation rows and "Create quotation" open `m4-03`. The AC-6 errors use the API wording with the sample's room and day ("No rate for Deluxe double on December 4th, 2026"). HTML, jsdom and convention checks clean; not yet seen in a browser. Owner's review the same day: "The quote form you created is too large. draft 3 more mockups for the form". Revision: a "Form design" switch with A full form (the first draft), B line table, C summaries and dialogs and D steps (Q7, waiting for the owner's choice). Then Q8 the same day: the Quick or Detailed choice and the Quick tag left the builder, the list and the lead page's Quotations card; Q7 D chosen. Approved by the owner the same day (in chat: "round 3 approved.").
 
-Round 4 drafted on December 6th, 2026: "Share" on `m4-03` (Download PDF, the link dialog with the replace warning, the WhatsApp dialog with English and Urdu) and `m4-05-public-quote.html`. Also below 1024 px the `m4-03` form became a real stepper with 2 to 4 fields a step (owner: "draft the mobile-tablet mockup again by implementing a real stepper. with 2-4 fields max per step"). HTML, jsdom and convention checks clean; not yet seen in a browser. Waiting for the owner's review.
+Round 4 drafted on December 6th, 2026: "Share" on `m4-03` (Download PDF, the link dialog with the replace warning, the WhatsApp dialog with English and Urdu) and `m4-05-public-quote.html`. Also below 1024 px the `m4-03` form became a real stepper with 2 to 4 fields a step (owner: "draft the mobile-tablet mockup again by implementing a real stepper. with 2-4 fields max per step"). HTML, jsdom and convention checks clean; not yet seen in a browser. The stepper was approved the same day ("mobile is approved"); then `m4-07-quick-quote.html` (AC-13), approved the same day ("1 approved"; the header opens it empty, a trip, hotel or vehicle page with that item chosen). Browser-checked at 375, 768 and 1280 px; three overflows fixed. Share and `m4-05` wait for the owner's review.
 
 ## Assumptions
 
@@ -141,6 +143,7 @@ Tests: n/a (mockup). Evidence per round: screenshots at 375 and 1280 px in light
 | AC-9, AC-10 | Share menu, link replace warning, WhatsApp tabs; public page and its not found and expired versions (round 4) |
 | AC-11 | Period picker, people table, charts, links to filtered leads (round 5) |
 | Roles | Each role on each screen matches the Authorization table |
+| AC-13 | Quick quote steps, fields a step, type-dependent dates, dialog filled in, outcome states (round 4) |
 | AC-12 | `scrollWidth == innerWidth` at each width and theme; tap targets; labels; no console errors; grep 0 `style`, 0 `<style>`, 0 hex |
 
 Repo checks after each round: the two convention tests, `npm run format:check`, `npm run lint`, `npm run typecheck`.
