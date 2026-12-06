@@ -84,3 +84,31 @@ Choices made while drafting, for the owner's review:
 - Archive asks first and says it cannot be undone (the API has no restore); the app then opens the leads list.
 - The lead page's Quotations card shows number, status, Quick tag, type, valid until and total; rows and "Create
   quotation" open the builder of round 3.
+
+## Round 3 (December 6th, 2026)
+
+Choices made while drafting, for the owner's review:
+
+- A new quotation and a draft are the same form; "New" is filled in from the lead's request (trip and departure,
+  travellers, the hotel and room, the vehicle). Sent, accepted, rejected and expired quotations are a read view, since
+  the API changes only drafts; Duplicate is how a sent quote changes (milestone).
+- Each line shows the server's priced lines under it, and the totals panel repeats them; nothing is added up in the
+  browser. A typed price is marked "Your price" with "Use the rate" to go back; the rate it replaces stays in the hint.
+- Cost and margin sit in a muted box only the super admin sees, with "not known" when a line has no cost (API M4-02).
+- Operations and accounts read quotations but cannot make them: the read view everywhere and the 403 card on New.
+- The list has no Add button: a quotation always starts from a lead (milestone). Sales see their own leads' quotations.
+- Sample "today" stays November 17th, 2026: QT-2026-0014 was made and sent on November 16th; the expired copy was
+  valid until November 16th.
+
+Owner's review (the same day): "The quote form you created is too large. draft 3 more mockups for the form." Q7 (open):
+which form design. The "Form design" switch on `m4-03` shows four; the read views and every state are the same in each.
+
+- A Full form: the first draft. Every field of every line is open; the totals sit on the right.
+- B Line table: the details on one line, one row per line (item, quantity, price, total) and the notes folded. One picker
+  holds the hotel and room (grouped by hotel), one the trip and departure. Totals, discount and Save in a bar that stays
+  at the bottom of the screen, so the page uses the full width. Shortest page that still edits everything in place.
+- C Summaries and dialogs: the details and each line as one short row; the pencil or "Add line" opens a dialog with that
+  line's fields. Same pattern as the M3 forms' layout B, which the owner chose. Shortest page; one more click per change.
+- D Steps: details, lines, then discount and notes, one at a time, with the totals always on the right. Lines fold open
+  one at a time.
+

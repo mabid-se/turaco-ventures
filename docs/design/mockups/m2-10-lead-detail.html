@@ -26,7 +26,7 @@
              updateLead with the changed fields), "..." holds "Archive lead" behind a confirm dialog (DELETE archiveLead;
              no undo), and a Quotations card under the request: number, status, Quick tag, type, valid until and total
              from listQuotations (leadId), "Create quotation" and an empty, loading and error version (switch
-             "Quotations"). Rows and Create quotation open the builder (round 3; index.html#planned until then).
+             "Quotations"). Rows and Create quotation open the builder, m4-03-quotation-builder.html (round 3).
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -1529,7 +1529,7 @@
                           </div>
 
                           <!-- Quotations (spec M4-09 AC-4): this lead's quotations, newest first (listQuotations with leadId).
-                               A row opens the quotation (m4-03, round 3); "Create quotation" opens the builder for this lead
+                               A row opens the quotation (m4-03); "Create quotation" opens the builder for this lead
                                (/admin/quotations/new?leadId=). Totals come from the API. -->
                           <section aria-labelledby="quotes-title"
                             class="rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-start-1 lg:row-start-2">
@@ -1539,13 +1539,13 @@
                                   Quotations<span
                                     class="hidden rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground group-data-[state=some]/qts:inline">2</span>
                                 </h2>
-                                <a href="index.html#planned" class="ui-button" data-variant="outline" data-size="sm"><svg
+                                <a href="m4-03-quotation-builder.html?view=new" class="ui-button" data-variant="outline" data-size="sm"><svg
                                     class="" aria-hidden="true">
                                     <use href="#i-plus" />
                                   </svg>Create quotation</a>
                               </div>
                               <ul class="hidden divide-y group-data-[state=some]/qts:block" aria-label="Quotations for this lead">
-                                <li><a href="index.html#planned"
+                                <li><a href="m4-03-quotation-builder.html?view=draft"
                                     class="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-accent"><span
                                       class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span
                                           class="font-semibold tabular-nums">QT-2026-0014</span><span class="ui-badge"
@@ -1555,7 +1555,7 @@
                                       class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                                       <use href="#i-chevron-right" />
                                     </svg></a></li>
-                                <li><a href="index.html#planned"
+                                <li><a href="m4-03-quotation-builder.html?view=sent"
                                     class="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-accent"><span
                                       class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span
                                           class="font-semibold tabular-nums">QT-2026-0012</span><span class="ui-badge"

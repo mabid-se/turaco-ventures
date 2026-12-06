@@ -100,7 +100,9 @@ Round 1 drafted on December 6th, 2026: `m4-01-leads-board.html`, and the Table /
 
 Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned, out-dated and messy". Revision 1: a lighter page (no card around filters and board; status views as a segmented control with the sort beside them) and three card designs. Owner's review: "all same with just different contents inside cards". Revision 2 (waiting for review and Q5, Q6): three board structures on the "Design" switch: A Kanban and pipeline, B Status lanes, C Split view. Convention tests and format green; browser check not yet run for revision 2. Then the owner moved dragging into M4 ("let's implement the darg and drop in milestone 4. not later"): a "Dragging" state on the Move switch in all three designs, and at the owner's request ("add drag and drop in mockups so that I can better choose") the cards really drag: a drop moves the card and its counts with the toast, an unassigned New lead is refused, and "Move to" moves the card too (`mockup.js` "Board drag"; checked with jsdom, not yet in a browser). The owner chose C ("i like the c. don't delete code of a and b comment it"). Round 1 approved by the owner on December 6th, 2026 (in chat: "round 1 approved"); Q6 A the same day, applied to `m2-09`.
 
-Round 2 drafted on December 6th, 2026 (waiting for review): `m4-02-lead-form.html` (Add lead; `?view=edit` is Edit details, route `/admin/leads/[id]/edit`), and in `m2-10` Edit details, "Archive lead" with a confirm dialog and the Quotations card; "Add lead" on `m2-09` and `m4-01`. Convention tests and format green; HTML and jsdom checks clean; not yet seen in a browser.
+Round 2 drafted on December 6th, 2026: `m4-02-lead-form.html` (Add lead; `?view=edit` is Edit details, route `/admin/leads/[id]/edit`), and in `m2-10` Edit details, "Archive lead" with a confirm dialog and the Quotations card; "Add lead" on `m2-09` and `m4-01`. Convention tests and format green; HTML and jsdom checks clean; not yet seen in a browser. Approved by the owner the same day (in chat: "round 2 approved, go ahead").
+
+Round 3 drafted on December 6th, 2026: `m4-03-quotation-builder.html` (a draft, `?view=new` from the lead, and the read view for sent, accepted, rejected and expired) and `m4-04-quotations-list.html` on the m3-07 frame; `m2-10`'s quotation rows and "Create quotation" open `m4-03`. The AC-6 errors use the API wording with the sample's room and day ("No rate for Deluxe double on December 4th, 2026"). HTML, jsdom and convention checks clean; not yet seen in a browser. Owner's review the same day: "The quote form you created is too large. draft 3 more mockups for the form". Revision: a "Form design" switch with A full form (the first draft), B line table, C summaries and dialogs and D steps (Q7, waiting for the owner's choice).
 
 ## Assumptions
 
@@ -119,7 +121,7 @@ Round 2 drafted on December 6th, 2026 (waiting for review): `m4-02-lead-form.htm
 
 ## Open questions
 
-None.
+- Q7: which quotation form design on `m4-03`: A full form, B line table, C summaries and dialogs, or D steps (notes file, round 3).
 
 ## Test evidence
 
