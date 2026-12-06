@@ -3,8 +3,8 @@
 Status: draft
 Repo: web
 Related spec: web M2-05 (the inbox this builds on). API: M2-13 (filters, sort), M2-10 (lead scope), M4-01 (built; no new endpoint needed).
-Drafted: December 6th, 2026. Owner's answers the same day (Q1 A, Q2 B then A, Q3 A, Q4 A). Notes: `M4-01-leads-tracker-list-notes.md`.
-Waits for: web `M4-09-m4-mockups` round 1 (the board), approved.
+Drafted: December 6th, 2026; refreshed December 7th, 2026 after the approved mockups. Notes: `M4-01-leads-tracker-list-notes.md`.
+Built with: web `M4-02-add-lead-and-lead-detail` (owner, December 7th, 2026: "do both in one go").
 
 ## Goal
 
@@ -12,7 +12,7 @@ Staff with lead access can switch `/admin/leads` between the M2-05 table and a b
 
 ## Non-goals
 
-- The "Add lead" form, editing details and archive (M4-02). Quotations (M4-03 on). The "Quick quote" tag on website leads (M4-07).
+- The "Add lead" button and form, editing details and archive (M4-02). Quotations (M4-03 on). The "Quick quote" tag (M4-07).
 - Any change to how the table, its filters or the lead detail page work (M2-05); only the toolbar's look changes (AC-12).
 - Dragging with the keyboard: keyboard and screen-reader users move a lead with "Move to" (WCAG 2.5.7). Board animations beyond DESIGN.md "Motion" (M8-06).
 - Changing the order of cards inside a column: the column keeps the chosen sort.
@@ -85,20 +85,16 @@ Then the toolbar looks the same: no box around the filters, the status views as 
 | Part | Shows |
 | --- | --- |
 | View switch | Two buttons, "Table" and "Board", with icons, next to the title line |
-| Statuses list | Open and Finished groups; each status with its dot, total and share bar; the chosen one pressed |
 | Leads list | The chosen status's name and total, rows in the current sort, "No leads" when empty |
-| Preview | From 1280 px: the chosen lead (AC-7); below, rows open the lead page |
 | Row menu | "Move to", listing the other eight statuses (also in the preview) |
 | Dragging | The lifted row follows the pointer, its old place faded, the status under it outlined |
-| Phones (below 1024 px) | No switch; the M2-05 cards, even with `view=board` in the URL |
 
 ## Affected modules
 
 - `src/app/admin/leads/_components`: the shared toolbar (AC-12), the view switch, board (statuses list, leads list, preview) and row menu; `LeadsInbox` picks the view.
-- `src/hooks`: board columns (one list per status) and the status move; `src/lib/lead-inbox.ts` (the `view` value).
-- MSW handlers; one Maestro step in `.maestro/11_admin/ad01_leads_inbox.yaml`.
+- `src/hooks`: board columns (one list per status) and the status move; `src/lib/lead-inbox.ts` (the `view` value). MSW handlers; one step in `.maestro/11_admin/ad01_leads_inbox.yaml`.
 - New package `@dnd-kit/core` for dragging (mouse and touch sensors); approving this spec approves it.
-- Mockup: the board round of `M4-09-m4-mockups` (Q1 A; file name set there).
+- Mockups (approved December 6th, 2026): `m4-01-leads-board.html` (design C; A and B are kept only for reference) and the view switch in `m2-09-leads-inbox.html`.
 
 ## API contract
 
@@ -113,7 +109,6 @@ Then the toolbar looks the same: no box around the filters, the status views as 
 - Query keys: `['admin', 'leads', 'list', <query>]`, one per status, so table and board share the cache and switching status is instant.
 - A move refetches the lead's old and new statuses, the table, the detail and the dashboard. No optimistic move.
 - The menu and dragging are off for a row while its move runs (no double send). Totals come from the API, never counted on the web.
-- A dropped row waits, busy, in its list; it moves once the API agrees, and a refusal or failure leaves it there.
 
 ## Authorization behavior
 
@@ -127,7 +122,6 @@ Hiding a control is not security: the API scopes and checks every request.
 
 ## Error behavior
 
-- Loading, empty, no match and failure: as AC-10; the page-level texts are the M2-05 ones.
 - 400 or other failure on a move: as AC-9. 404 on a move: toast "This lead is no longer in your list" and its list refetches.
 - 401: sent to `/login?next=` with the board URL, as M2-05.
 
@@ -137,17 +131,14 @@ No new logging. No lead names, phones or search text in logs or the console; no 
 
 ## Assumptions
 
-- The board shows from 1024 px; phones and tablets keep the M2-05 cards (as the M3 admin forms, PC first).
+- The board shows from 1024 px; below it there is no switch and the M2-05 cards show, even with `view=board` in the URL.
 - Each status asks for 20 leads; the API allows 50 at most. The chosen status and lead are not kept in the URL (a reload starts at the first status).
 - An admin moving an unassigned lead past New gets the API's refusal (AC-9), not an automatic "Me" as on the detail page.
 
 ## Decisions (owner, December 6th, 2026)
 
-- Q1 A: a batch 4 mockup slice, `M4-09-m4-mockups`, comes first; its round 1 is the board.
-- Q2 B, then A (owner, December 6th, 2026: "let's implement the darg and drop in milestone 4. not later"): the "Move to" menu and dragging; web `M8-11-leads-board-drag` is folded into this slice.
-- Q3 A: the columns follow the status filter.
-- Q4 A: "Show 20 more" at a list's end.
-- Board design: C split view (web M4-09 Q5, owner, December 6th, 2026: "i like the c. don't delete code of a and b comment it").
+- Q1 A: mockups first (`M4-09`, done). Q3 A: the statuses follow the status filter. Q4 A: "Show 20 more". Q5 C (`M4-09`): split view.
+- Q2 A (changed from B): "Move to" and dragging in this slice; web `M8-11-leads-board-drag` is folded in.
 
 ## Test evidence
 
@@ -167,4 +158,3 @@ No new logging. No lead names, phones or search text in logs or the console; no 
 | AC-12 | Component | segmented status views pressed state; the M2-05 filter and sort tests still pass |
 | AC-1, AC-8 | Maestro | switch to Board, move a lead to In discussion |
 
-Red and green results: after the build.
