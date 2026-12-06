@@ -608,7 +608,7 @@
   // Board drag (spec M4-09, web M4-01 AC-11): [data-drag-item] cards (draggable) drop on a [data-drop-zone="<status>"]
   // in the same [data-drag-scope]; the card moves into the list named by data-drop-into, the [data-count] numbers
   // follow and #drop-toast tells the result. An unassigned New lead is refused, as the API does. "Move to" items
-  // (data-move-to) do the same without dragging. The [data-drag-board] gets data-dragging while a card is held.
+  // (data-move-to, inside the card or naming it with data-move-item) do the same without dragging. The [data-drag-board] gets data-dragging while a card is held.
   var dropTimer;
   function showDropToast(tone, title, body) {
     var toast = document.getElementById('drop-toast');
@@ -686,7 +686,8 @@
   }
   document.addEventListener('click', function (event) {
     var button = event.target.closest && event.target.closest('[data-move-to]');
-    var item = button && button.closest('[data-drag-item]');
+    var item = button && (button.closest('[data-drag-item]') ||
+      (button.hasAttribute('data-move-item') && document.querySelector(button.getAttribute('data-move-item'))));
     var scope = item && item.closest('[data-drag-scope]');
     var zone = scope && scope.querySelector('[data-drop-zone="' + button.getAttribute('data-move-to') + '"]');
     if (zone) moveLead(item, zone);

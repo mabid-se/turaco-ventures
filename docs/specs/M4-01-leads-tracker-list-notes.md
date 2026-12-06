@@ -29,3 +29,9 @@ Owner, while reviewing the board mockups: "let's implement the darg and drop in 
 slice, and web `M8-11-leads-board-drag` is folded in (AC-11). Dragging is for a mouse and touch; the keyboard and
 screen readers keep "Move to" (WCAG 2.5.7 asks for a way that needs no dragging). It needs the new package
 `@dnd-kit/core`, approved with this spec. The `M4-09` board mockup shows a "Dragging" state in all three designs.
+
+## Board design (December 6th, 2026)
+
+The owner chose the split view in web `M4-09` (Q5 C: "i like the c. don't delete code of a and b comment it"). The criteria now describe it: statuses on the left with
+totals (AC-2, AC-3), rows in the middle (AC-4, AC-6), the preview on the right from 1280 px (AC-7), "Move to" on the
+row and in the preview (AC-8) and dragging a row onto a status in the left list (AC-11). The API calls stay the same.

@@ -66,3 +66,8 @@ Owner, the same day: "can't you add darg and drop in mockups so that I can bette
 in all three designs (`mockup.js` "Board drag", HTML drag and drop, so a mouse; most phones do not drag this way): a
 drop on another status moves the card, changes both counts and shows "Lead updated"; Hamza Iqbal (unassigned, New)
 is refused with the API's message; the "Move to" menu items move the card the same way. A reload resets the board.
+
+Choice (owner, the same day): "i like the c. don't delete code of a and b comment it". Q5 is C. As in `m2-09`, the Design switch is commented out in the mockup bar and A
+and B stay in the file, hidden, marked "not chosen; kept for reference". Two additions to C that M4-01 needs: each row
+has the "..." Move to menu (the keyboard way, and the only menu below 1280 px where the preview is left out), and the
+preview's Move to buttons move the chosen lead.
