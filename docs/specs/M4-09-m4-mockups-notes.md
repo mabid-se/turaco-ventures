@@ -201,13 +201,16 @@ Round 4 approved: "m4-03 approved, m4-05 approved. go ahead for m4-06". The publ
 `m4-06-dashboard-insights.html`: the approved `m2-07` dashboard (B split) with an Insights section below it. Choices
 made while drafting, for the owner's review:
 
-- Period picker: This month (the API's default), Last 3 months, This year and Custom (From and To). "Month by month"
+- Period picker: This month (the API's default), Last 3 months, This year and Custom: one date-range field with a
+  range calendar (owner: "for custom range can we use one Date-Range field instead of 2 fields"). "Month by month"
   shows only for periods longer than a month; a one-bar chart says nothing.
 - Five team tiles, then highlights (best month, top trip, top source; "Most confirmed" for admins only), the people
   table with a Team row, then the charts. The team total also counts leads not assigned to anyone; the page says so
   instead of working out how many (the web never counts).
-- Each bar is one lead group split into confirmed and the rest, in one hue: `chart-2` and a 55% tint. Navy and ocean
-  failed the palette check (navy reads grey); amber stays for the primary button.
+- Each bar is one lead group split into confirmed and the rest. First drawn in one hue (`chart-2` and a 55% tint);
+  owner's review: "can we use multiple colors for the bars", so confirmed is terracotta (`chart-5`) and the rest ocean
+  (`chart-2`), both at 95%: the palette validator passes them in light and dark (at 100% the dark pair sits 0.001 over
+  the lightness band). Pine and ocean failed (too alike); amber stays for the primary button.
 - Rows sort by leads, most first; "No trip chosen" sorts with the others. Cities past 10 fold into "Other cities".
 - Phones: month labels shorten to one letter; tooltips and tables keep the full names.
 - Sales see "Your leads only" with their own numbers; operations and accounts see only the `m2-07` card (API 403).
