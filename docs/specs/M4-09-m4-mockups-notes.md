@@ -219,3 +219,12 @@ made while drafting, for the owner's review:
 - Phones: month labels shorten to one letter; tooltips and tables keep the full names.
 - Sales see "Your leads only" with their own numbers; operations and accounts see only the `m2-07` card (API 403).
 
+Round 5 approved (owner, December 6th, 2026): "insights approved". All five rounds are approved.
+
+## "Quick quote" tag (owner's choice A, December 6th, 2026)
+
+An outline badge "Quick quote" marks a lead sent through the website's quick-quote form (`m4-07`): a website lead
+whose request is a trip, hotel or transport. A website contact-form message ("Contact form message") gets no tag.
+Where: `m2-09` beside the name in table rows and phone cards; `m4-01` first in a card's chips row (beside the name on
+compact finished cards and in the split-view rows) and beside the status badge in the split-view panel; `m2-10` beside
+the status badge in the header. The board shows from 1024 px; phones use the `m2-09` cards. M4-09 is complete.

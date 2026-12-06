@@ -1,10 +1,11 @@
 # M4-09 Batch 4 mockups (M4 leads and quotations)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: web M3-08-m3-mockups (round pattern, admin shell layout A), M4-01-leads-tracker-list (round 1). API: M4-01 to M4-08, all built.
 Drafted: December 6th, 2026. Owner's answers the same day (Q1 A, Q2 A, Q3 A, Q4 A). Notes: `M4-09-m4-mockups-notes.md`.
 Approved: December 6th, 2026 (owner, in chat: "approved, go ahead")
+Implemented: December 6th, 2026; all five rounds approved by the owner the same day, then the "Quick quote" tag (owner's choice A).
 Tests: n/a (mockup). `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts` still scan `docs/design/mockups`.
 
 ## Goal
@@ -106,7 +107,7 @@ Round 2 drafted on December 6th, 2026: `m4-02-lead-form.html` (Add lead; `?view=
 
 Round 3 drafted on December 6th, 2026: `m4-03-quotation-builder.html` (a draft, `?view=new` from the lead, and the read view for sent, accepted, rejected and expired) and `m4-04-quotations-list.html` on the m3-07 frame; `m2-10`'s quotation rows and "Create quotation" open `m4-03`. The AC-6 errors use the API wording with the sample's room and day ("No rate for Deluxe double on December 4th, 2026"). HTML, jsdom and convention checks clean; not yet seen in a browser. Owner's review the same day: "The quote form you created is too large. draft 3 more mockups for the form". Revision: a "Form design" switch with A full form (the first draft), B line table, C summaries and dialogs and D steps (Q7, waiting for the owner's choice). Then Q8 the same day: the Quick or Detailed choice and the Quick tag left the builder, the list and the lead page's Quotations card; Q7 D chosen. Approved by the owner the same day (in chat: "round 3 approved.").
 
-Round 4 drafted on December 6th, 2026: "Share" on `m4-03` (Download PDF, the link dialog with the replace warning, the WhatsApp dialog with English and Urdu) and `m4-05-public-quote.html`. Also below 1024 px the `m4-03` form became a real stepper with 2 to 4 fields a step (owner: "draft the mobile-tablet mockup again by implementing a real stepper. with 2-4 fields max per step"). HTML, jsdom and convention checks clean; not yet seen in a browser. The stepper was approved the same day ("mobile is approved"); then `m4-07-quick-quote.html` (AC-13), approved the same day ("1 approved"; the header opens it empty, a trip, hotel or vehicle page with that item chosen). Browser-checked at 375, 768 and 1280 px; three overflows fixed. Share and `m4-05` approved the same day ("m4-03 approved, m4-05 approved"). Round 5 drafted the same day: `m4-06-dashboard-insights.html` (AC-11), browser-checked; after the owner's findings (a colour per trip, source and city; one date-range field on the heading's line) waiting for the owner's review.
+Round 4 drafted on December 6th, 2026: "Share" on `m4-03` (Download PDF, the link dialog with the replace warning, the WhatsApp dialog with English and Urdu) and `m4-05-public-quote.html`. Also below 1024 px the `m4-03` form became a real stepper with 2 to 4 fields a step (owner: "draft the mobile-tablet mockup again by implementing a real stepper. with 2-4 fields max per step"). HTML, jsdom and convention checks clean; not yet seen in a browser. The stepper was approved the same day ("mobile is approved"); then `m4-07-quick-quote.html` (AC-13), approved the same day ("1 approved"; the header opens it empty, a trip, hotel or vehicle page with that item chosen). Browser-checked at 375, 768 and 1280 px; three overflows fixed. Share and `m4-05` approved the same day ("m4-03 approved, m4-05 approved"). Round 5 drafted the same day: `m4-06-dashboard-insights.html` (AC-11), browser-checked; after the owner's findings (a colour per trip, source and city; one date-range field on the heading's line) approved the same day ("insights approved"). Then (owner's choice A) the "Quick quote" tag on website quick-quote leads (trip, hotel or transport requests; not contact-form messages) in `m2-09` (rows and phone cards), `m4-01` (cards, split-view rows and panel) and `m2-10` (header).
 
 ## Assumptions
 
