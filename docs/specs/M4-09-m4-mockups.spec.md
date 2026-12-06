@@ -96,7 +96,9 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 | 4 | sharing in `m4-03`, `m4-05` public quote | web M4-04, M4-05, M4-06 |
 | 5 | `m4-06` insights | web M4-08 |
 
-Round 1 drafted on December 6th, 2026, waiting for the owner's review: `m4-01-leads-board.html`, and the Table / Board switch in `m2-09`. Convention tests, format, lint and typecheck green; scripted browser check at 375, 768, 1024 and 1280 px in light and dark clean (every role, tab, board and move state; no sideways page scroll; no console errors).
+Round 1 drafted on December 6th, 2026: `m4-01-leads-board.html`, and the Table / Board switch in `m2-09`.
+
+Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned, out-dated and messy". Revision 1 (waiting for review and Q5, Q6): a lighter page (no card around filters and board; status views as a segmented control with the sort beside them) and three designs on a "Design" switch: A Clean, B Pipeline, C Compact and preview. Convention tests, format, lint and typecheck green; scripted browser check at 375, 768, 1024 and 1280 px in light and dark clean (every design, role, view, board and move state; no sideways page scroll; no console errors).
 
 ## Assumptions
 
@@ -113,7 +115,8 @@ Round 1 drafted on December 6th, 2026, waiting for the owner's review: `m4-01-le
 
 ## Open questions
 
-None. Every question answered on December 6th, 2026 (see Decisions).
+- Q5 Board design. Example: Ayesha scans the New column on Monday morning. A Clean: quiet cards, avatar, actions on hover. B Pipeline: bigger cards with Travel and People facts, an "Unassigned" flag. C Compact and preview: two-line cards; a click opens a side preview (changes M4-01 AC-4 and AC-7). Recommend A.
+- Q6 The lighter toolbar (segmented Open / New / Finished / All, sort beside it, no card around the filters): A use it on the table too (a small web change to the built M2-05 page). B board only. Recommend A, so the two views match.
 
 ## Test evidence
 

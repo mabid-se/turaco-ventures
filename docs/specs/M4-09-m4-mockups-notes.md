@@ -20,3 +20,26 @@ Owner's reply: "1 a, 2 a, 3 a, 4 a".
 | Q2 | Quote PDF layout mockup (the API already draws it) | A none, the PDF stays as built; B an A4 mockup, changes become an API slice | A | A |
 | Q3 | Editing a lead's details (Bilal fixes a phone number) | A the add-lead form filled in, one Save; B a dialog per section on m2-10 | A | A |
 | Q4 | Quotations list page | A mockup in round 3; B build from the m3-07 frame | A | A |
+
+## Owner's review of round 1 (December 6th, 2026)
+
+Owner: "the lead card you've created and the overall layout is too old-fashioned, out-dated and messy. Find some good
+practices and draft 3 more mockups for it".
+
+Practices found and applied (sources: Linear board layout and display options, HubSpot board cards, ClickUp board
+view, the Smartsheet and Jestor card density notes, SaaS kanban pattern write-ups):
+
+- Design the card face for scanning: three or four facts; colour only for status and one flag (Unassigned).
+- Compact column headers; columns about 250 to 400 px wide that scroll sideways inside the board.
+- Hide or collapse empty columns (Linear "Show empty groups", ClickUp "Collapse empty columns"): Invalid with 0
+  shrinks to its header.
+- Peek for detail instead of crowding the card (Linear peek): design C's side preview.
+- Density is a choice: A (comfortable), B (rich), C (compact).
+- Hover actions also show on touch and keyboard focus (DESIGN.md "Hover only adds").
+
+Page: the filters and board no longer sit in one bordered card; the Open / New / Finished / All views are a segmented
+control with the sort on the same line; search and chips on the next line; the explanatory sentence is gone.
+
+Dates stay in the one format ("December 4th, 2026"); the cards show the travel start date and the day count (from
+`countCalendarDays`) instead of the whole range, and the received date without the time (the time is on the lead page
+and in design C's preview). The first draft is replaced, not kept beside the three designs.
