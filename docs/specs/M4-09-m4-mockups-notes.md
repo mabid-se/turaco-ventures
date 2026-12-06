@@ -71,3 +71,16 @@ Choice (owner, the same day): "i like the c. don't delete code of a and b commen
 and B stay in the file, hidden, marked "not chosen; kept for reference". Two additions to C that M4-01 needs: each row
 has the "..." Move to menu (the keyboard way, and the only menu below 1280 px where the preview is left out), and the
 preview's Move to buttons move the chosen lead.
+
+## Round 2 (December 6th, 2026)
+
+Choices made while drafting, for the owner's review:
+
+- The form reuses the approved m1-08 fields, so staff and customers see the same request. Only name, phone, source and
+  request type are required (API M4-01 Q1 B); the request fields have no stars and no website errors.
+- The API's fourth request type, `general`, shows as "Something else" (where to, dates, people); it defaults to Trip.
+- Edit details lives at `/admin/leads/[id]/edit` and leaves status and assignee to the lead page, where they already
+  change. A website lead's Source shows "Website" and cannot change (API M4-01 AC-10).
+- Archive asks first and says it cannot be undone (the API has no restore); the app then opens the leads list.
+- The lead page's Quotations card shows number, status, Quick tag, type, valid until and total; rows and "Create
+  quotation" open the builder of round 3.

@@ -98,7 +98,9 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 drafted on December 6th, 2026: `m4-01-leads-board.html`, and the Table / Board switch in `m2-09`.
 
-Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned, out-dated and messy". Revision 1: a lighter page (no card around filters and board; status views as a segmented control with the sort beside them) and three card designs. Owner's review: "all same with just different contents inside cards". Revision 2 (waiting for review and Q5, Q6): three board structures on the "Design" switch: A Kanban and pipeline, B Status lanes, C Split view. Convention tests and format green; browser check not yet run for revision 2. Then the owner moved dragging into M4 ("let's implement the darg and drop in milestone 4. not later"): a "Dragging" state on the Move switch in all three designs, and at the owner's request ("add drag and drop in mockups so that I can better choose") the cards really drag: a drop moves the card and its counts with the toast, an unassigned New lead is refused, and "Move to" moves the card too (`mockup.js` "Board drag"; checked with jsdom, not yet in a browser). The owner chose C ("i like the c. don't delete code of a and b comment it"). Round 1 approved by the owner on December 6th, 2026 (in chat: "round 1 approved"); Q6 still open.
+Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned, out-dated and messy". Revision 1: a lighter page (no card around filters and board; status views as a segmented control with the sort beside them) and three card designs. Owner's review: "all same with just different contents inside cards". Revision 2 (waiting for review and Q5, Q6): three board structures on the "Design" switch: A Kanban and pipeline, B Status lanes, C Split view. Convention tests and format green; browser check not yet run for revision 2. Then the owner moved dragging into M4 ("let's implement the darg and drop in milestone 4. not later"): a "Dragging" state on the Move switch in all three designs, and at the owner's request ("add drag and drop in mockups so that I can better choose") the cards really drag: a drop moves the card and its counts with the toast, an unassigned New lead is refused, and "Move to" moves the card too (`mockup.js` "Board drag"; checked with jsdom, not yet in a browser). The owner chose C ("i like the c. don't delete code of a and b comment it"). Round 1 approved by the owner on December 6th, 2026 (in chat: "round 1 approved"); Q6 A the same day, applied to `m2-09`.
+
+Round 2 drafted on December 6th, 2026 (waiting for review): `m4-02-lead-form.html` (Add lead; `?view=edit` is Edit details, route `/admin/leads/[id]/edit`), and in `m2-10` Edit details, "Archive lead" with a confirm dialog and the Quotations card; "Add lead" on `m2-09` and `m4-01`. Convention tests and format green; HTML and jsdom checks clean; not yet seen in a browser.
 
 ## Assumptions
 
@@ -113,10 +115,11 @@ Owner's review of round 1 (December 6th, 2026): the board looked "old-fashioned,
 - Q3 A: "Edit details" opens the add-lead form filled in, saved in one request.
 - Q4 A: the quotations list is mocked up in round 3 (AC-8).
 - Q5 C ("i like the c. don't delete code of a and b comment it"): the board is the split view: statuses left, the chosen status's leads in the middle, the chosen lead on the right. A and B stay in the file with their switch commented out. M4-01 AC-2 to AC-4, AC-7, AC-8 and AC-11 follow it.
+- Q6 A (owner, in chat: "keep the suggestion"): the table in `m2-09` gets the board's lighter toolbar, so switching views keeps the top of the page; M4-01 AC-12 builds it.
 
 ## Open questions
 
-- Q6 The lighter toolbar (segmented Open / New / Finished / All, sort beside it, no card around the filters): A use it on the table too (a small web change to the built M2-05 page). B board only. Recommend A, so the two views match.
+None.
 
 ## Test evidence
 

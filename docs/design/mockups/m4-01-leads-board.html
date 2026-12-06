@@ -898,7 +898,9 @@
                           class="hidden group-data-[state=nomatch]/view:inline"><strong
                             class="font-semibold text-foreground">0 leads</strong> match these filters</span></p>
                     </div>
-                    <!-- View switch (spec M4-01 AC-1): from 1024 px; the URL gets view=board. Table opens m2-09. -->
+                    <!-- View switch (spec M4-01 AC-1): from 1024 px; the URL gets view=board. Table opens m2-09. "Add
+                         lead" (M4-09 round 2) opens m4-02. -->
+                    <div class="flex flex-wrap items-center gap-3">
                     <div class="hidden lg:block">
                       <div class="ui-tabs-list" role="group" aria-label="View"><a href="m2-09-leads-inbox.html"
                           class="ui-tabs-trigger min-h-11 gap-2"><svg class="size-4 shrink-0" aria-hidden="true">
@@ -907,6 +909,10 @@
                           aria-pressed="true"><svg class="size-4 shrink-0" aria-hidden="true">
                             <use href="#i-kanban" />
                           </svg>Board</button></div>
+                    </div>
+                    <a href="m4-02-lead-form.html" class="ui-button active:scale-95"><svg class="" aria-hidden="true">
+                        <use href="#i-plus" />
+                      </svg>Add lead</a>
                     </div>
                   </div>
 

@@ -22,6 +22,11 @@
              tell a history note from a staff note only by its text ("Status changed from", "Assigned to",
              "Reassigned from", "Unassigned from"). Raised with the owner for M2-05.
   Notes:     sample people, phones and emails are made up.
+  M4-09:     round 2 (December 6th, 2026): "Edit details" opens m4-02-lead-form.html filled in (Q3 A, one Save; PATCH
+             updateLead with the changed fields), "..." holds "Archive lead" behind a confirm dialog (DELETE archiveLead;
+             no undo), and a Quotations card under the request: number, status, Quick tag, type, valid until and total
+             from listQuotations (leadId), "Create quotation" and an empty, loading and error version (switch
+             "Quotations"). Rows and Create quotation open the builder (round 3; index.html#planned until then).
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -343,6 +348,24 @@
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
         <circle cx="9" cy="7" r="4" />
       </symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+        <path d="m15 5 4 4" />
+      </symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="5" x="2" y="3" rx="1" />
+        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+        <path d="M10 12h4" />
+      </symbol>
+      <symbol id="i-ellipsis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+        <circle cx="5" cy="12" r="1" />
+      </symbol>
     </defs>
   </svg>
   <a href="#main"
@@ -409,6 +432,16 @@
             type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="failed"
             aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger whitespace-nowrap"
             data-set-state="toolong" aria-pressed="false">Too long</button></div>
+      </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#qts"><span
+          class="shrink-0 font-semibold">Quotations</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview quotations state"><button type="button" class="ui-tabs-trigger whitespace-nowrap"
+            data-set-state="none" aria-pressed="true">None yet</button><button type="button"
+            class="ui-tabs-trigger whitespace-nowrap" data-set-state="some" aria-pressed="false">Two</button><button
+            type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="loading"
+            aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap"
+            data-set-state="error" aria-pressed="false">Error</button></div>
       </div>
     </div>
   </div>
@@ -922,7 +955,7 @@
                               </p>
                             </div>
                           </div>
-                          <div class="flex gap-2 sm:shrink-0">
+                          <div class="flex flex-wrap gap-2 sm:shrink-0 sm:justify-end">
                             <a class="ui-button flex-1 sm:flex-none" data-variant="whatsapp"
                               href="https://wa.me/923014567890"><svg class="" aria-hidden="true">
                                 <use href="#i-whatsapp" />
@@ -931,6 +964,29 @@
                               href="tel:+923014567890"><svg class="" aria-hidden="true">
                                 <use href="#i-phone" />
                               </svg>Call</a>
+                            <!-- M4-09 round 2: Edit details opens the add-lead form filled in (Q3 A); Archive asks first -->
+                            <a class="ui-button flex-1 sm:flex-none" data-variant="outline"
+                              href="m4-02-lead-form.html?view=edit"><svg class="" aria-hidden="true">
+                                <use href="#i-pencil" />
+                              </svg>Edit details</a>
+                            <div class="relative">
+                              <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-disclosure
+                                data-menu aria-controls="lead-page-menu" aria-expanded="false"
+                                aria-label="More actions for Hamza Iqbal"><svg class="" aria-hidden="true">
+                                  <use href="#i-ellipsis" />
+                                </svg></button>
+                              <div id="lead-page-menu" data-state="closed"
+                                class="absolute right-0 top-full z-30 mt-2 hidden w-56 rounded-xl border bg-popover p-2 text-left text-sm font-semibold text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                                <ul class="grid gap-1">
+                                  <li><button type="button" data-disclosure aria-controls="archive-dialog"
+                                      aria-expanded="false" aria-haspopup="dialog"
+                                      class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-destructive hover:bg-accent"><svg
+                                        class="size-4 shrink-0" aria-hidden="true">
+                                        <use href="#i-archive" />
+                                      </svg>Archive lead</button></li>
+                                </ul>
+                              </div>
+                            </div>
                           </div>
                         </div>
 
@@ -1043,7 +1099,7 @@
                           </section>
 
                           <!-- Side column: update (one Save, Q13) and contact. Sticky from 1024 px. -->
-                          <div class="grid gap-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                          <div class="grid gap-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-3 lg:row-start-1">
                             <section aria-labelledby="update-title"
                               class="rounded-2xl border bg-card text-card-foreground shadow-sm">
                               <div class="border-b px-5 py-4">
@@ -1472,9 +1528,78 @@
                             </section>
                           </div>
 
+                          <!-- Quotations (spec M4-09 AC-4): this lead's quotations, newest first (listQuotations with leadId).
+                               A row opens the quotation (m4-03, round 3); "Create quotation" opens the builder for this lead
+                               (/admin/quotations/new?leadId=). Totals come from the API. -->
+                          <section aria-labelledby="quotes-title"
+                            class="rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-start-1 lg:row-start-2">
+                            <div id="qts" data-state="none" class="group/qts">
+                              <div class="flex items-center justify-between gap-3 border-b px-5 py-3">
+                                <h2 id="quotes-title" class="flex items-center gap-2 font-sans text-base font-semibold">
+                                  Quotations<span
+                                    class="hidden rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground group-data-[state=some]/qts:inline">2</span>
+                                </h2>
+                                <a href="index.html#planned" class="ui-button" data-variant="outline" data-size="sm"><svg
+                                    class="" aria-hidden="true">
+                                    <use href="#i-plus" />
+                                  </svg>Create quotation</a>
+                              </div>
+                              <ul class="hidden divide-y group-data-[state=some]/qts:block" aria-label="Quotations for this lead">
+                                <li><a href="index.html#planned"
+                                    class="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-accent"><span
+                                      class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span
+                                          class="font-semibold tabular-nums">QT-2026-0014</span><span class="ui-badge"
+                                          data-variant="secondary">Draft</span></span><span
+                                        class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until December 1st, 2026</span></span><span
+                                      class="shrink-0 font-semibold tabular-nums">PKR 186,500</span><svg
+                                      class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                                      <use href="#i-chevron-right" />
+                                    </svg></a></li>
+                                <li><a href="index.html#planned"
+                                    class="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-accent"><span
+                                      class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><span
+                                          class="font-semibold tabular-nums">QT-2026-0012</span><span class="ui-badge"
+                                          data-variant="info">Sent</span><span class="ui-badge" data-variant="outline">Quick</span></span><span
+                                        class="mt-0.5 block text-sm text-muted-foreground">Trip · valid until November 24th, 2026</span></span><span
+                                      class="shrink-0 font-semibold tabular-nums">PKR 172,000</span><svg
+                                      class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                                      <use href="#i-chevron-right" />
+                                    </svg></a></li>
+                              </ul>
+                              <div class="flex flex-col items-center px-6 py-10 text-center group-data-[state=some]/qts:hidden group-data-[state=loading]/qts:hidden group-data-[state=error]/qts:hidden">
+                                <span class="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground"><svg
+                                    class="size-6" aria-hidden="true">
+                                    <use href="#i-file-text" />
+                                  </svg></span>
+                                <p class="mt-4 font-semibold">No quotations yet</p>
+                                <p class="mt-1 max-w-sm text-sm text-muted-foreground">A quotation starts from this lead's
+                                  request. Its PDF, share link and WhatsApp text come from it.</p>
+                              </div>
+                              <div class="hidden gap-3 p-5 group-data-[state=loading]/qts:grid" aria-busy="true"
+                                aria-label="Loading the quotations">
+                                <span class="ui-skeleton block h-12"></span>
+                                <span class="ui-skeleton block h-12"></span>
+                              </div>
+                              <div class="hidden p-5 group-data-[state=error]/qts:block">
+                                <div class="ui-alert items-start text-sm" data-variant="destructive" role="alert"><svg
+                                    class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-alert" />
+                                  </svg>
+                                  <div class="min-w-0 flex-1">
+                                    <p>We could not load the quotations.</p>
+                                    <button type="button" class="ui-button mt-3 active:scale-95" data-variant="outline"
+                                      data-size="sm"><svg class="" aria-hidden="true">
+                                        <use href="#i-refresh" />
+                                      </svg>Try again</button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </section>
+
                           <!-- Notes and history, oldest first; the add-note box sits under the last note -->
                           <section aria-labelledby="notes-title"
-                            class="rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-start-1 lg:row-start-2">
+                            class="rounded-2xl border bg-card text-card-foreground shadow-sm lg:col-start-1 lg:row-start-3">
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-5 py-3">
                               <h2 id="notes-title" class="font-sans text-base font-semibold">Notes and history</h2>
                               <!-- Notes search (owner, November 26th, 2026): one box that matches the note text and who added it, like the
@@ -1739,6 +1864,68 @@
                           </div>
                         </div>
                       </div>
+                      <!-- Archive (spec M4-09 AC-4; API archiveLead). Done: the app opens the leads list with the toast
+                           "Lead TV 2611.58 archived". -->
+                      <div id="archive-dialog" data-state="closed" class="group/archive-dialog">
+                    <div
+                      class="fixed inset-0 z-60 hidden bg-inverse/40 backdrop-blur-sm group-data-[state=open]/archive-dialog:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                      data-close="archive-dialog" data-return-focus></div>
+                    <div role="alertdialog" aria-modal="true" aria-labelledby="archive-dialog-title"
+                      aria-describedby="archive-dialog-text"
+                      class="fixed inset-x-4 bottom-4 z-60 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/archive-dialog:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs"
+                        data-state-group="#archive-dialog-body"><span class="ui-badge"
+                          data-variant="outline">Mockup</span>
+                        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+                          aria-label="Preview archive state"><button type="button"
+                            class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="confirm"
+                            aria-pressed="true">Confirm</button><button type="button"
+                            class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="working"
+                            aria-pressed="false">Working</button><button type="button"
+                            class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed"
+                            aria-pressed="false">Failed</button></div>
+                      </div>
+                      <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
+                        <div>
+                          <h2 id="archive-dialog-title" class="font-sans text-lg font-semibold">Archive this lead?</h2>
+                          <p id="archive-dialog-text" class="mt-0.5 text-sm text-muted-foreground">TV 2611.58 Hamza Iqbal</p>
+                        </div>
+                        <button type="button" class="ui-button" data-variant="ghost" data-size="icon"
+                          data-close="archive-dialog" data-return-focus aria-label="Close"><svg class=""
+                            aria-hidden="true">
+                            <use href="#i-x" />
+                          </svg></button>
+                      </div>
+                      <div id="archive-dialog-body" data-state="confirm" class="group/archiveb">
+                        <div class="grid gap-4 p-5">
+                          <p class="text-muted-foreground">It leaves the leads list, the board and the dashboard, and its page no
+                            longer opens. The number TV 2611.58 is never used again. This cannot be undone.</p>
+                          <div class="ui-alert items-start text-sm hidden group-data-[state=failed]/archiveb:flex"
+                            data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0"
+                              aria-hidden="true">
+                              <use href="#i-alert" />
+                            </svg>
+                            <div class="min-w-0 flex-1">
+                              <p>We could not reach the server. Please try again in a minute.</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+                          <button type="button" class="ui-button" data-variant="ghost" data-close="archive-dialog"
+                            data-return-focus data-autofocus>Keep lead</button>
+                          <button type="submit" class="ui-button group-data-[state=working]/archiveb:hidden"
+                            data-variant="destructive"><svg class="" aria-hidden="true">
+                              <use href="#i-archive" />
+                            </svg>Archive lead</button>
+                          <button type="button" class="ui-button hidden group-data-[state=working]/archiveb:inline-flex"
+                            data-variant="destructive" disabled aria-busy="true"><svg
+                              class="animate-spin motion-reduce:animate-none" aria-hidden="true">
+                              <use href="#i-loader" />
+                            </svg>Archiving</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                       <!-- Toasts (shadcn Sonner in the app): saved, failed and note added -->
                       <div
                         class="pointer-events-none fixed inset-x-4 bottom-6 z-40 grid gap-3 sm:inset-x-auto sm:right-6 sm:w-96">

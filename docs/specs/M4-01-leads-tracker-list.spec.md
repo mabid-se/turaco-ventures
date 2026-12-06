@@ -13,7 +13,7 @@ Staff with lead access can switch `/admin/leads` between the M2-05 table and a b
 ## Non-goals
 
 - The "Add lead" form, editing details and archive (M4-02). Quotations (M4-03 on).
-- Any change to the table, its filters or the lead detail page (M2-05).
+- Any change to how the table, its filters or the lead detail page work (M2-05); only the toolbar's look changes (AC-12).
 - Dragging with the keyboard: keyboard and screen-reader users move a lead with "Move to" (WCAG 2.5.7). Board animations beyond DESIGN.md "Motion" (M8-06).
 - Changing the order of cards inside a column: the column keeps the chosen sort.
 - Any API change.
@@ -75,6 +75,11 @@ Given a row the person may change, with a mouse or touch
 When they drag it onto another status in the left list and let go
 Then it is the AC-8 move with the AC-9 answers; letting go on its own status, outside the board or pressing Escape sends nothing; a click still previews the lead and a touch drag starts after a short press, so the board still scrolls.
 
+AC-12 Same toolbar on both views (web M4-09 Q6 A)
+Given the table or the board
+When it shows
+Then the toolbar looks the same: no box around the filters, the status views as a segmented control with the sort beside them (below 1280 px on the table, where the column headers sort from 1280 px), search and chips on the next line; the table sits in its own card. No filter, sort or URL behaviour changes.
+
 ## UI states
 
 | Part | Shows |
@@ -89,7 +94,7 @@ Then it is the AC-8 move with the AC-9 answers; letting go on its own status, ou
 
 ## Affected modules
 
-- `src/app/admin/leads/_components`: the view switch, board (statuses list, leads list, preview) and row menu; `LeadsInbox` picks the view.
+- `src/app/admin/leads/_components`: the shared toolbar (AC-12), the view switch, board (statuses list, leads list, preview) and row menu; `LeadsInbox` picks the view.
 - `src/hooks`: board columns (one list per status) and the status move; `src/lib/lead-inbox.ts` (the `view` value).
 - MSW handlers; one Maestro step in `.maestro/11_admin/ad01_leads_inbox.yaml`.
 - New package `@dnd-kit/core` for dragging (mouse and touch sensors); approving this spec approves it.
@@ -159,6 +164,7 @@ No new logging. No lead names, phones or search text in logs or the console; no 
 | AC-9 | Component (MSW) | 400 message in toast; 500 toast; card stays |
 | AC-10 | Component (MSW) | skeletons; empty list; no match; one failed list with "Try again" |
 | AC-11 | Hook, component (MSW) | the drop handler sends status only; own status, outside and Escape send nothing; row waits busy, stays on 400; checked by hand with a mouse and touch |
+| AC-12 | Component | segmented status views pressed state; the M2-05 filter and sort tests still pass |
 | AC-1, AC-8 | Maestro | switch to Board, move a lead to In discussion |
 
 Red and green results: after the build.
