@@ -193,3 +193,22 @@ transport. 6 check yourself."
   column. `m4-05`'s "Ask about this quote on WhatsApp" did not fit at 375 px; it is now "Ask on WhatsApp". On the page,
   Back and Next end the step instead of sticking, because the floating WhatsApp button covered Next.
 
+Round 4 approved: "m4-03 approved, m4-05 approved. go ahead for m4-06". The public quote page keeps "Valid" and
+"Declined" as drawn.
+
+## Round 5 (December 6th, 2026)
+
+`m4-06-dashboard-insights.html`: the approved `m2-07` dashboard (B split) with an Insights section below it. Choices
+made while drafting, for the owner's review:
+
+- Period picker: This month (the API's default), Last 3 months, This year and Custom (From and To). "Month by month"
+  shows only for periods longer than a month; a one-bar chart says nothing.
+- Five team tiles, then highlights (best month, top trip, top source; "Most confirmed" for admins only), the people
+  table with a Team row, then the charts. The team total also counts leads not assigned to anyone; the page says so
+  instead of working out how many (the web never counts).
+- Each bar is one lead group split into confirmed and the rest, in one hue: `chart-2` and a 55% tint. Navy and ocean
+  failed the palette check (navy reads grey); amber stays for the primary button.
+- Rows sort by leads, most first; "No trip chosen" sorts with the others. Cities past 10 fold into "Other cities".
+- Phones: month labels shorten to one letter; tooltips and tables keep the full names.
+- Sales see "Your leads only" with their own numbers; operations and accounts see only the `m2-07` card (API 403).
+
