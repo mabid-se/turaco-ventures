@@ -15,14 +15,15 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-- `M4-01-leads-tracker-list`: builds on the M2-05 inbox (its table, filters and sorting); adds the optional board
+- `M4-01-leads-tracker-list`: builds on the M2-05 inbox (its table, filters and sorting); adds the board (columns follow the status filter, a "Move to" menu, "Show 20 more"; owner, December 6th, 2026) and dragging cards to another status (owner, December 6th, 2026: moved here from `M8-11-leads-board-drag`; new package `@dnd-kit/core`, approved with the spec). Waits for `M4-09-m4-mockups` round 1
 - `M4-02-add-lead-and-lead-detail`: notes timeline, activity log
-- `M4-03-quotation-builder`: line items, rates auto-fill, live total from the preview endpoint
+- `M4-03-quotation-builder`: line items, rates auto-fill, live total from the preview endpoint. No Quick or Detailed choice; waits for API `M4-10-drop-quotation-level` (owner, December 6th, 2026, Q9 A)
 - `M4-04-quotation-sharing`: PDF download and share link
 - `M4-05-whatsapp-text-dialog`: English and Urdu tabs, edit and copy
 - `M4-06-public-quote-page`: /q/[token]
-- `M4-07-quick-quote-review`
+- `M4-07-quick-quote-review` (owner, December 6th, 2026, Q8 of `M4-09`): a quick quote is the guest's request from the website, with only the essential details; it becomes a lead and a salesperson calls back. This slice redefines the website quick-quote form (fields, owner, December 6th, 2026: what for (trip, hotel or transport; filled in when opened from a trip, hotel or vehicle), which one, when (rough dates), people (adults, children), name, phone (WhatsApp), email, city, preferred contact (WhatsApp or call) and an optional note; mockup `m4-07-quick-quote.html`, approved December 6th, 2026: a four-step stepper, 2 to 4 fields a step, at every width; the header button opens it empty and a trip, hotel or vehicle page opens it with that item chosen; children under 10; city and preferred contact required, email optional (Q10); API `M4-11-quick-quote-required-fields` makes the API require them; owner, December 6th, 2026, "keep suggestion": the form opens in a dialog behind every quote button (header, trip, hotel and vehicle pages, filled in from the item), and `/request-quote` stays a page with the same form for links from Instagram, ads, Google and WhatsApp) and labels website quick-quote leads "Quick quote" in the inbox, the board and the lead page (owner's choice A, December 6th, 2026: source `website` with a trip, hotel or transport request; a contact-form message, request `general`, gets no tag; no API change)
 - `M4-08-dashboard-insights`: per staff member and team insights on `/admin` (owner, November 26th, 2026); needs its API counterpart and a batch 4 mockup
+- `M4-09-m4-mockups` (owner, December 6th, 2026, M4-01 Q1 A): the batch 4 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 4), in rounds like `M3-08-m3-mockups` (Tests: n/a, mockup; skill `html-mockup`). Round 1 is the leads board for `M4-01`; later rounds the add-lead form, quotation builder, PDF layout, public quote page, WhatsApp text dialog and dashboard insights. Needs its approved spec first. Not the API's `M4-09-fast-local-e2e` (the repos number slices separately). Implemented December 6th, 2026: all five rounds approved by the owner, then the "Quick quote" tag on website quick-quote leads (owner's choice A).
 
 ---
 
@@ -43,9 +44,9 @@ _Quotation builder_
 - Quotation type: trip, hotel, transport or custom. Line items: trip (trip, departure, travellers, price), hotels (hotel, room type, rooms, nights, rate), transport (vehicle, days, rate), extras (custom description, quantity, unit price), discount
 - Rates auto-fill from M3 and can be overridden per quote
 - Live total calculation as the user edits (the API recalculates and is the source of truth)
-- "Duplicate" on a quotation (`POST /admin/quotations/:id/duplicate`): a detailed quote can start as a copy of the quick one, and a sent quote is changed through a new copy
+- "Duplicate" on a quotation (`POST /admin/quotations/:id/duplicate`): a sent quote is changed through a new copy
 - Quote statuses: draft, sent, accepted, rejected, expired; validity date
-- Quick quotes are created by staff from leads (website, WhatsApp, call, walk-in, Facebook, Instagram), shown with a "quick" tag for review; staff send one as it is or build a detailed quote from it
+- Quick quote and detailed quote (owner, December 6th, 2026; replaces the November 7th, 2026 wording): the quick quote is the guest's request from the website (limited details, never final; it is a lead, labelled "Quick quote"). The detailed quote is the quotation staff build after talking to the customer; it is the one the customer can accept. Staff quotations have no Quick or Detailed choice
 - Every saved quotation shows its real number (`QT-YYYY-####`)
 - Vendor cost prices are never shown to public visitors or normal staff screens (owner-only)
 - Rollout plan: show customer-facing sell prices first; after API M4-02 locks the final margin formula, use that one rule across builder, preview and displays

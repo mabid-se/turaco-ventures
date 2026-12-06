@@ -2,7 +2,8 @@
   Turaco mockups: shared script. Load in <head> BEFORE the Tailwind browser script.
   1. Gives Tailwind the theme (mirrors @theme inline in src/app/globals.css), so screens
      use the same class names as the app (bg-primary, text-muted-foreground, dark:...).
-  2. Toggles. The script only flips aria-* and data-* attributes; CSS does the rest.
+  2. Toggles. The script only flips aria-* and data-* attributes; CSS does the rest. (One exception: the board
+     drag below moves the dropped card into its new list.)
 */
 (function () {
   var colors = [
@@ -604,7 +605,96 @@
     play(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  // Board drag (spec M4-09, web M4-01 AC-11): [data-drag-item] cards (draggable) drop on a [data-drop-zone="<status>"]
+  // in the same [data-drag-scope]; the card moves into the list named by data-drop-into, the [data-count] numbers
+  // follow and #drop-toast tells the result. An unassigned New lead is refused, as the API does. "Move to" items
+  // (data-move-to, inside the card or naming it with data-move-item) do the same without dragging. The [data-drag-board] gets data-dragging while a card is held.
+  var dropTimer;
+  function showDropToast(tone, title, body) {
+    var toast = document.getElementById('drop-toast');
+    if (!toast) return;
+    toast.setAttribute('data-tone', tone);
+    toast.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+    toast.querySelector('[data-drop-title]').textContent = title;
+    toast.querySelector('[data-drop-body]').textContent = body;
+    toast.setAttribute('data-state', 'closed');
+    void toast.offsetWidth;
+    toast.setAttribute('data-state', 'open');
+    clearTimeout(dropTimer);
+    dropTimer = setTimeout(function () { toast.setAttribute('data-state', 'closed'); }, 4000);
+  }
+  function moveLead(item, zone) {
+    var from = item.getAttribute('data-status');
+    var to = zone.getAttribute('data-drop-zone');
+    var label = zone.getAttribute('data-drop-label');
+    var name = item.getAttribute('data-name');
+    var list = document.querySelector(zone.getAttribute('data-drop-into'));
+    if (from === to || !list) return;
+    if (from === 'new' && item.hasAttribute('data-unassigned')) {
+      showDropToast('error', 'Assign this lead before moving it to ' + label, name + ' stays in New.');
+      return;
+    }
+    list.insertBefore(item, list.firstChild);
+    item.setAttribute('data-status', to);
+    item.setAttribute('data-tags', (item.getAttribute('data-tags') || '').replace(from, to));
+    var scope = zone.closest('[data-drag-scope]');
+    [[from, -1], [to, 1]].forEach(function (pair) {
+      scope.querySelectorAll('[data-count="' + pair[0] + '"] span').forEach(function (span) {
+        if (!span.children.length && /^\d+$/.test(span.textContent)) span.textContent = String(Number(span.textContent) + pair[1]);
+      });
+    });
+    showDropToast('ok', 'Lead updated', name + ' is now ' + label + '.');
+  }
+  function initBoardDrag(board) {
+    var held = null;
+    function clearOver() {
+      board.querySelectorAll('[data-over]').forEach(function (zone) { zone.removeAttribute('data-over'); });
+    }
+    function zoneFor(event) {
+      var zone = held && event.target.closest && event.target.closest('[data-drop-zone]');
+      return zone && zone.closest('[data-drag-scope]') === held.closest('[data-drag-scope]') ? zone : null;
+    }
+    board.addEventListener('dragstart', function (event) {
+      var item = event.target.closest && event.target.closest('[data-drag-item]');
+      if (!item) return;
+      held = item;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', item.getAttribute('data-name'));
+      // After the browser takes its drag picture, so the picture is not the faded card.
+      setTimeout(function () { item.setAttribute('data-dragging', ''); board.setAttribute('data-dragging', ''); }, 0);
+    });
+    board.addEventListener('dragend', function () {
+      if (held) held.removeAttribute('data-dragging');
+      held = null;
+      board.removeAttribute('data-dragging');
+      clearOver();
+    });
+    board.addEventListener('dragover', function (event) {
+      var zone = zoneFor(event);
+      if (!zone) { clearOver(); return; }
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      if (!zone.hasAttribute('data-over')) { clearOver(); zone.setAttribute('data-over', ''); }
+    });
+    board.addEventListener('drop', function (event) {
+      var zone = zoneFor(event);
+      if (!zone) return;
+      event.preventDefault();
+      clearOver();
+      moveLead(held, zone);
+    });
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-move-to]');
+    var item = button && (button.closest('[data-drag-item]') ||
+      (button.hasAttribute('data-move-item') && document.querySelector(button.getAttribute('data-move-item'))));
+    var scope = item && item.closest('[data-drag-scope]');
+    var zone = scope && scope.querySelector('[data-drop-zone="' + button.getAttribute('data-move-to') + '"]');
+    if (zone) moveLead(item, zone);
+  });
+
   document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-drag-board]').forEach(initBoardDrag);
     document.querySelectorAll('[data-slideshow]').forEach(initSlideshow);
     document.querySelectorAll('[data-phone-countries]').forEach(fillPhoneCountries);
     // ?name=value presets a filter button, or a "Mockup only" preview switch whose target is #name (spec M3-08:
