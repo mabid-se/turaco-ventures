@@ -76,7 +76,7 @@ Then saving shows the toast "We could not save the lead" and keeps the form fill
 | Customer | Name, phone (one box with country code), email, city, preferred contact (WhatsApp, Call) |
 | Lead | Source (WhatsApp, Call, Walk-in, Facebook, Instagram); "Assigned to" for admins (AC-3); Add lead and Cancel |
 | Request | Type (A trip, A hotel, Transport, Something else) with the website quote fields for that type; "What the customer said" |
-| Not listed (Q3 A) | Under the trip, hotel and vehicle lists: "Not on the list? Choose "No specific trip" (or "Let us choose"), write it in "What the customer said" and ask the super admin or operations to add it." |
+| Not listed (Q3 A) | Under the trip, hotel and vehicle lists: "Not on the list? Choose "No specific trip" (or "Let us choose"), write it in "What the customer said" and ask an admin, operations or the super admin to add it." |
 | Layout | From 1280 px the Lead card and buttons stay on the right while the form scrolls; below, the cards stack |
 | Edit page | Loading, "We could not load this lead" with Try again, "We could not find this lead" (as the M2-05 lead page) |
 
@@ -133,6 +133,7 @@ No new logging. No names, phones, emails or notes in logs or the console; no con
 
 - Q1 A: the Quotations card and "Create quotation" come in M4-03. Q2 A: Save with nothing changed sends nothing.
 - Q3 A: published trips, hotels and vehicles only, with a hint to ask for a missing one to be added (UI states).
+- Admins may add trips, hotels and vehicles too (owner, December 7th, 2026): API `M4-12` and web `M4-10-admins-manage-content`.
 
 ## Test evidence
 

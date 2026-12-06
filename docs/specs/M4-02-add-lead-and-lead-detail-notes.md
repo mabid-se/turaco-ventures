@@ -36,3 +36,8 @@ Q3 addition: a hint under the trip, hotel and vehicle lists tells staff to choos
 choose"), write the request in "What the customer said" and ask for it to be added. The owner wrote "admins", but in
 the API only the super admin and operations may add trips, hotels and vehicles (`content:create`), so the hint names
 them. A real request to them (a notification or task) would need an API slice; not in M4-02.
+
+Owner, the same day: "super admin, operations and admins all can add trip. record in api also if needed." So the hint
+names an admin, operations or the super admin. Admins cannot add content yet (API `content:create` and
+`content:update` are super admin and operations; the web's `content-editing` area matches). Recorded as API
+`M4-12-admins-manage-content` and web `M4-10-admins-manage-content`; M4-02 does not wait for them (the hint is text).
