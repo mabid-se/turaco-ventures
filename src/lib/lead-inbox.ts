@@ -20,6 +20,8 @@ export type LeadSortKey = 'received_on' | 'name' | 'travel_dates'
 export type SortOrder = 'asc' | 'desc'
 export type LeadSort = { key: LeadSortKey; order: SortOrder }
 export type StatusTab = 'open' | 'new' | 'finished' | 'all'
+/** The table (M2-05) or the board (spec M4-01 AC-1); no `view` in the URL means the table. */
+export type LeadView = 'table' | 'board'
 export const PAGE_SIZES = [10, 20, 50] as const
 export type PageSize = (typeof PAGE_SIZES)[number]
 
@@ -39,6 +41,7 @@ export type LeadInboxState = {
   sort: LeadSort | null
   pageSize: PageSize
   page: number
+  view: LeadView
 }
 
 export type ChipKey = 'status' | 'assignee' | 'source' | 'requestType'
@@ -80,6 +83,7 @@ export const DEFAULT_INBOX: LeadInboxState = {
   sort: null,
   pageSize: 20,
   page: 1,
+  view: 'table',
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -128,6 +132,7 @@ export function parseLeadInbox(params: URLSearchParams): LeadInboxState {
     sort: sort && sort.key === 'received_on' && sort.order === 'desc' ? null : sort,
     pageSize: PAGE_SIZES.find((size) => size === pageSize) ?? DEFAULT_INBOX.pageSize,
     page: Number.isInteger(page) && page > 0 ? page : 1,
+    view: params.get('view') === 'board' ? 'board' : 'table',
   }
 }
 
@@ -165,6 +170,7 @@ export function leadInboxSearch(state: LeadInboxState): string {
   }
   if (state.pageSize !== DEFAULT_INBOX.pageSize) params.set('pageSize', String(state.pageSize))
   if (state.page > 1) params.set('page', String(state.page))
+  if (state.view === 'board') params.set('view', 'board')
   const search = params.toString()
   return search && `?${search}`
 }
@@ -185,14 +191,24 @@ export function leadListQuery(state: LeadInboxState): LeadListQuery {
 
 /** Anything but the sort, page size and page differs from the plain inbox: "Clear filters" shows (spec M2-05 AC-4). */
 export const isFiltered = (state: LeadInboxState) =>
-  leadInboxSearch({ ...state, sort: null, pageSize: DEFAULT_INBOX.pageSize, page: 1 }) !== ''
+  leadInboxSearch({ ...state, sort: null, pageSize: DEFAULT_INBOX.pageSize, page: 1, view: 'table' }) !== ''
 
 /** Back to the Open tab on page 1, keeping the sort and rows per page (Q4 A). */
-export const clearedInbox = (state: LeadInboxState): LeadInboxState => ({
-  ...DEFAULT_INBOX,
-  sort: state.sort,
-  pageSize: state.pageSize,
-})
+export const clearedInbox = (state: LeadInboxState): LeadInboxState => {
+  return { ...DEFAULT_INBOX, sort: state.sort, pageSize: state.pageSize, view: state.view }
+}
+
+/** The board's statuses: those in the status filter, in the status order (spec M4-01 AC-2, Q3 A). */
+export function boardStatuses(state: LeadInboxState): LeadStatus[] {
+  const { values, mode } = state.status
+  const order = [...OPEN_LEAD_STATUSES, ...FINISHED_LEAD_STATUSES]
+  return values.length === 0 ? order : order.filter((status) => values.includes(status) === (mode === 'include'))
+}
+
+/** One status's `listLeads` query: the board's filters and sort, 20 a page (spec M4-01 AC-5, AC-6). */
+export function boardColumnQuery(state: LeadInboxState, status: LeadStatus, page: number): LeadListQuery {
+  return leadListQuery({ ...state, status: include([status]), page, pageSize: 20 })
+}
 
 /** A header press: a new column starts in its own order, the current one flips; back to the default is null. */
 export function nextLeadSort(sort: LeadSort | null, key: LeadSortKey): LeadSort | null {

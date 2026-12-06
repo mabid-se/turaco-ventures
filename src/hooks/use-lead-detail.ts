@@ -5,7 +5,7 @@ import { LEADS_LIST_QUERY_KEY } from '@/hooks/use-lead-inbox'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { leadPageLink, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -13,6 +13,13 @@ export type LeadDetail = components['schemas']['LeadDetailResponseDto']
 export type LeadUpdate = components['schemas']['UpdateLeadDto']
 
 export const leadDetailQueryKey = (id: string) => ['admin', 'leads', 'detail', id] as const
+
+/** A changed lead refreshes the lists (table and board), the newest leads and the dashboard counts. */
+export function refreshLeadLists(client: QueryClient) {
+  for (const queryKey of [LEADS_LIST_QUERY_KEY, NEWEST_LEADS_QUERY_KEY, ADMIN_DASHBOARD_QUERY_KEY]) {
+    void client.invalidateQueries({ queryKey })
+  }
+}
 
 /** Sends a signed-out person to sign in, back to this lead after (spec M2-05 Error behavior). */
 function useSignInOn(error: unknown, id: string) {
@@ -54,9 +61,7 @@ export function useLeadUpdate(id: string) {
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/leads/{id}', { params: { path: { id } }, body })),
     onSuccess: (lead) => {
       client.setQueryData(leadDetailQueryKey(id), lead)
-      for (const queryKey of [LEADS_LIST_QUERY_KEY, NEWEST_LEADS_QUERY_KEY, ADMIN_DASHBOARD_QUERY_KEY]) {
-        void client.invalidateQueries({ queryKey })
-      }
+      refreshLeadLists(client)
     },
   })
   useSignInOn(update.error, id)
@@ -75,4 +80,24 @@ export function useAddLeadNote(id: string) {
   })
   useSignInOn(add.error, id)
   return add
+}
+
+/**
+ * Archives the lead (spec M4-02 AC-9): the lists refresh and the lead leaves the cache, since its page answers 404
+ * afterwards. A 404 asks the lead again, so the page shows "We could not find this lead".
+ */
+export function useArchiveLead(id: string) {
+  const client = useQueryClient()
+  const archive = useMutation({
+    mutationFn: () =>
+      apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/leads/{id}', { params: { path: { id } } })),
+    onSuccess: () => refreshLeadLists(client),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 404)
+        void client.invalidateQueries({ queryKey: leadDetailQueryKey(id) })
+    },
+  })
+  useSignInOn(archive.error, id)
+  const forget = () => client.removeQueries({ queryKey: leadDetailQueryKey(id) })
+  return { ...archive, forget }
 }

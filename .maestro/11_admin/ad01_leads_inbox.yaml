@@ -1,4 +1,5 @@
-# AD-01 — a super admin opens Leads, filters New, opens a lead and changes its status (spec M2-05 AC-1, AC-4, AC-11).
+# AD-01 — a super admin opens Leads, filters New, opens a lead and changes its status (spec M2-05 AC-1, AC-4, AC-11),
+# then switches to the board and moves a New lead to In discussion (spec M4-01 AC-1, AC-6).
 # Needs a running API with a seeded super admin and at least one New lead: ADMIN_EMAIL and ADMIN_PASSWORD in
 # .maestro/env/env. It changes that lead's status on the test API, so run it only there, never against production.
 # Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
@@ -46,6 +47,19 @@ tags:
 - tapOn: 'Status'
 - tapOn: 'In discussion'
 - tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Lead updated'
+    timeout: 15000
+# The board (spec M4-01): the View switch shows from 1024 px; the link opens it on any width the test browser has.
+- openLink: ${APP_URL}/admin/leads?view=board
+- extendedWaitUntil:
+    visible: 'Finished'
+    timeout: 30000
+# Each row's "..." menu moves it without dragging (AC-6); the first column is New.
+- tapOn:
+    text: 'Move .* to another status'
+    index: 0
+- tapOn: 'In discussion'
 - extendedWaitUntil:
     visible: 'Lead updated'
     timeout: 15000

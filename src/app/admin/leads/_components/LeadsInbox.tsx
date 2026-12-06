@@ -3,7 +3,7 @@
 import EmptyState from '@/app/_components/shared/EmptyState'
 import ErrorState from '@/app/_components/shared/ErrorState'
 import ListPages from '@/app/_components/shared/ListPages'
-import ComboboxField from '@/app/_components/shared/form/ComboboxField'
+import SegmentedControl from '@/app/_components/shared/SegmentedControl'
 import { Button } from '@/app/_components/ui/button'
 import { useLeadInbox } from '@/hooks/use-lead-inbox'
 import { useStaffOptions } from '@/hooks/use-staff-options'
@@ -11,15 +11,16 @@ import {
   clearedInbox,
   isFiltered,
   type LeadInboxState,
+  type LeadView,
   PAGE_SIZES,
   type PageSize,
-  SORT_OPTIONS,
-  sortFromValue,
-  sortValueOf,
 } from '@/lib/lead-inbox'
 import { countLabel } from '@/lib/utils'
-import { Inbox, SearchX } from 'lucide-react'
+import { NEW_LEAD_PAGE_LINK } from '@/lib/auth'
+import { Inbox, Kanban, Plus, SearchX, Table2 } from 'lucide-react'
+import Link from 'next/link'
 
+import LeadBoard from './LeadBoard'
 import LeadCards from './LeadCards'
 import LeadFilters from './LeadFilters'
 import LeadTable from './LeadTable'
@@ -29,6 +30,11 @@ type LeadsInboxProps = {
   /** The super admin and admins: every lead, the "Assigned to" chip and column (spec M2-05 Authorization). */
   canAssign: boolean
 }
+
+const VIEWS: { value: LeadView; label: string; icon: React.ReactNode }[] = [
+  { value: 'table', label: 'Table', icon: <Table2 className="size-4" aria-hidden="true" /> },
+  { value: 'board', label: 'Board', icon: <Kanban className="size-4" aria-hidden="true" /> },
+]
 
 const COPY = {
   assign: {
@@ -46,39 +52,47 @@ const COPY = {
 }
 
 /**
- * The leads inbox (spec M2-05 AC-2 to AC-9, mockup `m2-09`): the title and API total, the filters, then the table
- * (from 1024 px) or the cards, with the pages, or the loading, empty, no-match and error states.
+ * The leads inbox (spec M2-05 AC-2 to AC-9, M4-01; mockups `m2-09` and `m4-01`): the title and API total, the view
+ * switch from 1024 px, the toolbar, then the table (from 1024 px) or the board, the phone cards and their pages, or
+ * the loading, empty, no-match and error states.
  */
 const LeadsInbox = ({ initial, canAssign }: LeadsInboxProps) => {
   const inbox = useLeadInbox(initial)
   const staff = useStaffOptions(canAssign)
   const copy = COPY[canAssign ? 'assign' : 'own']
   const { state, list, update } = inbox
-  const change = (patch: Partial<LeadInboxState>) => update({ ...state, ...patch })
 
   return (
     <>
-      <h1 className="text-h2">{copy.title}</h1>
-      <TotalLine list={list} from={copy.from} filtered={isFiltered(state)} />
-      <div className="mt-6 overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm">
-        <LeadFilters state={state} onChange={update} canAssign={canAssign} staff={staff} />
-        <section
-          aria-label="Lead results"
-          className="transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
-        >
-          <Results inbox={inbox} canAssign={canAssign} copy={copy} onClear={() => update(clearedInbox(state))} />
-        </section>
-      </div>
-      {list.status === 'ready' && list.total > 0 && (
-        <div className="mt-4 lg:hidden">
-          <ComboboxField
-            label="Sort"
-            options={SORT_OPTIONS}
-            value={sortValueOf(state.sort)}
-            onChange={(value) => change({ sort: sortFromValue(value), page: 1 })}
-          />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-h2">{copy.title}</h1>
+          <TotalLine list={list} from={copy.from} filtered={isFiltered(state)} />
         </div>
-      )}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden lg:block">
+            <SegmentedControl
+              label="View"
+              options={VIEWS}
+              value={state.view}
+              onChange={(view) => update({ ...state, view })}
+            />
+          </div>
+          <Button asChild>
+            <Link href={NEW_LEAD_PAGE_LINK}>
+              <Plus aria-hidden="true" />
+              Add lead
+            </Link>
+          </Button>
+        </div>
+      </div>
+      <LeadFilters state={state} onChange={update} canAssign={canAssign} staff={staff} />
+      <section
+        aria-label="Lead results"
+        className="mt-5 transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
+      >
+        <Results inbox={inbox} canAssign={canAssign} copy={copy} onClear={() => update(clearedInbox(state))} />
+      </section>
     </>
   )
 }
@@ -108,7 +122,7 @@ const Results = ({ inbox, canAssign, copy, onClear }: ResultsProps) => {
   const { state, list, update, retry } = inbox
   if (list.status === 'error') {
     return (
-      <div className="p-4">
+      <div className="rounded-2xl border bg-card p-4 shadow-sm">
         <ErrorState
           title="We could not load the leads"
           message="Check your connection and try again."
@@ -137,32 +151,50 @@ const Results = ({ inbox, canAssign, copy, onClear }: ResultsProps) => {
   const leads = ready ? list.leads : []
   const isRefreshing = ready && list.isPaging
   const lists = { leads, isLoading: !ready, isRefreshing, canAssign }
+  const pages = ready && (
+    <ListPages
+      page={state.page}
+      pageCount={list.pageCount}
+      pageSize={state.pageSize}
+      total={list.total}
+      isPaging={list.isPaging}
+      onPageChange={(page) => update({ ...state, page })}
+      pageSizes={PAGE_SIZES}
+      onPageSizeChange={(pageSize) => update({ ...state, pageSize: pageSize as PageSize, page: 1 })}
+    />
+  )
+  const phones = (
+    <div data-view={state.view} className="overflow-hidden rounded-2xl border bg-card shadow-sm lg:hidden">
+      <LeadCards {...lists} />
+      {pages}
+    </div>
+  )
+
+  if (state.view === 'board') {
+    return (
+      <>
+        <div className="hidden lg:block">
+          <LeadBoard state={state} canAssign={canAssign} />
+        </div>
+        {phones}
+      </>
+    )
+  }
   return (
-    <>
+    <div data-view="table" className="overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm">
       <div className="hidden lg:block">
         <LeadTable {...lists} sort={state.sort} onSortChange={(sort) => update({ ...state, sort, page: 1 })} />
       </div>
       <div className="lg:hidden">
         <LeadCards {...lists} />
       </div>
-      {ready && (
-        <ListPages
-          page={state.page}
-          pageCount={list.pageCount}
-          pageSize={state.pageSize}
-          total={list.total}
-          isPaging={list.isPaging}
-          onPageChange={(page) => update({ ...state, page })}
-          pageSizes={PAGE_SIZES}
-          onPageSizeChange={(pageSize) => update({ ...state, pageSize: pageSize as PageSize, page: 1 })}
-        />
-      )}
-    </>
+      {pages}
+    </div>
   )
 }
 
 const EmptyBlock = (props: Parameters<typeof EmptyState>[0]) => (
-  <div className="p-4">
+  <div className="rounded-2xl border bg-card p-4 shadow-sm">
     <EmptyState {...props} />
   </div>
 )

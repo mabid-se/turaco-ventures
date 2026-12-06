@@ -17,6 +17,8 @@ import { countLabel } from '@/lib/utils'
 import { CalendarDays, Clock, MapPin, Phone, Route, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import LeadActions from './LeadActions'
+
 const CARD = 'rounded-2xl border bg-card p-5 text-card-foreground shadow-sm'
 
 /** The lead number, name, badges and when it came in, with WhatsApp and Call (spec M2-05 AC-10, UI states). */
@@ -34,7 +36,7 @@ export const LeadHeader = ({ lead }: { lead: LeadDetail }) => {
           <span>Received {formatDateTime(lead.createdAt)}</span>
         </div>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button asChild>
           <a href={whatsappLinkOf(lead.phone)} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon aria-hidden="true" className="size-4" />
@@ -47,6 +49,7 @@ export const LeadHeader = ({ lead }: { lead: LeadDetail }) => {
             Call
           </a>
         </Button>
+        <LeadActions lead={lead} />
       </div>
     </header>
   )

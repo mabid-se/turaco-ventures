@@ -31,6 +31,9 @@ export const NEW_TRANSPORT_PAGE_LINK = '/admin/transport/new'
 
 /** One lead's page (spec M2-05 AC-8). */
 export const leadPageLink = (id: string) => `${LEADS_PAGE_LINK}/${encodeURIComponent(id)}`
+/** Add lead and a lead's Edit details (spec M4-02 AC-1, AC-7). */
+export const NEW_LEAD_PAGE_LINK = `${LEADS_PAGE_LINK}/new`
+export const leadEditLink = (id: string) => `${leadPageLink(id)}/edit`
 
 export const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Super admin',

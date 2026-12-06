@@ -21,29 +21,8 @@ const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
   const detail = useLeadDetail(id)
 
   if (detail.status === 'loading') return <DetailSkeleton />
-  if (detail.status === 'not-found') {
-    return (
-      <EmptyState
-        icon={<SearchX />}
-        title="We could not find this lead"
-        description="The link may be incomplete, or the lead is no longer in your list."
-        action={
-          <Button asChild variant="outline">
-            <Link href={LEADS_PAGE_LINK}>Back to leads</Link>
-          </Button>
-        }
-      />
-    )
-  }
-  if (detail.status === 'error') {
-    return (
-      <ErrorState
-        title="We could not load this lead"
-        message="Check your connection and try again."
-        onRetry={detail.retry}
-      />
-    )
-  }
+  if (detail.status === 'not-found') return <LeadNotFound />
+  if (detail.status === 'error') return <LeadLoadError onRetry={detail.retry} />
 
   const { lead } = detail
   return (
@@ -73,7 +52,25 @@ const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
   )
 }
 
-const DetailSkeleton = () => (
+/** A 404, or a lead that is not the sales person's (spec M2-05; the M4-02 edit page too). */
+export const LeadNotFound = () => (
+  <EmptyState
+    icon={<SearchX />}
+    title="We could not find this lead"
+    description="The link may be incomplete, or the lead is no longer in your list."
+    action={
+      <Button asChild variant="outline">
+        <Link href={LEADS_PAGE_LINK}>Back to leads</Link>
+      </Button>
+    }
+  />
+)
+
+export const LeadLoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <ErrorState title="We could not load this lead" message="Check your connection and try again." onRetry={onRetry} />
+)
+
+export const DetailSkeleton = () => (
   <section aria-label="Loading the lead" aria-busy="true" className="flex flex-col gap-6">
     <Skeleton className="h-4 w-24" />
     <Skeleton className="h-9 w-64 max-w-full" />
