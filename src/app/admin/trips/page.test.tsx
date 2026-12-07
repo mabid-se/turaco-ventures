@@ -44,7 +44,17 @@ describe('/admin/trips (spec M3-06)', () => {
     expect(screen.queryByText('Read only')).not.toBeInTheDocument()
   })
 
-  it.each(['admin', 'sales', 'accounts'] as const)('shows the list read only to %s (AC-9)', async (role) => {
+  it('shows Add trip and no Read only tag to an admin (M4-10 AC-3)', async () => {
+    signInAs('admin')
+    server.use(tripListHandler().handler)
+
+    renderWithQuery((await open())!)
+
+    expect(screen.getByRole('link', { name: 'Add trip' })).toBeInTheDocument()
+    expect(screen.queryByText('Read only')).not.toBeInTheDocument()
+  })
+
+  it.each(['sales', 'accounts'] as const)('shows the list read only to %s (AC-9, M4-10 AC-6)', async (role) => {
     signInAs(role)
     server.use(tripListHandler().handler)
 

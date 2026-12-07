@@ -25,13 +25,13 @@ describe('/admin/destinations/new (spec M3-03 AC-4, AC-12)', () => {
     expect(metadata.title).toBe('Add destination | Turaco Ventures')
   })
 
-  it.each(['admin', 'sales', 'accounts'] as const)('sends %s to /403', async (role) => {
+  it.each(['sales', 'accounts'] as const)('sends %s to /403 (M4-10 AC-6)', async (role) => {
     signInAs(role)
 
     expect(await redirectTarget(NewDestinationPage())).toBe('/403')
   })
 
-  it.each(['super_admin', 'operations'] as const)('shows the form to %s', async (role) => {
+  it.each(['super_admin', 'admin', 'operations'] as const)('shows the form to %s (M4-10 AC-2)', async (role) => {
     signInAs(role)
 
     renderWithQuery((await NewDestinationPage())!)

@@ -45,7 +45,17 @@ describe('/admin/destinations (spec M3-03)', () => {
     expect(screen.queryByText('Read only')).not.toBeInTheDocument()
   })
 
-  it.each(['admin', 'sales', 'accounts'] as const)('shows the list read only to %s (AC-12)', async (role) => {
+  it('shows Add destination and no Read only tag to an admin (M4-10 AC-3)', async () => {
+    signInAs('admin')
+    server.use(destinationListHandler().handler)
+
+    renderWithQuery((await open())!)
+
+    expect(screen.getByRole('link', { name: 'Add destination' })).toBeInTheDocument()
+    expect(screen.queryByText('Read only')).not.toBeInTheDocument()
+  })
+
+  it.each(['sales', 'accounts'] as const)('shows the list read only to %s (AC-12, M4-10 AC-6)', async (role) => {
     signInAs(role)
     server.use(destinationListHandler().handler)
 

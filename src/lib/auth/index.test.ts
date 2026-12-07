@@ -184,11 +184,12 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('vendor-bank-editing')).toEqual(['super_admin', 'accounts'])
   })
 
-  it('lets every staff role read content, and the super admin and operations change it (spec M3-03 AC-12)', () => {
+  it('lets every staff role read content, and the super admin, admins and operations change it (spec M3-03 AC-12, M4-10 AC-1)', () => {
     const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
 
     expect(rolesFor('content')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
-    expect(rolesFor('content-editing')).toEqual(['super_admin', 'operations'])
+    expect(rolesFor('content-editing')).toEqual(['super_admin', 'admin', 'operations'])
+    expect(rolesFor('vendor-editing')).toEqual(['super_admin', 'operations'])
     expect(canSee('customer', 'content')).toBe(false)
   })
 

@@ -1,10 +1,11 @@
 # M4-10 Admins manage content
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M4-12-admins-manage-content` (implemented, PR #83, December 7th, 2026); web `M3-03` to `M3-06` (the content panels); web `M4-02` Q3 (the owner's request)
 Drafted: December 8th, 2026. Notes: `M4-10-admins-manage-content-notes.md`.
 Approved: December 8th, 2026 (owner, in chat: "1 a - approved")
+Implemented: December 8th, 2026 (branch `M4-10-AdminsManageContent`)
 Decisions: Q1 A: no new Maestro flow; the page tests cover admins.
 
 ## Goal
@@ -102,3 +103,13 @@ Plan (filled before coding; red and green results added after the build):
 | AC-4 | Component | `src/app/admin/{destinations,trips,hotels,transport}/[id]/page.test.tsx` | shows edit and archive to admin           |
 | AC-5 | Component | `src/app/admin/{hotels,transport}/[id]/page.test.tsx`         | hides the cost price from admin                      |
 | AC-6 | Component | the same `page.test.tsx` files                                | sales and accounts still read only / `/403`          |
+
+Red (December 8th, 2026): 13 files, 13 tests failed for the right reason: the role list answered `['super_admin', 'operations']`, the four `/new` pages sent admins to `/403`, the lists showed no "Add …" link and the detail pages no "Edit details".
+
+Green (December 8th, 2026): the 31 content and auth test files, 220 of 220. Full run 263 files, 1621 of 1621; lint, typecheck and format check clean.
+
+## Implementation notes
+
+- One change: `admin` joins the `content-editing` area in `src/lib/auth/index.ts`.
+- Admins move from the read-only cases to the editing cases in the 12 content page tests; sales and accounts stay read only.
+- `docs/reference/roles-and-routes.md`: the Admin row now says admins manage content, without cost prices.

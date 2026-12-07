@@ -39,19 +39,24 @@ describe('/admin/transport/[id] (spec M3-05 AC-6, AC-8, AC-9)', () => {
     expect(rates().getByText('Always · cost PKR 14,000')).toBeInTheDocument()
   })
 
-  it('shows operations the vehicle with Edit and no cost prices', async () => {
-    signInAs('operations')
-    server.use(vehicleDetailHandler(() => HttpResponse.json(withoutVehicleCost(PRADO))).handler)
+  it.each(['operations', 'admin'] as const)(
+    'shows %s the vehicle with Edit, Archive and no cost prices (M4-10 AC-4, AC-5)',
+    async (role) => {
+      signInAs(role)
+      server.use(vehicleDetailHandler(() => HttpResponse.json(withoutVehicleCost(PRADO))).handler)
 
-    renderWithQuery((await open())!)
+      renderWithQuery((await open())!)
 
-    await screen.findByRole('heading', { level: 1, name: 'Toyota Prado' })
-    expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
-    expect(rates().getByText('Always')).toBeInTheDocument()
-    expect(screen.queryByText(/cost PKR/)).not.toBeInTheDocument()
-  })
+      await screen.findByRole('heading', { level: 1, name: 'Toyota Prado' })
+      expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
+      expect(screen.getByRole('button', { name: 'Archive vehicle' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Add day rate' })).toBeInTheDocument()
+      expect(rates().getByText('Always')).toBeInTheDocument()
+      expect(screen.queryByText(/cost PKR/)).not.toBeInTheDocument()
+    },
+  )
 
-  it.each(['admin', 'sales', 'accounts'] as const)('shows the vehicle read only to %s', async (role) => {
+  it.each(['sales', 'accounts'] as const)('shows the vehicle read only to %s (M4-10 AC-6)', async (role) => {
     signInAs(role)
     server.use(vehicleDetailHandler(() => HttpResponse.json(withoutVehicleCost(PRADO))).handler)
 

@@ -27,17 +27,21 @@ describe('/admin/destinations/[id] (spec M3-03 AC-11, AC-12)', () => {
     expect(metadata.title).toBe('Destination | Turaco Ventures')
   })
 
-  it('shows the destination with Edit to operations', async () => {
-    signInAs('operations')
-    server.use(destinationDetailHandler().handler)
+  it.each(['operations', 'admin'] as const)(
+    'shows the destination with Edit and Archive to %s (M4-10 AC-4)',
+    async (role) => {
+      signInAs(role)
+      server.use(destinationDetailHandler().handler)
 
-    renderWithQuery((await open())!)
+      renderWithQuery((await open())!)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Naran & Kaghan' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
-  })
+      expect(await screen.findByRole('heading', { level: 1, name: 'Naran & Kaghan' })).toBeInTheDocument()
+      expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
+      expect(screen.getByRole('button', { name: 'Archive destination' })).toBeInTheDocument()
+    },
+  )
 
-  it.each(['admin', 'sales', 'accounts'] as const)('shows the destination read only to %s', async (role) => {
+  it.each(['sales', 'accounts'] as const)('shows the destination read only to %s (M4-10 AC-6)', async (role) => {
     signInAs(role)
     server.use(destinationDetailHandler().handler)
 

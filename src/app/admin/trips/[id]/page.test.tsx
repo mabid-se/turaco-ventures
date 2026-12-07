@@ -30,17 +30,21 @@ describe('/admin/trips/[id] (spec M3-06 AC-7, AC-9)', () => {
     expect(metadata.title).toBe('Trip | Turaco Ventures')
   })
 
-  it.each(['super_admin', 'operations'] as const)('shows the trip with Edit to %s', async (role) => {
-    signInAs(role)
+  it.each(['super_admin', 'admin', 'operations'] as const)(
+    'shows the trip with Edit and Archive to %s (M4-10 AC-4)',
+    async (role) => {
+      signInAs(role)
 
-    renderWithQuery((await open())!)
+      renderWithQuery((await open())!)
 
-    expect(await screen.findByRole('heading', { level: 1, name: NARAN_TRIP.title })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
-    expect(screen.queryByText('Read only')).not.toBeInTheDocument()
-  })
+      expect(await screen.findByRole('heading', { level: 1, name: NARAN_TRIP.title })).toBeInTheDocument()
+      expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
+      expect(screen.getByRole('button', { name: 'Archive trip' })).toBeInTheDocument()
+      expect(screen.queryByText('Read only')).not.toBeInTheDocument()
+    },
+  )
 
-  it.each(['admin', 'sales', 'accounts'] as const)('shows the trip read only to %s', async (role) => {
+  it.each(['sales', 'accounts'] as const)('shows the trip read only to %s (M4-10 AC-6)', async (role) => {
     signInAs(role)
 
     renderWithQuery((await open())!)
