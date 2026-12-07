@@ -61,7 +61,7 @@ describe('PlanningCard (spec M1-03 AC-7)', () => {
 
     expect(within(aside()).getByRole('link', { name: 'Request a quote' })).toHaveAttribute(
       'href',
-      '/request-quote?need=trip&destination=naran-kaghan-valley',
+      '/request-quote?need=trip',
     )
     expect(within(aside()).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
       'href',

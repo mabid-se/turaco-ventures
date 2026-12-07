@@ -1,6 +1,7 @@
 # TP-01 — the transport page shows its band, then the vehicle type chips and vehicle cards, the empty state or the error
-# (spec M1-05 AC-11). With vehicles, the first card's "Get a quote" opens the quote dialog and Close shuts it. CI has no
-# API, so the page shows "We could not load vehicles"; with the local API and its starter content the cards show.
+# (spec M1-05 AC-11). With vehicles, the first card's "Get a quote" opens the quick quote (spec M4-07 AC-8) and Close
+# shuts it. CI has no API, so the page shows "We could not load vehicles"; with the local API and its starter content
+# the cards show.
 # On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
 url: ${APP_URL}/transport
 tags:
@@ -39,9 +40,9 @@ tags:
             text: 'Get a quote'
           timeout: 20000
       - tapOn: 'Get a quote'
-      - assertVisible: 'Tell us your dates and group\. We reply with availability and the price\.'
-      # The button's own text ends with a space before its arrow icon.
-      - assertVisible: 'Send request\s*'
+      # The quick quote opens with the card's vehicle chosen; its line is "<name>. Four short steps, no account."
+      - assertVisible: '.*Four short steps, no account\.'
+      - assertVisible: 'What you need'
       - tapOn:
           id: 'Close'
-      - assertNotVisible: 'Tell us your dates and group\. We reply with availability and the price\.'
+      - assertNotVisible: '.*Four short steps, no account\.'

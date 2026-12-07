@@ -1,13 +1,12 @@
 import ListingBand from '@/app/(public)/_components/listing/ListingBand'
 import ListingCta from '@/app/(public)/_components/listing/ListingCta'
-import { quoteLink } from '@/lib/constants'
 
 /** "Not sure which vehicle fits?" (spec M1-05 AC-3, mockup m1-07). */
 export const TransportCta = () => (
   <ListingCta
     title="Not sure which vehicle fits?"
     text="Tell us how many people and how much luggage, and where you are going. We suggest the right vehicle and send the price."
-    quoteLink={quoteLink({ need: 'transport' })}
+    opening={{ need: 'transport' }}
   />
 )
 

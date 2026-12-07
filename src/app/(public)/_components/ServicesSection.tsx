@@ -1,6 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import LandingSection from '@/app/(public)/_components/LandingSection'
 import { Button } from '@/app/_components/ui/button'
-import { HOTELS_PAGE_LINK, REQUEST_QUOTE_PAGE_LINK, TRANSPORT_PAGE_LINK } from '@/lib/constants'
+import { HOTELS_PAGE_LINK, TRANSPORT_PAGE_LINK } from '@/lib/constants'
+import type { QuickQuoteOpening } from '@/lib/quick-quote'
 import { ArrowRight, BedDouble, Car, Check, type LucideIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -15,7 +17,7 @@ type Service = {
   viewLink: string
   /** Completes the link name for screen readers: "Get a quote for transport". */
   quoteFor: string
-  quoteLink: string
+  quoteOpening: QuickQuoteOpening
 }
 
 const SERVICES: Service[] = [
@@ -32,7 +34,7 @@ const SERVICES: Service[] = [
     viewLabel: 'View vehicles',
     viewLink: TRANSPORT_PAGE_LINK,
     quoteFor: 'transport',
-    quoteLink: `${REQUEST_QUOTE_PAGE_LINK}?need=transport`,
+    quoteOpening: { need: 'transport' },
   },
   {
     title: 'Hotel bookings',
@@ -47,7 +49,7 @@ const SERVICES: Service[] = [
     viewLabel: 'View hotels',
     viewLink: HOTELS_PAGE_LINK,
     quoteFor: 'hotels',
-    quoteLink: `${REQUEST_QUOTE_PAGE_LINK}?need=hotel`,
+    quoteOpening: { need: 'hotel' },
   },
 ]
 
@@ -103,9 +105,9 @@ const ServicesSection = () => (
                     <Link href={service.viewLink}>{service.viewLabel}</Link>
                   </Button>
                   <Button asChild variant="link">
-                    <Link href={service.quoteLink} aria-label={`Get a quote for ${service.quoteFor}`}>
+                    <QuoteLink opening={service.quoteOpening} aria-label={`Get a quote for ${service.quoteFor}`}>
                       Get a quote <ArrowRight aria-hidden="true" />
-                    </Link>
+                    </QuoteLink>
                   </Button>
                 </div>
               </div>

@@ -1,13 +1,13 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import Breadcrumb from '@/app/_components/shared/Breadcrumb'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
-import { DESTINATIONS_PAGE_LINK, HOME_PAGE_LINK, REGION_NAMES, WHATSAPP_LINK, quoteLink } from '@/lib/constants'
+import { DESTINATIONS_PAGE_LINK, HOME_PAGE_LINK, REGION_NAMES, WHATSAPP_LINK } from '@/lib/constants'
 import { countLabel, isAllowedImageUrl } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
 import { ArrowRight, BedDouble, CalendarDays, type LucideIcon, MapPin, Sun } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
 import type { z } from 'zod'
 
 export type Destination = z.infer<typeof schemas.PublicDestinationDetailDto>
@@ -69,9 +69,9 @@ const DestinationHero = ({ destination, departureLabel, bestMonths }: Destinatio
         <p className="mt-4 max-w-2xl text-lg text-inverse-foreground/90">{destination.summary}</p>
         <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
           <Button asChild size="lg">
-            <Link href={quoteLink({ need: 'trip', destination: destination.slug })}>
+            <QuoteLink opening={{ need: 'trip' }}>
               Request a quote <ArrowRight aria-hidden="true" />
-            </Link>
+            </QuoteLink>
           </Button>
           <Button asChild variant="outline-inverse" size="lg">
             <a href={WHATSAPP_LINK}>

@@ -2,7 +2,11 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { hotels } from '@/test/handlers/listings'
+import { naranListTrip, quoteOptions } from '@/test/handlers/quote'
+import { renderWithQuery } from '@/test/render'
 
+import QuoteFormCard from './_components/QuoteFormCard'
 import QuoteHeader from './_components/QuoteHeader'
 import QuoteHelp from './_components/QuoteHelp'
 import { metadata, revalidate } from './page'
@@ -30,7 +34,7 @@ describe('Request a quote page (spec M1-06 AC-1)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Request a quote' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Tell us what you need. It takes about two minutes, needs no account and costs nothing. We reply on WhatsApp or by phone.',
+        'Four short steps, about a minute. No account and no payment. One of our team calls or messages you back.',
       ),
     ).toBeInTheDocument()
   })
@@ -62,5 +66,27 @@ describe('Request a quote page (spec M1-06 AC-1)', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('tel:'))
     expect(telLinks).toHaveLength(1)
+  })
+})
+
+describe('Request a quote page form (spec M4-07 AC-9)', () => {
+  const showWith = (query: string) =>
+    renderWithQuery(<QuoteFormCard options={quoteOptions} params={new URLSearchParams(query)} isProduction={false} />)
+
+  it('shows the quick quote filled in from the link', () => {
+    showWith(`need=trip&trip=${naranListTrip.slug}`)
+    expect(screen.getByRole('region', { name: 'Quote request form' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Which trip' })).toHaveTextContent(naranListTrip.title)
+  })
+
+  it('opens on the hotel from the link, and empty without one', () => {
+    showWith(`need=hotel&hotel=${hotels[0]!.id}`)
+    expect(screen.getByRole('combobox', { name: 'Which hotel' })).toHaveTextContent(hotels[0]!.name)
+  })
+
+  it('starts on "A trip" with nothing chosen when the link has no item', () => {
+    showWith('')
+    expect(screen.getByRole('radio', { name: /A trip/ })).toBeChecked()
+    expect(screen.getByRole('combobox', { name: 'Which trip' })).toHaveTextContent('Choose a trip')
   })
 })

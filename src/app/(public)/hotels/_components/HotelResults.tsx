@@ -1,13 +1,11 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import ListingSection from '@/app/(public)/_components/listing/ListingSection'
 import RetryErrorState from '@/app/(public)/_components/RetryErrorState'
 import HotelFilter, { HotelFilterFromUrl } from '@/app/(public)/hotels/_components/HotelFilter'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import { Button } from '@/app/_components/ui/button'
-import { env } from '@/env'
 import { getHotels } from '@/lib/api/public'
-import { quoteLink } from '@/lib/constants'
 import { BedDouble } from 'lucide-react'
-import Link from 'next/link'
 import { Suspense } from 'react'
 
 /**
@@ -36,18 +34,14 @@ const HotelResults = async () => {
           description="We still book rooms across the north. Tell us where and when, and we send options with prices."
           action={
             <Button asChild variant="outline">
-              <Link href={quoteLink({ need: 'hotel' })}>Request a quote</Link>
+              <QuoteLink opening={{ need: 'hotel' }}>Request a quote</QuoteLink>
             </Button>
           }
         />
       </ListingSection>
     )
   }
-  const props = {
-    hotels,
-    siteKey: env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-    isProduction: process.env.NODE_ENV === 'production',
-  }
+  const props = { hotels }
   return (
     <Suspense fallback={<HotelFilter {...props} />}>
       <HotelFilterFromUrl {...props} />

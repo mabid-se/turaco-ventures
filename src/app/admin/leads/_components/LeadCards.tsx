@@ -3,7 +3,7 @@ import { leadPageLink } from '@/lib/auth'
 import type { LeadListItem } from '@/lib/leads'
 import Link from 'next/link'
 
-import { AssigneeCell, ContactLine, DatesCell, ReceivedCell, RequestCell, StatusCell } from './LeadCells'
+import { AssigneeCell, ContactLine, DatesCell, QuickQuoteTag, ReceivedCell, RequestCell, StatusCell } from './LeadCells'
 
 type LeadCardsProps = {
   leads: LeadListItem[]
@@ -25,7 +25,10 @@ const LeadCards = ({ leads, isLoading, isRefreshing, canAssign }: LeadCardsProps
           >
             <span className="flex items-start justify-between gap-3">
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{lead.name}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-semibold">{lead.name}</span>
+                  <QuickQuoteTag lead={lead} />
+                </span>
                 <ContactLine lead={lead} />
               </span>
               <StatusCell lead={lead} />

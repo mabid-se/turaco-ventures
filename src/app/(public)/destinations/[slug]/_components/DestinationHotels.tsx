@@ -1,11 +1,11 @@
 'use client'
 
-import QuoteDialog from '@/app/(public)/_components/quote-dialog/QuoteDialog'
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import HotelCard, { type HotelCardHotel } from '@/app/_components/shared/HotelCard'
 import { Button } from '@/app/_components/ui/button'
-import { useQuoteDialog } from '@/hooks/use-quote-dialog'
-import { hotelsForDestinationLink, quoteLink } from '@/lib/constants'
+import { useQuoteOpener } from '@/hooks/use-quote-opener'
+import { hotelsForDestinationLink } from '@/lib/constants'
 import { ArrowRight, BedDouble } from 'lucide-react'
 import Link from 'next/link'
 
@@ -13,8 +13,6 @@ type DestinationHotelsProps = {
   name: string
   slug: string
   hotels: HotelCardHotel[]
-  siteKey?: string
-  isProduction: boolean
 }
 
 /**
@@ -22,8 +20,8 @@ type DestinationHotelsProps = {
  * to the hotels page for this destination. The hotels come with the destination, so there is no loading or error state.
  * "Get a quote" opens the quote dialog with that hotel (spec M1-05 AC-6).
  */
-const DestinationHotels = ({ name, slug, hotels, siteKey, isProduction }: DestinationHotelsProps) => {
-  const quote = useQuoteDialog({ siteKey, isProduction })
+const DestinationHotels = ({ name, slug, hotels }: DestinationHotelsProps) => {
+  const openQuote = useQuoteOpener()
   return (
     <section aria-labelledby="hotels-title" className="py-section">
       <div className="mx-auto w-full max-w-page px-gutter">
@@ -39,7 +37,7 @@ const DestinationHotels = ({ name, slug, hotels, siteKey, isProduction }: Destin
               description={`We can still book rooms in ${name} for you. Mention it in your quote request.`}
               action={
                 <Button asChild variant="outline">
-                  <Link href={quoteLink({ need: 'hotel', destination: slug })}>Request a quote</Link>
+                  <QuoteLink opening={{ need: 'hotel' }}>Request a quote</QuoteLink>
                 </Button>
               }
             />
@@ -48,7 +46,7 @@ const DestinationHotels = ({ name, slug, hotels, siteKey, isProduction }: Destin
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {hotels.map((hotel) => (
                 <li key={hotel.id}>
-                  <HotelCard hotel={hotel} onQuote={() => quote.open({ kind: 'hotel', hotel })} />
+                  <HotelCard hotel={hotel} onQuote={() => openQuote?.({ need: 'hotel', hotel: hotel.id })} />
                 </li>
               ))}
             </ul>
@@ -60,7 +58,6 @@ const DestinationHotels = ({ name, slug, hotels, siteKey, isProduction }: Destin
           </Link>
         </Button>
       </div>
-      <QuoteDialog quote={quote} />
     </section>
   )
 }

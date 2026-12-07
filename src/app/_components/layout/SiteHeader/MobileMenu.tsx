@@ -1,7 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/app/_components/ui/sheet'
-import { MAIN_NAV_ITEMS, REQUEST_QUOTE_PAGE_LINK, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@/lib/constants'
+import { MAIN_NAV_ITEMS, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@/lib/constants'
 import { isActiveLink } from '@/lib/utils'
 import { LogIn, Menu, X } from 'lucide-react'
 import Link from 'next/link'
@@ -54,7 +55,7 @@ const MobileMenu = ({ currentPath, isOpen, onOpenChange, signInLink }: MobileMen
         <div className="mt-4 grid gap-2 border-t pt-4">
           <SheetClose asChild>
             <Button asChild size="lg" className="w-full">
-              <Link href={REQUEST_QUOTE_PAGE_LINK}>Request a quote</Link>
+              <QuoteLink opening={{}}>Request a quote</QuoteLink>
             </Button>
           </SheetClose>
           {signInLink && (

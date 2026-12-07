@@ -1,3 +1,4 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import type { Trip } from '@/app/(public)/trips/[slug]/_components/TripHero'
 import { EYEBROW } from '@/app/(public)/trips/[slug]/_components/TripOverview'
 import EmptyState from '@/app/_components/shared/EmptyState'
@@ -5,11 +6,10 @@ import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import MoneyText from '@/app/_components/shared/MoneyText'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
-import { WHATSAPP_LINK, quoteLink } from '@/lib/constants'
+import { WHATSAPP_LINK } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { departureSpan } from '@/lib/trips'
 import { CalendarDays, CalendarX } from 'lucide-react'
-import Link from 'next/link'
 
 type Departure = Trip['departures'][number]
 
@@ -65,9 +65,9 @@ const DepartureRow = ({ trip, departure, hasDayZero }: DepartureRowProps) => {
       )}
       {freeSeats > 0 && (
         <Button asChild variant="outline" className="shrink-0">
-          <Link href={quoteLink({ need: 'trip', trip: trip.slug, departure: departure.startDate })}>
+          <QuoteLink opening={{ need: 'trip', trip: trip.slug, departure: departure.startDate }}>
             Choose this date<span className="sr-only">{`: ${date}`}</span>
-          </Link>
+          </QuoteLink>
         </Button>
       )}
     </li>
@@ -93,7 +93,7 @@ const TripDepartures = ({ trip }: { trip: Trip }) => {
             description="New season dates come out every spring. Request a quote and we will tell you the next departure, or plan a private trip on your own dates."
             action={
               <Button asChild variant="outline">
-                <Link href={quoteLink({ need: 'trip', trip: trip.slug })}>Request a quote</Link>
+                <QuoteLink opening={{ need: 'trip', trip: trip.slug }}>Request a quote</QuoteLink>
               </Button>
             }
           />

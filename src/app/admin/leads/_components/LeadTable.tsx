@@ -7,7 +7,7 @@ import type { LeadListItem } from '@/lib/leads'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
-import { AssigneeCell, ContactLine, DatesCell, ReceivedCell, RequestCell, StatusCell } from './LeadCells'
+import { AssigneeCell, ContactLine, DatesCell, QuickQuoteTag, ReceivedCell, RequestCell, StatusCell } from './LeadCells'
 
 const COLUMNS: DataTableColumn<LeadListItem>[] = [
   { id: 'received_on', header: 'Received on', sortable: true, cell: (lead) => <ReceivedCell lead={lead} /> },
@@ -17,13 +17,16 @@ const COLUMNS: DataTableColumn<LeadListItem>[] = [
     sortable: true,
     cell: (lead) => (
       <span className="block">
-        <Link
-          href={leadPageLink(lead.id)}
-          onClick={(event) => event.stopPropagation()}
-          className="block font-semibold hover:underline focus-visible:underline"
-        >
-          {lead.name}
-        </Link>
+        <span className="flex flex-wrap items-center gap-2">
+          <Link
+            href={leadPageLink(lead.id)}
+            onClick={(event) => event.stopPropagation()}
+            className="font-semibold hover:underline focus-visible:underline"
+          >
+            {lead.name}
+          </Link>
+          <QuickQuoteTag lead={lead} />
+        </span>
         <ContactLine lead={lead} />
       </span>
     ),

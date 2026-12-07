@@ -1,4 +1,6 @@
 import { vehicles } from '@/test/handlers/listings'
+import QuoteDialog from '@/app/(public)/_components/quick-quote/QuoteDialog'
+import { quoteOptions } from '@/test/handlers/quote'
 import { renderWithQuery } from '@/test/render'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import VehicleFilter from './VehicleFilter'
 
 const show = (type: string | null = null, items = vehicles) => {
-  renderWithQuery(<VehicleFilter vehicles={items} initial={type} isProduction={false} />)
+  renderWithQuery(<VehicleFilter vehicles={items} initial={type} />)
   return userEvent.setup()
 }
 
@@ -52,7 +54,7 @@ describe('VehicleFilter cards and type chips (spec M1-05 AC-4)', () => {
   })
 
   it('opens with the type from the URL and treats an unknown type as All', () => {
-    const { unmount } = renderWithQuery(<VehicleFilter vehicles={vehicles} initial="coaster" isProduction={false} />)
+    const { unmount } = renderWithQuery(<VehicleFilter vehicles={vehicles} initial="coaster" />)
     expect(cardNames()).toEqual(['Toyota Coaster, 22 seats', 'Toyota Coaster 4C, 29 seats'])
     unmount()
 
@@ -78,14 +80,21 @@ describe('VehicleFilter no match (spec M1-05 AC-5)', () => {
   })
 })
 
-describe('VehicleFilter quote dialog (spec M1-05 AC-6)', () => {
-  it('opens the quote dialog with the vehicle from its card', async () => {
-    const user = show()
+describe('VehicleFilter quote dialog (spec M4-07 AC-8)', () => {
+  it('opens the quick quote with the vehicle from its card chosen', async () => {
+    renderWithQuery(
+      <QuoteDialog options={quoteOptions} isProduction={false}>
+        <VehicleFilter vehicles={vehicles} />
+      </QuoteDialog>,
+    )
+    const user = userEvent.setup()
 
     await user.click(screen.getByRole('button', { name: 'Get a quote for Toyota Coaster, 22 seats' }))
 
-    const dialog = await screen.findByRole('dialog', { name: 'Get a quote' })
-    expect(within(dialog).getByText('Coaster, up to 22 passengers')).toBeInTheDocument()
-    expect(within(dialog).getByText('From PKR 28,000 per day')).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
+    expect(dialog).toHaveAccessibleDescription('Toyota Coaster, 22 seats. Four short steps, no account.')
+    expect(within(dialog).getByRole('combobox', { name: 'Which vehicle' })).toHaveTextContent(
+      'Toyota Coaster, 22 seats',
+    )
   })
 })

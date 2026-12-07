@@ -27,6 +27,7 @@ const BODY: QuoteRequestBody = {
   countryCode: '+92',
   phoneNumber: '300 1234567',
   preferredContact: 'whatsapp',
+  city: 'Lahore',
   adults: 2,
   children: 0,
   travelStartDate: '2026-11-20',

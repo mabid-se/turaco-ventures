@@ -1,10 +1,11 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import LandingSection from '@/app/(public)/_components/LandingSection'
 import RetryErrorState from '@/app/(public)/_components/RetryErrorState'
 import DestinationTile, { type DestinationTileDestination } from '@/app/_components/shared/DestinationTile'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import { Button } from '@/app/_components/ui/button'
 import { getFeaturedDestinations } from '@/lib/api/public'
-import { DESTINATIONS_PAGE_LINK, REQUEST_QUOTE_PAGE_LINK } from '@/lib/constants'
+import { DESTINATIONS_PAGE_LINK } from '@/lib/constants'
 import { ArrowRight, MapPinned } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -43,7 +44,7 @@ const DestinationsContent = ({ destinations }: { destinations: DestinationTileDe
         description="We are adding new places every week. Tell us where you want to go and we will plan it."
         action={
           <Button asChild variant="outline">
-            <Link href={REQUEST_QUOTE_PAGE_LINK}>Request a quote</Link>
+            <QuoteLink opening={{}}>Request a quote</QuoteLink>
           </Button>
         }
       />

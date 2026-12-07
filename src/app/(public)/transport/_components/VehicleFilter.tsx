@@ -2,12 +2,11 @@
 
 import ListingChips from '@/app/(public)/_components/listing/ListingChips'
 import ListingSection, { LISTING_GRID } from '@/app/(public)/_components/listing/ListingSection'
-import QuoteDialog from '@/app/(public)/_components/quote-dialog/QuoteDialog'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import VehicleCard, { type VehicleCardVehicle } from '@/app/_components/shared/VehicleCard'
 import { Button } from '@/app/_components/ui/button'
 import { useListingFilter } from '@/hooks/use-listing-filter'
-import { useQuoteDialog } from '@/hooks/use-quote-dialog'
+import { useQuoteOpener } from '@/hooks/use-quote-opener'
 import { VEHICLE_TYPE_ITEMS } from '@/lib/constants'
 import { vehicleTypeChips } from '@/lib/listings'
 import { countLabel } from '@/lib/utils'
@@ -24,14 +23,12 @@ export type VehicleFilterProps = {
   vehicles: VehicleCardVehicle[]
   /** The `type` from the URL. */
   initial?: string | null
-  siteKey?: string
-  isProduction: boolean
 }
 
 /** The type chips, the matching vehicle cards and the page's quote dialog (spec M1-05 AC-4 to AC-6). */
-const VehicleFilter = ({ vehicles, initial, siteKey, isProduction }: VehicleFilterProps) => {
+const VehicleFilter = ({ vehicles, initial }: VehicleFilterProps) => {
   const { value, setValue } = useListingFilter('type', parseType(initial))
-  const quote = useQuoteDialog({ siteKey, isProduction })
+  const openQuote = useQuoteOpener()
   const visible = vehicles.filter((vehicle) => !value || vehicle.type === value)
 
   const clear = () => {
@@ -69,13 +66,15 @@ const VehicleFilter = ({ vehicles, initial, siteKey, isProduction }: VehicleFilt
           <ul className={LISTING_GRID}>
             {visible.map((vehicle) => (
               <li key={vehicle.id}>
-                <VehicleCard vehicle={vehicle} onQuote={() => quote.open({ kind: 'vehicle', vehicle })} />
+                <VehicleCard
+                  vehicle={vehicle}
+                  onQuote={() => openQuote?.({ need: 'transport', vehicle: vehicle.id })}
+                />
               </li>
             ))}
           </ul>
         )}
       </ListingSection>
-      <QuoteDialog quote={quote} />
     </>
   )
 }

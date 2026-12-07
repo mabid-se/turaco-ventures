@@ -391,3 +391,15 @@ describe('LeadsInbox, Add lead (spec M4-02 AC-1)', () => {
     expect(await screen.findByRole('link', { name: 'Add lead' })).toHaveAttribute('href', '/admin/leads/new')
   })
 })
+
+describe('LeadsInbox, the Quick quote tag (spec M4-07 AC-10)', () => {
+  it('tags website trip, hotel and transport requests in the table and the cards, not contact messages', async () => {
+    renderInbox()
+    await screen.findByText('134 leads')
+
+    const rowOf = (name: string) => within(table()).getByRole('row', { name: new RegExp(name) })
+    expect(within(rowOf('Hamza Iqbal')).getByText('Quick quote')).toBeInTheDocument()
+    expect(within(rowOf('Kamran Shah')).queryByText('Quick quote')).not.toBeInTheDocument()
+    expect(within(cards()).getAllByText('Quick quote')).toHaveLength(4)
+  })
+})

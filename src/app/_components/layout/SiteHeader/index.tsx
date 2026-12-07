@@ -1,5 +1,6 @@
 'use client'
 
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import AccountMenu from '@/app/_components/layout/SiteHeader/AccountMenu'
 import MainNav from '@/app/_components/layout/SiteHeader/MainNav'
 import MobileMenu from '@/app/_components/layout/SiteHeader/MobileMenu'
@@ -8,14 +9,7 @@ import { Button } from '@/app/_components/ui/button'
 import { useMe } from '@/hooks/use-me'
 import { useScrolled } from '@/hooks/use-scrolled'
 import { LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
-import {
-  HOME_PAGE_LINK,
-  LOGO_LIGHT,
-  LOGO_ON_DARK,
-  REQUEST_QUOTE_PAGE_LINK,
-  SITE_NAME,
-  SITE_TAGLINE,
-} from '@/lib/constants'
+import { HOME_PAGE_LINK, LOGO_LIGHT, LOGO_ON_DARK, SITE_NAME, SITE_TAGLINE } from '@/lib/constants'
 import { isOverlayRoute } from '@/lib/utils'
 import { LogIn } from 'lucide-react'
 import Image from 'next/image'
@@ -85,7 +79,7 @@ const SiteHeader = () => {
             </Button>
           )}
           <Button asChild className="hidden sm:inline-flex">
-            <Link href={REQUEST_QUOTE_PAGE_LINK}>Request a quote</Link>
+            <QuoteLink opening={{}}>Request a quote</QuoteLink>
           </Button>
           {user && <AccountMenu user={user} />}
           <MobileMenu

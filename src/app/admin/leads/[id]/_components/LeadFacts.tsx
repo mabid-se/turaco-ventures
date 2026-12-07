@@ -17,6 +17,8 @@ import { countLabel } from '@/lib/utils'
 import { CalendarDays, Clock, MapPin, Phone, Route, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { QuickQuoteTag } from '@/app/admin/leads/_components/LeadCells'
+
 import LeadActions from './LeadActions'
 
 const CARD = 'rounded-2xl border bg-card p-5 text-card-foreground shadow-sm'
@@ -32,6 +34,7 @@ export const LeadHeader = ({ lead }: { lead: LeadDetail }) => {
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <StatusBadge tone={status.tone} label={status.label} status={lead.status} />
           <StatusBadge tone="outline" label={LEAD_SOURCE_LABELS[lead.source]} />
+          <QuickQuoteTag lead={lead} />
           <StatusBadge tone="secondary" label={`${LEAD_REQUEST_TYPE_LABELS[lead.requestType]} request`} />
           <span>Received {formatDateTime(lead.createdAt)}</span>
         </div>

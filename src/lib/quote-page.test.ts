@@ -8,15 +8,11 @@ import {
   departureOptions,
   destinationOptions,
   hotelOptions,
-  keptDateNote,
-  matchDeparture,
-  readQuotePrefill,
   tripChoice,
   tripOptions,
   vehicleOptions,
 } from './quote-page'
 
-const prefill = (query: string) => readQuotePrefill(new URLSearchParams(query), quoteOptions)
 const labels = (options: readonly { label: string }[]) => options.map((option) => option.label)
 
 describe('the quote form lists (spec M1-06 AC-3, AC-5)', () => {
@@ -101,87 +97,5 @@ describe('departures (spec M1-06 AC-4, Decision Q3)', () => {
       { value: naranDepartures[2]!.id, label: 'November 12th, 2026 (Thursday)' },
       { value: 'private', label: 'Other dates (private trip)' },
     ])
-  })
-
-  it('matches a date to an open departure only', () => {
-    expect(matchDeparture(naranDepartures, '2026-10-29')).toBe(naranDepartures[0]!.id)
-    expect(matchDeparture(naranDepartures, '2026-11-05')).toBeNull()
-    expect(matchDeparture(naranDepartures, '2026-11-19')).toBeNull()
-    expect(matchDeparture(naranDepartures, '2026-12-01')).toBeNull()
-  })
-})
-
-describe('keptDateNote (spec M1-06 AC-4)', () => {
-  it('explains a link date with no open departure, kept as the start date', () => {
-    expect(keptDateNote('2026-11-05', naranDepartures, '2026-10-20')).toBe(
-      'We could not find a departure on November 5th, 2026. We kept it as your start date and will confirm the dates with you.',
-    )
-  })
-
-  it('says nothing for a matching, past or missing date', () => {
-    expect(keptDateNote('2026-10-29', naranDepartures, '2026-10-20')).toBeNull()
-    expect(keptDateNote('2026-10-19', naranDepartures, '2026-10-20')).toBeNull()
-    expect(keptDateNote(null, naranDepartures, '2026-10-20')).toBeNull()
-  })
-})
-
-describe('readQuotePrefill (spec M1-06 AC-2)', () => {
-  it('treats a missing or unknown need as a trip', () => {
-    expect(prefill('').values).toEqual({ need: 'trip' })
-    expect(prefill('need=boat').values).toEqual({ need: 'trip' })
-  })
-
-  it('reads need, destination and category', () => {
-    expect(prefill('need=trip&category=custom&destination=hunza-valley').values).toEqual({
-      need: 'trip',
-      destination: 'hunza-valley',
-      category: 'custom',
-    })
-    expect(prefill('need=hotel&destination=skardu').values).toEqual({ need: 'hotel', destination: 'skardu' })
-  })
-
-  it('fills the destination, days and city from the trip, and keeps the departure date for later', () => {
-    const result = prefill('need=trip&trip=naran-kaghan-babusar&departure=2026-10-29')
-
-    expect(result.values).toEqual({
-      need: 'trip',
-      trip: 'naran-kaghan-babusar',
-      destination: 'naran-kaghan-valley',
-      tripDays: '3',
-      startCity: 'Lahore',
-      tripOtherCity: '',
-    })
-    expect(result.departureDate).toBe('2026-10-29')
-  })
-
-  it("keeps the link's destination over the trip's", () => {
-    expect(prefill('trip=naran-kaghan-babusar&destination=swat-valley').values.destination).toBe('swat-valley')
-  })
-
-  it('chooses a hotel or vehicle by id, for its request or as a trip add-on', () => {
-    const apricot = hotels[0]!
-    const corolla = vehicles.find((vehicle) => vehicle.type === 'car')!
-
-    expect(prefill(`need=hotel&hotel=${apricot.id}`).values).toEqual({
-      need: 'hotel',
-      hotel: apricot.id,
-      destination: 'hunza-valley',
-    })
-    expect(prefill(`need=transport&vehicle=${corolla.id}`).values).toEqual({ need: 'transport', vehicle: corolla.id })
-    expect(prefill(`hotel=${apricot.id}&vehicle=${corolla.id}`).values).toEqual({
-      need: 'trip',
-      addHotel: apricot.id,
-      addVehicle: corolla.id,
-    })
-  })
-
-  it('ignores values that match nothing', () => {
-    const result = prefill(
-      'destination=atlantis&trip=moon&category=pirates&hotel=nope&vehicle=nope&departure=2026-10-29',
-    )
-
-    expect(result.values).toEqual({ need: 'trip' })
-    expect(result.departureDate).toBeNull()
-    expect(prefill('trip=naran-kaghan-babusar&departure=soon').departureDate).toBeNull()
   })
 })

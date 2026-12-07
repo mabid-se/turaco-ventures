@@ -1,8 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { CONTACT_NUMBERS, FACEBOOK_LINK, INSTAGRAM_LINK, REQUEST_QUOTE_PAGE_LINK } from '@/lib/constants'
+import { CONTACT_NUMBERS, FACEBOOK_LINK, INSTAGRAM_LINK } from '@/lib/constants'
 import { ArrowRight, Phone } from 'lucide-react'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 const ICON = 'size-6 shrink-0 text-primary'
@@ -37,9 +37,9 @@ const ContactStrip = () => (
           anything.
         </p>
         <Button asChild variant="inverse" size="lg" className="mt-6">
-          <Link href={REQUEST_QUOTE_PAGE_LINK}>
+          <QuoteLink opening={{}}>
             Request a quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">

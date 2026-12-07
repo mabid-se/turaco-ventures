@@ -4,6 +4,7 @@ import { leadItem } from '@/test/handlers/leads'
 import {
   displayPhone,
   FINISHED_LEAD_STATUSES,
+  isQuickQuote,
   LEAD_SOURCE_LABELS,
   leadCategoryLabel,
   leadPartyLine,
@@ -90,5 +91,15 @@ describe('phone numbers (spec M2-05 UI states, AC-10)', () => {
 
   it('links a number to WhatsApp', () => {
     expect(whatsappLinkOf('+923014567890')).toBe('https://wa.me/923014567890')
+  })
+})
+
+describe('isQuickQuote (spec M4-07 AC-10)', () => {
+  it('marks a website trip, hotel or transport request only', () => {
+    expect(isQuickQuote(leadItem())).toBe(true)
+    expect(isQuickQuote(leadItem({ requestType: 'hotel' }))).toBe(true)
+    expect(isQuickQuote(leadItem({ requestType: 'transport' }))).toBe(true)
+    expect(isQuickQuote(leadItem({ requestType: 'general' }))).toBe(false)
+    expect(isQuickQuote(leadItem({ source: 'call' }))).toBe(false)
   })
 })

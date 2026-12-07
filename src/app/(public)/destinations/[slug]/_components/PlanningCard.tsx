@@ -1,13 +1,13 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import type { Destination } from '@/app/(public)/destinations/[slug]/_components/DestinationHero'
 import MapCard from '@/app/(public)/destinations/[slug]/_components/MapCard'
 import SeasonStrip from '@/app/(public)/destinations/[slug]/_components/SeasonStrip'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import MoneyText from '@/app/_components/shared/MoneyText'
 import { Button } from '@/app/_components/ui/button'
-import { REGION_NAMES, WHATSAPP_LINK, quoteLink } from '@/lib/constants'
+import { REGION_NAMES, WHATSAPP_LINK } from '@/lib/constants'
 import { countLabel, describeSeason } from '@/lib/utils'
 import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 type PlanningCardProps = {
@@ -59,9 +59,9 @@ const PlanningCard = ({ destination, tripCount, tripsFrom }: PlanningCardProps) 
         </dl>
         <div className="mt-5 grid gap-2">
           <Button asChild size="lg" className="w-full">
-            <Link href={quoteLink({ need: 'trip', destination: destination.slug })}>
+            <QuoteLink opening={{ need: 'trip' }}>
               Request a quote <ArrowRight aria-hidden="true" />
-            </Link>
+            </QuoteLink>
           </Button>
           <Button asChild variant="whatsapp" size="lg" className="w-full">
             <a href={WHATSAPP_LINK}>
