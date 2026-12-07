@@ -1,5 +1,5 @@
 import { act, waitFor } from '@testing-library/react'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -99,8 +99,12 @@ describe('useLeadMove (spec M4-01 AC-8, AC-9, AC-11)', () => {
     ({ active: { id: lead.id, data: { current: { lead } } }, over: over && { id: over } }) as never
 
   it('sends only the new status and marks the lead busy until it answers (AC-8)', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const update = updateLeadHandler(async () => {
-      await delay(100)
+      await gate
       return HttpResponse.json(leadDetail({ status: 'in_discussion' }))
     })
     server.use(update.handler)
@@ -109,6 +113,7 @@ describe('useLeadMove (spec M4-01 AC-8, AC-9, AC-11)', () => {
     act(() => result.current.move(hamza, 'in_discussion'))
     await waitFor(() => expect(result.current.isMoving(hamza.id)).toBe(true))
     expect(result.current.isMoving(mehwish.id)).toBe(false)
+    release()
     await waitFor(() => expect(result.current.isMoving(hamza.id)).toBe(false))
     expect(update.requests).toHaveLength(1)
     expect(await update.requests[0]!.json()).toEqual({ status: 'in_discussion' })

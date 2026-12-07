@@ -1,7 +1,7 @@
 import { Toaster } from '@/app/_components/ui/sonner'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -137,18 +137,25 @@ describe('NewLead, adding (spec M4-02 AC-4, AC-5)', () => {
 
   it('is busy while saving, and a retry sends the same submission key', async () => {
     let calls = 0
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const create = createLeadHandler(async () => {
       calls += 1
-      await delay(100)
-      if (calls === 1) return apiError(500, 'Internal server error')
+      if (calls === 1) {
+        await gate
+        return apiError(500, 'Internal server error')
+      }
       return HttpResponse.json({ id: NEW_LEAD_ID, leadNumber: 'TV 2611.59' }, { status: 201 })
     })
     renderNew({ create })
 
     await fillRequired()
     await userEvent.click(addButton())
-    expect(addButton()).toHaveAccessibleName('Adding the lead')
+    await waitFor(() => expect(addButton()).toHaveAccessibleName('Adding the lead'))
     expect(addButton()).toBeDisabled()
+    release()
     expect(await screen.findByText('We could not save the lead')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Sana Tariq')
 
