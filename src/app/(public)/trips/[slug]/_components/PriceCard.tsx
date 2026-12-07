@@ -1,8 +1,9 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import type { Trip } from '@/app/(public)/trips/[slug]/_components/TripHero'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import MoneyText from '@/app/_components/shared/MoneyText'
 import { Button } from '@/app/_components/ui/button'
-import { WHATSAPP_LINK, WHATSAPP_NUMBER, destinationDetailLink, quoteLink } from '@/lib/constants'
+import { WHATSAPP_LINK, WHATSAPP_NUMBER, destinationDetailLink } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatDuration } from '@/lib/utils'
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
@@ -55,9 +56,9 @@ const PriceCard = ({ trip }: { trip: Trip }) => {
         </dl>
         <div className="mt-5 grid gap-2">
           <Button asChild size="lg" className="w-full">
-            <Link href={quoteLink({ need: 'trip', trip: trip.slug })}>
+            <QuoteLink opening={{ need: 'trip', trip: trip.slug }}>
               Request a quote <ArrowRight aria-hidden="true" />
-            </Link>
+            </QuoteLink>
           </Button>
           <Button asChild variant="whatsapp" size="lg" className="w-full">
             <a href={WHATSAPP_LINK}>

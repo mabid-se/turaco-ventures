@@ -328,6 +328,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who changed roles, payments, expenses and quotation status, newest first. `from` and `to` are Pakistan days, both included; filters combine. */
+        get: operations["listAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/leads": {
         parameters: {
             query?: never;
@@ -1309,6 +1326,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/trip-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trip runs, latest start date first, with filters and search */
+        get: operations["listTripRuns"];
+        put?: never;
+        /** Create a trip run from scratch, an accepted quotation or a departure */
+        post: operations["createTripRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trip-runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One trip run */
+        get: operations["getTripRun"];
+        put?: never;
+        post?: never;
+        /** Archive a trip run */
+        delete: operations["archiveTripRun"];
+        options?: never;
+        head?: never;
+        /** Change the fields or the status */
+        patch: operations["updateTripRun"];
+        trace?: never;
+    };
+    "/api/v1/admin/expense-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Expense categories by name */
+        get: operations["listExpenseCategories"];
+        put?: never;
+        /** Add an expense category */
+        post: operations["createExpenseCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/expense-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, deactivate or reactivate a category */
+        patch: operations["updateExpenseCategory"];
+        trace?: never;
+    };
+    "/api/v1/admin/trip-runs/{id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A trip run's expenses, latest first. Also 403 when operations is not assigned to the run, edits an expense it did not add, or edits after the window */
+        get: operations["listTripRunExpenses"];
+        put?: never;
+        /** Add an expense to a trip run */
+        post: operations["createExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/expenses/receipt-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute link to upload one receipt photo */
+        post: operations["presignExpenseReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One expense. Also 403 when operations is not assigned to the run, edits an expense it did not add, or edits after the window */
+        get: operations["getExpense"];
+        put?: never;
+        post?: never;
+        /** Archive an expense */
+        delete: operations["archiveExpense"];
+        options?: never;
+        head?: never;
+        /** Change an expense. Also 403 when operations is not assigned to the run, edits an expense it did not add, or edits after the window */
+        patch: operations["updateExpense"];
+        trace?: never;
+    };
+    "/api/v1/admin/trip-runs/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A trip run's payments, latest first, with the run's totals. Sales sees only runs made from quotations of leads assigned to them. */
+        get: operations["listTripRunPayments"];
+        put?: never;
+        /** Record a payment; it gets the next receipt number (RC-YYYY-####) */
+        post: operations["createPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payment. Sales sees only runs made from quotations of leads assigned to them. */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        /** Archive a payment; its receipt number is never given out again */
+        delete: operations["archivePayment"];
+        options?: never;
+        head?: never;
+        /** Correct a payment; the receipt number and trip run never change */
+        patch: operations["updatePayment"];
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the branded receipt PDF of a saved payment. Sales sees only runs made from quotations of leads assigned to them. */
+        get: operations["getPaymentReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/whatsapp-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ready-to-paste WhatsApp receipt message, in English or Urdu. Sales sees only runs made from quotations of leads assigned to them. */
+        get: operations["getPaymentWhatsappText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trip-runs/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A trip run's money: expected, received, balance due, spent by category and profit. Operations sees only runs assigned to them, and no payment figures (they are null). */
+        get: operations["getTripRunSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/trip-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every trip run in a date range with its money, the range totals and spending by category. Runs starting from `from` to `to` (Pakistan days); a run counts with all its money. */
+        get: operations["getTripRunsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/trip-runs.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The trip runs report as a CSV file for Excel, with a Total line. Runs starting from `from` to `to` (Pakistan days); a run counts with all its money. */
+        get: operations["exportTripRunsReportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1891,12 +2156,12 @@ export interface components {
             /** @example ayesha@example.com */
             email?: string;
             /** @example Islamabad */
-            city?: string;
+            city: string;
             /**
              * @example whatsapp
              * @enum {string}
              */
-            preferredContact?: "whatsapp" | "call";
+            preferredContact: "whatsapp" | "call";
             /**
              * @example families
              * @enum {string}
@@ -2249,6 +2514,58 @@ export interface components {
              * @enum {string}
              */
             role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
+        };
+        /** @enum {string} */
+        AuditEntity: "user" | "payment" | "expense" | "quotation";
+        /**
+         * @description The role today
+         * @enum {string}
+         */
+        UserRole: "super_admin" | "admin" | "sales" | "operations" | "accounts" | "customer";
+        AuditActorDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hina Raza */
+            name: string;
+            /** @description The role today */
+            role: components["schemas"]["UserRole"];
+        };
+        /** @enum {string} */
+        AuditAction: "created" | "updated" | "archived" | "status_changed" | "role_changed" | "deactivated" | "reactivated";
+        AuditEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            actor: components["schemas"]["AuditActorDto"];
+            entity: components["schemas"]["AuditEntity"];
+            /** Format: uuid */
+            entityId: string;
+            action: components["schemas"]["AuditAction"];
+            /** @example Payment RC-2026-0008 updated: amount */
+            summary: string;
+            /**
+             * @description The changed fields before; null on create. Free text shows as "changed".
+             * @example {
+             *       "amount": 50000
+             *     }
+             */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * @description The changed fields after; null on archive. Free text shows as "changed".
+             * @example {
+             *       "amount": 60000
+             *     }
+             */
+            after: {
+                [key: string]: unknown;
+            } | null;
+        };
+        AuditLogListDto: {
+            data: components["schemas"]["AuditEntryDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
         };
         CreateLeadDto: {
             /** @example ayesha@example.com */
@@ -2716,8 +3033,6 @@ export interface components {
             /** @enum {string} */
             type: "trip" | "hotel" | "transport" | "custom";
             /** @enum {string} */
-            level: "quick" | "detailed";
-            /** @enum {string} */
             status: "draft" | "sent" | "accepted" | "rejected" | "expired";
             /** @example 330000 */
             total: number;
@@ -2818,11 +3133,6 @@ export interface components {
              * @enum {string}
              */
             type: "trip" | "hotel" | "transport" | "custom";
-            /**
-             * @example quick
-             * @enum {string}
-             */
-            level: "quick" | "detailed";
             /**
              * @description Rates are looked up on this day; without it, on today (Pakistan)
              * @example 2026-07-05
@@ -2977,8 +3287,6 @@ export interface components {
             status: "draft" | "sent" | "accepted" | "rejected" | "expired";
             /** @enum {string} */
             type: "trip" | "hotel" | "transport" | "custom";
-            /** @enum {string} */
-            level: "quick" | "detailed";
             lead: components["schemas"]["QuotationLeadDto"];
             createdBy: components["schemas"]["QuotationPersonDto"];
             /** @example 2026-07-05 */
@@ -3010,8 +3318,6 @@ export interface components {
         UpdateQuotationDto: {
             /** @enum {string} */
             type?: "trip" | "hotel" | "transport" | "custom";
-            /** @enum {string} */
-            level?: "quick" | "detailed";
             /** @example 2026-07-05 */
             travelStartDate?: string | null;
             /**
@@ -3250,7 +3556,7 @@ export interface components {
              */
             openQuotations: number;
             /**
-             * @description Always 0 until trip runs arrive in M6
+             * @description Planned trip runs starting today or later (Pakistan date)
              * @example 0
              */
             upcomingTripRuns: number;
@@ -5233,6 +5539,478 @@ export interface components {
              */
             expiresAt: string;
         };
+        /** @enum {string} */
+        TripRunStatus: "planned" | "ongoing" | "completed" | "cancelled";
+        TripRunTripDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            title: string;
+        };
+        TripRunDepartureDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2027-01-09 */
+            startDate: string;
+        };
+        TripRunQuotationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example QT-2026-0012 */
+            number: string;
+        };
+        TripRunCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ayesha Khan */
+            name: string;
+        };
+        TripRunStaffDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Usman Tariq */
+            name: string;
+            image: string | null;
+        };
+        TripRunDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            title: string;
+            /** @example 2027-02-01 */
+            startDate: string;
+            /** @example 2027-02-03 */
+            endDate: string;
+            status: components["schemas"]["TripRunStatus"];
+            /** @example Ayesha Khan */
+            customerName: string;
+            /** @example 3 */
+            peopleCount: number;
+            notes: string | null;
+            trip: components["schemas"]["TripRunTripDto"] | null;
+            departure: components["schemas"]["TripRunDepartureDto"] | null;
+            quotation: components["schemas"]["TripRunQuotationDto"] | null;
+            /** @description The customer's account */
+            customer: components["schemas"]["TripRunCustomerDto"] | null;
+            createdBy: components["schemas"]["TripRunStaffDto"];
+            /** @example 2026-12-05T10:05:00.000Z */
+            createdAt: string;
+            /** @example 2026-12-05T10:05:00.000Z */
+            updatedAt: string;
+        };
+        TripRunListDto: {
+            /** @description Latest start date first */
+            data: components["schemas"]["TripRunDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        CreateTripRunDto: {
+            /** @example Hunza Valley (Khan family) */
+            title?: string;
+            /**
+             * @description First day (Pakistan date)
+             * @example 2027-02-01
+             */
+            startDate?: string;
+            /**
+             * @description Last day, not before the start
+             * @example 2027-02-03
+             */
+            endDate?: string;
+            /**
+             * @description The customer or group name
+             * @example Ayesha Khan
+             */
+            customerName?: string;
+            /** @example 4 */
+            peopleCount?: number;
+            /** @example Jeep from Skardu booked */
+            notes?: string | null;
+            /**
+             * Format: uuid
+             * @description An accepted quotation
+             */
+            quotationId?: string;
+            /**
+             * Format: uuid
+             * @description A scheduled departure
+             */
+            departureId?: string;
+        };
+        UpdateTripRunDto: {
+            /** @example Hunza Valley (Khan family) */
+            title?: string;
+            /**
+             * @description First day (Pakistan date)
+             * @example 2027-02-01
+             */
+            startDate?: string;
+            /**
+             * @description Last day, not before the start
+             * @example 2027-02-03
+             */
+            endDate?: string;
+            /**
+             * @description The customer or group name
+             * @example Ayesha Khan
+             */
+            customerName?: string;
+            /** @example 4 */
+            peopleCount?: number;
+            /** @example Jeep from Skardu booked */
+            notes?: string | null;
+            status?: components["schemas"]["TripRunStatus"];
+        };
+        ExpenseCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Fuel */
+            name: string;
+            /** @example true */
+            isActive: boolean;
+        };
+        ExpenseCategoryListDto: {
+            data: components["schemas"]["ExpenseCategoryDto"][];
+        };
+        CreateExpenseCategoryDto: {
+            /** @example Porter */
+            name: string;
+        };
+        UpdateExpenseCategoryDto: {
+            /** @example Porters */
+            name?: string;
+            /** @description false hides it from new expenses */
+            isActive?: boolean;
+        };
+        /** @enum {string} */
+        ExpensePaymentMethod: "cash" | "transaction";
+        ExpenseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description The trip run (id and title) */
+            tripRun: components["schemas"]["TripRunTripDto"];
+            /**
+             * @description Whole PKR
+             * @example 4500
+             */
+            amount: number;
+            category: components["schemas"]["ExpenseCategoryDto"];
+            paymentMethod: components["schemas"]["ExpensePaymentMethod"];
+            /** Format: date-time */
+            spentAt: string;
+            note: string | null;
+            receiptUrl: string | null;
+            addedBy: components["schemas"]["TripRunStaffDto"];
+            /**
+             * Format: date-time
+             * @description Operations can edit its own expense until then: 24 hours after the trip ends
+             */
+            editableUntil: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExpenseListDto: {
+            data: components["schemas"]["ExpenseDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        CreateExpenseDto: {
+            /** @example 4500 */
+            amount: number;
+            /**
+             * Format: uuid
+             * @description An active expense category
+             */
+            categoryId: string;
+            paymentMethod: components["schemas"]["ExpensePaymentMethod"];
+            /**
+             * Format: date-time
+             * @description When the money was spent (UTC); now when left out; not in the future
+             * @example 2026-11-01T06:30:00.000Z
+             */
+            spentAt?: string;
+            /** @example Diesel */
+            note?: string | null;
+            /** @description The fileUrl from POST /admin/expenses/receipt-upload */
+            receiptUrl?: string | null;
+        };
+        PresignReceiptDto: {
+            /**
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp";
+            /** @example 812000 */
+            sizeBytes: number;
+        };
+        UpdateExpenseDto: {
+            /** @example 4500 */
+            amount?: number;
+            /**
+             * Format: uuid
+             * @description An active expense category
+             */
+            categoryId?: string;
+            paymentMethod?: components["schemas"]["ExpensePaymentMethod"];
+            /**
+             * Format: date-time
+             * @example 2026-11-01T06:30:00.000Z
+             */
+            spentAt?: string;
+            note?: string | null;
+            receiptUrl?: string | null;
+        };
+        /** @enum {string} */
+        PaymentMethod: "cash" | "bank_transfer" | "mobile_wallet" | "cheque" | "other";
+        PaymentReceiverDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hina Raza */
+            name: string;
+        };
+        PaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Never changes and is never reused
+             * @example RC-2026-0001
+             */
+            receiptNumber: string;
+            /** @description The trip run (id and title) */
+            tripRun: components["schemas"]["TripRunTripDto"];
+            /**
+             * @description Whole PKR
+             * @example 50000
+             */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date-time */
+            paidAt: string;
+            /** @example TRX-88213 */
+            reference: string | null;
+            note: string | null;
+            /** @description The staff member who recorded it */
+            receivedBy: components["schemas"]["PaymentReceiverDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PaymentTotalsDto: {
+            /**
+             * @description The quotation total; null when the run has no quotation
+             * @example 120000
+             */
+            expected: number | null;
+            /**
+             * @description Sum of every payment on the run
+             * @example 80000
+             */
+            received: number;
+            /**
+             * @description expected minus received; negative when overpaid; null without a quotation
+             * @example 40000
+             */
+            balanceDue: number | null;
+        };
+        PaymentListDto: {
+            data: components["schemas"]["PaymentDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+            totals: components["schemas"]["PaymentTotalsDto"];
+        };
+        CreatePaymentDto: {
+            /** @example 50000 */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * Format: date-time
+             * @description When the customer paid (UTC); now when left out; not in the future
+             * @example 2026-11-01T06:30:00.000Z
+             */
+            paidAt?: string;
+            /**
+             * @description Bank transaction id, wallet reference or cheque number
+             * @example TRX-88213
+             */
+            reference?: string | null;
+            note?: string | null;
+        };
+        UpdatePaymentDto: {
+            /** @example 50000 */
+            amount?: number;
+            method?: components["schemas"]["PaymentMethod"];
+            /**
+             * Format: date-time
+             * @example 2026-11-01T06:30:00.000Z
+             */
+            paidAt?: string;
+            reference?: string | null;
+            note?: string | null;
+        };
+        PaymentWhatsappTextDto: {
+            /**
+             * @example en
+             * @enum {string}
+             */
+            lang: "en" | "ur";
+            /**
+             * @description Plain text with
+             *      line breaks and WhatsApp *bold* marks
+             * @example Assalam o Alaikum Ayesha Khan,
+             *
+             *     Thank you, we have received your payment. ...
+             */
+            text: string;
+        };
+        TripRunSummaryRunDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            title: string;
+            status: components["schemas"]["TripRunStatus"];
+            /** @example 2027-02-01 */
+            startDate: string;
+            /** @example 2027-02-03 */
+            endDate: string;
+            /** @example Ayesha Khan */
+            customerName: string;
+            /** @example 4 */
+            peopleCount: number;
+        };
+        CategorySpendDto: {
+            category: components["schemas"]["ExpenseCategoryDto"];
+            /**
+             * @description Whole PKR
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * @description How many expenses
+             * @example 2
+             */
+            count: number;
+        };
+        TripRunSummaryDto: {
+            tripRun: components["schemas"]["TripRunSummaryRunDto"];
+            /**
+             * @description The quotation total; null without a quotation; null for operations (no payment access)
+             * @example 120000
+             */
+            expected: number | null;
+            /**
+             * @description Sum of the payments; null for operations (no payment access)
+             * @example 80000
+             */
+            received: number | null;
+            /**
+             * @description expected minus received; negative when overpaid; null without a quotation; null for operations (no payment access)
+             * @example 40000
+             */
+            balanceDue: number | null;
+            /**
+             * @description null for operations (no payment access)
+             * @example 2
+             */
+            paymentCount: number | null;
+            /**
+             * @description Sum of the expenses
+             * @example 35000
+             */
+            spent: number;
+            /** @example 2 */
+            expenseCount: number;
+            /**
+             * @description received minus spent; negative is a loss; null for operations (no payment access)
+             * @example 45000
+             */
+            profit: number | null;
+            /**
+             * @description expected minus spent; null without a quotation; null for operations (no payment access)
+             * @example 85000
+             */
+            expectedProfit: number | null;
+            /** @description One row per category used, highest amount first, then by name */
+            spentByCategory: components["schemas"]["CategorySpendDto"][];
+        };
+        TripRunsReportRowDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hunza Valley */
+            title: string;
+            status: components["schemas"]["TripRunStatus"];
+            /** @example 2027-01-05 */
+            startDate: string;
+            /** @example 2027-01-09 */
+            endDate: string;
+            /** @example Ayesha Khan */
+            customerName: string;
+            /**
+             * @description null when the run has no quotation
+             * @example 120000
+             */
+            expected: number | null;
+            /**
+             * @description Whole PKR
+             * @example 80000
+             */
+            received: number;
+            /**
+             * @description expected minus received; negative when overpaid; null when the run has no quotation
+             * @example 40000
+             */
+            balanceDue: number | null;
+            /**
+             * @description Whole PKR
+             * @example 35000
+             */
+            spent: number;
+            /**
+             * @description received minus spent
+             * @example 45000
+             */
+            profit: number;
+            /**
+             * @description expected minus spent; null when the run has no quotation
+             * @example 85000
+             */
+            expectedProfit: number | null;
+        };
+        TripRunsReportTotalsDto: {
+            /** @example 2 */
+            runCount: number;
+            /**
+             * @description only runs with a quotation count
+             * @example 120000
+             */
+            expected: number;
+            /** @example 90000 */
+            received: number;
+            /**
+             * @description only runs with a quotation count
+             * @example 40000
+             */
+            balanceDue: number;
+            /** @example 57000 */
+            spent: number;
+            /** @example 33000 */
+            profit: number;
+            /**
+             * @description only runs with a quotation count
+             * @example 85000
+             */
+            expectedProfit: number;
+        };
+        TripRunsReportDto: {
+            /** @example 2027-01-01 */
+            from: string;
+            /** @example 2027-01-31 */
+            to: string;
+            /** @description Oldest start first, then title */
+            data: components["schemas"]["TripRunsReportRowDto"][];
+            totals: components["schemas"]["TripRunsReportTotalsDto"];
+            /** @description Spending of every listed run by category, highest amount first, then by name */
+            spentByCategory: components["schemas"]["CategorySpendDto"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -6209,6 +6987,88 @@ export interface operations {
             };
         };
     };
+    listAuditLog: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                entity?: components["schemas"]["AuditEntity"];
+                /** @description One record: its history */
+                entityId?: string;
+                /** @description The staff member who made the change */
+                actorId?: string;
+                /** @description On or after this Pakistan day */
+                from?: string;
+                /** @description On or before this Pakistan day */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogListDto"];
+                };
+            };
+            /** @description Unknown entity, a non-UUID id, a bad day, to before from, or bad paging */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     listLeads: {
         parameters: {
             query?: {
@@ -6908,10 +7768,6 @@ export interface operations {
                 type?: ("trip" | "hotel" | "transport" | "custom")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 typeMode?: "include" | "exclude";
-                /** @description Any of them matches */
-                level?: ("quick" | "detailed")[];
-                /** @description `include` (default) or `exclude` the values sent for this filter */
-                levelMode?: "include" | "exclude";
                 /** @description Matches the quotation number or the lead name, case-insensitively */
                 q?: string;
             };
@@ -13141,6 +13997,1914 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listTripRuns: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description One or more statuses */
+                status?: components["schemas"]["TripRunStatus"][];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                statusMode?: "include" | "exclude";
+                /** @description Title or customer name */
+                q?: string;
+                /** @description Runs starting on or after */
+                from?: string;
+                /** @description Runs starting on or before */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunListDto"];
+                };
+            };
+            /** @description Invalid query parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createTripRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTripRunDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunDto"];
+                };
+            };
+            /** @description A missing field, a reversed date range or both sources */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Quotation not found or Departure not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The quotation is not accepted, the departure is cancelled, or either already has a trip run */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTripRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveTripRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTripRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTripRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunDto"];
+                };
+            };
+            /** @description Empty body, a reversed date range or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A trip run that is completed cannot become ongoing */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listExpenseCategories: {
+        parameters: {
+            query?: {
+                /** @description Only active (true) or inactive (false) */
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryListDto"];
+                };
+            };
+            /** @description active is not true or false */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createExpenseCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExpenseCategoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryDto"];
+                };
+            };
+            /** @description A name shorter than 2 or longer than 40 characters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description An expense category with this name already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateExpenseCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryDto"];
+                };
+            };
+            /** @description Empty body, a bad name or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Expense category not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An expense category with this name already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTripRunExpenses: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                categoryId?: string;
+                paymentMethod?: components["schemas"]["ExpensePaymentMethod"];
+                /** @description Spent on or after (Pakistan day) */
+                from?: string;
+                /** @description Spent on or before (Pakistan day) */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseListDto"];
+                };
+            };
+            /** @description Invalid query parameter or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExpenseDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description A bad field, an inactive category, a future spentAt or a foreign receipt address */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    presignExpenseReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignReceiptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignUploadResponseDto"];
+                };
+            };
+            /** @description A type other than JPEG, PNG or WebP, or over 5 MB */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File storage is not set up on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Expense not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Expense not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Empty body, a bad field or an inactive category */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Expense not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTripRunPayments: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentListDto"];
+                };
+            };
+            /** @description Invalid query parameter or a non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description A bad field or a future paidAt */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Payment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archivePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Payment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePaymentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description Empty body, a bad field or a future paidAt */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Payment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPaymentReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file, named like RC-2026-0001.pdf */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Payment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPaymentWhatsappText: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ur";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentWhatsappTextDto"];
+                };
+            };
+            /** @description A non-UUID id, or lang not en or ur */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Payment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTripRunSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunSummaryDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTripRunsReport: {
+        parameters: {
+            query: {
+                /** @description Runs starting on or after */
+                from: string;
+                /** @description Runs starting on or before; at most 366 days after from */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunsReportDto"];
+                };
+            };
+            /** @description from or to missing or not a real day, to before from, or more than 366 days apart */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    exportTripRunsReportCsv: {
+        parameters: {
+            query: {
+                /** @description Runs starting on or after */
+                from: string;
+                /** @description Runs starting on or before; at most 366 days after from */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV file, named like trip-runs-2027-01-01-to-2027-01-31.csv */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description from or to missing or not a real day, to before from, or more than 366 days apart */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
             };
         };
     };

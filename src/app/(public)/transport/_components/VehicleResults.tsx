@@ -1,13 +1,11 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import ListingSection from '@/app/(public)/_components/listing/ListingSection'
 import RetryErrorState from '@/app/(public)/_components/RetryErrorState'
 import VehicleFilter, { VehicleFilterFromUrl } from '@/app/(public)/transport/_components/VehicleFilter'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import { Button } from '@/app/_components/ui/button'
-import { env } from '@/env'
 import { getVehicles } from '@/lib/api/public'
-import { quoteLink } from '@/lib/constants'
 import { Car } from 'lucide-react'
-import Link from 'next/link'
 import { Suspense } from 'react'
 
 /**
@@ -36,18 +34,14 @@ const VehicleResults = async () => {
           description="We still arrange transport for any group size. Tell us your route and dates."
           action={
             <Button asChild variant="outline">
-              <Link href={quoteLink({ need: 'transport' })}>Request a quote</Link>
+              <QuoteLink opening={{ need: 'transport' }}>Request a quote</QuoteLink>
             </Button>
           }
         />
       </ListingSection>
     )
   }
-  const props = {
-    vehicles,
-    siteKey: env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-    isProduction: process.env.NODE_ENV === 'production',
-  }
+  const props = { vehicles }
   return (
     <Suspense fallback={<VehicleFilter {...props} />}>
       <VehicleFilterFromUrl {...props} />

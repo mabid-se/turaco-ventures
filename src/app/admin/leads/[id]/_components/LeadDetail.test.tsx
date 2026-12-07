@@ -476,3 +476,16 @@ describe('LeadDetail, edit details and archive (spec M4-02 AC-7, AC-9, AC-10)', 
     expect(await screen.findByText('You cannot archive this lead')).toBeInTheDocument()
   })
 })
+
+describe('LeadDetail, the Quick quote tag (spec M4-07 AC-10)', () => {
+  it('tags a website request in the header', async () => {
+    renderDetail()
+    expect(await screen.findByText('Quick quote')).toBeInTheDocument()
+  })
+
+  it('leaves it off a lead the team added', async () => {
+    renderDetail({ lead: leadDetail({ source: 'call' }) })
+    await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
+    expect(screen.queryByText('Quick quote')).not.toBeInTheDocument()
+  })
+})

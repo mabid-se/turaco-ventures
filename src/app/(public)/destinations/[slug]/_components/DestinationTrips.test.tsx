@@ -20,7 +20,7 @@ const section = () => screen.getByRole('region', { name: `Trips to ${NAME}` })
 
 describe('DestinationTrips (spec M1-03 AC-8)', () => {
   it('shows the trips in the order the API sends them', () => {
-    render(<DestinationTrips name={NAME} slug="naran-kaghan-valley" trips={featuredTrips.slice(0, 2)} />)
+    render(<DestinationTrips name={NAME} trips={featuredTrips.slice(0, 2)} />)
 
     expect(within(section()).getByText('Go with us')).toBeInTheDocument()
     expect(
@@ -31,7 +31,7 @@ describe('DestinationTrips (spec M1-03 AC-8)', () => {
   })
 
   it('shows the empty state with a custom trip link', () => {
-    render(<DestinationTrips name={NAME} slug="naran-kaghan-valley" trips={[]} />)
+    render(<DestinationTrips name={NAME} trips={[]} />)
 
     expect(within(section()).getByText(`No ${NAME} trips listed right now`)).toBeInTheDocument()
     expect(
@@ -41,12 +41,12 @@ describe('DestinationTrips (spec M1-03 AC-8)', () => {
     ).toBeInTheDocument()
     expect(within(section()).getByRole('link', { name: 'Request a custom trip' })).toHaveAttribute(
       'href',
-      '/request-quote?need=trip&category=custom&destination=naran-kaghan-valley',
+      '/request-quote?need=trip',
     )
   })
 
   it('shows the error with Try again', async () => {
-    render(<DestinationTrips name={NAME} slug="naran-kaghan-valley" trips={null} />)
+    render(<DestinationTrips name={NAME} trips={null} />)
 
     const alert = within(section()).getByRole('alert')
     expect(within(alert).getByText(`We could not load trips to ${NAME}`)).toBeInTheDocument()

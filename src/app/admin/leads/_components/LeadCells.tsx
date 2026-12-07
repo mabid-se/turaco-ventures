@@ -4,6 +4,7 @@ import { countCalendarDays, formatCalendarDate } from '@/lib/format/formatCalend
 import { formatDate, formatTime } from '@/lib/format/formatDate'
 import {
   displayPhone,
+  isQuickQuote,
   LEAD_SOURCE_LABELS,
   LEAD_STATUS_ITEMS,
   leadPartyLine,
@@ -87,6 +88,12 @@ export const DatesCell = ({ lead }: { lead: LeadListItem }) => {
       </span>
     </span>
   )
+}
+
+/** "Quick quote" beside a website request's name (spec M4-07 AC-10). */
+export const QuickQuoteTag = ({ lead }: { lead: Pick<LeadListItem, 'source' | 'requestType'> }) => {
+  if (!isQuickQuote(lead)) return null
+  return <StatusBadge tone="outline" label="Quick quote" />
 }
 
 export const StatusCell = ({ lead }: { lead: LeadListItem }) => {

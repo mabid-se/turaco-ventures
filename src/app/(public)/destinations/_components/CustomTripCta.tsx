@@ -1,8 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { REQUEST_QUOTE_PAGE_LINK, WHATSAPP_LINK } from '@/lib/constants'
+import { WHATSAPP_LINK } from '@/lib/constants'
 import { ArrowRight, Route } from 'lucide-react'
-import Link from 'next/link'
 
 /** "Somewhere else in mind?" (spec M1-03 AC-1): a custom trip through the quote form or WhatsApp. */
 const CustomTripCta = () => (
@@ -23,9 +23,9 @@ const CustomTripCta = () => (
       </div>
       <div className="grid gap-3 sm:flex sm:flex-wrap">
         <Button asChild size="lg">
-          <Link href={REQUEST_QUOTE_PAGE_LINK}>
+          <QuoteLink opening={{}}>
             Request a quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
         <Button asChild variant="outline-inverse" size="lg">
           <a href={WHATSAPP_LINK}>

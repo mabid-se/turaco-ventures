@@ -1,9 +1,9 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import HeroSlideshow from '@/app/(public)/_components/HeroSlideshow'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { REQUEST_QUOTE_PAGE_LINK, WHATSAPP_LINK } from '@/lib/constants'
+import { WHATSAPP_LINK } from '@/lib/constants'
 import { ArrowRight, CalendarDays, MapPin, ShieldCheck } from 'lucide-react'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 const HIGHLIGHTS = [
@@ -24,9 +24,9 @@ const Hero = ({ children }: { children?: ReactNode }) => (
       </p>
       <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
         <Button asChild size="lg">
-          <Link href={REQUEST_QUOTE_PAGE_LINK}>
+          <QuoteLink opening={{}}>
             Request a quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
         <Button asChild size="lg" variant="outline-inverse">
           <a href={WHATSAPP_LINK}>

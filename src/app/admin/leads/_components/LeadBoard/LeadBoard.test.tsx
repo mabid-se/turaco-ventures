@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -10,7 +10,7 @@ import { leadDetail, updateLeadHandler } from '@/test/handlers/lead-detail'
 import { boardAnswer, leadItem, leadsHandler, manyLeads, newestLeads } from '@/test/handlers/leads'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
-import { renderWithQuery } from '@/test/render'
+import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import LeadBoard from '@/app/admin/leads/_components/LeadBoard'
 
@@ -170,8 +170,10 @@ describe('LeadBoard moves (spec M4-01 AC-8, AC-9, AC-11)', () => {
   it('moves a lead with "Move to": status only, busy, then in its new status with a toast', async () => {
     const moved = { ...hamza, status: 'in_discussion' as const }
     let after = false
+    // Held until the busy check, however slow the run (a fixed delay raced the click under load).
+    const answer = holdAnswer()
     const update = updateLeadHandler(async () => {
-      await delay(50)
+      await answer.held
       after = true
       return HttpResponse.json(leadDetail({ status: 'in_discussion' }))
     })
@@ -191,7 +193,8 @@ describe('LeadBoard moves (spec M4-01 AC-8, AC-9, AC-11)', () => {
     expect(items).not.toContain('New')
     await userEvent.click(screen.getByRole('menuitem', { name: 'In discussion' }))
 
-    expect(rowOf('Hamza Iqbal')).toHaveAttribute('aria-busy', 'true')
+    await waitFor(() => expect(rowOf('Hamza Iqbal')).toHaveAttribute('aria-busy', 'true'))
+    answer.release()
     expect((await screen.findAllByText('Lead updated'))[0]).toBeInTheDocument()
     expect(await update.requests[0]!.json()).toEqual({ status: 'in_discussion' })
     await waitFor(() => expect(within(rows()).queryByText('Hamza Iqbal')).not.toBeInTheDocument())
@@ -263,5 +266,18 @@ describe('LeadBoard states (spec M4-01 AC-10)', () => {
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await within(rows()).findByText('Hamza Iqbal')).toBeInTheDocument()
+  })
+})
+
+describe('LeadBoard, the Quick quote tag (spec M4-07 AC-10)', () => {
+  it('tags a website request in its row and its preview', async () => {
+    wide(true)
+    renderBoard()
+    await within(rows()).findByText('Hamza Iqbal')
+
+    expect(within(rowOf('Hamza Iqbal')).getByText('Quick quote')).toBeInTheDocument()
+    await userEvent.click(within(rowOf('Hamza Iqbal')).getByRole('button', { name: 'Hamza Iqbal' }))
+    const preview = screen.getByRole('complementary', { name: 'Lead preview' })
+    expect(within(preview).getByText('Quick quote')).toBeInTheDocument()
   })
 })

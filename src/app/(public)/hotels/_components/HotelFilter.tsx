@@ -2,12 +2,11 @@
 
 import ListingChips from '@/app/(public)/_components/listing/ListingChips'
 import ListingSection, { LISTING_GRID } from '@/app/(public)/_components/listing/ListingSection'
-import QuoteDialog from '@/app/(public)/_components/quote-dialog/QuoteDialog'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import HotelCard, { type HotelCardHotel } from '@/app/_components/shared/HotelCard'
 import { Button } from '@/app/_components/ui/button'
 import { useListingFilter } from '@/hooks/use-listing-filter'
-import { useQuoteDialog } from '@/hooks/use-quote-dialog'
+import { useQuoteOpener } from '@/hooks/use-quote-opener'
 import { hotelDestinationChips } from '@/lib/listings'
 import { countLabel } from '@/lib/utils'
 import { SearchX } from 'lucide-react'
@@ -19,17 +18,15 @@ export type HotelFilterProps = {
   hotels: HotelCardHotel[]
   /** The destination slug from the URL; one without hotels shows the no-match state (spec M1-05 AC-5). */
   initial?: string | null
-  siteKey?: string
-  isProduction: boolean
 }
 
 /**
  * The destination chips, the matching hotel cards and the page's quote dialog (spec M1-05 AC-2, AC-5, AC-6), all on
  * the page: the list is small in M1 and loaded whole on the server.
  */
-const HotelFilter = ({ hotels, initial = null, siteKey, isProduction }: HotelFilterProps) => {
+const HotelFilter = ({ hotels, initial = null }: HotelFilterProps) => {
   const { value, setValue } = useListingFilter('destination', initial)
-  const quote = useQuoteDialog({ siteKey, isProduction })
+  const openQuote = useQuoteOpener()
   const visible = hotels.filter((hotel) => !value || hotel.destination.slug === value)
 
   const clear = () => {
@@ -67,13 +64,12 @@ const HotelFilter = ({ hotels, initial = null, siteKey, isProduction }: HotelFil
           <ul className={LISTING_GRID}>
             {visible.map((hotel) => (
               <li key={hotel.id}>
-                <HotelCard hotel={hotel} onQuote={() => quote.open({ kind: 'hotel', hotel })} />
+                <HotelCard hotel={hotel} onQuote={() => openQuote?.({ need: 'hotel', hotel: hotel.id })} />
               </li>
             ))}
           </ul>
         )}
       </ListingSection>
-      <QuoteDialog quote={quote} />
     </>
   )
 }

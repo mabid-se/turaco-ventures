@@ -1,7 +1,6 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { Button } from '@/app/_components/ui/button'
-import { REQUEST_QUOTE_PAGE_LINK } from '@/lib/constants'
 import { ArrowRight, BedDouble, Bus, Flag, ShieldCheck, Utensils } from 'lucide-react'
-import Link from 'next/link'
 
 const STEPS = [
   {
@@ -60,9 +59,9 @@ const HowItWorks = () => (
           </ul>
         </div>
         <Button asChild size="lg" className="self-start lg:self-auto">
-          <Link href={REQUEST_QUOTE_PAGE_LINK}>
+          <QuoteLink opening={{}}>
             Start your quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
       </div>
     </div>

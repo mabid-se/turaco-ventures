@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -8,11 +8,7 @@ import PublicLayout from './layout'
 
 describe('Public layout', () => {
   it('renders skip link first, then header, main#main, footer and the WhatsApp link', async () => {
-    renderWithQuery(
-      <PublicLayout>
-        <h1>Page</h1>
-      </PublicLayout>,
-    )
+    renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
 
     const skip = screen.getByRole('link', { name: 'Skip to content' })
     expect(skip).toHaveAttribute('href', '#main')
@@ -33,13 +29,22 @@ describe('Public layout', () => {
   })
 
   // Spec M1-02 Decision 1: form failures show a Sonner toast, so every public page has the toast area.
-  it('has the notifications area for toasts', () => {
-    renderWithQuery(
-      <PublicLayout>
-        <h1>Page</h1>
-      </PublicLayout>,
-    )
+  it('has the notifications area for toasts', async () => {
+    renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
 
     expect(screen.getByRole('region', { name: /Notifications/ })).toBeInTheDocument()
+  })
+})
+
+describe('Public layout quote dialog (spec M4-07 AC-8)', () => {
+  it('opens the quote dialog from the header button', async () => {
+    renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
+    const user = userEvent.setup()
+
+    await user.click(within(screen.getByRole('banner')).getAllByRole('link', { name: 'Request a quote' })[0]!)
+
+    const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
+    expect(dialog).toHaveAccessibleDescription('Four short steps, no account.')
+    expect(within(dialog).getByRole('combobox', { name: 'Which trip' })).toHaveTextContent('Choose a trip')
   })
 })

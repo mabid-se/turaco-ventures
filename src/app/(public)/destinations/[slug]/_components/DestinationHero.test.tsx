@@ -20,7 +20,7 @@ describe('DestinationHero (spec M1-03 AC-5)', () => {
     expect(within(band()).getByText(naranDetail.summary)).toBeInTheDocument()
     expect(within(band()).getByRole('link', { name: 'Request a quote' })).toHaveAttribute(
       'href',
-      '/request-quote?need=trip&destination=naran-kaghan-valley',
+      '/request-quote?need=trip',
     )
     expect(within(band()).getByRole('link', { name: 'Ask on WhatsApp' })).toHaveAttribute(
       'href',

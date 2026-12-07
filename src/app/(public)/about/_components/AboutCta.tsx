@@ -1,8 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { REQUEST_QUOTE_PAGE_LINK, WHATSAPP_LINK } from '@/lib/constants'
+import { WHATSAPP_LINK } from '@/lib/constants'
 import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
 
 /** The closing call to action on amber (spec M1-02 AC-1): the quote form or WhatsApp. */
 const AboutCta = () => (
@@ -16,9 +16,9 @@ const AboutCta = () => (
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button asChild variant="inverse" size="lg">
-          <Link href={REQUEST_QUOTE_PAGE_LINK}>
+          <QuoteLink opening={{}}>
             Request a quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
         <Button asChild variant="whatsapp" size="lg">
           <a href={WHATSAPP_LINK}>

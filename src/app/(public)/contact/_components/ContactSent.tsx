@@ -1,8 +1,9 @@
 'use client'
 
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { Button } from '@/app/_components/ui/button'
 import type { SentTo } from '@/hooks/use-contact-form'
-import { REQUEST_QUOTE_PAGE_LINK, TRIPS_PAGE_LINK } from '@/lib/constants'
+import { TRIPS_PAGE_LINK } from '@/lib/constants'
 import { ArrowRight, CircleCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
@@ -37,9 +38,9 @@ const ContactSent = ({ sentTo, onSendAnother }: ContactSentProps) => {
       </div>
       <div className="mt-8 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:flex-wrap">
         <Button asChild size="lg">
-          <Link href={REQUEST_QUOTE_PAGE_LINK}>
+          <QuoteLink opening={{}}>
             Request a quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
         <Button type="button" variant="outline" size="lg" onClick={onSendAnother}>
           Send another message

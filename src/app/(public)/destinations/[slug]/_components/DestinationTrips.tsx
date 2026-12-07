@@ -1,19 +1,17 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import RetryErrorState from '@/app/(public)/_components/RetryErrorState'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import TripCard, { type TripCardTrip } from '@/app/_components/shared/TripCard'
 import { Button } from '@/app/_components/ui/button'
-import { quoteLink } from '@/lib/constants'
 import { Compass } from 'lucide-react'
-import Link from 'next/link'
 
 type DestinationTripsProps = {
   name: string
-  slug: string
   /** The trips to this destination by next departure, or null when they could not be loaded. */
   trips: TripCardTrip[] | null
 }
 
-const TripsContent = ({ name, slug, trips }: DestinationTripsProps) => {
+const TripsContent = ({ name, trips }: DestinationTripsProps) => {
   if (!trips) {
     return (
       <RetryErrorState
@@ -30,7 +28,7 @@ const TripsContent = ({ name, slug, trips }: DestinationTripsProps) => {
         description={`We still go to ${name} every season. Tell us your dates and group size and we will plan it with you.`}
         action={
           <Button asChild variant="outline">
-            <Link href={quoteLink({ need: 'trip', category: 'custom', destination: slug })}>Request a custom trip</Link>
+            <QuoteLink opening={{ need: 'trip' }}>Request a custom trip</QuoteLink>
           </Button>
         }
       />

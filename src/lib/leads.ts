@@ -37,6 +37,13 @@ export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
   instagram: 'Instagram',
 }
 
+/**
+ * A website quick quote (spec M4-07 AC-10, M4-09 owner's choice A): a website lead asking for a trip, hotel or
+ * transport. A contact-form message (`general`) and staff-added leads are not.
+ */
+export const isQuickQuote = (lead: Pick<LeadListItem, 'source' | 'requestType'>) =>
+  lead.source === 'website' && lead.requestType !== 'general'
+
 /** What a lead asked for; a contact form message is `general` (spec M2-04 Q3 A). */
 export const LEAD_REQUEST_TYPE_LABELS: Record<LeadListItem['requestType'], string> = {
   trip: 'Trip',

@@ -32,3 +32,11 @@ Research trail and owner Q&A for `M4-07-quick-quote-review.spec.md`.
   link and outside links keep the page.
 - Flagged in the reply: until M4-07 ships, the live forms do not always send `city` (the M1-05 dialog never does), so
   API M4-11 refuses them once deployed. Suggested a small fix to the current forms first.
+
+## Owner answer, trip date (December 7th, 2026, from API `M4-13-quick-quote-rules` Q1)
+
+- "how can we add an arbitary value, adding today is not good approach", then "make the date optional then. record it
+  in both api and web docs".
+- Q3 (API M4-13 Q1 A): a trip request's date is optional. The trip "Around when?" field is optional: left empty, the
+  request sends no `travelStartDate` and the lead is saved with an empty date. Neither repo ever fills in a date.
+  Hotel ("Around when?" and Nights) and transport ("Around when?" and Days) stay required, as the API's date rules.

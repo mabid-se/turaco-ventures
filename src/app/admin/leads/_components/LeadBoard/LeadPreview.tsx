@@ -18,6 +18,7 @@ import {
 import { ArrowRight, Phone } from 'lucide-react'
 import Link from 'next/link'
 
+import { QuickQuoteTag } from '../LeadCells'
 import { MoveButtons } from './MoveMenu'
 
 type LeadPreviewProps = {
@@ -56,6 +57,7 @@ const Preview = ({ lead, canAssign, isBusy, onMove }: LeadPreviewProps & { lead:
         <h2 className="mt-1 text-h3">{lead.name}</h2>
         <p className="mt-2 flex flex-wrap gap-2">
           <StatusBadge tone={status.tone} label={status.label} status={lead.status} />
+          <QuickQuoteTag lead={lead} />
         </p>
         <div className="mt-4 flex gap-2">
           <Button asChild variant="whatsapp" className="flex-1">

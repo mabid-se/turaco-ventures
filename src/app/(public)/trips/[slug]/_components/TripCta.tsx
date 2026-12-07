@@ -1,8 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { WHATSAPP_LINK, quoteLink } from '@/lib/constants'
+import { WHATSAPP_LINK } from '@/lib/constants'
 import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
 
 /** "Bringing a group of 10 or more?" (spec M1-04 AC-9): the closing quote and WhatsApp call to action. */
 const TripCta = ({ slug }: { slug: string }) => (
@@ -18,9 +18,9 @@ const TripCta = ({ slug }: { slug: string }) => (
       </div>
       <div className="grid gap-3 sm:flex sm:flex-wrap">
         <Button asChild size="lg">
-          <Link href={quoteLink({ need: 'trip', trip: slug })}>
+          <QuoteLink opening={{ need: 'trip', trip: slug }}>
             Request a quote <ArrowRight aria-hidden="true" />
-          </Link>
+          </QuoteLink>
         </Button>
         <Button asChild variant="outline-inverse" size="lg">
           <a href={WHATSAPP_LINK}>

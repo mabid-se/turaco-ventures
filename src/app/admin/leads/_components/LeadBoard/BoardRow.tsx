@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { ComponentType, SVGProps } from 'react'
 
+import { QuickQuoteTag } from '../LeadCells'
 import MoveMenu from './MoveMenu'
 
 /** From this width the board shows the preview; below it a row opens the lead page (spec M4-01 AC-7). */
@@ -63,8 +64,11 @@ const BoardRow = ({ lead, canAssign, isChosen, isBusy, onPreview, onMove }: Boar
           <span className="sr-only">{LEAD_REQUEST_TYPE_LABELS[lead.requestType]}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span id={nameId} className="block truncate text-sm font-semibold">
-            {lead.name}
+          <span className="flex min-w-0 items-center gap-2">
+            <span id={nameId} className="truncate text-sm font-semibold">
+              {lead.name}
+            </span>
+            <QuickQuoteTag lead={lead} />
           </span>
           <span className="block truncate text-xs text-muted-foreground">
             <span className="font-semibold text-info tabular-nums">{lead.leadNumber}</span> · {leadPlace(lead)}

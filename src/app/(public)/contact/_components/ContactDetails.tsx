@@ -1,14 +1,8 @@
+import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import {
-  CONTACT_NUMBERS,
-  FACEBOOK_LINK,
-  INSTAGRAM_LINK,
-  OFFICE_ADDRESS,
-  REQUEST_QUOTE_PAGE_LINK,
-} from '@/lib/constants'
+import { CONTACT_NUMBERS, FACEBOOK_LINK, INSTAGRAM_LINK, OFFICE_ADDRESS } from '@/lib/constants'
 import { ArrowRight, MapPin, Phone } from 'lucide-react'
-import Link from 'next/link'
 
 const CARD = 'rounded-xl border bg-card p-5 text-card-foreground shadow-sm'
 const SOCIAL_ICON = 'size-5 shrink-0 text-primary'
@@ -93,9 +87,9 @@ const ContactDetails = () => (
         The quote form asks for your dates and group size, so we can send your price faster.
       </p>
       <Button asChild variant="outline" className="mt-4 w-full">
-        <Link href={REQUEST_QUOTE_PAGE_LINK}>
+        <QuoteLink opening={{}}>
           Request a quote <ArrowRight aria-hidden="true" />
-        </Link>
+        </QuoteLink>
       </Button>
     </div>
   </aside>

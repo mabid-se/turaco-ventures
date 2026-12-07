@@ -245,8 +245,8 @@ const CreateQuoteRequestDto = z
     adults: z.number().gte(1),
     children: z.number().gte(0).optional(),
     email: z.string().optional(),
-    city: z.string().optional(),
-    preferredContact: z.enum(['whatsapp', 'call']).optional(),
+    city: z.string().min(1).max(120),
+    preferredContact: z.enum(['whatsapp', 'call']),
     category: z
       .enum(['students', 'families', 'honeymoon', 'friends_and_solo', 'corporate', 'visitors_from_abroad', 'custom'])
       .optional(),
@@ -421,6 +421,36 @@ const AcceptStaffInviteDto = z
   .passthrough()
 const AcceptStaffInviteResponseDto = z
   .object({ email: z.string(), role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']) })
+  .strict()
+  .passthrough()
+const UserRole = z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'])
+const AuditActorDto = z.object({ id: z.string().uuid(), name: z.string(), role: UserRole }).strict().passthrough()
+const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation'])
+const AuditAction = z.enum([
+  'created',
+  'updated',
+  'archived',
+  'status_changed',
+  'role_changed',
+  'deactivated',
+  'reactivated',
+])
+const AuditEntryDto = z
+  .object({
+    id: z.string().uuid(),
+    createdAt: z.string().datetime({ offset: true }),
+    actor: AuditActorDto,
+    entity: AuditEntity,
+    entityId: z.string().uuid(),
+    action: AuditAction,
+    summary: z.string(),
+    before: z.object({}).partial().strict().passthrough().nullable(),
+    after: z.object({}).partial().strict().passthrough().nullable(),
+  })
+  .strict()
+  .passthrough()
+const AuditLogListDto = z
+  .object({ data: z.array(AuditEntryDto), meta: PaginationMetaDto })
   .strict()
   .passthrough()
 const CreateLeadDto = z
@@ -661,7 +691,6 @@ const QuotationListItemDto = z
     number: z.string(),
     lead: QuotationLeadRefDto,
     type: z.enum(['trip', 'hotel', 'transport', 'custom']),
-    level: z.enum(['quick', 'detailed']),
     status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
     total: z.number(),
     validUntil: z.string(),
@@ -697,7 +726,6 @@ const CreateQuotationDto = z
   .object({
     leadId: z.string().uuid(),
     type: z.enum(['trip', 'hotel', 'transport', 'custom']),
-    level: z.enum(['quick', 'detailed']),
     travelStartDate: z.string().nullish(),
     validUntil: z.string().optional(),
     discount: z.number().gte(0).lte(100000000),
@@ -759,7 +787,6 @@ const QuotationDetailDto = z
     number: z.string(),
     status: z.enum(['draft', 'sent', 'accepted', 'rejected', 'expired']),
     type: z.enum(['trip', 'hotel', 'transport', 'custom']),
-    level: z.enum(['quick', 'detailed']),
     lead: QuotationLeadDto,
     createdBy: QuotationPersonDto,
     travelStartDate: z.string().nullable(),
@@ -799,7 +826,6 @@ const QuotationPreviewDto = z
 const UpdateQuotationDto = z
   .object({
     type: z.enum(['trip', 'hotel', 'transport', 'custom']),
-    level: z.enum(['quick', 'detailed']),
     travelStartDate: z.string().nullable(),
     validUntil: z.string(),
     discount: z.number().gte(0).lte(100000000),
@@ -1931,6 +1957,253 @@ const PresignUploadResponseDto = z
   .object({ uploadUrl: z.string(), fileUrl: z.string(), expiresAt: z.string().datetime({ offset: true }) })
   .strict()
   .passthrough()
+const TripRunStatus = z.enum(['planned', 'ongoing', 'completed', 'cancelled'])
+const TripRunTripDto = z.object({ id: z.string().uuid(), title: z.string() }).strict().passthrough()
+const TripRunDepartureDto = z.object({ id: z.string().uuid(), startDate: z.string() }).strict().passthrough()
+const TripRunQuotationDto = z.object({ id: z.string().uuid(), number: z.string() }).strict().passthrough()
+const TripRunCustomerDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const TripRunStaffDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const TripRunDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    startDate: z.string(),
+    endDate: z.string(),
+    status: TripRunStatus,
+    customerName: z.string(),
+    peopleCount: z.number(),
+    notes: z.string().nullable(),
+    trip: TripRunTripDto.nullable(),
+    departure: TripRunDepartureDto.nullable(),
+    quotation: TripRunQuotationDto.nullable(),
+    customer: TripRunCustomerDto.nullable(),
+    createdBy: TripRunStaffDto,
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict()
+  .passthrough()
+const TripRunListDto = z
+  .object({ data: z.array(TripRunDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const CreateTripRunDto = z
+  .object({
+    title: z.string().min(3),
+    startDate: z.string(),
+    endDate: z.string(),
+    customerName: z.string().min(2),
+    peopleCount: z.number().gte(1).lte(500),
+    notes: z.string().max(1000).nullable(),
+    quotationId: z.string().uuid(),
+    departureId: z.string().uuid(),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const UpdateTripRunDto = z
+  .object({
+    title: z.string().min(3),
+    startDate: z.string(),
+    endDate: z.string(),
+    customerName: z.string().min(2),
+    peopleCount: z.number().gte(1).lte(500),
+    notes: z.string().max(1000).nullable(),
+    status: TripRunStatus,
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const ExpenseCategoryDto = z
+  .object({ id: z.string().uuid(), name: z.string(), isActive: z.boolean() })
+  .strict()
+  .passthrough()
+const ExpenseCategoryListDto = z
+  .object({ data: z.array(ExpenseCategoryDto) })
+  .strict()
+  .passthrough()
+const CreateExpenseCategoryDto = z
+  .object({ name: z.string().min(2).max(40) })
+  .strict()
+  .passthrough()
+const UpdateExpenseCategoryDto = z
+  .object({ name: z.string().min(2), isActive: z.boolean() })
+  .partial()
+  .strict()
+  .passthrough()
+const ExpensePaymentMethod = z.enum(['cash', 'transaction'])
+const ExpenseDto = z
+  .object({
+    id: z.string().uuid(),
+    tripRun: TripRunTripDto,
+    amount: z.number(),
+    category: ExpenseCategoryDto,
+    paymentMethod: ExpensePaymentMethod,
+    spentAt: z.string().datetime({ offset: true }),
+    note: z.string().nullable(),
+    receiptUrl: z.string().nullable(),
+    addedBy: TripRunStaffDto,
+    editableUntil: z.string().datetime({ offset: true }),
+    createdAt: z.string().datetime({ offset: true }),
+    updatedAt: z.string().datetime({ offset: true }),
+  })
+  .strict()
+  .passthrough()
+const ExpenseListDto = z
+  .object({ data: z.array(ExpenseDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const CreateExpenseDto = z
+  .object({
+    amount: z.number().gte(1).lte(10000000),
+    categoryId: z.string().uuid(),
+    paymentMethod: ExpensePaymentMethod,
+    spentAt: z.string().datetime({ offset: true }).optional(),
+    note: z.string().max(500).nullish(),
+    receiptUrl: z.string().nullish(),
+  })
+  .strict()
+  .passthrough()
+const PresignReceiptDto = z
+  .object({ contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']), sizeBytes: z.number().gte(1).lte(5242880) })
+  .strict()
+  .passthrough()
+const UpdateExpenseDto = z
+  .object({
+    amount: z.number().gte(1).lte(10000000),
+    categoryId: z.string().uuid(),
+    paymentMethod: ExpensePaymentMethod,
+    spentAt: z.string().datetime({ offset: true }),
+    note: z.string().max(500).nullable(),
+    receiptUrl: z.string().nullable(),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const PaymentMethod = z.enum(['cash', 'bank_transfer', 'mobile_wallet', 'cheque', 'other'])
+const PaymentReceiverDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const PaymentDto = z
+  .object({
+    id: z.string().uuid(),
+    receiptNumber: z.string(),
+    tripRun: TripRunTripDto,
+    amount: z.number(),
+    method: PaymentMethod,
+    paidAt: z.string().datetime({ offset: true }),
+    reference: z.string().nullable(),
+    note: z.string().nullable(),
+    receivedBy: PaymentReceiverDto,
+    createdAt: z.string().datetime({ offset: true }),
+    updatedAt: z.string().datetime({ offset: true }),
+  })
+  .strict()
+  .passthrough()
+const PaymentTotalsDto = z
+  .object({ expected: z.number().nullable(), received: z.number(), balanceDue: z.number().nullable() })
+  .strict()
+  .passthrough()
+const PaymentListDto = z
+  .object({ data: z.array(PaymentDto), meta: PaginationMetaDto, totals: PaymentTotalsDto })
+  .strict()
+  .passthrough()
+const CreatePaymentDto = z
+  .object({
+    amount: z.number().gte(1).lte(10000000),
+    method: PaymentMethod,
+    paidAt: z.string().datetime({ offset: true }).optional(),
+    reference: z.string().max(100).nullish(),
+    note: z.string().max(500).nullish(),
+  })
+  .strict()
+  .passthrough()
+const UpdatePaymentDto = z
+  .object({
+    amount: z.number().gte(1).lte(10000000),
+    method: PaymentMethod,
+    paidAt: z.string().datetime({ offset: true }),
+    reference: z.string().max(100).nullable(),
+    note: z.string().max(500).nullable(),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const PaymentWhatsappTextDto = z
+  .object({ lang: z.enum(['en', 'ur']), text: z.string() })
+  .strict()
+  .passthrough()
+const TripRunSummaryRunDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    status: TripRunStatus,
+    startDate: z.string(),
+    endDate: z.string(),
+    customerName: z.string(),
+    peopleCount: z.number().int(),
+  })
+  .strict()
+  .passthrough()
+const CategorySpendDto = z
+  .object({ category: ExpenseCategoryDto, amount: z.number().int(), count: z.number().int() })
+  .strict()
+  .passthrough()
+const TripRunSummaryDto = z
+  .object({
+    tripRun: TripRunSummaryRunDto,
+    expected: z.number().int().nullable(),
+    received: z.number().int().nullable(),
+    balanceDue: z.number().int().nullable(),
+    paymentCount: z.number().int().nullable(),
+    spent: z.number().int(),
+    expenseCount: z.number().int(),
+    profit: z.number().int().nullable(),
+    expectedProfit: z.number().int().nullable(),
+    spentByCategory: z.array(CategorySpendDto),
+  })
+  .strict()
+  .passthrough()
+const TripRunsReportRowDto = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    status: TripRunStatus,
+    startDate: z.string(),
+    endDate: z.string(),
+    customerName: z.string(),
+    expected: z.number().int().nullable(),
+    received: z.number().int(),
+    balanceDue: z.number().int().nullable(),
+    spent: z.number().int(),
+    profit: z.number().int(),
+    expectedProfit: z.number().int().nullable(),
+  })
+  .strict()
+  .passthrough()
+const TripRunsReportTotalsDto = z
+  .object({
+    runCount: z.number().int(),
+    expected: z.number().int(),
+    received: z.number().int(),
+    balanceDue: z.number().int(),
+    spent: z.number().int(),
+    profit: z.number().int(),
+    expectedProfit: z.number().int(),
+  })
+  .strict()
+  .passthrough()
+const TripRunsReportDto = z
+  .object({
+    from: z.string(),
+    to: z.string(),
+    data: z.array(TripRunsReportRowDto),
+    totals: TripRunsReportTotalsDto,
+    spentByCategory: z.array(CategorySpendDto),
+  })
+  .strict()
+  .passthrough()
 
 export const schemas = {
   HealthResponseDto,
@@ -1989,6 +2262,12 @@ export const schemas = {
   PublicStaffInviteResponseDto,
   AcceptStaffInviteDto,
   AcceptStaffInviteResponseDto,
+  UserRole,
+  AuditActorDto,
+  AuditEntity,
+  AuditAction,
+  AuditEntryDto,
+  AuditLogListDto,
   CreateLeadDto,
   LeadTripRefDto,
   LeadDepartureRefDto,
@@ -2161,12 +2440,121 @@ export const schemas = {
   UpdateVehicleRateDto,
   PresignUploadDto,
   PresignUploadResponseDto,
+  TripRunStatus,
+  TripRunTripDto,
+  TripRunDepartureDto,
+  TripRunQuotationDto,
+  TripRunCustomerDto,
+  TripRunStaffDto,
+  TripRunDto,
+  TripRunListDto,
+  CreateTripRunDto,
+  UpdateTripRunDto,
+  ExpenseCategoryDto,
+  ExpenseCategoryListDto,
+  CreateExpenseCategoryDto,
+  UpdateExpenseCategoryDto,
+  ExpensePaymentMethod,
+  ExpenseDto,
+  ExpenseListDto,
+  CreateExpenseDto,
+  PresignReceiptDto,
+  UpdateExpenseDto,
+  PaymentMethod,
+  PaymentReceiverDto,
+  PaymentDto,
+  PaymentTotalsDto,
+  PaymentListDto,
+  CreatePaymentDto,
+  UpdatePaymentDto,
+  PaymentWhatsappTextDto,
+  TripRunSummaryRunDto,
+  CategorySpendDto,
+  TripRunSummaryDto,
+  TripRunsReportRowDto,
+  TripRunsReportTotalsDto,
+  TripRunsReportDto,
 }
 
 // Same endpoint list as the default template, without the Zodios client:
 // @zodios/core needs zod 3 and this app runs zod 4. Requests go through
 // the openapi-fetch client in src/lib/api.
 export const endpoints = [
+  {
+    method: 'get',
+    path: '/api/v1/admin/audit-log',
+    alias: 'listAuditLog',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'entity',
+        type: 'Query',
+        schema: z.enum(['user', 'payment', 'expense', 'quotation']).optional(),
+      },
+      {
+        name: 'entityId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'actorId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: AuditLogListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Unknown entity, a non-UUID id, a bad day, to before from, or bad paging`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
   {
     method: 'get',
     path: '/api/v1/admin/booking-requests',
@@ -2896,6 +3284,369 @@ export const endpoints = [
       {
         status: 404,
         description: `Destination not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/expense-categories',
+    alias: 'listExpenseCategories',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'active',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: ExpenseCategoryListDto,
+    errors: [
+      {
+        status: 400,
+        description: `active is not true or false`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/expense-categories',
+    alias: 'createExpenseCategory',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: z
+          .object({ name: z.string().min(2).max(40) })
+          .strict()
+          .passthrough(),
+      },
+    ],
+    response: ExpenseCategoryDto,
+    errors: [
+      {
+        status: 400,
+        description: `A name shorter than 2 or longer than 40 characters`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 409,
+        description: `An expense category with this name already exists`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/expense-categories/:id',
+    alias: 'updateExpenseCategory',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateExpenseCategoryDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: ExpenseCategoryDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, a bad name or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Expense category not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `An expense category with this name already exists`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/expenses/:id',
+    alias: 'getExpense',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: ExpenseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Expense not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/expenses/:id',
+    alias: 'updateExpense',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateExpenseDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: ExpenseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, a bad field or an inactive category`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Expense not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/expenses/:id',
+    alias: 'archiveExpense',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Expense not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/expenses/receipt-upload',
+    alias: 'presignExpenseReceipt',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: PresignReceiptDto,
+      },
+    ],
+    response: PresignUploadResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A type other than JPEG, PNG or WebP, or over 5 MB`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 503,
+        description: `File storage is not set up on this server`,
         schema: z.void(),
       },
     ],
@@ -3938,6 +4689,266 @@ You do not have permission to do this`,
   },
   {
     method: 'get',
+    path: '/api/v1/admin/payments/:id',
+    alias: 'getPayment',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PaymentDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Payment not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/payments/:id',
+    alias: 'updatePayment',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdatePaymentDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PaymentDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, a bad field or a future paidAt`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Payment not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/payments/:id',
+    alias: 'archivePayment',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Payment not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/payments/:id/receipt',
+    alias: 'getPaymentReceipt',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Payment not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/payments/:id/whatsapp-text',
+    alias: 'getPaymentWhatsappText',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+      {
+        name: 'lang',
+        type: 'Query',
+        schema: z.enum(['en', 'ur']).optional().default('en'),
+      },
+    ],
+    response: PaymentWhatsappTextDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id, or lang not en or ur`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Payment not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
     path: '/api/v1/admin/quotations',
     alias: 'listQuotations',
     requestFormat: 'json',
@@ -3974,16 +4985,6 @@ You do not have permission to do this`,
       },
       {
         name: 'typeMode',
-        type: 'Query',
-        schema: z.enum(['include', 'exclude']).optional(),
-      },
-      {
-        name: 'level',
-        type: 'Query',
-        schema: z.array(z.enum(['quick', 'detailed'])).optional(),
-      },
-      {
-        name: 'levelMode',
         type: 'Query',
         schema: z.enum(['include', 'exclude']).optional(),
       },
@@ -4498,6 +5499,106 @@ You do not have permission to do this`,
         status: 404,
         description: `Lead not found`,
         schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/reports/trip-runs',
+    alias: 'getTripRunsReport',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string(),
+      },
+    ],
+    response: TripRunsReportDto,
+    errors: [
+      {
+        status: 400,
+        description: `from or to missing or not a real day, to before from, or more than 366 days apart`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/reports/trip-runs.csv',
+    alias: 'exportTripRunsReportCsv',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `from or to missing or not a real day, to before from, or more than 366 days apart`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
       },
     ],
   },
@@ -5126,6 +6227,596 @@ You do not have permission to do this`,
           })
           .strict()
           .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-runs',
+    alias: 'listTripRuns',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.array(TripRunStatus).optional(),
+      },
+      {
+        name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: TripRunListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trip-runs',
+    alias: 'createTripRun',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateTripRunDto,
+      },
+    ],
+    response: TripRunDto,
+    errors: [
+      {
+        status: 400,
+        description: `A missing field, a reversed date range or both sources`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Quotation not found or Departure not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `The quotation is not accepted, the departure is cancelled, or either already has a trip run`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-runs/:id',
+    alias: 'getTripRun',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripRunDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/trip-runs/:id',
+    alias: 'updateTripRun',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateTripRunDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripRunDto,
+    errors: [
+      {
+        status: 400,
+        description: `Empty body, a reversed date range or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `A trip run that is completed cannot become ongoing`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/trip-runs/:id',
+    alias: 'archiveTripRun',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-runs/:id/expenses',
+    alias: 'listTripRunExpenses',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'categoryId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'paymentMethod',
+        type: 'Query',
+        schema: z.enum(['cash', 'transaction']).optional(),
+      },
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: ExpenseListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trip-runs/:id/expenses',
+    alias: 'createExpense',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateExpenseDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: ExpenseDto,
+    errors: [
+      {
+        status: 400,
+        description: `A bad field, an inactive category, a future spentAt or a foreign receipt address`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-runs/:id/payments',
+    alias: 'listTripRunPayments',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+    ],
+    response: PaymentListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter or a non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trip-runs/:id/payments',
+    alias: 'createPayment',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreatePaymentDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: PaymentDto,
+    errors: [
+      {
+        status: 400,
+        description: `A bad field or a future paidAt`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-runs/:id/summary',
+    alias: 'getTripRunSummary',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripRunSummaryDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
       },
     ],
   },

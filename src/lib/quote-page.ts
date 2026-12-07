@@ -1,19 +1,11 @@
 import type { ComboGroup, ComboOption } from '@/app/_components/shared/form/ComboboxField'
 import type { components } from '@/lib/api/generated/schema'
-import {
-  CUSTOM_TRIP_ITEM,
-  OTHER_CITY,
-  PICKUP_CITIES,
-  ROOM_TYPE_ANY,
-  TRIP_CATEGORY_ITEMS,
-  vehicleTypeName,
-} from '@/lib/constants'
+import { CUSTOM_TRIP_ITEM, OTHER_CITY, PICKUP_CITIES, TRIP_CATEGORY_ITEMS, vehicleTypeName } from '@/lib/constants'
 import { formatCalendarDate, formatCalendarWeekday } from '@/lib/format/formatCalendarDate'
-import { PHONE_COUNTRIES } from '@/lib/phone-countries'
 
 /*
-  The quote form's lists, defaults and link prefill (spec M1-06 AC-2 to AC-5). The rules are in quote-page-rules.ts and
-  the request body and messages in quote-page-request.ts.
+  The quote lists and lookups (spec M1-06 AC-3 to AC-5), now used by the staff lead form (spec M4-02). The website's
+  quick quote has its own lists in quick-quote.ts (spec M4-07).
 */
 
 type Schemas = components['schemas']
@@ -37,21 +29,6 @@ export const QUOTE_NEEDS: QuoteNeed[] = ['trip', 'hotel', 'transport']
 /** "Somewhere else, or not sure yet" (Decision Q2) and "Other dates (private trip)" (AC-4). */
 export const SOMEWHERE_ELSE = 'other'
 export const PRIVATE_DATES = 'private'
-
-/** Every field of the form, as react-hook-form keeps them (strings, as the inputs give them). */
-export const quotePageDefaults = (turnstileToken: string) => ({
-  need: 'trip' as QuoteNeed,
-  ...{ destination: '', destinationText: '', trip: '', departure: '', tripStart: '', undecided: false, tripDays: '' },
-  ...{ category: '', startCity: PICKUP_CITIES[0]!.value, tripOtherCity: '', addHotel: '', addVehicle: '' },
-  ...{ hotel: '', roomTypeId: ROOM_TYPE_ANY, rooms: '1', checkIn: '', checkOut: '' },
-  ...{ vehicle: '', vehicles: '1', pickup: PICKUP_CITIES[0]!.value, otherCity: '', startDate: '', days: '3' },
-  ...{ adults: '2', childCount: '0' },
-  ...{ name: '', country: PHONE_COUNTRIES[0]?.value ?? 'pk', phoneNumber: '' },
-  ...{ preferredContact: 'whatsapp' as 'whatsapp' | 'call', email: '', city: '', notes: '', website: '' },
-  turnstileToken,
-})
-
-export type QuotePageInput = ReturnType<typeof quotePageDefaults>
 
 const bySlug = <Item extends { slug: string }>(items: readonly Item[] | null, slug: string) =>
   items?.find((item) => item.slug === slug) ?? null
@@ -135,43 +112,3 @@ export const departureOptions = (departures: readonly QuoteDeparture[]): ComboOp
   })),
   { value: PRIVATE_DATES, label: 'Other dates (private trip)' },
 ]
-
-/** The open departure on a date, or null (gone, full, cancelled or wrong). */
-export const matchDeparture = (departures: readonly QuoteDeparture[], date: string) =>
-  departures.find((departure) => isOpen(departure) && departure.startDate === date)?.id ?? null
-
-/** The note for a link date with no open departure, which the form keeps as the start date (AC-4); else null. */
-export function keptDateNote(date: string | null, departures: readonly QuoteDeparture[], today: string) {
-  if (!date || date < today || matchDeparture(departures, date)) return null
-  return `We could not find a departure on ${formatCalendarDate(date)}. We kept it as your start date and will confirm the dates with you.`
-}
-
-const CATEGORIES = new Set(categoryOptions.map((option) => option.value).filter(Boolean))
-const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
-
-/**
- * The form's first values from the link (AC-2): what matches nothing is ignored. A departure date waits for the trip's
- * departures (`departureDate`), which load in the browser.
- */
-export function readQuotePrefill(params: URLSearchParams, options: QuoteOptions) {
-  const values: Partial<QuotePageInput> = {}
-  const read = (key: string) => params.get(key) ?? ''
-  const need = QUOTE_NEEDS.find((item) => item === read('need')) ?? 'trip'
-  values.need = need
-  const trip = findTrip(options, read('trip'))
-  if (trip) Object.assign(values, { trip: trip.slug }, tripChoice(trip, options.destinations))
-  const destination = findDestination(options, read('destination'))
-  if (destination) values.destination = destination.slug
-  if (CATEGORIES.has(read('category'))) values.category = read('category')
-  const hotel = findHotel(options, read('hotel'))
-  if (hotel && need === 'hotel') {
-    values.hotel = hotel.id
-    values.destination ??= findDestination(options, hotel.destination.slug)?.slug
-  }
-  if (hotel && need === 'trip') values.addHotel = hotel.id
-  const vehicle = findVehicle(options, read('vehicle'))
-  if (vehicle && need === 'transport') values.vehicle = vehicle.id
-  if (vehicle && need === 'trip') values.addVehicle = vehicle.id
-  const departureDate = trip && CALENDAR_DATE.test(read('departure')) ? read('departure') : null
-  return { values, departureDate }
-}

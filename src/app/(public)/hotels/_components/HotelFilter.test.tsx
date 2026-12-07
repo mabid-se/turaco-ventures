@@ -1,4 +1,6 @@
 import { hotels } from '@/test/handlers/listings'
+import QuoteDialog from '@/app/(public)/_components/quick-quote/QuoteDialog'
+import { quoteOptions } from '@/test/handlers/quote'
 import { renderWithQuery } from '@/test/render'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import HotelFilter from './HotelFilter'
 
 const show = (destination: string | null = null) => {
-  renderWithQuery(<HotelFilter hotels={hotels} initial={destination} isProduction={false} />)
+  renderWithQuery(<HotelFilter hotels={hotels} initial={destination} />)
   return userEvent.setup()
 }
 
@@ -84,14 +86,19 @@ describe('HotelFilter no match (spec M1-05 AC-5)', () => {
   })
 })
 
-describe('HotelFilter quote dialog (spec M1-05 AC-6)', () => {
-  it('opens the quote dialog with the hotel from its card', async () => {
-    const user = show()
+describe('HotelFilter quote dialog (spec M4-07 AC-8)', () => {
+  it('opens the quick quote with the hotel from its card chosen', async () => {
+    renderWithQuery(
+      <QuoteDialog options={quoteOptions} isProduction={false}>
+        <HotelFilter hotels={hotels} />
+      </QuoteDialog>,
+    )
+    const user = userEvent.setup()
 
     await user.click(screen.getByRole('button', { name: 'Get a quote for Attabad Lakeside Huts' }))
 
-    const dialog = await screen.findByRole('dialog', { name: 'Get a quote' })
-    expect(within(dialog).getByText('Above Attabad Lake on the Karakoram Highway')).toBeInTheDocument()
-    expect(within(dialog).getByText('From PKR 15,500 per night')).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
+    expect(dialog).toHaveAccessibleDescription('Attabad Lakeside Huts. Four short steps, no account.')
+    expect(within(dialog).getByRole('combobox', { name: 'Which hotel' })).toHaveTextContent('Attabad Lakeside Huts')
   })
 })

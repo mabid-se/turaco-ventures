@@ -1,8 +1,8 @@
 # M4-07 Quick quote stepper and "Quick quote" tag
 
-Status: approved
+Status: implemented
 Repo: web
-Related spec: API `M4-11-quick-quote-required-fields` (built, merged in PR #82) and `M4-13-quick-quote-rules` (Q1 A; the build waits for it). Web `M1-05` (hotel and vehicle dialog) and `M1-06` (request-a-quote page), both replaced here; `M4-09-m4-mockups` Q8, Q10.
+Related spec: API `M4-11-quick-quote-required-fields` (built, merged in PR #82) and `M4-13-quick-quote-rules` (Q1 A; built and merged December 7th, 2026). Web `M1-05` (hotel and vehicle dialog) and `M1-06` (request-a-quote page), both replaced here; `M4-09-m4-mockups` Q8, Q10.
 Approved: December 7th, 2026 (owner, in chat: "1 a, 2 a - approved")
 Drafted: December 7th, 2026. Notes: `M4-07-quick-quote-review-notes.md`.
 
@@ -27,7 +27,7 @@ Then it shows four numbered steps: What you need, When and who, About you, How w
 AC-2 Step 1, what you need
 Given step 1
 When the guest picks A trip, A hotel or Transport
-Then one searchable list shows for it: "Which trip", "Which hotel" or "Which vehicle", with the "not sure" choice first (UI states).
+Then one searchable list shows for it: "Which trip", "Which hotel" or "Which vehicle", with the "not sure" choice last, as the mockup (UI states).
 
 AC-3 Step 2, when and who
 Given step 2
@@ -74,7 +74,7 @@ Then an outline badge "Quick quote" shows. A contact-form message (request gener
 | Part | Shows |
 | --- | --- |
 | Step 1 "not sure" choices | Trip: "My own trip, or not sure yet". Hotel and vehicle: "Not sure, suggest one" |
-| Step 2, trip | Departure (the trip's dates, or "My own dates"); "Around when?" for own dates or no trip |
+| Step 2, trip | Departure (the trip's dates, or "My own dates"); "Around when? (optional)" for own dates or no trip: left empty, no date is sent (Q3) |
 | Step 2, hotel / transport | "Around when?" (a calendar date, from today) and Nights / Days |
 | Sent | "One of our team will contact you on WhatsApp at <phone>, usually within a day." (Call: "calls you") |
 | Failed | Toast "We could not send your request": "Your details are still here. Try again, or send them on WhatsApp." |
@@ -124,14 +124,15 @@ No new events. No names, phones, emails, cities or notes in logs or the console;
 
 - Q1 A: API `M4-13-quick-quote-rules` lets website requests say "not sure" and leave out days, rooms and vehicle count. This slice is built after it.
 - Q2 A: every "Request a quote" button opens the dialog; only the footer link and outside links go to the page.
+- Q3 (API M4-13 Q1 A): a trip's date is optional. A guest who does not know when leaves "Around when?" empty; the web never fills in a date (not today, not any other). Hotel and transport dates stay required.
 
 ## Test evidence
 
 | AC | Level | Main tests |
 | --- | --- | --- |
 | AC-1 | Component | four steps; ticks; reopen a finished step; heading focused on change |
-| AC-2 | Component | cards switch the list; "not sure" first |
-| AC-3 | Component | trip departure vs own dates; Nights / Days; children hint |
+| AC-2 | Component | cards switch the list; "not sure" last |
+| AC-3 | Component | trip departure vs own dates; trip date optional, none sent when empty; Nights / Days; children hint |
 | AC-4 | Component | step 3 and 4 fields; email optional; city and contact required |
 | AC-5 | Component | Next with errors: inline, alert, focus, no request |
 | AC-6 | Component (MSW) | request body; busy; same `submissionKey` on retry; sent summary |
@@ -139,4 +140,9 @@ No new events. No names, phones, emails, cities or notes in logs or the console;
 | AC-8 | Component | header empty; trip, departure, hotel, vehicle chosen |
 | AC-9 | Component | page prefill from the URL; help column |
 | AC-10 | Component (MSW) | tag on website trip/hotel/transport leads only, in each view |
-| AC-6, AC-8 | Maestro | send a quote from a trip page dialog and from `/request-quote` |
+| AC-6, AC-9 | Maestro | `rq01`: four steps on `/request-quote` and send; `ht01`, `tp01`: a card opens the dialog |
+
+Built December 8th, 2026. Red first for each part: `quick-quote.test.ts` and `quick-quote-request.test.ts` (modules
+missing), `QuickQuote.test.tsx`, `QuoteDialog.test.tsx`, then the page, card and AC-10 tests (`Unable to find ... Quick
+quote`). Green: 263 test files, 1621 tests; lint, typecheck and format check clean. Removed: the M1-05 dialog, the M1-06
+form and their rules; `quote-form.ts` and `quote-page.ts` keep only what the staff lead form uses.
