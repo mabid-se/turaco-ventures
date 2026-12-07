@@ -29,13 +29,13 @@ describe('/admin/transport/new (spec M3-05 AC-3, AC-9)', () => {
     expect(metadata.title).toBe('Add vehicle | Turaco Ventures')
   })
 
-  it.each(['admin', 'sales', 'accounts'] as const)('sends %s to /403', async (role) => {
+  it.each(['sales', 'accounts'] as const)('sends %s to /403 (M4-10 AC-6)', async (role) => {
     signInAs(role)
 
     expect(await redirectTarget(NewVehiclePage())).toBe('/403')
   })
 
-  it.each(['super_admin', 'operations'] as const)('shows the form to %s', async (role) => {
+  it.each(['super_admin', 'admin', 'operations'] as const)('shows the form to %s (M4-10 AC-2)', async (role) => {
     signInAs(role)
 
     renderWithQuery((await NewVehiclePage())!)

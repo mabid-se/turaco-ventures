@@ -437,8 +437,12 @@ describe('LeadDetail, edit details and archive (spec M4-02 AC-7, AC-9, AC-10)', 
   })
 
   it('archives once, then opens the list with the toast', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const remove = archiveLeadHandler(async () => {
-      await delay(50)
+      await gate
       return HttpResponse.json(leadDetail({ archivedAt: '2026-11-17T08:00:00.000Z' }))
     })
     server.use(remove.handler)
@@ -447,7 +451,11 @@ describe('LeadDetail, edit details and archive (spec M4-02 AC-7, AC-9, AC-10)', 
     const dialog = await archive()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Archive lead' }))
 
-    expect(within(dialog).getByRole('button', { name: 'Archiving' })).toBeDisabled()
+    const busy = await within(dialog).findByRole('button', { name: 'Archiving' })
+    expect(busy).toBeDisabled()
+    await userEvent.click(busy)
+    release()
+
     expect(await screen.findByText('Lead TV 2611.58 archived')).toBeInTheDocument()
     expect(push).toHaveBeenCalledWith('/admin/leads')
     expect(remove.requests).toHaveLength(1)

@@ -74,7 +74,7 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * `vendor-editing` is not a menu item: it gates "Add vendor", Edit and Archive (spec M3-02 AC-12). The two bank areas
  * show and change a vendor's bank accounts and wallets (spec M3-02b AC-10, decision 30). `content` reads destinations,
  * hotels (spec M3-04), transport (spec M3-05) and trips (spec M3-06); `content-editing` adds, edits and archives them
- * (spec M3-03 AC-12).
+ * (spec M3-03 AC-12; admins too since spec M4-10).
  */
 export type AdminArea =
   | 'dashboard'
@@ -92,7 +92,7 @@ const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
   leads: ['super_admin', 'admin', 'sales'],
   staff: ['super_admin'],
   content: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
-  'content-editing': ['super_admin', 'operations'],
+  'content-editing': ['super_admin', 'admin', 'operations'],
   vendors: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'vendor-editing': ['super_admin', 'operations'],
   'vendor-bank-accounts': ['super_admin', 'operations', 'accounts'],

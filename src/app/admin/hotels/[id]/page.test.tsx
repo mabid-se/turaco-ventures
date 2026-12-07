@@ -39,21 +39,26 @@ describe('/admin/hotels/[id] (spec M3-04 AC-10, AC-11)', () => {
     expect(within(rooms()).getByText('Always · cost PKR 7,000')).toBeInTheDocument()
   })
 
-  it('shows operations the hotel with Edit and no cost prices', async () => {
-    signInAs('operations')
-    server.use(hotelDetailHandler(() => HttpResponse.json(withoutCost(KARIM_HOTEL))).handler)
+  it.each(['operations', 'admin'] as const)(
+    'shows %s the hotel with Edit, Archive and no cost prices (M4-10 AC-4, AC-5)',
+    async (role) => {
+      signInAs(role)
+      server.use(hotelDetailHandler(() => HttpResponse.json(withoutCost(KARIM_HOTEL))).handler)
 
-    renderWithQuery((await open())!)
+      renderWithQuery((await open())!)
 
-    await screen.findByRole('heading', { level: 1, name: 'Karim Hotel Skardu' })
-    expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
-    expect(
-      within(within(rooms()).getByRole('list', { name: 'Rates for Deluxe double' })).getByText('Always'),
-    ).toBeInTheDocument()
-    expect(screen.queryByText(/cost PKR/)).not.toBeInTheDocument()
-  })
+      await screen.findByRole('heading', { level: 1, name: 'Karim Hotel Skardu' })
+      expect(screen.getAllByRole('button', { name: 'Edit details' }).length).toBeGreaterThan(0)
+      expect(screen.getByRole('button', { name: 'Archive hotel' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Add room type' })).toBeInTheDocument()
+      expect(
+        within(within(rooms()).getByRole('list', { name: 'Rates for Deluxe double' })).getByText('Always'),
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/cost PKR/)).not.toBeInTheDocument()
+    },
+  )
 
-  it.each(['admin', 'sales', 'accounts'] as const)('shows the hotel read only to %s', async (role) => {
+  it.each(['sales', 'accounts'] as const)('shows the hotel read only to %s (M4-10 AC-6)', async (role) => {
     signInAs(role)
     server.use(hotelDetailHandler(() => HttpResponse.json(withoutCost(KARIM_HOTEL))).handler)
 
