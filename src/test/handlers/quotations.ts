@@ -17,7 +17,7 @@ type Detail = Schemas['QuotationDetailDto']
 type Row = Schemas['QuotationListItemDto']
 type Item = Schemas['QuotationItemDto']
 type ItemBody = Schemas['QuotationItemInputDto']
-type Answer = (request: Request) => Response | Promise<Response>
+export type Answer = (request: Request) => Response | Promise<Response>
 
 export const QUOTATION_ID = '0f1e2d3c-4b5a-4968-8776-655443322110'
 export const NEW_QUOTATION_ID = '1f2e3d4c-5b6a-4a79-8887-766554433221'
@@ -145,7 +145,7 @@ export const leadQuotationRows: Row[] = [
   }),
 ]
 
-function recorded(method: 'get' | 'post' | 'patch', path: string, answer: Answer) {
+export function recorded(method: 'get' | 'post' | 'patch', path: string, answer: Answer) {
   const requests: Request[] = []
   const handler = http[method](pageUrl(path), ({ request }) => {
     requests.push(request.clone())

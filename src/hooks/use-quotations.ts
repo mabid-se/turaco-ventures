@@ -1,15 +1,38 @@
 'use client'
 
+import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
 import { leadDetailQueryKey, refreshLeadLists } from '@/hooks/use-lead-detail'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
-import type { QuotationBody, QuotationChanges, QuotationDetail } from '@/lib/quotation-builder'
+import type { operations } from '@/lib/api/generated/schema'
+import type { ContentListState } from '@/lib/content-list'
+import {
+  QUOTATION_CHIPS,
+  type QuotationBody,
+  type QuotationChanges,
+  type QuotationDetail,
+} from '@/lib/quotation-builder'
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 /** Every quotation query starts with this key. */
 export const QUOTATIONS_QUERY_KEY = ['admin', 'quotations'] as const
 export const leadQuotationsKey = (leadId: string) => [...QUOTATIONS_QUERY_KEY, 'lead', leadId]
 export const quotationKey = (id: string) => [...QUOTATIONS_QUERY_KEY, 'detail', id]
+
+type ListQuery = operations['listQuotations']['parameters']['query']
+
+const fetchQuotationsPage = (query: ContentQuery) =>
+  apiRequest(() => sessionApiClient.GET('/api/v1/admin/quotations', { params: { query: query as ListQuery } }))
+
+/** `/admin/quotations` (spec M4-11 AC-1, AC-2): search, chips and page in the URL; no tabs, so no tab counts. */
+export const useQuotationList = (initial: ContentListState<typeof QUOTATION_CHIPS>) =>
+  useContentList({
+    queryKey: QUOTATIONS_QUERY_KEY,
+    chips: QUOTATION_CHIPS,
+    initial,
+    fetchPage: fetchQuotationsPage,
+    withTabs: false,
+  })
 
 /** A lead's quotations, newest first (spec M4-03 AC-1); a lead has few, so one page of 50 holds them. */
 export function useLeadQuotations(leadId: string) {
@@ -72,6 +95,60 @@ export function useUpdateQuotation(id: string) {
   })
   useSignInOn([update.error])
   return update
+}
+
+type StatusChange = 'sent' | 'accepted' | 'rejected'
+
+/** After a status change or a copy: every quotation list, the lead (its history gains a note) and the lead lists. */
+function refreshAfterChange(client: QueryClient, quotation: QuotationDetail) {
+  void client.invalidateQueries({
+    queryKey: QUOTATIONS_QUERY_KEY,
+    predicate: (query) => query.queryKey[2] !== 'detail',
+  })
+  void client.invalidateQueries({ queryKey: leadDetailQueryKey(quotation.lead.id) })
+  refreshLeadLists(client)
+}
+
+/**
+ * "Mark as sent", "Mark accepted" and "Mark rejected" (spec M4-11 AC-6, AC-7): the answer becomes the page's data, so a
+ * sent draft turns into the read view. A 409 (AC-9) loads the quotation again.
+ */
+export function useChangeQuotationStatus(id: string) {
+  const client = useQueryClient()
+  const change = useMutation({
+    mutationFn: (status: StatusChange) =>
+      apiRequest(() =>
+        sessionApiClient.PATCH('/api/v1/admin/quotations/{id}/status', {
+          params: { path: { id } },
+          body: { status },
+        }),
+      ),
+    onSuccess: (quotation) => {
+      client.setQueryData(quotationKey(id), quotation)
+      refreshAfterChange(client, quotation)
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        void client.invalidateQueries({ queryKey: quotationKey(id) })
+    },
+  })
+  useSignInOn([change.error])
+  return change
+}
+
+/** "Duplicate" (spec M4-11 AC-8): a new draft with the same lead, lines and prices. */
+export function useDuplicateQuotation(id: string) {
+  const client = useQueryClient()
+  const duplicate = useMutation({
+    mutationFn: () =>
+      apiRequest(() => sessionApiClient.POST('/api/v1/admin/quotations/{id}/duplicate', { params: { path: { id } } })),
+    onSuccess: (copy) => {
+      client.setQueryData(quotationKey(copy.id), copy)
+      refreshAfterChange(client, copy)
+    },
+  })
+  useSignInOn([duplicate.error])
+  return duplicate
 }
 
 /**

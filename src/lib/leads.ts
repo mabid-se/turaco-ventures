@@ -111,5 +111,6 @@ export function displayPhone(phone: string): string {
   return match ? `+92 ${match[1]} ${match[2]}` : phone
 }
 
-/** The number as a WhatsApp chat link (spec M2-05 AC-10). */
-export const whatsappLinkOf = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`
+/** The number as a WhatsApp chat link (spec M2-05 AC-10), opened with a message when one is given (spec M4-05 AC-6). */
+export const whatsappLinkOf = (phone: string, text?: string) =>
+  `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`

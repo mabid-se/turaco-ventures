@@ -21,6 +21,8 @@ type ContentListOptions<Chips extends ContentChips, Row> = {
   chips: Chips
   initial: ContentListState<Chips>
   fetchPage: (query: ContentQuery) => Promise<ContentPage<Row>>
+  /** A list without the Active and Archived tabs (the quotations, spec M4-11) asks for no tab counts. */
+  withTabs?: boolean
 }
 
 /**
@@ -29,7 +31,7 @@ type ContentListOptions<Chips extends ContentChips, Row> = {
  * search replaces it, and Back restores the earlier state.
  */
 export function useContentList<Chips extends ContentChips, Row>(options: ContentListOptions<Chips, Row>) {
-  const { queryKey, chips, initial, fetchPage } = options
+  const { queryKey, chips, initial, fetchPage, withTabs = true } = options
   const [state, setState] = useState(initial)
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function useContentList<Chips extends ContentChips, Row>(options: Content
     queryKey: [...queryKey, 'count', tab],
     queryFn: () => fetchPage({ page: 1, pageSize: 1, ...(tab === 'archived' && { archived: true }) }),
     select: (answer: ContentPage<Row>) => answer.meta.total,
+    enabled: withTabs,
   })
   const active = useQuery(count('active'))
   const archived = useQuery(count('archived'))

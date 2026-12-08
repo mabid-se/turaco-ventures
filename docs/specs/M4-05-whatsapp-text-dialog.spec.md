@@ -1,10 +1,10 @@
 # M4-05 WhatsApp text dialog
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M4-07-whatsapp-text` (built). Web `M4-04-quotation-sharing` (the Share menu) and `M4-11-quotation-status-and-list` (the read view), built in the same go.
 Drafted: December 9th, 2026 (owner: "i would like to add that slice in this go too"). Owner's answer the same day (Q1 B). Notes: `M4-05-whatsapp-text-dialog-notes.md`.
-Approved: December 9th, 2026 (owner, in chat: "all specs approved").
+Approved: December 9th, 2026 (owner, in chat: "all specs approved"). Implemented: December 9th, 2026 (Prompt B, built in one go with M4-11 and M4-04).
 
 ## Goal
 
@@ -107,6 +107,11 @@ No new logging. The text, names, phones and prices never go to logs or the conso
 - Built in one go with M4-11 and M4-04.
 - Q1 B: on a draft, the Share menu reminds staff to mark it as sent; the line and its test live in M4-04 AC-1.
 
+## Implementation notes
+
+- Each language's text is kept only while the dialog is open (no cache after it closes), so reopening, or a new link made meanwhile, gives the API's text afresh (AC-4, AC-8). No extra code in the link hook was needed.
+- The tabs and the text panel live in `WhatsappTextPanel.tsx`, beside the dialog.
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -118,3 +123,7 @@ No new logging. The text, names, phones and prices never go to logs or the conso
 | AC-6 | Unit | `src/lib/leads.test.ts` | WhatsApp link with text |
 | AC-7 | Component (MSW) | `WhatsappTextDialog.test.tsx` | failure, buttons off, Try again; 404 message |
 | AC-8 | Component (MSW) | `WhatsappTextDialog.test.tsx` | new link, then the text holds it |
+
+Red (December 9th, 2026): `leads.test.ts` failed 1 (the WhatsApp link had no text); the dialog file failed on its missing module; `ShareMenu.test.tsx` failed 6 (no WhatsApp text item).
+
+Green: 285 test files, 1,802 tests (all three slices); lint, typecheck and format check clean. The `ad10` WhatsApp step is written, not run (needs the test API).

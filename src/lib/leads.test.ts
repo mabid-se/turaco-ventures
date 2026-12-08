@@ -92,6 +92,12 @@ describe('phone numbers (spec M2-05 UI states, AC-10)', () => {
   it('links a number to WhatsApp', () => {
     expect(whatsappLinkOf('+923014567890')).toBe('https://wa.me/923014567890')
   })
+
+  it('opens the chat with a message, line breaks and emoji kept (spec M4-05 AC-6)', () => {
+    expect(whatsappLinkOf('+92 301 4567890', 'Total: *PKR 186,500*\n📍 Naran & Kaghan')).toBe(
+      'https://wa.me/923014567890?text=Total%3A%20*PKR%20186%2C500*%0A%F0%9F%93%8D%20Naran%20%26%20Kaghan',
+    )
+  })
 })
 
 describe('isQuickQuote (spec M4-07 AC-10)', () => {

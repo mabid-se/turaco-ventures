@@ -1,5 +1,6 @@
 # AD-09 — a super admin quotes a new lead: Create quotation from the lead page, an extra service, the live totals,
-# Create quotation, then Save draft on the draft's page (spec M4-03 AC-1, AC-4, AC-6, AC-9, AC-10).
+# Create quotation, then Save draft on the draft's page (spec M4-03 AC-1, AC-4, AC-6, AC-9, AC-10), and a share link
+# for the draft, copied (spec M4-04 AC-4, AC-5).
 # Needs a running API with a seeded super admin: ADMIN_EMAIL and ADMIN_PASSWORD in .maestro/env/env. It adds a lead
 # and a quotation on the test API, so run it only there, never against production.
 # Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
@@ -79,4 +80,19 @@ tags:
 - tapOn: 'Save draft'
 - extendedWaitUntil:
     visible: 'QT-\d{4}-\d{4} saved'
+    timeout: 15000
+# M4-04 AC-4, AC-5: Share, then a new link for the draft, copied. The draft reminder shows in the menu (M4-05 Q1 B).
+- tapOn: 'Share'
+- assertVisible: 'Still a draft: mark it as sent once the customer has it.'
+- tapOn: 'Share link.*'
+- extendedWaitUntil:
+    visible: 'This quotation has no link yet.*'
+    timeout: 15000
+- tapOn: 'Create link'
+- extendedWaitUntil:
+    visible: 'Link for Maestro Quote Lead'
+    timeout: 15000
+- tapOn: 'Copy'
+- extendedWaitUntil:
+    visible: 'Link copied'
     timeout: 15000

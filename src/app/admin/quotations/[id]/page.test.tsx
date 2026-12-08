@@ -22,17 +22,19 @@ const open = () => QuotationPage({ params: Promise.resolve({ id: QUOTATION_ID })
 beforeEach(() => setRequestCookie(SESSION_COOKIE))
 afterEach(() => setRequestCookie(''))
 
-describe('/admin/quotations/[id] (spec M4-03)', () => {
+describe('/admin/quotations/[id] (spec M4-03, M4-11)', () => {
   it('is titled Quotation', () => {
     expect(metadata.title).toBe('Quotation | Turaco Ventures')
   })
 
-  it.each(['operations', 'accounts'] as const)('shows %s the 403 card until the read view (M4-11)', async (role) => {
+  it.each(['operations', 'accounts'] as const)('shows %s the read view, read only (spec M4-11 AC-10)', async (role) => {
     signInAs(role)
+    builderHandlers().use()
 
     renderWithQuery(await open())
 
-    expect(screen.getByText('Your role can read quotations but not make them.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })).toBeInTheDocument()
+    expect(screen.getByText('Read only')).toBeInTheDocument()
   })
 
   it('shows sales the draft (AC-10)', async () => {

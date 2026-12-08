@@ -1,10 +1,10 @@
 # M4-11 Quotation status and list
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M4-03-quotation-crud-and-preview`, `M4-04-quotation-numbering-and-status` (both built). Web `M4-03` (the builder), `M4-04-quotation-sharing` and `M4-05-whatsapp-text-dialog` (built in the same go).
 Drafted: December 9th, 2026. Owner's answer the same day (Q1 A). Notes: `M4-11-quotation-status-and-list-notes.md`.
-Approved: December 9th, 2026 (owner, in chat: "all specs approved").
+Approved: December 9th, 2026 (owner, in chat: "all specs approved"). Implemented: December 9th, 2026 (Prompt B, built in one go with M4-04 and M4-05).
 
 ## Goal
 
@@ -118,7 +118,7 @@ No new logging. No names, phones, prices or notes in logs or the console; no con
 
 ## Assumptions
 
-- Page size 10, as the M3 lists; filters work like the M3 list frame (`m3-07`).
+- Page size 20, as the M3 lists (the mockup's "1 to 10" is sample data); filters work like the M3 list frame (`m3-07`).
 - Expired is shown as the API sends it; on its last valid day a quotation is still sent (API M4-04 AC-5).
 
 ## Decisions (owner, December 9th, 2026)
@@ -126,15 +126,27 @@ No new logging. No names, phones, prices or notes in logs or the console; no con
 - Built in one go with M4-04 and M4-05.
 - Q1 A: a short confirm before each of the three status changes (UI states).
 
+## Implementation notes
+
+- The list reuses the M3 list hook and results (`useContentList` gained `withTabs: false`, so no tab counts or `archived` are asked for).
+- The operations menu now shows Quotations under Sales; `AdminShell/index.test.tsx` was updated for it.
+- The read view's lead card uses the quotation's own lead (name, number, phone), so operations and accounts need no lead page; they go back to the list, lead roles to the lead.
+- The M4-03 "not a draft" card is gone; a status change puts the answer on the page, so a sent draft turns into the read view at once.
+
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-1, AC-2 | Component (MSW) | `QuotationsList.test.tsx` | rows, links, intro per role; search and chips sent; URL kept; pages |
 | AC-1 | Component (MSW) | `QuotationsList.test.tsx` | loading, empty, no match, error with Try again |
-| AC-3 | Unit | `src/lib/auth/index.test.ts` | menu item for every staff role |
+| AC-3 | Unit | `src/lib/auth/index.test.ts`, `AdminShell/index.test.tsx` | menu item for every staff role; areas |
+| AC-2, AC-10 | Page | `src/app/admin/quotations/page.test.tsx`, `[id]/page.test.tsx` | URL state, no archived; read only for operations and accounts |
 | AC-4, AC-5 | Component (MSW) | `QuotationView.test.tsx` | details, services, totals; status line per status; cost for super admin only |
 | AC-6, AC-7, AC-9 | Component (MSW) | `QuotationActions.test.tsx` | buttons per status; confirm; one request; toasts; off with unsaved changes; 409 |
 | AC-8 | Component (MSW) | `QuotationActions.test.tsx` | duplicate toast and new page |
 | AC-10 | Component (MSW) | `EditQuotation.test.tsx` | read view for operations and accounts, draft too |
 | AC-1, AC-6, AC-8 | Maestro | `ad10_quotations.yaml` | list, open, mark as sent, duplicate (needs the test API) |
+
+Red (tests before the code, December 9th, 2026): the auth test failed 3 (no Quotations item, no `quotations` area); the list, route, read view and actions files failed on their missing modules; `EditQuotation.test.tsx` failed 7 (the old "not a draft" card and 403 card, no status buttons). Two list tests were wrong and fixed before the code went on: the page range with 14 rows and the cards read while still loading.
+
+Green: 285 test files, 1,802 tests (all three slices); lint, typecheck and format check clean. Maestro `ad10_quotations.yaml` is written, not run (needs the test API).

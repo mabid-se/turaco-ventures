@@ -12,8 +12,9 @@ import { TriangleAlert } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { SHEET_DIALOG } from '@/lib/utils'
 
-import { PersonAvatar, SHEET_DIALOG } from './StaffCells'
+import { PersonAvatar } from './StaffCells'
 
 const roleSchema = z.object({ role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']) })
 type RoleValues = z.infer<typeof roleSchema>

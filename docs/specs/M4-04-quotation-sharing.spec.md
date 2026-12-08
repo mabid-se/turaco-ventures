@@ -1,10 +1,10 @@
 # M4-04 Quotation sharing
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote` (both built). Web `M4-11-quotation-status-and-list` and `M4-05-whatsapp-text-dialog` (built in the same go), `M4-03`, `M4-06-public-quote-page`.
 Drafted: December 9th, 2026; revised the same day to build with M4-11 and M4-05 (owner); owner's answer the same day (Q2 A). Notes: `M4-04-quotation-sharing-notes.md`.
-Approved: December 9th, 2026 (owner, in chat: "all specs approved").
+Approved: December 9th, 2026 (owner, in chat: "all specs approved"). Implemented: December 9th, 2026 (Prompt B, built in one go with M4-11 and M4-05).
 
 ## Goal
 
@@ -118,6 +118,13 @@ No new logging. No links, tokens, names or prices in logs or the console; no con
 - Q2 A: the WhatsApp text has its own spec, `M4-05`, built in the same go.
 - M4-05 Q1 B: the draft reminder in the Share menu (AC-1).
 
+## Implementation notes
+
+- The PDF is fetched with `parseAs: 'blob'` and saved through a short-lived object URL named `QT-2026-0014.pdf`.
+- The dialog shows the new link from the answer at once and puts it on the loaded quotation.
+- The bottom-sheet dialog classes (`SHEET_DIALOG`) moved from the staff route to `src/lib/utils.ts`, shared by both routes.
+- The new status, Duplicate and sharing MSW handlers live in `src/test/handlers/quotation-actions.ts`.
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -131,3 +138,7 @@ No new logging. No links, tokens, names or prices in logs or the console; no con
 | Errors | Component (MSW) | `ShareLinkDialog.test.tsx`, `ShareMenu.test.tsx` | 404 toast; 403 message |
 | AC-1, AC-8 | Component (MSW) | `EditQuotation.test.tsx` | Share on the draft page and the read view; PDF only for operations and accounts |
 | AC-4, AC-5 | Maestro | `ad09_create_quotation.yaml` | create a link and copy it (needs the test API) |
+
+Red (December 9th, 2026): the hook, menu and dialog files failed on their missing modules; `EditQuotation.test.tsx` failed 3 (no Share on either page).
+
+Green: 285 test files, 1,802 tests (all three slices); lint, typecheck and format check clean. The `ad09` link step is written, not run (needs the test API).

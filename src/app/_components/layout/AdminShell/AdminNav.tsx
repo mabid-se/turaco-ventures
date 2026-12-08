@@ -6,7 +6,9 @@ import Link from 'next/link'
 export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   dashboard: LayoutDashboard,
   leads: Inbox,
+  quotations: FileText,
   'quotation-building': FileText,
+  'quotation-sharing': FileText,
   staff: Users,
   content: Mountain,
   'content-editing': Mountain,

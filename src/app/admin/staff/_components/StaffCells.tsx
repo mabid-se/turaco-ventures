@@ -15,13 +15,6 @@ import { initialsOf } from '@/lib/utils'
 import { Ban, Ellipsis, RotateCcw, Shield } from 'lucide-react'
 import Image from 'next/image'
 
-/**
- * The invite and role dialogs: a bottom sheet on phones, centred from 640 px; they grow in, and do not move with
- * reduced motion (spec M2-06 AC-12, DESIGN.md "Motion").
- */
-export const SHEET_DIALOG =
-  'inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-4 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-5 text-base text-card-foreground shadow-lg ring-0 duration-300 ease-out motion-reduce:animate-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl'
-
 /** What a row menu asks for (spec M2-06 UI states "Row menu"). */
 export type MemberAction = 'role' | 'deactivate' | 'reactivate'
 
