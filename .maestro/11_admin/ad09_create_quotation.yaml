@@ -1,0 +1,82 @@
+# AD-09 — a super admin quotes a new lead: Create quotation from the lead page, an extra service, the live totals,
+# Create quotation, then Save draft on the draft's page (spec M4-03 AC-1, AC-4, AC-6, AC-9, AC-10).
+# Needs a running API with a seeded super admin: ADMIN_EMAIL and ADMIN_PASSWORD in .maestro/env/env. It adds a lead
+# and a quotation on the test API, so run it only there, never against production.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Fleads
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'from the website and the team'
+    timeout: 30000
+# A fresh lead from a call (as AD-08), so the flow does not depend on the seed's leads.
+- tapOn: 'Add lead'
+- extendedWaitUntil:
+    visible: 'Only the name, phone, source and request type are needed.*'
+    timeout: 15000
+- tapOn: 'Name'
+- inputText: 'Maestro Quote Lead'
+- tapOn: 'Phone'
+- inputText: '300 7654321'
+- tapOn: 'Call'
+- tapOn:
+    text: 'Add lead'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Update lead'
+    timeout: 15000
+# AC-1: the Quotations card on the lead page.
+- extendedWaitUntil:
+    visible: 'No quotations yet'
+    timeout: 15000
+- tapOn: 'Create quotation'
+- extendedWaitUntil:
+    visible: 'New quotation'
+    timeout: 15000
+- assertVisible: 'The lead asked for'
+# AC-4: the lead named no trip, so the services start empty; add an extra.
+- tapOn: '2 Services.*'
+- tapOn: 'Extra'
+- tapOn: 'Description'
+- inputText: 'Bonfire night'
+- tapOn: 'Price each'
+- inputText: '5000'
+# AC-6: the totals come from the API.
+- extendedWaitUntil:
+    visible: 'Total'
+    timeout: 15000
+- assertVisible: 'PKR 5,000'
+- assertVisible: 'From the server, as you edit'
+# AC-9: one request, the toast, then the draft's page.
+- tapOn: 'Create quotation'
+- extendedWaitUntil:
+    visible: 'Quotation QT-\d{4}-\d{4} created'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 'Save draft'
+    timeout: 15000
+# AC-10: a note, then Save draft.
+- tapOn: '3 Discount and notes.*'
+- tapOn: 'Notes and terms (optional)'
+- inputText: 'Heater in every room.'
+- tapOn: 'Save draft'
+- extendedWaitUntil:
+    visible: 'QT-\d{4}-\d{4} saved'
+    timeout: 15000

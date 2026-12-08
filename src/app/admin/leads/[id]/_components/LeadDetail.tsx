@@ -11,11 +11,12 @@ import Link from 'next/link'
 
 import { ContactCard, LeadHeader, RequestCard } from './LeadFacts'
 import LeadNotes from './LeadNotes'
+import LeadQuotations from './LeadQuotations'
 import LeadUpdateCard, { type Me } from './LeadUpdateCard'
 
 /**
- * One lead (spec M2-05 AC-10 to AC-17, mockup `m2-10`): the header, the Request card and the notes on the left, the
- * update and Contact cards on the right; or the loading, not-found and error states.
+ * One lead (spec M2-05 AC-10 to AC-17, mockup `m2-10`): the header, the Request card, the quotations (spec M4-03 AC-1)
+ * and the notes on the left, the update and Contact cards on the right; or the loading, not-found and error states.
  */
 const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
   const detail = useLeadDetail(id)
@@ -41,6 +42,7 @@ const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           <RequestCard lead={lead} />
+          <LeadQuotations leadId={lead.id} />
           <LeadNotes lead={lead} />
         </div>
         <div className="flex flex-col gap-6">

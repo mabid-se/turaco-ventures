@@ -17,7 +17,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M4-01-leads-tracker-list`: builds on the M2-05 inbox (its table, filters and sorting); adds the board (columns follow the status filter, a "Move to" menu, "Show 20 more"; owner, December 6th, 2026) and dragging cards to another status (owner, December 6th, 2026: moved here from `M8-11-leads-board-drag`; new package `@dnd-kit/core`, approved with the spec). Waits for `M4-09-m4-mockups` round 1
 - `M4-02-add-lead-and-lead-detail`: notes timeline, activity log
-- `M4-03-quotation-builder`: line items, rates auto-fill, live total from the preview endpoint. No Quick or Detailed choice; needs API `M4-10-drop-quotation-level` (owner, December 6th, 2026, Q9 A; built, PR #82)
+- `M4-03-quotation-builder`: line items, rates auto-fill, live total from the preview endpoint. No Quick or Detailed choice; needs API `M4-10-drop-quotation-level` (owner, December 6th, 2026, Q9 A; built, PR #82). Spec approved December 8th, 2026: the new and draft pages, the lead page's Quotations card; Q1 B moved status, Duplicate and the list to `M4-11-quotation-status-and-list`; Q2 A the pickers offer unpublished items too
+- `M4-11-quotation-status-and-list` (owner, December 8th, 2026, M4-03 Q1 B): the read view of a quotation that is not a draft (also for operations and accounts), Mark as sent, accepted or rejected, Duplicate, and `/admin/quotations` (`m4-04`) with its Quotations menu item. Waits for `M4-03-quotation-builder`; no API change (API `M4-03-quotation-crud-and-preview` and `M4-04-quotation-numbering-and-status` are built). Needs its own approved spec
 - `M4-04-quotation-sharing`: PDF download and share link
 - `M4-05-whatsapp-text-dialog`: English and Urdu tabs, edit and copy
 - `M4-06-public-quote-page`: /q/[token]

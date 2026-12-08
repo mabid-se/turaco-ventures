@@ -11,6 +11,8 @@ import {
   isAdminLinkActive,
   isStaff,
   landingPath,
+  newQuotationLink,
+  quotationPageLink,
   readRememberedEmail,
   rememberEmail,
   ROLE_LABELS,
@@ -191,6 +193,18 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('content-editing')).toEqual(['super_admin', 'admin', 'operations'])
     expect(rolesFor('vendor-editing')).toEqual(['super_admin', 'operations'])
     expect(canSee('customer', 'content')).toBe(false)
+  })
+
+  it('lets the super admin, admins and sales build quotations, with no menu item yet (spec M4-03 Authorization behavior)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('quotation-building')).toEqual(['super_admin', 'admin', 'sales'])
+    expect(adminNavFor('super_admin').map((item) => item.name)).not.toContain('Quotations')
+  })
+
+  it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
+    expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
+    expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')
   })
 
   it('lists Staff, under Admin, for the super admin only (M2-06 AC-1)', () => {
