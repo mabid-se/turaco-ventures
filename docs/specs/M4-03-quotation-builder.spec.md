@@ -1,10 +1,10 @@
 # M4-03 Quotation builder
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M4-03-quotation-crud-and-preview`, `M4-02-pricing-logic`, `M4-10-drop-quotation-level` (all built). Web `M4-02` (the lead page), `M4-09` round 3 (mockups), `M4-11-quotation-status-and-list` (next).
 Drafted: December 8th, 2026. Owner's answers the same day (Q1 B, Q2 A, Q3 A, Q4 A). Notes: `M4-03-quotation-builder-notes.md`.
-Approved: December 8th, 2026 (owner, in chat: "approved")
+Approved: December 8th, 2026 (owner, in chat: "approved"). Implemented: December 8th, 2026 (Prompt B).
 
 ## Goal
 
@@ -78,7 +78,8 @@ When staff press "Save draft", then one `updateQuotation` sends only the changed
 - New routes `src/app/admin/quotations/new` and `src/app/admin/quotations/[id]`, with route-local builder components.
 - `src/app/admin/leads/[id]/_components`: the Quotations card.
 - `src/hooks`: lead quotations, quotation, preview, create, update, and the trip, hotel and vehicle pickers; MSW handlers.
-- `src/lib/auth/index.ts`: quotation links and a `quotation-building` area; no menu item (M4-11).
+- `src/lib/auth/index.ts`: quotation links and a `quotation-building` area; no menu item (M4-11). Its icon in `AdminNav.tsx`.
+- `src/lib/quotation-builder.ts`, `quotation-answers.ts`, `quotation-rules.ts`, `quotation-steps.ts`: form values, bodies, checks and steps.
 - Maestro `.maestro/11_admin/ad09_create_quotation.yaml`.
 - Mockups (approved December 6th, 2026): `m4-03-quotation-builder.html` (design D and the phone stepper), the `m2-10-lead-detail.html` Quotations card.
 
@@ -145,7 +146,9 @@ No new logging. No names, phones, prices or notes in logs or the console; no con
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-1 | Component (MSW) | `LeadQuotations.test.tsx` | rows and links; Create quotation; empty, loading, error |
-| AC-2 | Component (MSW) | `NewQuotation.test.tsx` | filled in from the lead; General becomes Custom |
+| AC-2 | Unit | `quotation-builder.test.ts` | values from the lead and the draft; bodies; only changes |
+| AC-2 | Component (MSW) | `NewQuotation.test.tsx` | filled in from the lead; General becomes Custom; Cancel |
+| AC-3, AC-7 | Unit | `quotation-steps.test.ts`, `quotation-rules.test.ts`, `quotation-answers.test.ts` | steps; checks; first marked field; API fields |
 | AC-3, AC-4 | Component | `QuotationBuilder.test.tsx`, `QuotationStepper.test.tsx` | one step open with summaries; add, open and remove services; stepper Back and Next |
 | AC-5 | Component (MSW) | `ServiceFields.test.tsx` | rate hint; typed price sent; Use the rate |
 | AC-6 | Hook (MSW) | `use-quotation-preview.test.ts` | one request after the pause; latest answer wins |
@@ -153,4 +156,6 @@ No new logging. No names, phones, prices or notes in logs or the console; no con
 | AC-9 | Component (MSW) | `NewQuotation.test.tsx` | request body; busy; toast; page opens |
 | AC-10 | Component (MSW) | `EditQuotation.test.tsx` | filled in; saved totals; only changes sent; Save off when unchanged |
 | Roles | Component | both page tests | 403 card for operations and accounts |
-| AC-2, AC-9 | Maestro | `ad09_create_quotation.yaml` | from a lead, add a hotel, see the total, create |
+| AC-1, AC-9, AC-10 | Maestro | `ad09_create_quotation.yaml` | from a new lead, add an extra, see the total, create, save draft (needs the test API; not run yet) |
+
+Each test was seen failing first (missing module or behavior), then passing. On December 8th, 2026: 277 test files, 1,707 tests; lint, typecheck and format check clean.

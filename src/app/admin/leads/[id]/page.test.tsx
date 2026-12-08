@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LEAD_ID, leadHandler, staffOptionsHandler } from '@/test/handlers/lead-detail'
 import { meHandler, staffUser } from '@/test/handlers/me'
+import { listQuotationsHandler } from '@/test/handlers/quotations'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { redirectTarget, SESSION_COOKIE, setRequestCookie } from '@/test/server-request'
@@ -36,7 +37,7 @@ describe('/admin/leads/[id] (spec M2-05)', () => {
   it('shows the lead to a sales person, who changes only the status (AC-10, AC-12)', async () => {
     signInAs('sales')
     const staff = staffOptionsHandler()
-    server.use(leadHandler().handler, staff.handler)
+    server.use(leadHandler().handler, staff.handler, listQuotationsHandler().handler)
 
     renderWithQuery((await open())!)
 

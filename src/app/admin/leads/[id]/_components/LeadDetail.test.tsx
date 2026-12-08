@@ -17,6 +17,7 @@ import {
   staffOptionsHandler,
   updateLeadHandler,
 } from '@/test/handlers/lead-detail'
+import { listQuotationsHandler } from '@/test/handlers/quotations'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -28,6 +29,8 @@ const replace = vi.fn()
 const push = vi.fn()
 
 beforeEach(() => {
+  // The Quotations card (spec M4-03 AC-1) asks for the lead's quotations on every render of the page.
+  server.use(listQuotationsHandler().handler)
   replace.mockReset()
   push.mockReset()
   vi.mocked(useRouter).mockReturnValue({ replace, push } as unknown as ReturnType<typeof useRouter>)

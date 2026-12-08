@@ -1,11 +1,12 @@
 import { type AdminArea, type AdminNavItem, isAdminLinkActive } from '@/lib/auth'
-import { Briefcase, Inbox, LayoutDashboard, Mountain, Users, type LucideIcon } from 'lucide-react'
+import { Briefcase, FileText, Inbox, LayoutDashboard, Mountain, Users, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 
 /** One icon per admin area, as in the m2-07 sidebar (Lucide). The command palette uses them too. */
 export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   dashboard: LayoutDashboard,
   leads: Inbox,
+  'quotation-building': FileText,
   staff: Users,
   content: Mountain,
   'content-editing': Mountain,
