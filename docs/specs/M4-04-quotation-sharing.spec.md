@@ -1,9 +1,10 @@
 # M4-04 Quotation sharing
 
-Status: draft
+Status: approved
 Repo: web
-Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote` (both built). Web `M4-11-quotation-status-and-list` (built in the same go), `M4-03`, `M4-05-whatsapp-text-dialog`, `M4-06-public-quote-page`.
-Drafted: December 9th, 2026; revised the same day to build with M4-11 (owner). Notes: `M4-04-quotation-sharing-notes.md`.
+Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote` (both built). Web `M4-11-quotation-status-and-list` and `M4-05-whatsapp-text-dialog` (built in the same go), `M4-03`, `M4-06-public-quote-page`.
+Drafted: December 9th, 2026; revised the same day to build with M4-11 and M4-05 (owner); owner's answer the same day (Q2 A). Notes: `M4-04-quotation-sharing-notes.md`.
+Approved: December 9th, 2026 (owner, in chat: "all specs approved").
 
 ## Goal
 
@@ -11,7 +12,7 @@ Staff share a saved quotation from its page: they download its branded PDF, or c
 
 ## Non-goals
 
-- The WhatsApp text dialog (English and Urdu tabs, Copy text, Open in WhatsApp): `M4-05-whatsapp-text-dialog` (Q2).
+- The WhatsApp text dialog and its menu item: `M4-05-whatsapp-text-dialog`, its own spec built in the same go (Q2 A).
 - The public page the link opens (`/q/[token]`): `M4-06`. Mark as sent, the read view and the list: `M4-11`, built in the same go.
 - Sharing does not change the status: a shared draft stays a draft. The browser never draws the PDF (the API does).
 - No way to turn a link off except making a new one (API M4-06 Q3 A).
@@ -20,6 +21,7 @@ Staff share a saved quotation from its page: they download its branded PDF, or c
 
 AC-1 Share menu
 Given a saved quotation's page (any status: the draft page or the M4-11 read view), when staff press "Share", then a menu opens with "Download PDF" ("QT-2026-0014.pdf") and "Share link" ("A page the customer opens, no sign-in").
+On a draft, the menu's first line reads "Still a draft: mark it as sent once the customer has it." (M4-05 Q1 B).
 
 AC-2 Download the PDF
 Given the menu, when staff press "Download PDF", then one `getQuotationPdf` request runs and the toast "Downloading QT-2026-0014.pdf" shows ("The PDF has the logo, the services, the total, the validity date and the terms.").
@@ -112,19 +114,15 @@ No new logging. No links, tokens, names or prices in logs or the console; no con
 
 ## Decisions (owner, December 9th, 2026)
 
-- Built in one go with M4-11, so Share sits in the read view (the drafted Q1 about Share before M4-11 is gone).
-
-## Open questions
-
-Q2. WhatsApp text in this spec? PROGRESS pairs M4-04 with M4-05; together they make about 12 criteria.
-A: a separate M4-05 spec next; the menu gains "WhatsApp text" then. B: one spec for all three.
-Recommended: A (keeps each spec within 10 criteria).
+- Built in one go with M4-11 and M4-05, so Share sits in the read view (the drafted Q1 about Share before M4-11 is gone).
+- Q2 A: the WhatsApp text has its own spec, `M4-05`, built in the same go.
+- M4-05 Q1 B: the draft reminder in the Share menu (AC-1).
 
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1, AC-8 | Component | `ShareMenu.test.tsx` | items and file name; link item hidden for roles without it |
+| AC-1, AC-8 | Component | `ShareMenu.test.tsx` | items and file name; draft reminder on a draft only; link item hidden for roles without it |
 | AC-2, AC-3 | Hook (MSW) | `use-quotation-share.test.ts` | one PDF request; saved name; failure |
 | AC-2, AC-3 | Component (MSW) | `ShareMenu.test.tsx` | toasts on download and failure; no second request while busy |
 | AC-4, AC-7 | Component (MSW) | `ShareLinkDialog.test.tsx` | no link: Create link, busy, link shows; failure and retry |

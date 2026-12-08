@@ -22,8 +22,17 @@ Research trail and owner Q&A for `M4-11-quotation-status-and-list.spec.md`.
   first."); the mockup does not show this case.
 - The admin menu shows built pages only (M2-08 Q7): the "Quotations" item comes with the list page.
 
-## Questions and answers
+## Questions and answers (December 9th, 2026)
+
+The exchange in order, in the owner's words:
+
+1. Owner, while M4-04 was in draft: "let's build m4-11 first? what do you suggest? suggest the order for slices left
+   in m4". Suggested order: M4-11, M4-04, M4-05, M4-06, M4-08 (this slice first because Share needs the read view).
+2. Owner: "let's do the M4-11 and m4-04 in one go." This spec was drafted (Prompt A) to be built with M4-04.
+3. Owner: "m4-11 Q1 a". The confirm text went into UI states.
+4. Owner, the same message: M4-05 joins the same build ("i would like to add that slice in this go too").
+5. Owner: "all specs approved." Approved December 9th, 2026.
 
 | Q | Question (short) | Options | Recommended | Answer |
 | --- | --- | --- | --- | --- |
-| Q1 | Confirm before a status change | A all three; B none, as the mockup; C accepted and rejected only | A | |
+| Q1 | Confirm before a status change (QT-2026-0014 marked accepted by mistake cannot go back) | A all three; B none, as the mockup; C accepted and rejected only | A | A: "Mark QT-2026-0014 as sent?" "This cannot be undone." |

@@ -1,9 +1,10 @@
 # M4-11 Quotation status and list
 
-Status: draft
+Status: approved
 Repo: web
-Related spec: API `M4-03-quotation-crud-and-preview`, `M4-04-quotation-numbering-and-status` (both built). Web `M4-03` (the builder), `M4-04-quotation-sharing` (built in the same go).
-Drafted: December 9th, 2026. Notes: `M4-11-quotation-status-and-list-notes.md`.
+Related spec: API `M4-03-quotation-crud-and-preview`, `M4-04-quotation-numbering-and-status` (both built). Web `M4-03` (the builder), `M4-04-quotation-sharing` and `M4-05-whatsapp-text-dialog` (built in the same go).
+Drafted: December 9th, 2026. Owner's answer the same day (Q1 A). Notes: `M4-11-quotation-status-and-list-notes.md`.
+Approved: December 9th, 2026 (owner, in chat: "all specs approved").
 
 ## Goal
 
@@ -11,7 +12,7 @@ Staff find every quotation they may see on one list, read a quotation that is no
 
 ## Non-goals
 
-- Share (PDF, link): `M4-04`, built with this slice. WhatsApp text: `M4-05`. The public page: `M4-06`.
+- Share (PDF, link, WhatsApp text): `M4-04` and `M4-05`, built with this slice. The public page: `M4-06`.
 - No undo of a status, no withdraw or cancel (API M4-04). Accepting does not confirm the lead (API M4-04 Q4 A).
 - No "Add quotation" on the list: a quotation starts from a lead (M4-03).
 - No sort choice and no filter by who made it (the API has neither).
@@ -37,11 +38,11 @@ AC-5 Status line
 Given the read view, then one line under the title explains the status, with its badge (UI states, for example "Sent on November 16th, 2026. It can no longer be changed; ...").
 
 AC-6 Mark as sent
-Given a draft with no unsaved changes, when staff press "Mark as sent" and confirm (Q1), then one `changeQuotationStatus` runs while the button is busy and off.
+Given a draft with no unsaved changes, when staff press "Mark as sent" and confirm (UI states), then one `changeQuotationStatus` runs while the button is busy and off.
 The toast "QT-2026-0014 marked as sent" shows and the page becomes the read view. With unsaved changes the button is off: "Save the draft first."
 
 AC-7 Accepted or rejected
-Given a sent quotation that has not expired, when staff press "Mark accepted" or "Mark rejected" and confirm (Q1), then one request runs and the toast "QT-2026-0014 marked as accepted" (or rejected) shows.
+Given a sent quotation that has not expired, when staff press "Mark accepted" or "Mark rejected" and confirm (UI states), then one request runs and the toast "QT-2026-0014 marked as accepted" (or rejected) shows.
 Accepted, rejected and expired quotations show no status buttons.
 
 AC-8 Duplicate
@@ -62,6 +63,7 @@ The new-quotation page still shows them the M4-03 403 card.
 | List empty | "No quotations yet": "A quotation starts from a lead: open the lead and choose "Create quotation"." with "Open the leads" (not for operations and accounts) |
 | No match | "No quotations match": "Try another search, or clear the filters." with "Clear filters" |
 | Status lines | Sent: as AC-5, "... mark the customer's answer, or duplicate it to change the lines."; Accepted: "Accepted on November 17th, 2026. Duplicate it to quote again."; Rejected: "Rejected on November 17th, 2026. Duplicate it to quote again."; Expired: "Expired: it was valid until November 16th, 2026. Duplicate it to send a new price." |
+| Confirm (Q1 A) | "Mark QT-2026-0014 as sent?" (or accepted, rejected): "This cannot be undone." with Cancel and the action |
 | Draft page | M4-03 builder; "Mark as sent" and "Duplicate" beside the title |
 | Motion | DESIGN.md: list rows fade in, the confirm dialog scales and fades in, the read view fades in after a status change; none with reduced motion |
 
@@ -119,11 +121,10 @@ No new logging. No names, phones, prices or notes in logs or the console; no con
 - Page size 10, as the M3 lists; filters work like the M3 list frame (`m3-07`).
 - Expired is shown as the API sends it; on its last valid day a quotation is still sent (API M4-04 AC-5).
 
-## Open questions
+## Decisions (owner, December 9th, 2026)
 
-Q1. Confirm before a status change? Each one is final: Hamza Iqbal's QT-2026-0014 marked accepted by mistake cannot go back; staff would duplicate it.
-A: a short confirm for all three ("Mark QT-2026-0014 as sent? This cannot be undone."). B: no confirm, as the mockup. C: confirm accepted and rejected only.
-Recommended: A.
+- Built in one go with M4-04 and M4-05.
+- Q1 A: a short confirm before each of the three status changes (UI states).
 
 ## Test evidence
 
