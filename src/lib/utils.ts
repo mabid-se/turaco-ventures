@@ -215,3 +215,10 @@ export function sortDestinations<Item extends { slug: string }>(
 /** Next.js search params as URLSearchParams, repeated keys kept (`?status=new&status=quoted`). */
 export const toSearchParams = (record: Record<string, string | string[] | undefined>) =>
   new URLSearchParams(Object.entries(record).flatMap(([key, value]) => [value ?? []].flat().map((item) => [key, item])))
+
+/**
+ * The admin dialogs (staff invite and role, M2-06; quotation sharing, M4-04): a bottom sheet on phones, centred from 640 px; they grow in, and do not move with
+ * reduced motion (spec M2-06 AC-12, DESIGN.md "Motion").
+ */
+export const SHEET_DIALOG =
+  'inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-4 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-5 text-base text-card-foreground shadow-lg ring-0 duration-300 ease-out motion-reduce:animate-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl'

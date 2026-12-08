@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '@/lib/auth'
 import type { QuotationChanges } from '@/lib/quotation-builder'
 import { NARAN_TRIP } from '@/test/handlers/admin-trips'
+import { changeStatusHandler } from '@/test/handlers/quotation-actions'
 import {
   builderHandlers,
   draftQuotation,
@@ -15,6 +16,7 @@ import {
   quotationHandler,
   updateQuotationHandler,
 } from '@/test/handlers/quotations'
+import { server } from '@/test/msw/server'
 import { apiError } from '@/test/handlers/staff-invites'
 import { renderWithQuery } from '@/test/render'
 
@@ -111,15 +113,83 @@ describe('EditQuotation, a draft (spec M4-03 AC-10)', () => {
   })
 })
 
-describe('EditQuotation, the page states (spec M4-03 UI states, Error behavior)', () => {
-  it('does not change a quotation that is not a draft', async () => {
-    showEdit({ quotation: quotationHandler(() => HttpResponse.json(draftQuotation({ status: 'sent' }))) })
+describe('EditQuotation, status and the read view (spec M4-11 AC-4, AC-6, AC-10)', () => {
+  it('offers "Mark as sent" and "Duplicate" beside the title of a draft, off while changes are unsaved', async () => {
+    showEdit()
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
 
-    expect(await screen.findByRole('heading', { name: 'QT-2026-0014 is Sent' })).toBeInTheDocument()
-    expect(screen.getByText('Only a draft quotation can be changed.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mark as sent' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Duplicate' })).toBeEnabled()
+    await openStep('Discount and notes')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Notes and terms (optional)' }), 'Heater')
+
+    expect(screen.getByRole('button', { name: 'Mark as sent' })).toBeDisabled()
+    expect(screen.getByText('Save the draft first.')).toBeInTheDocument()
+  })
+
+  it('turns into the read view once the draft is marked as sent', async () => {
+    const status = changeStatusHandler()
+    showEdit()
+    server.use(status.handler)
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mark as sent' }))
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Mark as sent' }))
+
+    expect(await screen.findByText(/^Sent on December 9th, 2026\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mark accepted' })).toBeInTheDocument()
+  })
+
+  it('shows a quotation that is not a draft in the read view, with no builder', async () => {
+    showEdit({
+      quotation: quotationHandler(() =>
+        HttpResponse.json(draftQuotation({ status: 'sent', sentAt: '2026-11-16T10:00:00.000Z' })),
+      ),
+    })
+
+    expect(await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })).toHaveTextContent('Sent')
+    expect(screen.getByRole('table', { name: 'Services' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument()
   })
 
+  it.each(['operations', 'accounts'] as const)(
+    'shows %s a draft in the read view, read only, with no buttons',
+    async (role) => {
+      showEdit({ role })
+
+      expect(await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })).toHaveTextContent('Draft')
+      expect(screen.getByText('Read only')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Mark as sent' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Duplicate' })).not.toBeInTheDocument()
+    },
+  )
+})
+
+describe('EditQuotation, Share (spec M4-04 AC-1, AC-8)', () => {
+  it('offers Share beside the title of a draft, with the PDF and the link', async () => {
+    showEdit()
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }))
+
+    expect(screen.getByRole('menuitem', { name: /^Download PDF/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /^Share link/ })).toBeInTheDocument()
+  })
+
+  it.each(['operations', 'accounts'] as const)('offers %s only the PDF in the read view', async (role) => {
+    showEdit({ role })
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }))
+
+    expect(screen.getByRole('menuitem', { name: /^Download PDF/ })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /^Share link/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('EditQuotation, the page states (spec M4-03 UI states, Error behavior)', () => {
   it('says when the quotation is not found', async () => {
     showEdit({ quotation: quotationHandler(() => apiError(404, 'Quotation not found')) })
 

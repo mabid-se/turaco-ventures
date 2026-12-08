@@ -9,7 +9,7 @@ import { type ReactNode, useId } from 'react'
 type TotalsProps = { builder: QuotationBuilderState; headingLevel?: 'h2' | 'h3'; children?: ReactNode }
 
 /** A term and its amount; the amount is named by its term, so "Total" can be read on its own. */
-const Amount = ({ term, amount, strong = false }: { term: string; amount: number; strong?: boolean }) => {
+export const Amount = ({ term, amount, strong = false }: { term: string; amount: number; strong?: boolean }) => {
   const id = useId()
   return (
     <div
@@ -51,8 +51,8 @@ const NoTotals = ({ builder }: { builder: QuotationBuilderState }) => {
   return <p className="text-sm text-muted-foreground">The totals show once a service has its choices.</p>
 }
 
-/** The super admin's cost and margin (AC-8); never shown to other roles. */
-const CostAndMargin = ({ costTotal, margin }: { costTotal?: number | null; margin?: number | null }) => (
+/** The super admin's cost and margin (AC-8, and the M4-11 read view); never shown to other roles. */
+export const CostAndMargin = ({ costTotal, margin }: { costTotal?: number | null; margin?: number | null }) => (
   <div className="flex flex-col gap-2 rounded-lg bg-muted/60 p-3 text-sm">
     <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
       <EyeOff aria-hidden="true" className="size-3.5" />

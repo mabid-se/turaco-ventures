@@ -27,7 +27,7 @@ describe('AdminShell (spec M2-03 AC-3, AC-4, AC-11)', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Dashboard', 'Destinations', 'Trips', 'Hotels', 'Transport', 'Vendors'])
+    ).toEqual(['Dashboard', 'Quotations', 'Destinations', 'Trips', 'Hotels', 'Transport', 'Vendors'])
     expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
     expect(within(screen.getByRole('banner')).getByText('Dashboard')).toBeInTheDocument()
     expect(within(screen.getByRole('main')).getByText('Page body')).toBeInTheDocument()

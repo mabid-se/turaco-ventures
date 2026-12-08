@@ -1,0 +1,64 @@
+# AD-10 — a super admin finds a quotation on the list, marks it as sent, reads it, and duplicates it
+# (spec M4-11 AC-1, AC-3, AC-4, AC-6, AC-8; M4-05 AC-2: the WhatsApp text opens).
+# Needs a running API with a seeded super admin: ADMIN_EMAIL and ADMIN_PASSWORD in .maestro/env/env, and at least one
+# draft quotation dated valid today or later (run AD-09 first). It changes and adds quotations on the test API, so run
+# it only there, never against production.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Fquotations%3Fstatus%3Ddraft
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+# AC-1, AC-3: the list, filtered to drafts from the link, under Quotations in the menu.
+- extendedWaitUntil:
+    visible: '\d+ quotations?'
+    timeout: 30000
+- assertVisible: "Every quotation, newest first. A new one starts from a lead's page."
+- assertVisible: 'Status: Draft'
+- tapOn: 'QT-\d{4}-\d{4}'
+# AC-6: confirm, then the read view.
+- extendedWaitUntil:
+    visible: 'Mark as sent'
+    timeout: 15000
+- tapOn: 'Mark as sent'
+- assertVisible: 'This cannot be undone.'
+- tapOn:
+    text: 'Mark as sent'
+    index: 1
+- extendedWaitUntil:
+    visible: 'QT-\d{4}-\d{4} marked as sent'
+    timeout: 15000
+# AC-4: the read view, with the sent line and the next status buttons.
+- assertVisible: 'Sent on .*'
+- assertVisible: 'Mark accepted'
+- assertVisible: 'Services'
+# M4-05 AC-2: the WhatsApp text opens in English.
+- tapOn: 'Share'
+- tapOn: 'WhatsApp text.*'
+- extendedWaitUntil:
+    visible: 'English text'
+    timeout: 15000
+- tapOn: 'Close'
+# AC-8: Duplicate opens the new draft.
+- tapOn: 'Duplicate'
+- extendedWaitUntil:
+    visible: 'Copied to a new draft, QT-\d{4}-\d{4}'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 'Save draft'
+    timeout: 15000

@@ -19,9 +19,10 @@ export type ContentTexts = {
   none: string
   noneHint: string
   noneIcon: ReactNode
-  noneArchived: string
-  noneArchivedHint: string
-  archivedNote: string
+  /** The Archived tab's words; a list without tabs (the quotations, spec M4-11) has none. */
+  noneArchived?: string
+  noneArchivedHint?: string
+  archivedNote?: string
 }
 
 export type ContentRowsArgs<Row> = { rows: Row[]; archived: boolean; isLoading: boolean; isRefreshing: boolean }
@@ -116,7 +117,7 @@ const NoRows = ({ texts, filtered, archived, action, onClear }: NoRowsProps) => 
     )
   }
   if (archived) {
-    return <EmptyState icon={<Archive />} title={texts.noneArchived} description={texts.noneArchivedHint} />
+    return <EmptyState icon={<Archive />} title={texts.noneArchived ?? ''} description={texts.noneArchivedHint ?? ''} />
   }
   return <EmptyState icon={texts.noneIcon} title={texts.none} description={texts.noneHint} action={action} />
 }

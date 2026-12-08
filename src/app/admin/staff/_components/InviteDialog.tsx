@@ -12,9 +12,9 @@ import { INVITE_ROLES } from '@/lib/staff'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { SHEET_DIALOG } from '@/lib/utils'
 
 import InviteSent from './InviteSent'
-import { SHEET_DIALOG } from './StaffCells'
 
 const inviteSchema = z.object({
   email: emailRule('Enter an email address like name@example.com').pipe(z.string().max(254)),

@@ -54,6 +54,9 @@ export const QUOTATION_STATUS_ITEMS: Record<QuotationStatus, { label: string; to
   expired: { label: 'Expired', tone: 'outline' },
 }
 
+/** The list's Status and Type chips (spec M4-11 AC-2), in the API's words for the URL. */
+export const QUOTATION_CHIPS = { status: Object.keys(QUOTATION_STATUS_ITEMS), type: Object.keys(TYPE_LABELS) }
+
 const SERVICE_TEXT = {
   /** A saved line's name: a draft's hotel line knows its room type but not its hotel (AC-10). */
   label: '',

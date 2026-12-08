@@ -195,11 +195,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(canSee('customer', 'content')).toBe(false)
   })
 
-  it('lets the super admin, admins and sales build quotations, with no menu item yet (spec M4-03 Authorization behavior)', () => {
+  it('lets every staff role read quotations, and the super admin, admins and sales build and share them (spec M4-03, M4-11 AC-10, M4-04 AC-8)', () => {
     const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
 
+    expect(rolesFor('quotations')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
     expect(rolesFor('quotation-building')).toEqual(['super_admin', 'admin', 'sales'])
-    expect(adminNavFor('super_admin').map((item) => item.name)).not.toContain('Quotations')
+    expect(rolesFor('quotation-sharing')).toEqual(['super_admin', 'admin', 'sales'])
+    expect(canSee('customer', 'quotations')).toBe(false)
   })
 
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
@@ -211,6 +213,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(adminNavFor('super_admin').map((item) => [item.name, item.link, item.section])).toEqual([
       ['Dashboard', '/admin', 'Home'],
       ['Leads', '/admin/leads', 'Sales'],
+      ['Quotations', '/admin/quotations', 'Sales'],
       ['Destinations', '/admin/destinations', 'Content'],
       ['Trips', '/admin/trips', 'Content'],
       ['Hotels', '/admin/hotels', 'Content'],
@@ -220,11 +223,12 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     ])
   })
 
-  it('lists only built items: Leads for lead roles, Destinations, Trips, Hotels, Transport and Vendors under Content for every staff role, nothing for a customer (M2-05 AC-1, M3-02 to M3-06)', () => {
+  it('lists only built items: Leads for lead roles, Quotations under Sales and Destinations, Trips, Hotels, Transport and Vendors under Content for every staff role, nothing for a customer (M2-05 AC-1, M3-02 to M3-06, M4-11 AC-3)', () => {
     for (const role of ['admin', 'sales'] as const) {
       expect(adminNavFor(role).map((item) => [item.name, item.link, item.section])).toEqual([
         ['Dashboard', '/admin', 'Home'],
         ['Leads', '/admin/leads', 'Sales'],
+        ['Quotations', '/admin/quotations', 'Sales'],
         ['Destinations', '/admin/destinations', 'Content'],
         ['Trips', '/admin/trips', 'Content'],
         ['Hotels', '/admin/hotels', 'Content'],
@@ -235,6 +239,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     for (const role of ['operations', 'accounts'] as const) {
       expect(adminNavFor(role).map((item) => item.name)).toEqual([
         'Dashboard',
+        'Quotations',
         'Destinations',
         'Trips',
         'Hotels',
@@ -254,5 +259,6 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(isAdminLinkActive('/admin/leads', '/admin')).toBe(false)
     expect(isAdminLinkActive('/admin/leads/42', '/admin/leads')).toBe(true)
     expect(isAdminLinkActive('/admin/leadsx', '/admin/leads')).toBe(false)
+    expect(isAdminLinkActive('/admin/quotations/new', '/admin/quotations')).toBe(true)
   })
 })
