@@ -2,8 +2,8 @@
 
 Status: draft
 Repo: web
-Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote` (both built). Web `M4-03` (the quotation page), `M4-05-whatsapp-text-dialog`, `M4-06-public-quote-page`, `M4-11-quotation-status-and-list`.
-Drafted: December 9th, 2026. Notes: `M4-04-quotation-sharing-notes.md`.
+Related spec: API `M4-05-quotation-pdf`, `M4-06-share-link-and-public-quote` (both built). Web `M4-11-quotation-status-and-list` (built in the same go), `M4-03`, `M4-05-whatsapp-text-dialog`, `M4-06-public-quote-page`.
+Drafted: December 9th, 2026; revised the same day to build with M4-11 (owner). Notes: `M4-04-quotation-sharing-notes.md`.
 
 ## Goal
 
@@ -12,14 +12,14 @@ Staff share a saved quotation from its page: they download its branded PDF, or c
 ## Non-goals
 
 - The WhatsApp text dialog (English and Urdu tabs, Copy text, Open in WhatsApp): `M4-05-whatsapp-text-dialog` (Q2).
-- The public page the link opens (`/q/[token]`): `M4-06`. Mark as sent, the read view and the list: `M4-11`.
+- The public page the link opens (`/q/[token]`): `M4-06`. Mark as sent, the read view and the list: `M4-11`, built in the same go.
 - Sharing does not change the status: a shared draft stays a draft. The browser never draws the PDF (the API does).
 - No way to turn a link off except making a new one (API M4-06 Q3 A).
 
 ## Acceptance criteria
 
 AC-1 Share menu
-Given a saved quotation's page (any status, Q1), when staff press "Share", then a menu opens with "Download PDF" ("QT-2026-0014.pdf") and "Share link" ("A page the customer opens, no sign-in").
+Given a saved quotation's page (any status: the draft page or the M4-11 read view), when staff press "Share", then a menu opens with "Download PDF" ("QT-2026-0014.pdf") and "Share link" ("A page the customer opens, no sign-in").
 
 AC-2 Download the PDF
 Given the menu, when staff press "Download PDF", then one `getQuotationPdf` request runs and the toast "Downloading QT-2026-0014.pdf" shows ("The PDF has the logo, the services, the total, the validity date and the terms.").
@@ -45,13 +45,13 @@ Given creating a link fails (500, network), then the dialog shows "We could not 
 
 AC-8 Who shares what
 Given the super admin, an admin or sales on their own lead's quotation, then the menu shows both items.
-Operations and accounts keep the M4-03 403 card until the M4-11 read view; there they will get "Download PDF" only.
+Given operations or accounts in the read view (M4-11 AC-10), then the menu shows "Download PDF" only.
 
 ## UI states
 
 | Part | Shows |
 | --- | --- |
-| Share button | Outline button with the share icon and a chevron, beside the title on the draft page and the "not a draft" card (Q1) |
+| Share button | Outline button with the share icon and a chevron, beside the status actions on the draft page and the read view (M4-11) |
 | Link explanation | "Anyone with this link sees the quotation's services, prices and terms, with no sign-in. It never shows costs, staff notes or who made it, and it keeps working after the validity date, then shows "Expired"." |
 | No link yet | "This quotation has no link yet. A link opens a page with its services, prices and terms; the customer needs no sign-in. Costs and staff notes are never shown." |
 | Copy fails | No toast; the link stays in the box, selected on focus, to copy by hand (as the M2-06 invite link) |
@@ -60,7 +60,7 @@ Operations and accounts keep the M4-03 403 card until the M4-11 read view; there
 
 ## Affected modules
 
-- `src/app/admin/quotations/[id]/_components`: the Share menu and the Share link dialog, in the draft header and the not-a-draft card.
+- `src/app/admin/quotations/[id]/_components`: the Share menu and the Share link dialog, in the draft header and the M4-11 read view.
 - `src/hooks`: PDF download and create link; MSW handlers for both.
 - `src/lib/auth/index.ts`: a `quotation-sharing` area (super admin, admin, sales) for the link item.
 - Maestro `.maestro/11_admin/ad09_create_quotation.yaml`: a create-and-copy link step.
@@ -87,7 +87,7 @@ Operations and accounts keep the M4-03 403 card until the M4-11 read view; there
 | --- | --- | --- |
 | Super admin, admin | every quotation | every quotation |
 | Sales | their own leads' quotations (the API answers 404 for others) | same |
-| Operations, accounts | in the M4-11 read view (API allows it) | never (API 403) |
+| Operations, accounts | every quotation, in the read view | never (API 403) |
 
 The routes stay noindex. Hiding an item is not security: the API checks every request.
 
@@ -110,11 +110,11 @@ No new logging. No links, tokens, names or prices in logs or the console; no con
 - The PDF is fetched by the client and saved with a temporary file link, so the session cookie is sent and errors can be shown; it is not a plain `<a href>`.
 - The dialog closes with Close, Escape or the backdrop, and focus returns to "Share".
 
-## Open questions
+## Decisions (owner, December 9th, 2026)
 
-Q1. Where Share shows before M4-11. A sent quote (QT-2026-0012, sent on Monday) has no read view yet: its page shows the "not a draft" card.
-A: Share on the draft page and on that card now; M4-11 moves it to the read view. B: draft page only. C: build M4-11 first.
-Recommended: A (a sent quote is the one most shared).
+- Built in one go with M4-11, so Share sits in the read view (the drafted Q1 about Share before M4-11 is gone).
+
+## Open questions
 
 Q2. WhatsApp text in this spec? PROGRESS pairs M4-04 with M4-05; together they make about 12 criteria.
 A: a separate M4-05 spec next; the menu gains "WhatsApp text" then. B: one spec for all three.
@@ -131,5 +131,5 @@ Recommended: A (keeps each spec within 10 criteria).
 | AC-5 | Component | `ShareLinkDialog.test.tsx` | link box; Copy and toast; copy fails quietly |
 | AC-6 | Component (MSW) | `ShareLinkDialog.test.tsx` | warning; Keep this link; new link and toast; quotation refetched |
 | Errors | Component (MSW) | `ShareLinkDialog.test.tsx`, `ShareMenu.test.tsx` | 404 toast; 403 message |
-| Q1 | Component (MSW) | `EditQuotation.test.tsx` | Share on the draft page and the not-a-draft card |
+| AC-1, AC-8 | Component (MSW) | `EditQuotation.test.tsx` | Share on the draft page and the read view; PDF only for operations and accounts |
 | AC-4, AC-5 | Maestro | `ad09_create_quotation.yaml` | create a link and copy it (needs the test API) |

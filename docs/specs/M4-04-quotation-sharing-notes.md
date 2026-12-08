@@ -28,5 +28,5 @@ Research trail and owner Q&A for `M4-04-quotation-sharing.spec.md`.
 
 | Q | Question (short) | Options | Recommended | Answer |
 | --- | --- | --- | --- | --- |
-| Q1 | Where Share shows before the M4-11 read view | A draft page and the not-a-draft card; B draft page only; C build M4-11 first | A | |
+| Q1 | Where Share shows before the M4-11 read view | A draft page and the not-a-draft card; B draft page only; C build M4-11 first | A | Gone: owner, December 9th, 2026, "let's do the M4-11 and m4-04 in one go"; Share sits in the read view |
 | Q2 | WhatsApp text in this spec | A separate M4-05 spec; B one spec for all three | A | |
