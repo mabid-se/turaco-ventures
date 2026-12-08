@@ -63,3 +63,16 @@ tags:
 - extendedWaitUntil:
     visible: 'Lead updated'
     timeout: 15000
+# The Trip chip (spec M4-08 AC-9): "No trip chosen" and every trip; the pick filters the list through the API.
+- openLink: ${APP_URL}/admin/leads
+- extendedWaitUntil:
+    visible: 'from the website and the team'
+    timeout: 30000
+- tapOn:
+    text: 'Trip'
+    index: 0
+- tapOn: 'No trip chosen'
+- pressKey: Escape
+- extendedWaitUntil:
+    visible: 'Trip: No trip chosen'
+    timeout: 15000

@@ -5,7 +5,7 @@ Research trail and owner Q&A for `M4-08-dashboard-insights.spec.md`.
 ## Findings while drafting (December 9th, 2026)
 
 - The generated client has `getAdminDashboardInsights` (`GET /api/v1/admin/dashboard/insights?from=&to=`): 200
-  `DashboardInsightsResponseDto`, 400, 401, 403. No API change is needed for the spec as drafted.
+  `DashboardInsightsResponseDto`, 400, 401, 403. No API change was needed for the first draft; the owner's Q1 C then added API `M4-14` (below).
 - API M4-08 decisions: success rate is confirmed out of handled (Q1 A); a lead counts in the month it was received
   (Q2 A); no dates means this Pakistan month (Q3 A); at most 24 months. `byTrip` and `byCity` are the top 10 plus one
   `isOther` row; highlights are null when nothing is confirmed; `topPerson` is always null for sales.

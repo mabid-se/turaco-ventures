@@ -12,7 +12,7 @@ export const NEWEST_LEADS_QUERY_KEY = ['admin', 'leads', 'newest'] as const
 const NEWEST_LEADS_SIZE = 5
 
 /**
- * The dashboard's "New leads" count and five newest leads, both scoped to the person by the API (spec M2-04). One
+ * The dashboard's "New leads" and "Open quotations" counts (spec M4-08 AC-10) and five newest leads, both scoped to the person by the API (spec M2-04). One
  * status for the two, so either failure shows the one alert (AC-7), and a 401 sends the person to sign in again.
  * Stale data is asked again on mount and window focus (Q2 A, TanStack Query's defaults).
  */
@@ -42,5 +42,6 @@ export function useAdminDashboard() {
 
   if (counts.isError || leads.isError) return { status: 'error' as const, retry }
   if (!counts.data || !leads.data) return { status: 'loading' as const, retry }
-  return { status: 'ready' as const, newLeads: counts.data.newLeads, leads: leads.data.data, retry }
+  const { newLeads, openQuotations } = counts.data
+  return { status: 'ready' as const, newLeads, openQuotations, leads: leads.data.data, retry }
 }

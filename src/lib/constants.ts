@@ -18,6 +18,11 @@ export const CURRENT_YEAR = new TZDate(new Date(), 'Asia/Karachi').getFullYear()
 
 export const WHATSAPP_NUMBER = '+92 305 3554532'
 export const WHATSAPP_LINK = 'https://wa.me/923053554532'
+
+/** WhatsApp with the quotation's number in the message (spec M4-06 AC-4). */
+export const quoteWhatsAppLink = (number: string) =>
+  `${WHATSAPP_LINK}?text=${encodeURIComponent(`Assalam o Alaikum, about my quotation ${number}`)}`
+
 /** Call number (owner, November 9th, 2026): +92 330 5978097 takes calls and WhatsApp. */
 export const CALL_NUMBER = '+92 330 5978097'
 export const CALL_LINK = 'tel:+923305978097'

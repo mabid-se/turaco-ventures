@@ -38,6 +38,22 @@ export function useTripDestinations() {
   return destinations
 }
 
+/**
+ * The leads inbox's Trip chip (spec M4-08 AC-9): the active trips A to Z, published or not (the API's first 50).
+ * A failure is shown on the chip with "Try again"; the list still works.
+ */
+export function useTripOptions() {
+  const trips = useQuery({
+    queryKey: [...TRIPS_QUERY_KEY, 'lead-filter-options'],
+    queryFn: () =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/trips', { params: { query: { page: 1, pageSize: 50 } } })),
+    select: (answer) =>
+      answer.data.map(({ id, title }) => ({ id, title })).sort((a, b) => a.title.localeCompare(b.title)),
+    staleTime: 5 * 60 * 1000,
+  })
+  return { trips: trips.data ?? [], failed: trips.isError, retry: () => void trips.refetch() }
+}
+
 /** Asks the trips lists and tab counts again. */
 export const refreshLists = (client: QueryClient) =>
   Promise.all([

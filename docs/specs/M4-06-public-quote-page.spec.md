@@ -1,9 +1,10 @@
 # M4-06 Public quote page
 
-Status: draft
+Status: implemented
 Repo: web
 Related spec: API `M4-06-share-link-and-public-quote` (built), API `M4-14-quote-decided-date-and-lead-filters` (`decidedOn`; built first, Q1 B). Web `M4-04-quotation-sharing` (makes the link), `M4-08-dashboard-insights` (built in the same go).
 Drafted: December 9th, 2026, to be built in one go with M4-08 (owner). Notes: `M4-06-public-quote-page-notes.md`.
+Approved: December 9th, 2026 (owner, in chat: "approved run prompt b").
 Decisions (owner, December 9th, 2026): Q1 B: the API adds the accepted date (`decidedOn`) in `M4-14`, before this slice.
 
 ## Goal
@@ -111,8 +112,18 @@ A failed load logs only the operation and status, as the other public pages. Nev
 | AC-3 | Component | `PublicQuote.test.tsx` | badge and line for each status; accepted with and without `decidedOn` |
 | AC-4 | Component | `PublicQuote.test.tsx` | WhatsApp link with the number; call link |
 | AC-1, AC-5 to AC-8 | Page (MSW) | `q/[token]/page.test.tsx` | loads on each visit; 404 not found; 429 band; 500 throws for the error part |
-| AC-5 | Component | `not-found.test.tsx` | message and both buttons |
-| AC-6 | Component | `PublicQuote.test.tsx` | Too many requests; Load again reloads |
-| AC-7 | Component | `error.test.tsx` | message; Try again |
+| AC-5 | Page | `q/[token]/page.test.tsx` | not-found message and both buttons |
+| AC-6 | Page (MSW) | `q/[token]/page.test.tsx` | Too many requests; Load again opens the same page |
+| AC-7 | Page | `q/[token]/page.test.tsx` | error page message; Try again |
 | AC-9 | Page | `q/[token]/page.test.tsx` | noindex and title |
 | AC-1 | Maestro | `ad09_create_quotation.yaml` | open the copied link signed out (needs the test API) |
+
+Red (December 9th, 2026): the page and component tests failed to import the missing route and `getPublicQuote`.
+
+Green (December 9th, 2026, full local run with both slices): 290 test files, 1,875 tests; lint, typecheck and format check clean. Maestro not run (needs the test API).
+
+Implementation notes:
+- Every AC-5 to AC-7 test sits in `q/[token]/page.test.tsx`; the 429 band is drawn by the page itself, because Next hides a server error's details from `error.tsx` in production.
+- The page is `force-dynamic` (no cache, AC-8); `connection()` cannot run in Vitest.
+- Motion: the sections fade in as the content swaps in (the app has no scroll-reveal utility before M8).
+- `ad09_create_quotation.yaml` opens the copied link; the page needs no sign-in, so the flow does not sign out.

@@ -197,3 +197,26 @@ export const getQuoteOptions = cache(async () => {
   ])
   return { destinations, trips, hotels, vehicles }
 })
+
+type PublicQuote = components['schemas']['PublicQuoteDto']
+
+/** A shared quotation (spec M4-06), the 404 of a wrong or replaced link, or the API's 429. */
+export type PublicQuoteResult = { kind: 'quote'; quote: PublicQuote } | { kind: 'not-found' } | { kind: 'too-many' }
+
+/**
+ * One shared quotation for its page and metadata (one call per render, never cached: spec M4-06 AC-8). 404 and 429
+ * come back as results, because Next hides a thrown error's details in production; other failures are thrown (AC-7).
+ */
+export const getPublicQuote = cache(async (token: string): Promise<PublicQuoteResult> => {
+  try {
+    const quote = await apiRequest(() =>
+      apiClient.GET('/api/v1/public/quotes/{token}', { params: { path: { token } } }),
+    )
+    return { kind: 'quote', quote }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return { kind: 'not-found' }
+    if (error instanceof ApiError && error.status === 429) return { kind: 'too-many' }
+    logFailure('getPublicQuote', error)
+    throw error
+  }
+})

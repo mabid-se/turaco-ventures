@@ -1,21 +1,26 @@
-import { isStaff } from '@/lib/auth'
+import { canAssignLeads, isStaff } from '@/lib/auth'
 import { requireUser } from '@/lib/auth/signed-in'
 import { SITE_NAME } from '@/lib/constants'
 import { formatCalendarDate, formatCalendarWeekday, pakistanToday } from '@/lib/format/formatCalendarDate'
+import { parseInsightsPeriod } from '@/lib/insights'
 import { DASHBOARD_COPY } from '@/lib/leads'
-import { greetingAt } from '@/lib/utils'
+import { greetingAt, toSearchParams } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 import DashboardLeads from './_components/DashboardLeads'
+import Insights from './_components/Insights/Insights'
 import NoLeadAccess from './_components/NoLeadAccess'
 
 export const metadata: Metadata = { title: `Dashboard | ${SITE_NAME}` }
 
+type AdminPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
 /**
  * The staff dashboard (spec M2-04, mockup `m2-07` layout A): today's Pakistan date, the greeting (M2-03) and the role's
  * line, then the lead cards, or the no-access card for roles without leads, which then ask the API for nothing (AC-8).
+ * Roles with leads also get the Insights section for the period in the address (spec M4-08 AC-1, AC-2).
  */
-const AdminPage = async () => {
+const AdminPage = async ({ searchParams }: AdminPageProps) => {
   const user = await requireUser('dashboard')
   // requireUser already sent a customer to /403; this only narrows the role.
   if (!isStaff(user.role)) return null
@@ -36,6 +41,13 @@ const AdminPage = async () => {
         {copy.leads && <DashboardLeads copy={copy.leads} />}
         {!copy.leads && <NoLeadAccess />}
       </div>
+      {copy.leads && (
+        <Insights
+          initial={parseInsightsPeriod(toSearchParams(await searchParams))}
+          today={today}
+          isTeam={canAssignLeads(user.role)}
+        />
+      )}
     </>
   )
 }

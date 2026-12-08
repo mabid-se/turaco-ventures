@@ -23,6 +23,23 @@ export function formatCalendarDate(value: string): string {
   return date ? format(date, 'MMMM do, yyyy') : 'N/A'
 }
 
+/**
+ * A period in short words (spec M4-08): "November 1st to 30th, 2026", "September 1st to November 30th, 2026", both
+ * years when they differ, and one date when the days are the same.
+ */
+export function formatCalendarRange(from: string, to: string): string {
+  const start = formatCalendarDate(from)
+  const end = formatCalendarDate(to)
+  if (from === to) return start
+  if (from.slice(0, 4) !== to.slice(0, 4)) return `${start} to ${end}`
+  const withoutYear = start.replace(/, \d{4}$/, '')
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${withoutYear} to ${end.split(' ').slice(1).join(' ')}`
+  return `${withoutYear} to ${end}`
+}
+
+/** A real `YYYY-MM-DD` calendar date (not February 30th, not month 13). */
+export const isCalendarDate = (value: string) => parseCalendarDate(value) !== null
+
 /** The calendar date `days` later, as `YYYY-MM-DD` (spec M1-04 AC-7: a departure's last day); null when invalid. */
 export function addCalendarDays(value: string, days: number): string | null {
   const date = parseCalendarDate(value)

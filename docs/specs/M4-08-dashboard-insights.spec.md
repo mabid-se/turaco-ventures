@@ -1,9 +1,10 @@
 # M4-08 Dashboard insights
 
-Status: draft
+Status: implemented
 Repo: web
 Related spec: API `M4-08-dashboard-insights` (built), API `M4-14-quote-decided-date-and-lead-filters` (trip and exact city filters; built first, Q1 C). Web `M2-04-admin-dashboard-v1`, `M2-05` leads inbox filters, `M4-06-public-quote-page` (built in the same go).
 Drafted: December 9th, 2026, to be built in one go with M4-06 (owner). Notes: `M4-08-dashboard-insights-notes.md`.
+Approved: December 9th, 2026 (owner, in chat: "approved run prompt b").
 Decisions (owner, December 9th, 2026): Q1 C: the API adds trip and exact city filters to the leads list (`M4-14`), so every bar opens exactly its leads. Q2 B: the "Open quotations" card comes in this slice (AC-10).
 
 ## Goal
@@ -66,7 +67,7 @@ Given a city link from AC-6, when the inbox opens, then a removable chip "City: 
 | Part | Shows |
 | --- | --- |
 | Source names | As the leads list: Website, WhatsApp, Call, Walk-in, Facebook, Instagram |
-| Bar colours | Each trip, source and city its own chart colour in a fixed order (ocean, terracotta, navy, pine); grey for "No trip chosen" and "Other cities"; months ocean |
+| Bar colours | Each trip, source and city its own chart colour in a fixed order (ocean, terracotta, navy, pine); grey for "No trip chosen", "Other trips" and "Other cities"; months ocean |
 | Phones (below 640 px) | Period buttons wrap, the date field drops below them, month labels shorten to one letter, tables scroll sideways |
 | Motion | DESIGN.md: bars grow from the bottom or the left, tiles fade up; none with reduced motion |
 
@@ -92,7 +93,7 @@ Given a city link from AC-6, when the inbox opens, then a removable chip "City: 
 
 - One insights query per period, keyed by `from` and `to`; changing the period never mixes old and new numbers.
 - The heading's dates come from the answer's `period`, not from the buttons.
-- Every link uses the list's address filters: `createdFrom`, `createdTo`, `status=invalid&statusMode=exclude`, plus `assignee`, `source`, `trip` or `cityIs` (the "Other" rows: the top 10 with `exclude`).
+- Every link uses the list's address filters: `createdFrom`, `createdTo`, `status=invalid&statusMode=exclude`, plus `assignee`, `source`, `trip` or `cityIs` (an "Other" row: its top 10 excluded, with `none` when "No trip chosen" is among them).
 
 ## Authorization behavior
 
@@ -129,10 +130,21 @@ No new logging. No names or numbers in logs or the console; no console errors.
 | AC-1, AC-10 | Page (MSW) | `admin/page.test.tsx` | section and card for super admin, admin, sales; none and no request for operations, accounts |
 | AC-2 | Component (MSW) | `Insights.test.tsx` | default this month; presets and custom range ask again; period in the address |
 | AC-2 | Unit | `insights.test.ts` | preset dates from the Pakistan day |
-| AC-3, AC-4 | Component | `InsightTiles.test.tsx`, `PeopleTable.test.tsx` | tiles, period line, "-" rate; highlights; People and Team row for admins only |
-| AC-5 | Component | `InsightsChart.test.tsx` | bars, legend, tooltip text, Show as a table; Month by month only past one month |
-| AC-6 | Unit | `lead-inbox.test.ts` | links per person, month, trip, source, city, Other rows, Confirmed |
+| AC-3, AC-4 | Component (MSW) | `Insights.test.tsx` | tiles, period line, "-" rate; highlights; People and Team row for admins only |
+| AC-5 | Component (MSW) | `Insights.test.tsx`; unit `insights.test.ts` | bars and their names, Show as a table; Month by month only past one month; row names and colours |
+| AC-6 | Unit | `insights.test.ts` | links per person, month, trip, source, city, Other rows, Confirmed |
 | AC-7, AC-8 | Component (MSW) | `Insights.test.tsx` | loading busy; empty; error and Try again; 400 message, last numbers stay; 403 |
 | AC-9, AC-11 | Component (MSW) | `LeadsInbox.test.tsx` | Trip chip include, exclude, none; set from the address; city chip shows and clears |
 | AC-10 | Component (MSW) | `DashboardLeads.test.tsx` | count, line, link to Sent; loading and error with the leads card |
 | AC-6, AC-9 | Maestro | `ad11_dashboard_insights.yaml`, `ad01_leads_inbox.yaml` | change period, open a bar's leads; Trip chip (needs the test API) |
+
+Red (December 9th, 2026): each new test file failed first, on the missing helpers, components, hook and chips (the inbox state had no `trip` or `cityIs`, the card and section were not drawn).
+
+Green (December 9th, 2026, full local run with both slices): 290 test files, 1,875 tests; lint, typecheck and format check clean. Maestro not run (needs the test API).
+
+Implementation notes:
+- Bars are SVG `rect`s sized by attributes (no `style`, no package); solid is confirmed, faded the rest, scaled to the chart's largest row.
+- A period over 24 months is refused before asking (the API's rule, in `isPeriodTooLong`); an API 400 still shows the last good numbers.
+- The Quotations sent and accepted tiles are not links (AC-6 names only Leads handled and Confirmed; the quotations list cannot show the same count).
+- "No city given" names the leads with no city. "No trip chosen" comes first in the Trip chip, as "Unassigned" does in Assigned to.
+- Bug fixed on the way: an impossible date in the leads address (`createdFrom=2026-13-01`) crashed the inbox; it is now dropped (`isCalendarDate`).
