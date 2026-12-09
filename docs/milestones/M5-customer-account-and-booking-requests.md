@@ -24,7 +24,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M5-07-write-a-review-and-my-reviews`
 - `M5-08-admin-review-moderation`
 - `M5-09-public-reviews-on-trip-and-landing`: replaces the landing page's sample reviews
-- `M5-10-m5-mockups` (owner, December 10th, 2026): the batch 5 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 5), built first, in three rounds (owner's choice A): customer screens (account frame, dashboard, my quotes, my trips, booking dialog, my bookings, my payments), then staff booking requests and account matches, then reviews (Tests: n/a, mockup; skill `html-mockup`). Spec `docs/specs/M5-10-m5-mockups.spec.md` drafted December 10th, 2026, owner's answers the same day (Q1 A: My payments in round 1, with API `M5-03` built alongside; Q2 A; Q3 A; notes `M5-10-m5-mockups-notes.md`); approved the same day
+- `M5-10-m5-mockups` (owner, December 10th, 2026): the batch 5 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 5), built first, in three rounds (owner's choice A): customer screens (account frame, dashboard, my quotes, my trips, booking dialog, my bookings, my payments), then staff booking requests and account matches, then reviews (Tests: n/a, mockup; skill `html-mockup`). Spec `docs/specs/M5-10-m5-mockups.spec.md` drafted December 10th, 2026, owner's answers the same day (Q1 A: My payments in round 1, with API `M5-03` built alongside; Q2 A; Q3 A; notes `M5-10-m5-mockups-notes.md`); approved the same day Rounds 1 to 3 approved by the owner on December 10th, 2026; implemented.
 
 ---
 

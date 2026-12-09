@@ -1,6 +1,6 @@
 # M5-10 Batch 5 mockups (M5 customer account and booking requests)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: web M4-09-m4-mockups (round pattern), M2-12 profile (`m2-12`). API: M5-01, M5-02 and M5-04 to M5-08, all built (PR #71); M5-03 (`/me/payments`) to be approved and built alongside (Q1 A).
 Drafted: December 10th, 2026. Round order A (owner, December 10th, 2026): customer screens, then staff booking requests, then reviews. Owner's answers the same day: Q1 A, Q2 A, Q3 A. Notes: `M5-10-m5-mockups-notes.md`.
@@ -99,7 +99,7 @@ Round 1 drafted on December 10th, 2026 and approved by the owner the same day ("
 
 Round 2 drafted on December 10th, 2026 and approved by the owner the same day ("approved, go ahead"): `m5-06-admin-bookings.html` (list and a side sheet per request), "Booking requests" in every admin menu, and matching customer accounts on `m2-10`. Docs check against API M5-05 and M5-06 before review; convention tests and the scripted browser check clean.
 
-Round 3 drafted on December 10th, 2026 (waiting for the owner's review): `m5-07-my-reviews.html` with the write, edit and delete dialogs, reviews and "Write a review" on `m1-05`, featured reviews on `m1-01`, `m5-08-admin-reviews.html` (list and a side sheet), and the My reviews and admin Reviews links. AC-10 now says "pending and rejected" to match API M5-07. Docs check before review removed per-star bars on the trip page (the API summary has only the average and the count).
+Round 3 drafted on December 10th, 2026 and approved by the owner the same day: "approved, you just make sure the drafted mockups should be as per the docs": `m5-07-my-reviews.html` with the write, edit and delete dialogs, reviews and "Write a review" on `m1-05`, featured reviews on `m1-01`, `m5-08-admin-reviews.html` (list and a side sheet), and the My reviews and admin Reviews links. AC-10 now says "pending and rejected" to match API M5-07. Docs check before review removed per-star bars on the trip page (the API summary has only the average and the count). Docs check after the approval: status words Pending, Published and Rejected (AC-10), a "Trip not found" state in the write dialogs (API M5-07 404), the reject form says a featured review leaves the home page (API M5-08 AC-3), and an author with no city shows the name alone. All three rounds approved: status `implemented` (December 10th, 2026).
 
 ## Assumptions
 
