@@ -1,0 +1,53 @@
+# AD-11 — a super admin reads the dashboard insights: the Open quotations card, the period buttons, a tile that opens
+# the leads it counts, and a bar (spec M4-08 AC-1, AC-2, AC-3, AC-6, AC-10).
+# Needs a running API with a seeded super admin: ADMIN_EMAIL and ADMIN_PASSWORD in .maestro/env/env, and some leads
+# received this year (run AD-08 first). It only reads, but run it on the test API, never against production.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+# AC-10: the Open quotations card beside New leads.
+- extendedWaitUntil:
+    visible: 'Open quotations'
+    timeout: 30000
+- assertVisible: 'Sent and waiting for the customer'
+# AC-1, AC-2: Insights opens on This month; This year asks again and says the days.
+- extendedWaitUntil:
+    visible: 'The whole team, from the leads received .*'
+    timeout: 30000
+- tapOn: 'This year'
+- extendedWaitUntil:
+    visible: 'The whole team, from the leads received January 1st to December 31st, \d{4}\.'
+    timeout: 15000
+# AC-3, AC-6: Leads handled opens the leads list for the same days, invalid leads left out.
+- tapOn: 'Leads handled'
+- extendedWaitUntil:
+    visible: '.*(from the website and the team|match these filters)'
+    timeout: 30000
+- assertVisible: 'Status: not Invalid'
+- back
+# AC-6: a source bar opens its leads too.
+- extendedWaitUntil:
+    visible: 'By source'
+    timeout: 30000
+- tapOn: 'WhatsApp: .* Open these leads\.'
+- extendedWaitUntil:
+    visible: 'Source: WhatsApp'
+    timeout: 30000

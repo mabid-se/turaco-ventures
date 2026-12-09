@@ -96,3 +96,12 @@ tags:
 - extendedWaitUntil:
     visible: 'Link copied'
     timeout: 15000
+# M4-06 AC-1: the customer's page from the copied link. It needs no sign-in; the link is in the dialog's read-only box.
+- copyTextFrom:
+    text: 'https?://.*/q/.*'
+- openLink: ${maestro.copiedText}
+- extendedWaitUntil:
+    visible: 'Prepared for Maestro Quote Lead.*'
+    timeout: 30000
+- assertVisible: 'What is included'
+- assertVisible: 'Bonfire night'

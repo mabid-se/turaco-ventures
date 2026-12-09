@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { parseLeadInbox } from '@/lib/lead-inbox'
+import { NARAN_TRIP, tripListHandler } from '@/test/handlers/admin-trips'
 import { staffOptionsHandler } from '@/test/handlers/lead-detail'
 import { leadItem, leadList, leadsHandler, newestLeads } from '@/test/handlers/leads'
 import { apiError } from '@/test/handlers/staff-invites'
@@ -32,10 +33,12 @@ const lastQuery = (requests: Request[]) => new URL(requests.at(-1)!.url).searchP
 
 type Answer = () => Response | Promise<Response>
 
-function renderInbox({ canAssign = true, search = '', answer = (() => page()) as Answer } = {}) {
+type InboxSetup = { canAssign?: boolean; search?: string; answer?: Answer; trips?: Answer }
+
+function renderInbox({ canAssign = true, search = '', answer = () => page(), trips }: InboxSetup = {}) {
   const leads = leadsHandler(answer)
   const staff = staffOptionsHandler()
-  server.use(leads.handler, staff.handler)
+  server.use(leads.handler, staff.handler, tripListHandler(trips).handler)
   renderWithQuery(<LeadsInbox initial={parseLeadInbox(new URLSearchParams(search))} canAssign={canAssign} />)
   return { leads, staff }
 }
@@ -401,5 +404,63 @@ describe('LeadsInbox, the Quick quote tag (spec M4-07 AC-10)', () => {
     expect(within(rowOf('Hamza Iqbal')).getByText('Quick quote')).toBeInTheDocument()
     expect(within(rowOf('Kamran Shah')).queryByText('Quick quote')).not.toBeInTheDocument()
     expect(within(cards()).getAllByText('Quick quote')).toHaveLength(4)
+  })
+})
+
+describe('LeadsInbox, trip and exact city filters (spec M4-08 AC-9, AC-11)', () => {
+  it('offers "No trip chosen" and every trip A to Z, and sends the pick', async () => {
+    const { leads } = renderInbox()
+    await screen.findByText('134 leads')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Trip' }))
+    const names = (await screen.findAllByRole('option')).map((option) => option.textContent)
+    expect(names).toEqual([
+      'No trip chosen',
+      'Corporate retreat in Galyat',
+      'Hunza and Attabad Lake',
+      'Naran, Kaghan & Babusar Top',
+      'Shogran and Siri Paye',
+    ])
+    await userEvent.click(screen.getByRole('option', { name: 'Naran, Kaghan & Babusar Top' }))
+
+    await waitFor(() => expect(lastQuery(leads.requests).getAll('trip')).toEqual([NARAN_TRIP.id]))
+    expect(screen.getByRole('button', { name: 'Trip: Naran, Kaghan & Babusar Top' })).toBeInTheDocument()
+  })
+
+  it('opens a dashboard link with the trip chip set', async () => {
+    renderInbox({ search: `trip=${NARAN_TRIP.id}&trip=none&tripMode=exclude` })
+
+    expect(await screen.findByRole('button', { name: 'Trip: not Naran, Kaghan & Babusar Top +1' })).toBeInTheDocument()
+  })
+
+  it('says when the trips could not load, and asks again', async () => {
+    let fail = true
+    renderInbox({ trips: () => (fail ? apiError(500, 'Server error') : HttpResponse.json(leadList([]))) })
+
+    expect(await screen.findByText('Could not load trips', {}, { timeout: 5000 })).toBeInTheDocument()
+    fail = false
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('button', { name: 'Trip' })).toBeInTheDocument()
+  })
+
+  it('shows the exact city from a link, and removing it drops it', async () => {
+    const { leads } = renderInbox({ search: 'cityIs=Lahore' })
+    await screen.findByText('134 leads')
+    expect(lastQuery(leads.requests).getAll('cityIs')).toEqual(['Lahore'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove City: Lahore' }))
+
+    await waitFor(() => expect(lastQuery(leads.requests).has('cityIs')).toBe(false))
+    expect(screen.queryByRole('button', { name: /City: Lahore/ })).not.toBeInTheDocument()
+  })
+
+  it('names "Other cities" and clears it with Clear filters', async () => {
+    renderInbox({ search: 'cityIs=Lahore&cityIs=none&cityIsMode=exclude' })
+
+    expect(await screen.findByRole('button', { name: 'Remove Other cities' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(screen.queryByRole('button', { name: 'Remove Other cities' })).not.toBeInTheDocument()
   })
 })

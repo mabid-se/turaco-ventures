@@ -117,3 +117,36 @@ describe('DashboardLeads (spec M2-04)', () => {
     expect(await screen.findByRole('link', { name: /New leads/ })).toHaveAttribute('href', '/admin/leads?status=new')
   })
 })
+
+describe('DashboardLeads, the Open quotations card (spec M4-08 AC-10)', () => {
+  it('shows the API count and opens the quotations sent and waiting', async () => {
+    const dashboard = dashboardHandler(() => HttpResponse.json(dashboardCounts(7, 4)))
+    server.use(dashboard.handler, leadsHandler().handler)
+
+    renderWithQuery(<DashboardLeads copy={copy} />)
+
+    const card = await screen.findByRole('link', { name: /Open quotations/ })
+    expect(card).toHaveAttribute('href', '/admin/quotations?status=sent')
+    expect(card).toHaveTextContent('4')
+    expect(card).toHaveTextContent('Sent and waiting for the customer')
+    expect(card).toHaveTextContent('View quotations')
+    expect(dashboard.requests).toHaveLength(1)
+  })
+
+  it('fails and retries with the New leads card', async () => {
+    let fail = true
+    const dashboard = dashboardHandler(() =>
+      fail ? apiError(500, 'Server error') : HttpResponse.json(dashboardCounts(7, 2)),
+    )
+    server.use(dashboard.handler, leadsHandler().handler)
+
+    renderWithQuery(<DashboardLeads copy={copy} />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }, { timeout: 5000 }))
+    expect(screen.queryByRole('link', { name: /Open quotations/ })).not.toBeInTheDocument()
+    fail = false
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('link', { name: /Open quotations/ })).toHaveTextContent('2')
+  })
+})

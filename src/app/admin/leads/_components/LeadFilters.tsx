@@ -4,6 +4,8 @@ import FilterChip, { type ChipOptions, ClearFilters } from '@/app/_components/sh
 import { Combobox } from '@/app/_components/shared/form/ComboboxField'
 import SearchBox from '@/app/_components/shared/SearchBox'
 import SegmentedControl from '@/app/_components/shared/SegmentedControl'
+import { Button } from '@/app/_components/ui/button'
+import { useTripOptions } from '@/hooks/use-admin-trips'
 import type { components } from '@/lib/api/generated/schema'
 import { ROLE_LABELS } from '@/lib/auth'
 import {
@@ -28,6 +30,8 @@ import {
   type LeadStatus,
   OPEN_LEAD_STATUSES,
 } from '@/lib/leads'
+
+import { X } from 'lucide-react'
 
 import MoreFiltersDialog, { type MoreFilters } from './MoreFiltersDialog'
 
@@ -76,6 +80,13 @@ const LeadFilters = ({ state, onChange, canAssign, staff }: LeadFiltersProps) =>
     ...staff.map((person) => ({ value: person.id, label: person.name, hint: ROLE_LABELS[person.role] })),
   ]
 
+  const { trips, failed, retry } = useTripOptions()
+  const tripLabels = { none: 'No trip chosen', ...Object.fromEntries(trips.map((trip) => [trip.id, trip.title])) }
+  const tripOptions: ChipOptions = [
+    { value: 'none', label: 'No trip chosen' },
+    ...trips.map((trip) => ({ value: trip.id, label: trip.title })),
+  ]
+
   const chip = (key: ChipKey, name: string, labels: Record<string, string>, options: ChipOptions, plural: string) => (
     <FilterChip
       name={name}
@@ -119,10 +130,40 @@ const LeadFilters = ({ state, onChange, canAssign, staff }: LeadFiltersProps) =>
         {canAssign && chip('assignee', 'Assigned to', assigneeLabels, assigneeOptions, 'team')}
         {chip('source', 'Source', LEAD_SOURCE_LABELS, optionsOf(LEAD_SOURCE_LABELS), 'sources')}
         {chip('requestType', 'Request', LEAD_REQUEST_TYPE_LABELS, optionsOf(LEAD_REQUEST_TYPE_LABELS), 'requests')}
+        {failed && <TripsFailed onRetry={retry} />}
+        {!failed && chip('trip', 'Trip', tripLabels, tripOptions, 'trips')}
         <MoreFiltersDialog value={state} onApply={(more: MoreFilters) => change(more)} />
+        <ExactCity value={state.cityIs} onRemove={() => change({ cityIs: { values: [], mode: 'include' } })} />
         {isFiltered(state) && <ClearFilters onClear={() => onChange(clearedInbox(state))} />}
       </div>
     </form>
+  )
+}
+
+/** In place of the Trip chip when the trips could not load (spec M4-08 Error behavior). */
+const TripsFailed = ({ onRetry }: { onRetry: () => void }) => (
+  <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+    Could not load trips
+    <Button type="button" variant="link" size="sm" onClick={onRetry}>
+      Try again
+    </Button>
+  </span>
+)
+
+/**
+ * The exact city a dashboard link set (spec M4-08 AC-11): "City: Lahore", or "Other cities" for the top cities
+ * excluded. Only removable; the "Customer's city" box in More filters stays "contains".
+ */
+const ExactCity = ({ value, onRemove }: { value: ChipFilter; onRemove: () => void }) => {
+  const [first] = value.values
+  if (!first) return null
+  const city = first === 'none' ? 'No city given' : first
+  const label = value.mode === 'exclude' ? 'Other cities' : `City: ${city}`
+  return (
+    <Button type="button" variant="secondary" size="sm" aria-label={`Remove ${label}`} onClick={onRemove}>
+      {label}
+      <X aria-hidden="true" />
+    </Button>
   )
 }
 

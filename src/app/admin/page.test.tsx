@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { insightsAnswer, insightsHandler } from '@/test/handlers/insights'
 import { dashboardHandler, leadsHandler } from '@/test/handlers/leads'
 import { meHandler, staffUser } from '@/test/handlers/me'
 import { server } from '@/test/msw/server'
@@ -17,10 +18,14 @@ vi.mock('next/navigation', async (original) => ({
 
 type StaffRole = Parameters<typeof staffUser>[0]
 
+const openDashboard = (search: Record<string, string> = {}) => AdminPage({ searchParams: Promise.resolve(search) })
+
 const signInAs = (role: StaffRole, name = 'Ayesha Khan') =>
   server.use(meHandler(() => HttpResponse.json(staffUser(role, name))).handler)
 
 beforeEach(() => {
+  window.history.replaceState(null, '', '/admin')
+  server.use(insightsHandler().handler)
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-11-17T04:00:00Z'))
   setRequestCookie(SESSION_COOKIE)
@@ -40,7 +45,7 @@ describe('/admin dashboard (spec M2-04)', () => {
     signInAs('super_admin')
     server.use(dashboardHandler().handler, leadsHandler().handler)
 
-    renderWithQuery((await AdminPage())!)
+    renderWithQuery((await openDashboard())!)
 
     expect(screen.getByText('Tuesday, November 17th, 2026')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Ayesha' })).toBeInTheDocument()
@@ -54,7 +59,7 @@ describe('/admin dashboard (spec M2-04)', () => {
     signInAs('admin', 'Zainab Raza')
     server.use(dashboardHandler().handler, leadsHandler().handler)
 
-    renderWithQuery((await AdminPage())!)
+    renderWithQuery((await openDashboard())!)
 
     expect(screen.getByText('Tuesday, November 17th, 2026')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Zainab' })).toBeInTheDocument()
@@ -64,7 +69,7 @@ describe('/admin dashboard (spec M2-04)', () => {
     signInAs('sales', 'Bilal Ahmed')
     server.use(dashboardHandler().handler, leadsHandler().handler)
 
-    renderWithQuery((await AdminPage())!)
+    renderWithQuery((await openDashboard())!)
 
     expect(screen.getByText('Here are the leads assigned to you.')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 2, name: 'Your new leads' })).toBeInTheDocument()
@@ -79,9 +84,10 @@ describe('/admin dashboard (spec M2-04)', () => {
       signInAs(role, 'Usman Tariq')
       const dashboard = dashboardHandler()
       const leads = leadsHandler()
-      server.use(dashboard.handler, leads.handler)
+      const insights = insightsHandler()
+      server.use(dashboard.handler, leads.handler, insights.handler)
 
-      renderWithQuery((await AdminPage())!)
+      renderWithQuery((await openDashboard())!)
 
       expect(
         screen.getByText('Quotations and trip runs show here once they are part of the system.'),
@@ -93,6 +99,35 @@ describe('/admin dashboard (spec M2-04)', () => {
       await Promise.resolve()
       expect(dashboard.requests).toHaveLength(0)
       expect(leads.requests).toHaveLength(0)
+      expect(insights.requests).toHaveLength(0)
+      expect(screen.queryByRole('region', { name: 'Insights' })).not.toBeInTheDocument()
     },
   )
+})
+
+describe('/admin insights (spec M4-08 AC-1, AC-2)', () => {
+  it('shows the Insights section below the cards for an admin', async () => {
+    signInAs('admin', 'Zainab Raza')
+    server.use(dashboardHandler().handler, leadsHandler().handler)
+
+    renderWithQuery((await openDashboard())!)
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Insights' })).toBeInTheDocument()
+    expect(await screen.findByText(/^The whole team, from the leads received/)).toBeInTheDocument()
+  })
+
+  it('asks for the period in the address', async () => {
+    signInAs('sales', 'Bilal Ahmed')
+    const period = { from: '2026-09-01', to: '2026-11-30' }
+    const insights = insightsHandler(() => HttpResponse.json(insightsAnswer({ period })))
+    server.use(dashboardHandler().handler, leadsHandler().handler, insights.handler)
+
+    renderWithQuery((await openDashboard(period))!)
+
+    expect(
+      await screen.findByText('Your leads only, received September 1st to November 30th, 2026.'),
+    ).toBeInTheDocument()
+    expect(new URL(insights.requests[0]!.url).searchParams.get('from')).toBe('2026-09-01')
+    expect(screen.getByRole('button', { name: 'Last 3 months' })).toHaveAttribute('aria-pressed', 'true')
+  })
 })

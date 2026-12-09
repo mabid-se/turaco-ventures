@@ -190,3 +190,45 @@ describe('the board view (spec M4-01 AC-1, AC-2, AC-5)', () => {
     })
   })
 })
+
+describe('trip and exact city filters (spec M4-08 AC-9, AC-11)', () => {
+  const TRIP = '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a'
+
+  it('reads trips and exact cities from the address, with their modes, and writes them back', () => {
+    const search = `?trip=${TRIP}&trip=none&tripMode=exclude&cityIs=Lahore&cityIs=none`
+    const state = parse(search)
+
+    expect(state.trip).toEqual({ values: [TRIP, 'none'], mode: 'exclude' })
+    expect(state.cityIs).toEqual({ values: ['Lahore', 'none'], mode: 'include' })
+    expect(leadInboxSearch(state)).toBe(search)
+    expect(isFiltered(state)).toBe(true)
+  })
+
+  it('drops a trip that is not an id or none, and a blank or too long city', () => {
+    const state = parse(`trip=abc&trip=${TRIP}&cityIs=%20&cityIs=${'x'.repeat(101)}`)
+
+    expect(state.trip.values).toEqual([TRIP])
+    expect(state.cityIs.values).toEqual([])
+  })
+
+  it('sends them to the API with their modes', () => {
+    const query = leadListQuery(parse(`trip=${TRIP}&tripMode=exclude&cityIs=Lahore`))
+
+    expect(query).toMatchObject({ trip: [TRIP], tripMode: 'exclude', cityIs: ['Lahore'] })
+    expect(query).not.toHaveProperty('cityIsMode')
+  })
+
+  it('clears them with Clear filters', () => {
+    const cleared = clearedInbox(parse(`trip=${TRIP}&cityIs=Lahore`))
+
+    expect(cleared.trip.values).toEqual([])
+    expect(cleared.cityIs.values).toEqual([])
+  })
+})
+
+describe('dates in the address (bug found in spec M4-08)', () => {
+  it('drops an impossible date instead of failing', () => {
+    expect(parse('createdFrom=2026-13-01&createdTo=2026-02-30').createdFrom).toBe('')
+    expect(parse('createdTo=2026-02-30').createdTo).toBe('')
+  })
+})

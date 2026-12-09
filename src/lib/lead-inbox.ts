@@ -1,4 +1,5 @@
 import type { paths } from '@/lib/api/generated/schema'
+import { isCalendarDate } from '@/lib/format/formatCalendarDate'
 import {
   FINISHED_LEAD_STATUSES,
   LEAD_REQUEST_TYPE_LABELS,
@@ -31,6 +32,10 @@ export type LeadInboxState = {
   assignee: ChipFilter
   source: ChipFilter<LeadSource>
   requestType: ChipFilter<LeadRequestType>
+  /** Trip ids or `none` (spec M4-08 AC-9). */
+  trip: ChipFilter
+  /** Exact cities or `none`, only from a dashboard link (spec M4-08 AC-11); `city` stays "contains". */
+  cityIs: ChipFilter
   city: string
   destination: string
   createdFrom: string
@@ -44,12 +49,14 @@ export type LeadInboxState = {
   view: LeadView
 }
 
-export type ChipKey = 'status' | 'assignee' | 'source' | 'requestType'
+export type ChipKey = 'status' | 'assignee' | 'source' | 'requestType' | 'trip' | 'cityIs'
 export type TextKey = 'q' | 'city' | 'destination' | 'createdFrom' | 'createdTo' | 'travelFrom' | 'travelTo'
 
 const TEXT_KEYS: readonly TextKey[] = ['q', 'city', 'destination', 'createdFrom', 'createdTo', 'travelFrom', 'travelTo']
 const DATE_KEYS: readonly TextKey[] = ['createdFrom', 'createdTo', 'travelFrom', 'travelTo']
-const CHIP_KEYS: readonly ChipKey[] = ['status', 'assignee', 'source', 'requestType']
+const CHIP_KEYS: readonly ChipKey[] = ['status', 'assignee', 'source', 'requestType', 'trip', 'cityIs']
+/** Every chip but the status, which has its own default (the Open tab). */
+type OtherChips = Pick<LeadInboxState, Exclude<ChipKey, 'status'>>
 /** No status in the URL means the Open tab, so the All tab writes this word instead (spec M2-05 AC-3). */
 const ALL_STATUSES = 'all'
 
@@ -71,9 +78,7 @@ const include = <Value extends string>(values: readonly Value[]): ChipFilter<Val
 export const DEFAULT_INBOX: LeadInboxState = {
   q: '',
   status: include(OPEN_LEAD_STATUSES),
-  assignee: include([]),
-  source: include([]),
-  requestType: include([]),
+  ...(Object.fromEntries(CHIP_KEYS.slice(1).map((key) => [key, include<string>([])])) as OtherChips),
   city: '',
   destination: '',
   createdFrom: '',
@@ -87,15 +92,14 @@ export const DEFAULT_INBOX: LeadInboxState = {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
-const isRealDay = (value: string) =>
-  ISO_DAY.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value)
 
 const ALLOWED: Record<ChipKey, (value: string) => boolean> = {
   status: (value) => value in LEAD_STATUS_ITEMS,
   assignee: (value) => value === 'me' || value === 'none' || UUID.test(value),
   source: (value) => value in LEAD_SOURCE_LABELS,
   requestType: (value) => value in LEAD_REQUEST_TYPE_LABELS,
+  trip: (value) => value === 'none' || UUID.test(value),
+  cityIs: (value) => value.trim().length > 0 && value.length <= 100,
 }
 
 function readChip(params: URLSearchParams, key: ChipKey): ChipFilter {
@@ -105,7 +109,7 @@ function readChip(params: URLSearchParams, key: ChipKey): ChipFilter {
 
 function readText(params: URLSearchParams, key: TextKey): string {
   const value = (params.get(key) ?? '').trim().slice(0, 100)
-  if (DATE_KEYS.includes(key)) return isRealDay(value) ? value : ''
+  if (DATE_KEYS.includes(key)) return isCalendarDate(value) ? value : ''
   return value
 }
 
@@ -126,9 +130,7 @@ export function parseLeadInbox(params: URLSearchParams): LeadInboxState {
   return {
     ...(Object.fromEntries(TEXT_KEYS.map((key) => [key, readText(params, key)])) as Record<TextKey, string>),
     status: (hasStatus ? status : DEFAULT_INBOX.status) as ChipFilter<LeadStatus>,
-    assignee: readChip(params, 'assignee'),
-    source: readChip(params, 'source') as ChipFilter<LeadSource>,
-    requestType: readChip(params, 'requestType') as ChipFilter<LeadRequestType>,
+    ...(Object.fromEntries(CHIP_KEYS.slice(1).map((key) => [key, readChip(params, key)])) as OtherChips),
     sort: sort && sort.key === 'received_on' && sort.order === 'desc' ? null : sort,
     pageSize: PAGE_SIZES.find((size) => size === pageSize) ?? DEFAULT_INBOX.pageSize,
     page: Number.isInteger(page) && page > 0 ? page : 1,

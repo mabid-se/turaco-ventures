@@ -47,7 +47,8 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 30, not 20: the M4-06 and M4-08 pull request ran out of time in the smoke flows at 20m 15s (December 10th, 2026).
+    timeout-minutes: 30
     env:
       MAESTRO_VERSION: 2.12.0
       APP_URL: http://localhost:3000

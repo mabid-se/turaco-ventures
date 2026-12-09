@@ -3,10 +3,10 @@
 import ErrorState from '@/app/_components/shared/ErrorState'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import { useAdminDashboard } from '@/hooks/use-admin-dashboard'
-import { LEADS_PAGE_LINK } from '@/lib/auth'
+import { LEADS_PAGE_LINK, QUOTATIONS_PAGE_LINK } from '@/lib/auth'
 import { DEFAULT_INBOX, leadInboxSearch, withStatusTab } from '@/lib/lead-inbox'
 import type { DashboardLeadCopy } from '@/lib/leads'
-import { Inbox } from 'lucide-react'
+import { ArrowRight, FileText, Inbox } from 'lucide-react'
 import Link from 'next/link'
 
 import NewestLeads, { NewestLeadsSkeleton } from './NewestLeads'
@@ -33,7 +33,10 @@ const DashboardLeads = ({ copy }: { copy: DashboardLeadCopy }) => {
   if (dashboard.status === 'loading') {
     return (
       <>
-        <CountCardSkeleton />
+        <div className="grid content-start gap-4">
+          <CountCardSkeleton />
+          <CountCardSkeleton />
+        </div>
         <NewestLeadsSkeleton />
       </>
     )
@@ -41,7 +44,10 @@ const DashboardLeads = ({ copy }: { copy: DashboardLeadCopy }) => {
 
   return (
     <>
-      <NewLeadsCard title={copy.countTitle} count={dashboard.newLeads} />
+      <div className="grid content-start gap-4">
+        <NewLeadsCard title={copy.countTitle} count={dashboard.newLeads} />
+        <OpenQuotationsCard count={dashboard.openQuotations} />
+      </div>
       <NewestLeads title={copy.listTitle} leads={dashboard.leads} showAssignee={copy.showAssignee} />
     </>
   )
@@ -54,7 +60,7 @@ const NEW_LEADS_LINK = `${LEADS_PAGE_LINK}${leadInboxSearch(withStatusTab(DEFAUL
 const NewLeadsCard = ({ title, count }: { title: string; count: number }) => (
   <Link
     href={NEW_LEADS_LINK}
-    className="flex flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition hover:bg-accent/40 active:scale-98 motion-reduce:transition-none lg:self-start"
+    className="flex flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition hover:bg-accent/40 active:scale-98 motion-reduce:transition-none"
   >
     <div className="flex items-center gap-3">
       <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-info text-info-foreground">
@@ -69,13 +75,37 @@ const NewLeadsCard = ({ title, count }: { title: string; count: number }) => (
   </Link>
 )
 
+/** The quotations sent and waiting for the customer (spec M4-08 AC-10), the same as the list's Sent status. */
+const OpenQuotationsCard = ({ count }: { count: number }) => (
+  <Link
+    href={`${QUOTATIONS_PAGE_LINK}?status=sent`}
+    className="flex flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition hover:bg-accent/40 active:scale-98 motion-reduce:transition-none"
+  >
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        className="grid size-10 place-items-center rounded-full bg-warning text-warning-foreground"
+      >
+        <FileText className="size-5" />
+      </span>
+      <h2 className="font-sans text-sm font-semibold">Open quotations</h2>
+    </div>
+    <span className="mt-6 text-5xl font-bold tabular-nums">{count}</span>
+    <span className="mt-1 text-sm text-muted-foreground">Sent and waiting for the customer</span>
+    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+      View quotations
+      <ArrowRight className="size-4" aria-hidden="true" />
+    </span>
+  </Link>
+)
+
 const CountLine = ({ count }: { count: number }) => {
   if (count === 0) return <span className="mt-1 text-sm text-muted-foreground">Nothing waiting for a reply</span>
   return <span className="mt-1 text-sm text-muted-foreground">Not contacted yet</span>
 }
 
 const CountCardSkeleton = () => (
-  <div aria-hidden="true" className="flex flex-col rounded-2xl border bg-card p-5 shadow-sm lg:self-start">
+  <div aria-hidden="true" className="flex flex-col rounded-2xl border bg-card p-5 shadow-sm">
     <div className="flex items-center gap-3">
       <Skeleton className="size-10 rounded-full" />
       <Skeleton className="h-4 w-28" />

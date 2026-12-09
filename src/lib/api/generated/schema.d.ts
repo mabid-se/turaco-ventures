@@ -2268,6 +2268,11 @@ export interface components {
              * @example 2026-12-02
              */
             issuedOn: string;
+            /**
+             * @description M4-14: the Pakistan day it was accepted or rejected; null for other statuses
+             * @example 2026-11-17
+             */
+            decidedOn: string | null;
             /** @example Ayesha Khan */
             customerName: string;
             /** @example 2027-07-05 */
@@ -3404,6 +3409,11 @@ export interface components {
              * @example 2026-12-02
              */
             issuedOn: string;
+            /**
+             * @description M4-14: the Pakistan day it was accepted or rejected; null for other statuses
+             * @example 2026-11-17
+             */
+            decidedOn: string | null;
             /** @example Ayesha Khan */
             customerName: string;
             /** @example 2027-07-05 */
@@ -7092,6 +7102,14 @@ export interface operations {
                 assignee?: string[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 assigneeMode?: "include" | "exclude";
+                /** @description M4-14: one or more trip ids or `none` (no trip); any of them matches the lead's trip */
+                trip?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                tripMode?: "include" | "exclude";
+                /** @description M4-14: one or more of the lead's own cities, exact after trimming, any case, or `none` (no city). Unlike `city`, `Lahore` never finds `Lahore Cantt` */
+                cityIs?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                cityIsMode?: "include" | "exclude";
                 /** @description Sort by received on (default), name or travel dates */
                 sort?: "received_on" | "name" | "travel_dates";
                 /** @description Sort order. Default: newest first for received on, A to Z and soonest first otherwise */
