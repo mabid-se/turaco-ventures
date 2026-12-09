@@ -405,7 +405,7 @@
                     <use href="#i-receipt" />
                   </svg>My payments</a></li>
               <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
-                  href="index.html#planned"><svg class="size-4" aria-hidden="true">
+                  href="m5-07-my-reviews.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-star-line" />
                   </svg>My reviews</a></li>
               <li><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
@@ -1227,7 +1227,8 @@
       </div>
     </section>
 
-    <!-- Testimonials (placeholder reviews) -->
+    <!-- Featured reviews (spec M5-10 AC-11; API M5-08 listPublicReviews featured=true, two newest). Author is
+         displayName and city, never email or phone. With no featured reviews the section is left out. -->
     <section class="ui-section" aria-labelledby="reviews-title">
       <div class="ui-container grid items-center gap-10 lg:grid-cols-feature lg:gap-14 scroll-reveal">
         <figure>
@@ -1240,43 +1241,18 @@
         <div>
           <div class="flex flex-wrap items-center gap-3">
             <p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Travellers say</p>
-            <span class="ui-badge" data-variant="outline">Sample reviews</span>
           </div>
           <h2 id="reviews-title" class="mt-2 text-h2">Groups come back with stories, not complaints</h2>
           <ul class="mt-8 grid gap-4">
             <li class="ui-card p-5">
-              <p class="flex gap-0.5 text-primary" aria-label="5 out of 5 stars"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg></p>
-              <blockquote class="mt-3">"We took 42 students to Naran. The team stayed with us the whole time and every
-                parent got updates on WhatsApp."</blockquote>
-              <p class="mt-3 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Imran
-                  Qureshi</span>, school teacher · Naran trip, June 12th, 2026</p>
+              <span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg></span>
+              <blockquote class="mt-3">"We took 42 students to Naran. The team stayed with us the whole time and every parent got updates on WhatsApp."</blockquote>
+              <p class="mt-3 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Imran Q.</span>, Faisalabad · <a class="font-semibold text-foreground underline-offset-4 hover:underline" href="m1-05-trip-detail.html#reviews">Naran, Kaghan &amp; Babusar Top</a>, June 2026</p>
             </li>
             <li class="ui-card p-5">
-              <p class="flex gap-0.5 text-primary" aria-label="5 out of 5 stars"><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg><svg class="size-4" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg></p>
-              <blockquote class="mt-3">"Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our
-                kids still talk about Arang Kel."</blockquote>
-              <p class="mt-3 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Ayesha
-                  Khan</span>, family of five · Neelum Valley, August 6th, 2026</p>
+              <span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg></span>
+              <blockquote class="mt-3">"Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our kids still talk about Arang Kel."</blockquote>
+              <p class="mt-3 text-sm text-muted-foreground"><span class="font-semibold text-foreground">Ayesha K.</span>, Lahore · <a class="font-semibold text-foreground underline-offset-4 hover:underline" href="m1-05-trip-detail.html#reviews">Neelum Valley: Keran, Sharda &amp; Arang Kel</a>, August 2026</p>
             </li>
           </ul>
         </div>

@@ -1,0 +1,906 @@
+<!--
+  Screen:    My reviews
+  Route:     /account/reviews (noindex; signed-in customers; staff go to Profile, as on m5-01)
+  Milestone: M5 (customer account and booking requests), spec M5-10 round 3 (AC-10); built in web M5-07
+  Audience:  The signed-in customer: only their own reviews (the /me routes answer 403 to staff).
+  API:       GET /me/reviews (listMyReviews, page and pageSize; newest first): id, rating, text, travelMonth (YYYY-MM or
+             null), trip (id, slug, title, or null for a review of Turaco Ventures), status (pending, published,
+             rejected), rejectionReason, travelledWithUs, createdAt, publishedAt. POST /me/reviews (createMyReview),
+             PATCH /me/reviews/:id (updateMyReview: rating, text, travelMonth; saved as pending again) and DELETE
+             /me/reviews/:id (deleteMyReview) while pending or rejected (API M5-07 AC-5, AC-6); published reviews are
+             locked (409 "Published reviews cannot be changed"). One review per trip and one general review (409 "You
+             have already reviewed this trip" / "You have already posted a general review"); 5 a day (429).
+  Badge:     "Travelled with us" shows when travelledWithUs is true. The API sends false until M6 adds trip runs
+             (API M5-07 Q2 A); the Neelum sample shows where it goes.
+  States:    "Mockup only" switch: Ready, Empty, Loading, Error. Write, Edit and Delete open their dialogs, each with
+             its own states. The month shows as "October 2026" (a month format joins lib/format in web M5-07).
+  Notes:     sample "today" is Thursday, December 10th, 2026; reviews are made up.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My reviews | Turaco Ventures</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-screen">
+  <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12h16" />
+        <path d="M4 6h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <path d="M17.5 6.5h.01" />
+      </symbol>
+      <symbol id="i-backpack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+        <path d="M8 10h8" />
+        <path d="M8 18h8" />
+        <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" />
+        <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+      </symbol>
+      <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </symbol>
+      <symbol id="i-graduation-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+        <path d="M22 10v6" />
+        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+      </symbol>
+      <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+        <path
+          d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      </symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        <rect width="20" height="14" x="2" y="6" rx="2" />
+      </symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M8 6v6" />
+        <path d="M15 6v6" />
+        <path d="M2 12h19.6" />
+        <path
+          d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+        <circle cx="7" cy="18" r="2" />
+        <path d="M9 18h5" />
+        <circle cx="16" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 4v16" />
+        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+        <path d="M2 17h20" />
+        <path d="M6 8v9" />
+      </symbol>
+      <symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+        <path d="M4 22v-7" />
+      </symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="8" height="4" x="8" y="2" rx="1" />
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        <path d="M12 11h4" />
+        <path d="M12 16h4" />
+        <path d="M8 11h.01" />
+        <path d="M8 16h.01" />
+      </symbol>
+      <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="14" y="4" width="4" height="16" rx="1" />
+        <rect x="6" y="4" width="4" height="16" rx="1" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M6 3v18l14-9z" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3" />
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+        <circle cx="18" cy="5" r="3" />
+      </symbol>
+      <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+        <circle cx="7" cy="17" r="2" />
+        <path d="M9 17h6" />
+        <circle cx="17" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol id="i-search-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m13.5 8.5-5 5" />
+        <path d="m8.5 8.5 5 5" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-log-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m10 17 5-5-5-5" />
+        <path d="M15 12H3" />
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      </symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="7" height="9" x="3" y="3" rx="1" />
+        <rect width="7" height="5" x="14" y="3" rx="1" />
+        <rect width="7" height="9" x="14" y="12" rx="1" />
+        <rect width="7" height="5" x="3" y="16" rx="1" />
+      </symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />
+      </symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="m9 16 2 2 4-4" />
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /><path d="M12 17.5v-11" />
+      </symbol>
+      <symbol id="i-star-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+      </symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" />
+      </symbol>
+      <symbol id="i-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+        <path d="m15 5 4 4" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3 6h18" />
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <a href="#main"
+    class="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip
+    to content</a>
+
+  <!-- Header: same as the landing page; transparent over the photo band, solid after scrolling or with the menu open -->
+  <header id="site-header" data-scroll-header data-scrolled="false" data-state="customer"
+    class="group/header fixed inset-x-0 top-0 z-40 text-inverse-foreground transition-colors duration-200 data-[scrolled=true]:border-b data-[scrolled=true]:bg-background/95 data-[scrolled=true]:text-foreground data-[scrolled=true]:shadow-sm data-[scrolled=true]:backdrop-blur has-[#mobile-menu[data-state=open]]:bg-background has-[#mobile-menu[data-state=open]]:text-foreground">
+    <div class="ui-container flex h-header items-center gap-3">
+      <a href="m1-01-landing.html" class="flex min-h-11 items-center gap-3 rounded-lg"
+        aria-label="Turaco Ventures, home">
+        <img src="assets/logo/Logo.png" alt=""
+          class="hidden h-11 w-auto group-data-[scrolled=true]/header:block group-has-[#mobile-menu[data-state=open]]/header:block dark:group-data-[scrolled=true]/header:hidden dark:group-has-[#mobile-menu[data-state=open]]/header:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" />
+        <img src="assets/logo/logo-on-dark.png" alt=""
+          class="h-11 w-auto group-data-[scrolled=true]/header:hidden group-has-[#mobile-menu[data-state=open]]/header:hidden dark:group-data-[scrolled=true]/header:block dark:group-has-[#mobile-menu[data-state=open]]/header:block" />
+        <span class="flex flex-col leading-none">
+          <span class="font-heading text-lg font-semibold">Turaco Ventures</span>
+          <span class="mt-1 hidden text-xs font-semibold uppercase tracking-tagline opacity-80 xs:block">Mountains
+            are calling you</span>
+        </span>
+      </a>
+
+      <nav aria-label="Main" class="ml-auto hidden lg:block">
+        <ul class="flex items-center gap-1 text-sm font-semibold">
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-02-destinations-list.html">Destinations</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-04-trips-list.html">Trips</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-06-hotels.html">Hotels</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-11-about.html">About</a></li>
+          <li><a
+              class="inline-flex min-h-11 items-center px-3 decoration-primary decoration-2 underline-offset-8 hover:underline"
+              href="m1-10-contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-1 lg:ml-2">
+        <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle
+          aria-pressed="false" aria-label="Dark mode">
+          <svg class="dark:hidden" aria-hidden="true">
+            <use href="#i-moon" />
+          </svg>
+          <svg class="hidden dark:block" aria-hidden="true">
+            <use href="#i-sun" />
+          </svg>
+        </button>
+        <!-- M2-08 Q2: "Sign in" while signed out (icon only from 1024 px, with text from 1280 px; in the mobile menu on phones) -->
+        <a class="ui-button hidden lg:inline-flex group-data-[state=customer]/header:hidden group-data-[state=staff]/header:hidden"
+          data-variant="ghost" href="m2-01-login.html"><svg aria-hidden="true">
+            <use href="#i-log-in" />
+          </svg><span class="sr-only xl:not-sr-only">Sign in</span></a>
+        <a class="ui-button hidden sm:inline-flex" href="m1-08-request-quote.html">Request a quote</a>
+        <!-- M2-08 Q2: account menu once signed in (shadcn DropdownMenu in the app): Profile, "Admin" for staff, Sign out -->
+        <div class="relative hidden group-data-[state=customer]/header:block group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+          <button type="button" class="ui-button font-semibold" data-variant="secondary" data-size="icon"
+            data-disclosure data-menu aria-controls="account-menu" aria-expanded="false" aria-label="Account menu"><span
+              class="group-data-[state=staff]/header:hidden">AS</span><span
+              class="hidden group-data-[state=staff]/header:inline transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">BA</span></button>
+          <div id="account-menu" data-state="closed"
+            class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block origin-top-right transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+            <div class="px-3 py-2">
+              <div class="group-data-[state=staff]/header:hidden">
+                <p class="font-semibold">Amna Siddiqui</p>
+                <p class="truncate text-sm text-muted-foreground">amna.siddiqui@example.com</p>
+              </div>
+              <div class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                <p class="flex flex-wrap items-center gap-2 font-semibold">Bilal Ahmed <span class="ui-badge"
+                    data-variant="info">Sales</span></p>
+                <p class="truncate text-sm text-muted-foreground">bilal.ahmed@example.com</p>
+              </div>
+            </div>
+            <ul class="mt-1 grid gap-1 border-t pt-2 text-sm font-semibold">
+              <!-- M5-10 AC-1: the customer's account pages (hidden for staff: the /me routes answer 403 to staff) -->
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-01-account-dashboard.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-layout-dashboard" />
+                  </svg>My account</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-02-my-quotes.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-file-text" />
+                  </svg>My quotes</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-03-my-itineraries.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-route" />
+                  </svg>My trips</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-04-my-bookings.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-calendar-check" />
+                  </svg>My bookings</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-05-my-payments.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-receipt" />
+                  </svg>My payments</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-07-my-reviews.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-star-line" />
+                  </svg>My reviews</a></li>
+              <li><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-user" />
+                  </svg>Profile</a></li>
+              <li class="hidden group-data-[state=staff]/header:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><a
+                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m2-07-admin-dashboard.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-layout-dashboard" />
+                  </svg>Admin</a></li>
+              <li><button type="button"
+                  class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                    class="size-4" aria-hidden="true">
+                    <use href="#i-log-out" />
+                  </svg>Sign out</button></li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" class="ui-button group lg:hidden" data-variant="ghost" data-size="icon" data-disclosure
+          aria-controls="mobile-menu" aria-expanded="false" aria-label="Menu">
+          <svg class="group-aria-expanded:hidden" aria-hidden="true">
+            <use href="#i-menu" />
+          </svg>
+          <svg class="hidden group-aria-expanded:block" aria-hidden="true">
+            <use href="#i-x" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu (Sheet) -->
+    <div id="mobile-menu" data-state="closed"
+      class="hidden border-t bg-background text-foreground shadow-lg data-[state=open]:block lg:hidden transition duration-300 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none">
+      <nav aria-label="Mobile" class="ui-container py-4">
+        <ul class="grid gap-1 text-lg font-semibold">
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-02-destinations-list.html">Destinations</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-04-trips-list.html">Trips</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-06-hotels.html">Hotels</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-07-transport.html">Transport</a></li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent" href="m1-11-about.html">About</a>
+          </li>
+          <li><a class="flex min-h-12 items-center rounded-lg px-3 hover:bg-accent"
+              href="m1-10-contact.html">Contact</a></li>
+        </ul>
+        <div class="mt-4 grid gap-2 border-t pt-4">
+          <a class="ui-button w-full" data-size="lg" href="m1-08-request-quote.html">Request a quote</a>
+          <a class="ui-button w-full group-data-[state=customer]/header:hidden group-data-[state=staff]/header:hidden"
+            data-variant="outline" data-size="lg" href="m2-01-login.html"><svg aria-hidden="true">
+              <use href="#i-log-in" />
+            </svg>Sign in</a>
+          <a class="ui-button w-full" data-variant="outline" data-size="lg" href="https://wa.me/923053554532">
+            <svg aria-hidden="true">
+              <use href="#i-whatsapp" />
+            </svg>WhatsApp +92 305 3554532
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+   <div id="rv" data-state="ready" class="group/rv">
+    <section class="relative isolate bg-inverse pt-28 text-inverse-foreground lg:pt-32" aria-labelledby="page-title">
+      <div class="ui-topo pointer-events-none absolute inset-0 -z-10 opacity-60"></div>
+      <div class="ui-container">
+        <p class="text-xs font-semibold uppercase tracking-eyebrow text-primary">My account</p>
+        <h1 id="page-title" class="mt-2 flex flex-wrap items-center gap-3 text-h1">My reviews</h1>
+        <p class="mt-3 max-w-2xl text-lg text-inverse-muted">Tell other travellers how it went. Reviews show on the website once we have read them.</p>
+        <button type="button" class="ui-button mt-6" data-size="lg" data-disclosure aria-controls="rv-write" aria-expanded="false"><svg aria-hidden="true"><use href="#i-star-line" /></svg>Write a review</button>
+        <!-- Account tabs (spec M5-10 AC-1, Q3 A): one row under the band; it scrolls sideways on a phone. My
+             reviews is m5-07 (round 3). -->
+        <nav aria-label="Your account" class="-mx-gutter mt-8 overflow-x-auto px-gutter pb-4 scrollbar-none">
+          <ul class="flex w-max gap-1 rounded-full bg-inverse-foreground/5 p-1">
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m5-01-account-dashboard.html"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-layout-dashboard" />
+                </svg>Overview</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m5-02-my-quotes.html"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-file-text" />
+                </svg>My quotes</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m5-03-my-itineraries.html"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-route" />
+                </svg>My trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m5-04-my-bookings.html"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-calendar-check" />
+                </svg>My bookings</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m5-05-my-payments.html"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-receipt" />
+                </svg>My payments</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m5-07-my-reviews.html" aria-current="page"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-star-line" />
+                </svg>My reviews</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-inverse-muted transition duration-150 hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:scale-98 aria-[current=page]:bg-inverse-foreground aria-[current=page]:text-inverse motion-reduce:transition-none"
+                href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-user" />
+                </svg>Profile</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+    <!-- Mockup only: preview the page states (not part of the app) -->
+    <div class="ui-container pt-6">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-muted p-2 text-sm"><span class="ui-badge" data-variant="outline">Mockup only</span>
+        <div class="flex min-w-0 flex-wrap items-center gap-2" data-state-group="#rv"><span class="text-xs font-semibold text-muted-foreground">Page</span><div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview: page"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="ready" aria-pressed="true">Ready</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="empty" aria-pressed="false">Empty</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="loading" aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="error" aria-pressed="false">Error</button></div></div>
+      </div>
+    </div>
+    <div class="ui-container pb-20 pt-8">
+      <div class="group-data-[state=empty]/rv:hidden group-data-[state=loading]/rv:hidden group-data-[state=error]/rv:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+        <p class="mb-4 text-sm text-muted-foreground">4 reviews, newest first. We check each one before it goes live, usually within two working days.</p>
+        <ul class="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="Your reviews">
+<li class="ui-card p-5 sm:p-6 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Trip review</p><h2 class="mt-1 font-heading text-lg font-semibold">Naran, Kaghan &amp; Babusar Top</h2></div><span class="ui-badge" data-variant="warning"><svg class="size-3.5" aria-hidden="true"><use href="#i-hourglass" /></svg>Waiting for a check</span></div><div class="mt-3 flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg></span></div><blockquote class="mt-3 text-pretty">"Babusar Top at sunrise was worth the early start. The driver knew every stop and the hotel in Naran had heaters, as promised."</blockquote><p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"><span>Travelled in October 2026</span><span>Sent December 8th, 2026</span></p><div class="mt-4 border-t pt-4"><div class="flex flex-wrap gap-2"><button type="button" class="ui-button" data-variant="outline" data-disclosure aria-controls="rv-edit-0" aria-expanded="false"><svg aria-hidden="true"><use href="#i-pencil" /></svg>Edit<span class="sr-only"> your review of Naran, Kaghan &amp; Babusar Top</span></button><button type="button" class="ui-button" data-variant="ghost" data-disclosure aria-controls="rv-delete-0" aria-expanded="false"><svg aria-hidden="true"><use href="#i-trash" /></svg>Delete<span class="sr-only"> your review of Naran, Kaghan &amp; Babusar Top</span></button></div></div></li>
+<li class="ui-card p-5 sm:p-6 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Trip review</p><h2 class="mt-1 font-heading text-lg font-semibold">Kumrat Valley camping</h2></div><span class="ui-badge" data-variant="destructive"><svg class="size-3.5" aria-hidden="true"><use href="#i-ban" /></svg>Not published</span></div><div class="mt-3 flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="3 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star" /></svg></span></div><blockquote class="mt-3 text-pretty">"Beautiful valley and good tents. The jeep was late on the second day; call the driver Asif on 0300 7654321 if you go."</blockquote><p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"><span>Travelled in September 2026</span><span>Sent September 30th, 2026</span></p><div class="ui-alert mt-4 items-start" data-variant="destructive" role="note"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><div><p class="font-semibold">Why we did not publish it</p><p class="mt-1 text-sm">Please take out the phone number. We cannot publish personal numbers.</p><p class="mt-1 text-sm">Edit it and it comes back to us for another look.</p></div></div><div class="mt-4 border-t pt-4"><div class="flex flex-wrap gap-2"><button type="button" class="ui-button" data-variant="outline" data-disclosure aria-controls="rv-edit-1" aria-expanded="false"><svg aria-hidden="true"><use href="#i-pencil" /></svg>Edit<span class="sr-only"> your review of Kumrat Valley camping</span></button><button type="button" class="ui-button" data-variant="ghost" data-disclosure aria-controls="rv-delete-1" aria-expanded="false"><svg aria-hidden="true"><use href="#i-trash" /></svg>Delete<span class="sr-only"> your review of Kumrat Valley camping</span></button></div></div></li>
+<li class="ui-card p-5 sm:p-6 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Trip review</p><h2 class="mt-1 font-heading text-lg font-semibold">Neelum Valley: Keran, Sharda &amp; Arang Kel</h2></div><span class="ui-badge" data-variant="success"><svg class="size-3.5" aria-hidden="true"><use href="#i-circle-check" /></svg>Published</span></div><div class="mt-3 flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg></span><span class="ui-badge" data-variant="success"><svg class="size-3.5" aria-hidden="true"><use href="#i-circle-check" /></svg>Travelled with us</span></div><blockquote class="mt-3 text-pretty">"Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our kids still talk about Arang Kel."</blockquote><p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"><span>Travelled in August 2026</span><span>Published August 14th, 2026</span></p><div class="mt-4 border-t pt-4"><p class="flex items-center gap-2 text-sm text-muted-foreground"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-lock" /></svg>Published reviews cannot be changed.</p></div></li>
+<li class="ui-card p-5 sm:p-6 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">General review</p><h2 class="mt-1 font-heading text-lg font-semibold">Turaco Ventures in general</h2></div><span class="ui-badge" data-variant="success"><svg class="size-3.5" aria-hidden="true"><use href="#i-circle-check" /></svg>Published</span></div><div class="mt-3 flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star" /></svg></span></div><blockquote class="mt-3 text-pretty">"Quick answers on WhatsApp and a clear quote. The price did not change after we said yes."</blockquote><p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"><span>Published June 2nd, 2026</span></p><div class="mt-4 border-t pt-4"><p class="flex items-center gap-2 text-sm text-muted-foreground"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-lock" /></svg>Published reviews cannot be changed.</p></div></li>
+        </ul>
+      </div>
+      <div class="hidden group-data-[state=empty]/rv:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><div class="ui-card mx-auto max-w-lg p-6 text-center sm:p-10"><span class="mx-auto grid size-14 place-items-center rounded-full bg-muted text-muted-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-star-line" /></svg></span><h2 class="mt-5 text-h3">No reviews yet</h2><p class="mt-2 text-muted-foreground">Back from a trip? A few honest lines help other families choose. We read every review before it goes live.</p><div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row"><button type="button" class="ui-button" data-size="lg" data-disclosure aria-controls="rv-write-empty" aria-expanded="false">Write a review</button></div></div></div>
+      <div class="hidden gap-4 group-data-[state=loading]/rv:grid lg:grid-cols-2" aria-busy="true" aria-label="Loading your reviews"><span class="ui-skeleton block h-56 rounded-2xl"></span><span class="ui-skeleton block h-56 rounded-2xl"></span></div>
+      <div class="hidden group-data-[state=error]/rv:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><div class="ui-card mx-auto max-w-lg p-6 text-center sm:p-10"><span class="mx-auto grid size-14 place-items-center rounded-full bg-muted text-destructive"><svg class="size-7" aria-hidden="true"><use href="#i-alert" /></svg></span><h2 class="mt-5 text-h3">We could not load your reviews</h2><p class="mt-2 text-muted-foreground">We could not reach the server. Please try again in a minute.</p><div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row"><button type="button" class="ui-button" data-variant="outline" data-size="lg"><svg aria-hidden="true"><use href="#i-refresh" /></svg>Try again</button></div></div></div>
+    </div>
+
+  <!-- Write a review (spec M5-10 AC-10; shadcn Dialog, a bottom sheet on phones). API M5-07: rating 1 to 5, text 20 to
+       1,000 characters, trip optional (published trips; it cannot change on edit), travel month optional (YYYY-MM).
+       The review is pending until staff publish it. -->
+  <div id="rv-write" data-state="closed" class="group/rvwritew">
+    <div class="fixed inset-0 z-70 hidden bg-inverse/70 backdrop-blur-sm group-data-[state=open]/rvwritew:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-close="rv-write" data-return-focus></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rv-write-title"
+      class="fixed inset-x-0 bottom-0 z-70 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/rvwritew:flex sm:inset-x-4 sm:bottom-auto sm:top-1/2 sm:max-h-viewport-lg sm:-translate-y-1/2 sm:rounded-2xl transition duration-300 ease-out starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95 sm:starting:opacity-0 motion-reduce:transition-none">
+      <div class="flex items-start justify-between gap-3 border-b p-4 sm:p-5">
+        <div><h2 id="rv-write-title" class="text-h3">Write a review</h2><p class="mt-1 text-sm text-muted-foreground">Honest words help other families plan. We read every review before it goes live.</p></div>
+        <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-close="rv-write" data-return-focus aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+      </div>
+      <div id="rv-write-states" data-state="form" data-state-initial="form" class="group/rvwrite flex min-h-0 flex-1 flex-col">
+        <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rv-write-states"><span class="ui-badge" data-variant="outline">Mockup</span>
+          <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the review dialog"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="form" aria-pressed="true">Form</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="errors" aria-pressed="false">Errors</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sending" aria-pressed="false">Sending</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sent" aria-pressed="false">Sent</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="duplicate" aria-pressed="false">Already reviewed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="toomany" aria-pressed="false">Too many</button></div>
+        </div>
+        <form data-mock-form class="grid min-h-0 gap-5 overflow-y-auto p-4 sm:p-5 group-data-[state=sent]/rvwrite:hidden" aria-label="Write a review">
+          <div class="ui-alert hidden items-start group-data-[state=duplicate]/rvwrite:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">You have already reviewed this trip</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=failed]/rvwrite:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=toomany]/rvwrite:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg><p class="text-sm">Too many reviews today. Please try again tomorrow.</p></div>
+          <div class="grid gap-2"><p id="rv-write-trip-label" class="ui-label">Trip <span class="font-normal text-muted-foreground">(optional)</span></p><div class="group/cb relative" data-combobox data-key="rv-write-trip" data-value=""><button type="button" id="rv-write-trip" data-disclosure data-menu data-empty="true" aria-controls="rv-write-trip-list" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="rv-write-trip-label rv-write-trip" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="truncate group-data-[empty=true]/trig:text-muted-foreground">No trip: a review of Turaco Ventures</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="rv-write-trip-list" data-state="closed" class="absolute inset-x-0 top-full z-30 mt-2 hidden overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search trip" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="Trip" class="max-h-60 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v0" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">No trip: a review of Turaco Ventures</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Ayubia Pipeline &amp; Mushkpuri Top</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v2" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Hunza Valley &amp; Attabad Lake</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v3" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Kumrat Valley camping</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v4" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Naran, Babusar &amp; Fairy Meadows</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v5" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Naran, Kaghan &amp; Babusar Top</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v6" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Neelum Valley: Keran, Sharda &amp; Arang Kel</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v7" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Skardu, Shigar &amp; Deosai Plains</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v8" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Swat: Kalam &amp; Malam Jabba</span></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p></div></div></div>
+          <div class="grid gap-2"><p id="rv-write-rate-label" class="ui-label">Your rating</p><div id="rv-write-rate" data-state="0" data-state-initial="0" class="group/rvwriterate flex flex-wrap items-center gap-2"><div role="group" aria-labelledby="rv-write-rate-label" class="flex" data-state-group="#rv-write-rate"><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=1]/rvwriterate:text-primary group-data-[state=2]/rvwriterate:text-primary group-data-[state=3]/rvwriterate:text-primary group-data-[state=4]/rvwriterate:text-primary group-data-[state=5]/rvwriterate:text-primary motion-reduce:transition-none" data-set-state="1" aria-pressed="false" aria-label="1 star"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=2]/rvwriterate:text-primary group-data-[state=3]/rvwriterate:text-primary group-data-[state=4]/rvwriterate:text-primary group-data-[state=5]/rvwriterate:text-primary motion-reduce:transition-none" data-set-state="2" aria-pressed="false" aria-label="2 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=3]/rvwriterate:text-primary group-data-[state=4]/rvwriterate:text-primary group-data-[state=5]/rvwriterate:text-primary motion-reduce:transition-none" data-set-state="3" aria-pressed="false" aria-label="3 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=4]/rvwriterate:text-primary group-data-[state=5]/rvwriterate:text-primary motion-reduce:transition-none" data-set-state="4" aria-pressed="false" aria-label="4 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=5]/rvwriterate:text-primary motion-reduce:transition-none" data-set-state="5" aria-pressed="false" aria-label="5 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button></div><span class="text-sm font-semibold text-muted-foreground" aria-live="polite"><span class="hidden group-data-[state=0]/rvwriterate:inline">Pick 1 to 5 stars</span><span class="hidden group-data-[state=1]/rvwriterate:inline">Poor</span><span class="hidden group-data-[state=2]/rvwriterate:inline">Fair</span><span class="hidden group-data-[state=3]/rvwriterate:inline">Good</span><span class="hidden group-data-[state=4]/rvwriterate:inline">Very good</span><span class="hidden group-data-[state=5]/rvwriterate:inline">Excellent</span></span></div><p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvwrite:block">Pick 1 to 5 stars</p></div>
+          <div class="grid gap-2"><label class="ui-label" for="rv-write-text">Your review</label>
+            <textarea id="rv-write-text" class="ui-input min-h-32 py-3 aria-invalid:border-destructive" minlength="20" maxlength="1000" data-invalid-in="errors" aria-invalid="false" aria-describedby="rv-write-help" placeholder="What went well, and what should others know before they go?"></textarea>
+            <p id="rv-write-help" class="text-sm text-muted-foreground group-data-[state=errors]/rvwrite:hidden">20 to 1,000 characters.</p>
+            <p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvwrite:block">Write at least 20 characters.</p></div>
+          <div class="grid gap-2"><p id="rv-write-month-label" class="ui-label">When did you travel? <span class="font-normal text-muted-foreground">(optional)</span></p><div class="group/cb relative" data-combobox data-key="rv-write-month" data-value=""><button type="button" id="rv-write-month" data-disclosure data-menu data-empty="true" aria-controls="rv-write-month-list" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="rv-write-month-label rv-write-month" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="truncate group-data-[empty=true]/trig:text-muted-foreground">Pick a month</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="rv-write-month-list" data-state="closed" class="absolute inset-x-0 top-full z-30 mt-2 hidden overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search when did you travel?" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="When did you travel?" class="max-h-60 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v0" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">December 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">November 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v2" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">October 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v3" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">September 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v4" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">August 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v5" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">July 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v6" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">June 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v7" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">May 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v8" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">April 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v9" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">March 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v10" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">February 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v11" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">January 2026</span></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p></div></div></div>
+          <p class="rounded-xl bg-muted p-3 text-sm">Shown as <span class="font-semibold">Amna S.</span> from <span class="font-semibold">Lahore</span>. We never show your phone or email. <a class="font-semibold underline underline-offset-4" href="m2-12-profile.html">Change your city</a></p>
+        </form>
+        <div class="hidden flex-1 flex-col items-center justify-center gap-3 p-6 text-center group-data-[state=sent]/rvwrite:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success/10 text-success"><svg class="size-7" aria-hidden="true"><use href="#i-circle-check" /></svg></span>
+          <p class="text-h3">Thank you</p><p class="max-w-sm text-muted-foreground">Thanks, Amna. We read every review before it goes live; it shows under My reviews meanwhile.</p>
+          <a class="ui-button mt-2" data-variant="outline" href="m5-07-my-reviews.html">See My reviews</a>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-t p-4 sm:p-5 group-data-[state=sent]/rvwrite:hidden">
+          <button type="button" class="ui-button" data-variant="ghost" data-close="rv-write" data-return-focus>Cancel</button>
+          <button type="submit" class="ui-button group-data-[state=sending]/rvwrite:hidden">Send review <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/rvwrite:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Sending…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Write a review (spec M5-10 AC-10; shadcn Dialog, a bottom sheet on phones). API M5-07: rating 1 to 5, text 20 to
+       1,000 characters, trip optional (published trips; it cannot change on edit), travel month optional (YYYY-MM).
+       The review is pending until staff publish it. -->
+  <div id="rv-write-empty" data-state="closed" class="group/rvwriteemptyw">
+    <div class="fixed inset-0 z-70 hidden bg-inverse/70 backdrop-blur-sm group-data-[state=open]/rvwriteemptyw:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-close="rv-write-empty" data-return-focus></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rv-write-empty-title"
+      class="fixed inset-x-0 bottom-0 z-70 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/rvwriteemptyw:flex sm:inset-x-4 sm:bottom-auto sm:top-1/2 sm:max-h-viewport-lg sm:-translate-y-1/2 sm:rounded-2xl transition duration-300 ease-out starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95 sm:starting:opacity-0 motion-reduce:transition-none">
+      <div class="flex items-start justify-between gap-3 border-b p-4 sm:p-5">
+        <div><h2 id="rv-write-empty-title" class="text-h3">Write a review</h2><p class="mt-1 text-sm text-muted-foreground">Honest words help other families plan. We read every review before it goes live.</p></div>
+        <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-close="rv-write-empty" data-return-focus aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+      </div>
+      <div id="rv-write-empty-states" data-state="form" data-state-initial="form" class="group/rvwriteempty flex min-h-0 flex-1 flex-col">
+        <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rv-write-empty-states"><span class="ui-badge" data-variant="outline">Mockup</span>
+          <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the review dialog"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="form" aria-pressed="true">Form</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="errors" aria-pressed="false">Errors</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sending" aria-pressed="false">Sending</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sent" aria-pressed="false">Sent</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="duplicate" aria-pressed="false">Already reviewed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="toomany" aria-pressed="false">Too many</button></div>
+        </div>
+        <form data-mock-form class="grid min-h-0 gap-5 overflow-y-auto p-4 sm:p-5 group-data-[state=sent]/rvwriteempty:hidden" aria-label="Write a review">
+          <div class="ui-alert hidden items-start group-data-[state=duplicate]/rvwriteempty:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">You have already reviewed this trip</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=failed]/rvwriteempty:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=toomany]/rvwriteempty:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg><p class="text-sm">Too many reviews today. Please try again tomorrow.</p></div>
+          <div class="grid gap-2"><p id="rv-write-empty-trip-label" class="ui-label">Trip <span class="font-normal text-muted-foreground">(optional)</span></p><div class="group/cb relative" data-combobox data-key="rv-write-empty-trip" data-value=""><button type="button" id="rv-write-empty-trip" data-disclosure data-menu data-empty="true" aria-controls="rv-write-empty-trip-list" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="rv-write-empty-trip-label rv-write-empty-trip" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="truncate group-data-[empty=true]/trig:text-muted-foreground">No trip: a review of Turaco Ventures</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="rv-write-empty-trip-list" data-state="closed" class="absolute inset-x-0 top-full z-30 mt-2 hidden overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search trip" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="Trip" class="max-h-60 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v0" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">No trip: a review of Turaco Ventures</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Ayubia Pipeline &amp; Mushkpuri Top</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v2" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Hunza Valley &amp; Attabad Lake</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v3" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Kumrat Valley camping</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v4" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Naran, Babusar &amp; Fairy Meadows</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v5" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Naran, Kaghan &amp; Babusar Top</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v6" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Neelum Valley: Keran, Sharda &amp; Arang Kel</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v7" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Skardu, Shigar &amp; Deosai Plains</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v8" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">Swat: Kalam &amp; Malam Jabba</span></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p></div></div></div>
+          <div class="grid gap-2"><p id="rv-write-empty-rate-label" class="ui-label">Your rating</p><div id="rv-write-empty-rate" data-state="0" data-state-initial="0" class="group/rvwriteemptyrate flex flex-wrap items-center gap-2"><div role="group" aria-labelledby="rv-write-empty-rate-label" class="flex" data-state-group="#rv-write-empty-rate"><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=1]/rvwriteemptyrate:text-primary group-data-[state=2]/rvwriteemptyrate:text-primary group-data-[state=3]/rvwriteemptyrate:text-primary group-data-[state=4]/rvwriteemptyrate:text-primary group-data-[state=5]/rvwriteemptyrate:text-primary motion-reduce:transition-none" data-set-state="1" aria-pressed="false" aria-label="1 star"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=2]/rvwriteemptyrate:text-primary group-data-[state=3]/rvwriteemptyrate:text-primary group-data-[state=4]/rvwriteemptyrate:text-primary group-data-[state=5]/rvwriteemptyrate:text-primary motion-reduce:transition-none" data-set-state="2" aria-pressed="false" aria-label="2 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=3]/rvwriteemptyrate:text-primary group-data-[state=4]/rvwriteemptyrate:text-primary group-data-[state=5]/rvwriteemptyrate:text-primary motion-reduce:transition-none" data-set-state="3" aria-pressed="false" aria-label="3 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=4]/rvwriteemptyrate:text-primary group-data-[state=5]/rvwriteemptyrate:text-primary motion-reduce:transition-none" data-set-state="4" aria-pressed="false" aria-label="4 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=5]/rvwriteemptyrate:text-primary motion-reduce:transition-none" data-set-state="5" aria-pressed="false" aria-label="5 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button></div><span class="text-sm font-semibold text-muted-foreground" aria-live="polite"><span class="hidden group-data-[state=0]/rvwriteemptyrate:inline">Pick 1 to 5 stars</span><span class="hidden group-data-[state=1]/rvwriteemptyrate:inline">Poor</span><span class="hidden group-data-[state=2]/rvwriteemptyrate:inline">Fair</span><span class="hidden group-data-[state=3]/rvwriteemptyrate:inline">Good</span><span class="hidden group-data-[state=4]/rvwriteemptyrate:inline">Very good</span><span class="hidden group-data-[state=5]/rvwriteemptyrate:inline">Excellent</span></span></div><p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvwriteempty:block">Pick 1 to 5 stars</p></div>
+          <div class="grid gap-2"><label class="ui-label" for="rv-write-empty-text">Your review</label>
+            <textarea id="rv-write-empty-text" class="ui-input min-h-32 py-3 aria-invalid:border-destructive" minlength="20" maxlength="1000" data-invalid-in="errors" aria-invalid="false" aria-describedby="rv-write-empty-help" placeholder="What went well, and what should others know before they go?"></textarea>
+            <p id="rv-write-empty-help" class="text-sm text-muted-foreground group-data-[state=errors]/rvwriteempty:hidden">20 to 1,000 characters.</p>
+            <p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvwriteempty:block">Write at least 20 characters.</p></div>
+          <div class="grid gap-2"><p id="rv-write-empty-month-label" class="ui-label">When did you travel? <span class="font-normal text-muted-foreground">(optional)</span></p><div class="group/cb relative" data-combobox data-key="rv-write-empty-month" data-value=""><button type="button" id="rv-write-empty-month" data-disclosure data-menu data-empty="true" aria-controls="rv-write-empty-month-list" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="rv-write-empty-month-label rv-write-empty-month" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="truncate group-data-[empty=true]/trig:text-muted-foreground">Pick a month</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="rv-write-empty-month-list" data-state="closed" class="absolute inset-x-0 top-full z-30 mt-2 hidden overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search when did you travel?" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="When did you travel?" class="max-h-60 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v0" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">December 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">November 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v2" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">October 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v3" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">September 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v4" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">August 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v5" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">July 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v6" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">June 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v7" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">May 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v8" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">April 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v9" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">March 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v10" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">February 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v11" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">January 2026</span></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p></div></div></div>
+          <p class="rounded-xl bg-muted p-3 text-sm">Shown as <span class="font-semibold">Amna S.</span> from <span class="font-semibold">Lahore</span>. We never show your phone or email. <a class="font-semibold underline underline-offset-4" href="m2-12-profile.html">Change your city</a></p>
+        </form>
+        <div class="hidden flex-1 flex-col items-center justify-center gap-3 p-6 text-center group-data-[state=sent]/rvwriteempty:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success/10 text-success"><svg class="size-7" aria-hidden="true"><use href="#i-circle-check" /></svg></span>
+          <p class="text-h3">Thank you</p><p class="max-w-sm text-muted-foreground">Thanks, Amna. We read every review before it goes live; it shows under My reviews meanwhile.</p>
+          <a class="ui-button mt-2" data-variant="outline" href="m5-07-my-reviews.html">See My reviews</a>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-t p-4 sm:p-5 group-data-[state=sent]/rvwriteempty:hidden">
+          <button type="button" class="ui-button" data-variant="ghost" data-close="rv-write-empty" data-return-focus>Cancel</button>
+          <button type="submit" class="ui-button group-data-[state=sending]/rvwriteempty:hidden">Send review <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/rvwriteempty:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Sending…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit your review (spec M5-10 AC-10; shadcn Dialog, a bottom sheet on phones). API M5-07: rating 1 to 5, text 20 to
+       1,000 characters, trip optional (published trips; it cannot change on edit), travel month optional (YYYY-MM).
+       The review is pending until staff publish it. -->
+  <div id="rv-edit-0" data-state="closed" class="group/rvedit0w">
+    <div class="fixed inset-0 z-70 hidden bg-inverse/70 backdrop-blur-sm group-data-[state=open]/rvedit0w:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-close="rv-edit-0" data-return-focus></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rv-edit-0-title"
+      class="fixed inset-x-0 bottom-0 z-70 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/rvedit0w:flex sm:inset-x-4 sm:bottom-auto sm:top-1/2 sm:max-h-viewport-lg sm:-translate-y-1/2 sm:rounded-2xl transition duration-300 ease-out starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95 sm:starting:opacity-0 motion-reduce:transition-none">
+      <div class="flex items-start justify-between gap-3 border-b p-4 sm:p-5">
+        <div><h2 id="rv-edit-0-title" class="text-h3">Edit your review</h2><p class="mt-1 text-sm text-muted-foreground">Honest words help other families plan. We read every review before it goes live.</p></div>
+        <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-close="rv-edit-0" data-return-focus aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+      </div>
+      <div id="rv-edit-0-states" data-state="form" data-state-initial="form" class="group/rvedit0 flex min-h-0 flex-1 flex-col">
+        <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rv-edit-0-states"><span class="ui-badge" data-variant="outline">Mockup</span>
+          <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the review dialog"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="form" aria-pressed="true">Form</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="errors" aria-pressed="false">Errors</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sending" aria-pressed="false">Sending</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sent" aria-pressed="false">Sent</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="duplicate" aria-pressed="false">Published meanwhile</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="toomany" aria-pressed="false">Too many</button></div>
+        </div>
+        <form data-mock-form class="grid min-h-0 gap-5 overflow-y-auto p-4 sm:p-5 group-data-[state=sent]/rvedit0:hidden" aria-label="Edit your review">
+          <div class="ui-alert hidden items-start group-data-[state=duplicate]/rvedit0:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">Published reviews cannot be changed</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=failed]/rvedit0:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=toomany]/rvedit0:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg><p class="text-sm">Too many reviews today. Please try again tomorrow.</p></div>
+          <div class="grid gap-1"><p class="ui-label">Trip</p><p class="flex items-center gap-2 rounded-xl bg-muted p-3 font-semibold"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-route" /></svg>Naran, Kaghan &amp; Babusar Top</p><p class="text-sm text-muted-foreground">The trip cannot be changed.</p></div>
+          <div class="grid gap-2"><p id="rv-edit-0-rate-label" class="ui-label">Your rating</p><div id="rv-edit-0-rate" data-state="5" data-state-initial="5" class="group/rvedit0rate flex flex-wrap items-center gap-2"><div role="group" aria-labelledby="rv-edit-0-rate-label" class="flex" data-state-group="#rv-edit-0-rate"><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=1]/rvedit0rate:text-primary group-data-[state=2]/rvedit0rate:text-primary group-data-[state=3]/rvedit0rate:text-primary group-data-[state=4]/rvedit0rate:text-primary group-data-[state=5]/rvedit0rate:text-primary motion-reduce:transition-none" data-set-state="1" aria-pressed="false" aria-label="1 star"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=2]/rvedit0rate:text-primary group-data-[state=3]/rvedit0rate:text-primary group-data-[state=4]/rvedit0rate:text-primary group-data-[state=5]/rvedit0rate:text-primary motion-reduce:transition-none" data-set-state="2" aria-pressed="false" aria-label="2 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=3]/rvedit0rate:text-primary group-data-[state=4]/rvedit0rate:text-primary group-data-[state=5]/rvedit0rate:text-primary motion-reduce:transition-none" data-set-state="3" aria-pressed="false" aria-label="3 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=4]/rvedit0rate:text-primary group-data-[state=5]/rvedit0rate:text-primary motion-reduce:transition-none" data-set-state="4" aria-pressed="false" aria-label="4 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=5]/rvedit0rate:text-primary motion-reduce:transition-none" data-set-state="5" aria-pressed="true" aria-label="5 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button></div><span class="text-sm font-semibold text-muted-foreground" aria-live="polite"><span class="hidden group-data-[state=0]/rvedit0rate:inline">Pick 1 to 5 stars</span><span class="hidden group-data-[state=1]/rvedit0rate:inline">Poor</span><span class="hidden group-data-[state=2]/rvedit0rate:inline">Fair</span><span class="hidden group-data-[state=3]/rvedit0rate:inline">Good</span><span class="hidden group-data-[state=4]/rvedit0rate:inline">Very good</span><span class="hidden group-data-[state=5]/rvedit0rate:inline">Excellent</span></span></div><p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvedit0:block">Pick 1 to 5 stars</p></div>
+          <div class="grid gap-2"><label class="ui-label" for="rv-edit-0-text">Your review</label>
+            <textarea id="rv-edit-0-text" class="ui-input min-h-32 py-3 aria-invalid:border-destructive" minlength="20" maxlength="1000" data-invalid-in="errors" aria-invalid="false" aria-describedby="rv-edit-0-help" placeholder="What went well, and what should others know before they go?">Babusar Top at sunrise was worth the early start. The driver knew every stop and the hotel in Naran had heaters, as promised.</textarea>
+            <p id="rv-edit-0-help" class="text-sm text-muted-foreground group-data-[state=errors]/rvedit0:hidden">20 to 1,000 characters.</p>
+            <p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvedit0:block">Write at least 20 characters.</p></div>
+          <div class="grid gap-2"><p id="rv-edit-0-month-label" class="ui-label">When did you travel? <span class="font-normal text-muted-foreground">(optional)</span></p><div class="group/cb relative" data-combobox data-key="rv-edit-0-month" data-value=""><button type="button" id="rv-edit-0-month" data-disclosure data-menu data-empty="false" aria-controls="rv-edit-0-month-list" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="rv-edit-0-month-label rv-edit-0-month" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="truncate group-data-[empty=true]/trig:text-muted-foreground">October 2026</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="rv-edit-0-month-list" data-state="closed" class="absolute inset-x-0 top-full z-30 mt-2 hidden overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search when did you travel?" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="When did you travel?" class="max-h-60 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v0" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">December 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">November 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option data-value="v2" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">October 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v3" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">September 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v4" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">August 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v5" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">July 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v6" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">June 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v7" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">May 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v8" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">April 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v9" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">March 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v10" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">February 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v11" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">January 2026</span></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p></div></div></div>
+          <p class="rounded-xl bg-muted p-3 text-sm">Shown as <span class="font-semibold">Amna S.</span> from <span class="font-semibold">Lahore</span>. We never show your phone or email. <a class="font-semibold underline underline-offset-4" href="m2-12-profile.html">Change your city</a></p>
+        </form>
+        <div class="hidden flex-1 flex-col items-center justify-center gap-3 p-6 text-center group-data-[state=sent]/rvedit0:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success/10 text-success"><svg class="size-7" aria-hidden="true"><use href="#i-circle-check" /></svg></span>
+          <p class="text-h3">Review saved</p><p class="max-w-sm text-muted-foreground">Saved. It goes back for a quick check before it shows again.</p>
+          <a class="ui-button mt-2" data-variant="outline" href="m5-07-my-reviews.html">See My reviews</a>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-t p-4 sm:p-5 group-data-[state=sent]/rvedit0:hidden">
+          <button type="button" class="ui-button" data-variant="ghost" data-close="rv-edit-0" data-return-focus>Cancel</button>
+          <button type="submit" class="ui-button group-data-[state=sending]/rvedit0:hidden">Save review <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/rvedit0:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit your review (spec M5-10 AC-10; shadcn Dialog, a bottom sheet on phones). API M5-07: rating 1 to 5, text 20 to
+       1,000 characters, trip optional (published trips; it cannot change on edit), travel month optional (YYYY-MM).
+       The review is pending until staff publish it. -->
+  <div id="rv-edit-1" data-state="closed" class="group/rvedit1w">
+    <div class="fixed inset-0 z-70 hidden bg-inverse/70 backdrop-blur-sm group-data-[state=open]/rvedit1w:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-close="rv-edit-1" data-return-focus></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rv-edit-1-title"
+      class="fixed inset-x-0 bottom-0 z-70 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/rvedit1w:flex sm:inset-x-4 sm:bottom-auto sm:top-1/2 sm:max-h-viewport-lg sm:-translate-y-1/2 sm:rounded-2xl transition duration-300 ease-out starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95 sm:starting:opacity-0 motion-reduce:transition-none">
+      <div class="flex items-start justify-between gap-3 border-b p-4 sm:p-5">
+        <div><h2 id="rv-edit-1-title" class="text-h3">Edit your review</h2><p class="mt-1 text-sm text-muted-foreground">Honest words help other families plan. We read every review before it goes live.</p></div>
+        <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-close="rv-edit-1" data-return-focus aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+      </div>
+      <div id="rv-edit-1-states" data-state="form" data-state-initial="form" class="group/rvedit1 flex min-h-0 flex-1 flex-col">
+        <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rv-edit-1-states"><span class="ui-badge" data-variant="outline">Mockup</span>
+          <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the review dialog"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="form" aria-pressed="true">Form</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="errors" aria-pressed="false">Errors</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sending" aria-pressed="false">Sending</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sent" aria-pressed="false">Sent</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="duplicate" aria-pressed="false">Published meanwhile</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="toomany" aria-pressed="false">Too many</button></div>
+        </div>
+        <form data-mock-form class="grid min-h-0 gap-5 overflow-y-auto p-4 sm:p-5 group-data-[state=sent]/rvedit1:hidden" aria-label="Edit your review">
+          <div class="ui-alert hidden items-start group-data-[state=duplicate]/rvedit1:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">Published reviews cannot be changed</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=failed]/rvedit1:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=toomany]/rvedit1:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg><p class="text-sm">Too many reviews today. Please try again tomorrow.</p></div>
+          <div class="grid gap-1"><p class="ui-label">Trip</p><p class="flex items-center gap-2 rounded-xl bg-muted p-3 font-semibold"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-route" /></svg>Kumrat Valley camping</p><p class="text-sm text-muted-foreground">The trip cannot be changed.</p></div>
+          <div class="grid gap-2"><p id="rv-edit-1-rate-label" class="ui-label">Your rating</p><div id="rv-edit-1-rate" data-state="3" data-state-initial="3" class="group/rvedit1rate flex flex-wrap items-center gap-2"><div role="group" aria-labelledby="rv-edit-1-rate-label" class="flex" data-state-group="#rv-edit-1-rate"><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=1]/rvedit1rate:text-primary group-data-[state=2]/rvedit1rate:text-primary group-data-[state=3]/rvedit1rate:text-primary group-data-[state=4]/rvedit1rate:text-primary group-data-[state=5]/rvedit1rate:text-primary motion-reduce:transition-none" data-set-state="1" aria-pressed="false" aria-label="1 star"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=2]/rvedit1rate:text-primary group-data-[state=3]/rvedit1rate:text-primary group-data-[state=4]/rvedit1rate:text-primary group-data-[state=5]/rvedit1rate:text-primary motion-reduce:transition-none" data-set-state="2" aria-pressed="false" aria-label="2 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=3]/rvedit1rate:text-primary group-data-[state=4]/rvedit1rate:text-primary group-data-[state=5]/rvedit1rate:text-primary motion-reduce:transition-none" data-set-state="3" aria-pressed="true" aria-label="3 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=4]/rvedit1rate:text-primary group-data-[state=5]/rvedit1rate:text-primary motion-reduce:transition-none" data-set-state="4" aria-pressed="false" aria-label="4 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button><button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground/30 transition duration-150 hover:bg-accent active:scale-90 group-data-[state=5]/rvedit1rate:text-primary motion-reduce:transition-none" data-set-state="5" aria-pressed="false" aria-label="5 stars"><svg class="size-7" aria-hidden="true"><use href="#i-star" /></svg></button></div><span class="text-sm font-semibold text-muted-foreground" aria-live="polite"><span class="hidden group-data-[state=0]/rvedit1rate:inline">Pick 1 to 5 stars</span><span class="hidden group-data-[state=1]/rvedit1rate:inline">Poor</span><span class="hidden group-data-[state=2]/rvedit1rate:inline">Fair</span><span class="hidden group-data-[state=3]/rvedit1rate:inline">Good</span><span class="hidden group-data-[state=4]/rvedit1rate:inline">Very good</span><span class="hidden group-data-[state=5]/rvedit1rate:inline">Excellent</span></span></div><p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvedit1:block">Pick 1 to 5 stars</p></div>
+          <div class="grid gap-2"><label class="ui-label" for="rv-edit-1-text">Your review</label>
+            <textarea id="rv-edit-1-text" class="ui-input min-h-32 py-3 aria-invalid:border-destructive" minlength="20" maxlength="1000" data-invalid-in="errors" aria-invalid="false" aria-describedby="rv-edit-1-help" placeholder="What went well, and what should others know before they go?">Beautiful valley and good tents. The jeep was late on the second day; call the driver Asif on 0300 7654321 if you go.</textarea>
+            <p id="rv-edit-1-help" class="text-sm text-muted-foreground group-data-[state=errors]/rvedit1:hidden">20 to 1,000 characters.</p>
+            <p class="hidden text-sm font-semibold text-destructive group-data-[state=errors]/rvedit1:block">Write at least 20 characters.</p></div>
+          <div class="grid gap-2"><p id="rv-edit-1-month-label" class="ui-label">When did you travel? <span class="font-normal text-muted-foreground">(optional)</span></p><div class="group/cb relative" data-combobox data-key="rv-edit-1-month" data-value=""><button type="button" id="rv-edit-1-month" data-disclosure data-menu data-empty="false" aria-controls="rv-edit-1-month-list" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="rv-edit-1-month-label rv-edit-1-month" class="group/trig ui-input cursor-pointer items-center justify-between gap-2 text-left transition-colors aria-expanded:border-ring"><span data-combobox-label class="truncate group-data-[empty=true]/trig:text-muted-foreground">September 2026</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button><div id="rv-edit-1-month-list" data-state="closed" class="absolute inset-x-0 top-full z-30 mt-2 hidden overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search when did you travel?" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div><ul role="listbox" aria-label="When did you travel?" class="max-h-60 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v0" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">December 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v1" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">November 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v2" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">October 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="true" data-combobox-option data-value="v3" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">September 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v4" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">August 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v5" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">July 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v6" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">June 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v7" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">May 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v8" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">April 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v9" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">March 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v10" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">February 2026</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="v11" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><svg class="size-4 shrink-0 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg><span data-option-label class="min-w-0 flex-1">January 2026</span></button></li></ul><p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p></div></div></div>
+          <p class="rounded-xl bg-muted p-3 text-sm">Shown as <span class="font-semibold">Amna S.</span> from <span class="font-semibold">Lahore</span>. We never show your phone or email. <a class="font-semibold underline underline-offset-4" href="m2-12-profile.html">Change your city</a></p>
+        </form>
+        <div class="hidden flex-1 flex-col items-center justify-center gap-3 p-6 text-center group-data-[state=sent]/rvedit1:flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
+          <span class="grid size-14 place-items-center rounded-full bg-success/10 text-success"><svg class="size-7" aria-hidden="true"><use href="#i-circle-check" /></svg></span>
+          <p class="text-h3">Review saved</p><p class="max-w-sm text-muted-foreground">Saved. It goes back for a quick check before it shows again.</p>
+          <a class="ui-button mt-2" data-variant="outline" href="m5-07-my-reviews.html">See My reviews</a>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-t p-4 sm:p-5 group-data-[state=sent]/rvedit1:hidden">
+          <button type="button" class="ui-button" data-variant="ghost" data-close="rv-edit-1" data-return-focus>Cancel</button>
+          <button type="submit" class="ui-button group-data-[state=sending]/rvedit1:hidden">Save review <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/rvedit1:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rv-delete-0" data-state="closed" class="group/rvdel0">
+    <div class="fixed inset-0 z-70 hidden bg-inverse/70 backdrop-blur-sm group-data-[state=open]/rvdel0:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-close="rv-delete-0" data-return-focus></div>
+    <div role="alertdialog" aria-modal="true" aria-labelledby="rv-delete-0-title" aria-describedby="rv-delete-0-text"
+      class="fixed inset-x-4 bottom-4 z-70 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/rvdel0:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rv-delete-0-body"><span class="ui-badge" data-variant="outline">Mockup</span>
+        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview delete state"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="confirm" aria-pressed="true">Confirm</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="working" aria-pressed="false">Deleting</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="locked" aria-pressed="false">Published meanwhile</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+      </div>
+      <div class="border-b px-5 py-4"><h2 id="rv-delete-0-title" class="font-sans text-lg font-semibold">Delete this review?</h2><p class="mt-0.5 text-sm text-muted-foreground">Naran, Kaghan &amp; Babusar Top</p></div>
+      <div id="rv-delete-0-body" data-state="confirm" class="group/rvdelb0">
+        <div class="grid gap-4 p-5">
+          <p id="rv-delete-0-text" class="text-muted-foreground">It is gone for good. You can write a new review of this trip afterwards.</p>
+          <div class="ui-alert hidden items-start text-sm group-data-[state=locked]/rvdelb0:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>Published reviews cannot be changed</p></div>
+          <div class="ui-alert hidden items-start text-sm group-data-[state=failed]/rvdelb0:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>We could not reach the server. Please try again in a minute.</p></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+          <button type="button" class="ui-button" data-variant="ghost" data-close="rv-delete-0" data-return-focus data-autofocus>Keep it</button>
+          <button type="submit" class="ui-button bg-destructive text-destructive-foreground hover:bg-destructive/90 group-data-[state=working]/rvdelb0:hidden" data-variant="destructive"><svg aria-hidden="true"><use href="#i-trash" /></svg>Delete review</button>
+          <button type="button" class="ui-button hidden bg-destructive text-destructive-foreground group-data-[state=working]/rvdelb0:inline-flex" data-variant="destructive" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Deleting…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rv-delete-1" data-state="closed" class="group/rvdel1">
+    <div class="fixed inset-0 z-70 hidden bg-inverse/70 backdrop-blur-sm group-data-[state=open]/rvdel1:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" data-close="rv-delete-1" data-return-focus></div>
+    <div role="alertdialog" aria-modal="true" aria-labelledby="rv-delete-1-title" aria-describedby="rv-delete-1-text"
+      class="fixed inset-x-4 bottom-4 z-70 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/rvdel1:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rv-delete-1-body"><span class="ui-badge" data-variant="outline">Mockup</span>
+        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview delete state"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="confirm" aria-pressed="true">Confirm</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="working" aria-pressed="false">Deleting</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="locked" aria-pressed="false">Published meanwhile</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+      </div>
+      <div class="border-b px-5 py-4"><h2 id="rv-delete-1-title" class="font-sans text-lg font-semibold">Delete this review?</h2><p class="mt-0.5 text-sm text-muted-foreground">Kumrat Valley camping</p></div>
+      <div id="rv-delete-1-body" data-state="confirm" class="group/rvdelb1">
+        <div class="grid gap-4 p-5">
+          <p id="rv-delete-1-text" class="text-muted-foreground">It is gone for good. You can write a new review of this trip afterwards.</p>
+          <div class="ui-alert hidden items-start text-sm group-data-[state=locked]/rvdelb1:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>Published reviews cannot be changed</p></div>
+          <div class="ui-alert hidden items-start text-sm group-data-[state=failed]/rvdelb1:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>We could not reach the server. Please try again in a minute.</p></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+          <button type="button" class="ui-button" data-variant="ghost" data-close="rv-delete-1" data-return-focus data-autofocus>Keep it</button>
+          <button type="submit" class="ui-button bg-destructive text-destructive-foreground hover:bg-destructive/90 group-data-[state=working]/rvdelb1:hidden" data-variant="destructive"><svg aria-hidden="true"><use href="#i-trash" /></svg>Delete review</button>
+          <button type="button" class="ui-button hidden bg-destructive text-destructive-foreground group-data-[state=working]/rvdelb1:inline-flex" data-variant="destructive" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Deleting…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+   </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-inverse pb-24 text-inverse-foreground">
+    <div class="ui-container">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-inverse-foreground/15 pt-14 lg:grid-cols-footer">
+        <div class="col-span-2 lg:col-span-1">
+          <img src="assets/logo/logo-on-dark.png" alt="Turaco Ventures: Mountains are calling you"
+            class="h-24 w-auto" />
+          <p class="mt-4 max-w-xs text-sm text-inverse-muted">Domestic tours across Pakistan: weekly group departures,
+            custom trips, hotels and transport.</p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
+            Explore</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline"
+                href="m1-02-destinations-list.html">Destinations</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-04-trips-list.html">Trips</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-06-hotels.html">Hotels</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-07-transport.html">Transport</a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-company">
+          <h2 id="footer-company" class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">
+            Company</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-11-about.html">About us</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-10-contact.html">Contact</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="m1-08-request-quote.html">Request a
+                quote</a></li>
+          </ul>
+        </nav>
+        <div class="col-span-2 sm:col-span-1">
+          <h2 class="font-sans text-sm font-semibold uppercase tracking-eyebrow text-primary">Contact</h2>
+          <ul class="mt-4 grid gap-1 text-sm">
+            <!-- +92 305 3554532 takes WhatsApp only, so it is never a tel: link; +92 330 5978097 takes calls and WhatsApp -->
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline"
+                href="https://wa.me/923053554532" aria-label="WhatsApp +92 305 3554532"><svg class="size-4"
+                  aria-hidden="true">
+                  <use href="#i-whatsapp" />
+                </svg>+92 305 3554532</a></li>
+            <li><a class="inline-flex min-h-11 items-center gap-2 tabular-nums hover:underline" href="tel:+923305978097"
+                aria-label="Call or WhatsApp +92 330 5978097"><svg class="size-4" aria-hidden="true">
+                  <use href="#i-phone" />
+                </svg>+92 330 5978097</a></li>
+            <li class="flex min-h-11 items-start gap-2 py-3"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true">
+                <use href="#i-map-pin" />
+              </svg><span>D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad, Pakistan</span></li>
+          </ul>
+          <div class="mt-3 flex gap-2">
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.facebook.com/turacoventures.pk" aria-label="Turaco Ventures on Facebook"><svg
+                aria-hidden="true">
+                <use href="#i-facebook" />
+              </svg></a>
+            <a class="ui-button" data-variant="outline-inverse" data-size="icon"
+              href="https://www.instagram.com/turacoventures.pk" aria-label="Turaco Ventures on Instagram"><svg
+                aria-hidden="true">
+                <use href="#i-instagram" />
+              </svg></a>
+          </div>
+        </div>
+      </div>
+      <div
+        class="mt-12 flex flex-col gap-3 border-t border-inverse-foreground/15 pt-6 text-sm text-inverse-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 Turaco Ventures. All prices in PKR.</p>
+        <ul class="flex gap-4">
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Privacy</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline" href="index.html#planned">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp button -->
+  <a href="https://wa.me/923053554532"
+    class="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6 sm:right-6"
+    aria-label="Chat with us on WhatsApp, +92 305 3554532">
+    <svg class="size-7" aria-hidden="true">
+      <use href="#i-whatsapp" />
+    </svg>
+  </a>
+</body>
+
+</html>

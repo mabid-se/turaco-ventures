@@ -37,7 +37,7 @@ AC-8 (Round 2: staff booking requests) Given `m5-06-admin-bookings.html` (`/admi
 
 AC-9 (Round 2: account matches) Given `m2-10-lead-detail.html`, when the lead's phone or email matches a customer account, then a card shows each match (name, email or phone, matched on, joined date) with "Link to this account" behind a confirm, and a linked state.
 
-AC-10 (Round 3: customer reviews) Given `m5-07-my-reviews.html` (`/account/reviews`) and the trip page, when "Write a review" is used, then a dialog asks stars (1 to 5), text, trip (optional, published trips) and travel month; the list shows each review's status (Pending, Published, Rejected with the reason) and the "Travelled with us" badge; pending reviews can be edited or deleted, published ones not.
+AC-10 (Round 3: customer reviews) Given `m5-07-my-reviews.html` (`/account/reviews`) and the trip page, when "Write a review" is used, then a dialog asks stars (1 to 5), text, trip (optional, published trips) and travel month; the list shows each review's status (Pending, Published, Rejected with the reason) and the "Travelled with us" badge; pending and rejected reviews can be edited or deleted, published ones not (API M5-07 AC-5 to AC-7).
 
 AC-11 (Round 3: public reviews and moderation) Given `m1-05` and `m1-01`, when opened, then the trip page shows its average rating, count and reviews (name, city, month, stars, badge) and the landing testimonials show featured reviews instead of the "Sample reviews" badge; `m5-08-admin-reviews.html` (`/admin/reviews`) lists reviews with Status, Trip and Featured chips, and Publish, Reject with a reason and Feature.
 
@@ -97,7 +97,9 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 drafted on December 10th, 2026 and approved by the owner the same day ("approved, you just make sure the drafted mockups should be as per the docs"): `m5-01` to `m5-05`, the account band and tabs (also on `m2-12` for customers), the M5 links in the header account menu of every public mockup, and "Request booking" with its dialog on `m1-05`, `m1-06` and `m1-07`. `mockup.js` scrolls the current tab into view. Convention tests, format check, lint and typecheck green; scripted browser check at 375, 768 and 1280 px in light and dark clean in every state; two phone overflows and one small tap target fixed on the way. Docs check after the approval: no confirmed date on a request (the API has none for the customer), a payment is "for" its quotation number or else the trip title (API M5-03 AC-2), signed-out "Request booking" carries `next`.
 
-Round 2 drafted on December 10th, 2026 (waiting for the owner's review): `m5-06-admin-bookings.html` (list and a side sheet per request), "Booking requests" in every admin menu, and matching customer accounts on `m2-10`. Docs check against API M5-05 and M5-06 before review; convention tests and the scripted browser check clean.
+Round 2 drafted on December 10th, 2026 and approved by the owner the same day ("approved, go ahead"): `m5-06-admin-bookings.html` (list and a side sheet per request), "Booking requests" in every admin menu, and matching customer accounts on `m2-10`. Docs check against API M5-05 and M5-06 before review; convention tests and the scripted browser check clean.
+
+Round 3 drafted on December 10th, 2026 (waiting for the owner's review): `m5-07-my-reviews.html` with the write, edit and delete dialogs, reviews and "Write a review" on `m1-05`, featured reviews on `m1-01`, `m5-08-admin-reviews.html` (list and a side sheet), and the My reviews and admin Reviews links. AC-10 now says "pending and rejected" to match API M5-07. Docs check before review removed per-star bars on the trip page (the API summary has only the average and the count).
 
 ## Assumptions
 
