@@ -20,6 +20,12 @@
   M2-08:     round 1 (needs review): "Sign in" in the header (desktop) and the mobile menu while signed out; once signed
              in an account menu (initials button: Profile, "Admin" for staff, Sign out). A "Mockup only" switch at the
              bottom left previews signed out, customer and staff. Profile and Admin go to index.html#planned for now.
+  M5-10:     round 1 (AC-5, Q2 A; needs review): "Request booking" beside "Get a quote" (secondary). Signed in as a
+             customer it opens the one-step booking dialog (dates, people, an optional note; POST /me/booking-requests,
+             createMyBookingRequest: one item id, travelStartDate today or later, travelEndDate optional and not before
+             it, people 1 to 50, notes up to 1,000 characters). Signed out it goes to sign in and back; staff do not
+             see it (the API answers 403). The date fields are the shared DateField (calendar as in the quote dialog),
+             drawn closed here. The account menu gains the M5 account pages (AC-1).
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -36,7 +42,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
 </head>
 
-<body class="min-h-screen has-[[data-viewer][data-state=open]]:overflow-hidden">
+<body class="min-h-screen has-[[data-viewer][data-state=open]]:overflow-hidden group/page">
   <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
   <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
     <defs>
@@ -234,6 +240,31 @@
         <rect width="7" height="9" x="14" y="12" rx="1" />
         <rect width="7" height="5" x="3" y="16" rx="1" />
       </symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />
+      </symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="m9 16 2 2 4-4" />
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /><path d="M12 17.5v-11" />
+      </symbol>
+      <symbol id="i-star-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
     </defs>
   </svg>
 
@@ -319,6 +350,31 @@
               </div>
             </div>
             <ul class="mt-1 grid gap-1 border-t pt-2 text-sm font-semibold">
+              <!-- M5-10 AC-1: the customer's account pages (hidden for staff: the /me routes answer 403 to staff) -->
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-01-account-dashboard.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-layout-dashboard" />
+                  </svg>My account</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-02-my-quotes.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-file-text" />
+                  </svg>My quotes</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-03-my-itineraries.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-route" />
+                  </svg>My trips</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-04-my-bookings.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-calendar-check" />
+                  </svg>My bookings</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="m5-05-my-payments.html"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-receipt" />
+                  </svg>My payments</a></li>
+              <li class="group-data-[state=staff]/header:hidden"><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                  href="index.html#planned"><svg class="size-4" aria-hidden="true">
+                    <use href="#i-star-line" />
+                  </svg>My reviews</a></li>
               <li><a class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                   href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
                     <use href="#i-user" />
@@ -852,6 +908,8 @@
                 aria-hidden="true">
                 <use href="#i-arrow-right" />
               </svg></a>
+            <!-- M5-10 AC-5: Request booking -->
+            <span data-viewer-gallery="#booking-dialog" class="hidden group-has-[#site-header[data-state=customer]]/page:contents"><button type="button" class="ui-button w-full" data-variant="secondary" data-size="lg" data-viewer-open="0">Request booking<span class="sr-only"> for Naran, Kaghan &amp; Babusar Top</span></button></span><a class="ui-button w-full group-has-[#site-header[data-state=customer]]/page:hidden group-has-[#site-header[data-state=staff]]/page:hidden" data-variant="secondary" data-size="lg" href="m2-01-login.html">Request booking<span class="sr-only"> for Naran, Kaghan &amp; Babusar Top (sign in first)</span></a>
             <a class="ui-button w-full" data-variant="whatsapp" data-size="lg" href="https://wa.me/923053554532"><svg
                 aria-hidden="true">
                 <use href="#i-whatsapp" />
@@ -1101,6 +1159,60 @@
       <use href="#i-whatsapp" />
     </svg>
   </a>
+
+  <!-- Booking request dialog (spec M5-10 AC-5; shadcn Dialog, a bottom sheet on phones). Opened by "Request booking" for a signed-in customer. -->
+  <div id="booking-dialog" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog"
+    aria-modal="true" aria-labelledby="booking-dialog-title"
+    class="fixed inset-0 z-70 hidden items-end justify-center bg-inverse/70 backdrop-blur-sm data-[state=open]:flex sm:items-center sm:p-6 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+    <div class="flex max-h-viewport-xl w-full flex-col overflow-hidden rounded-t-2xl border bg-card text-card-foreground shadow-lg sm:max-h-viewport-lg sm:max-w-lg sm:rounded-2xl transition duration-300 ease-out starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95 sm:starting:opacity-0 motion-reduce:transition-none">
+      <div class="border-b p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="booking-dialog-title" class="text-h3">Request a booking</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Choose your dates. We check availability and confirm on WhatsApp or by phone.</p>
+          </div>
+          <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-viewer-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+        </div>
+        <div class="mt-4 rounded-xl bg-muted p-3"><div data-slide data-active="false" class="hidden items-center gap-4 data-[active=true]:flex"><img src="assets/images/web/trip-naran.jpg" alt="" class="size-16 shrink-0 rounded-lg object-cover" loading="lazy" /><div class="min-w-0"><p class="truncate font-heading text-lg font-semibold">Naran, Kaghan &amp; Babusar Top</p><p class="truncate text-sm text-muted-foreground">3 days, 2 nights · from Islamabad</p><p class="text-sm font-semibold tabular-nums">PKR 16,500 per person</p></div></div></div>
+      </div>
+      <div id="bk-states" data-state="form" data-state-initial="form" class="group/bk flex min-h-0 flex-1 flex-col">
+        <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#bk-states"><span class="ui-badge" data-variant="outline">Mockup</span>
+          <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the booking dialog"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="form" aria-pressed="true">Form</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="errors" aria-pressed="false">Errors</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sending" aria-pressed="false">Sending</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="sent" aria-pressed="false">Sent</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="duplicate" aria-pressed="false">Already sent</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="toomany" aria-pressed="false">Too many</button></div>
+        </div>
+        <form data-mock-form class="grid min-h-0 gap-5 overflow-y-auto p-4 sm:p-5 group-data-[state=sent]/bk:hidden group-data-[state=duplicate]/bk:hidden" aria-label="Booking request">
+          <div class="ui-alert hidden items-start group-data-[state=failed]/bk:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute, or <a class="font-semibold underline" href="https://wa.me/923053554532">message us on WhatsApp</a>.</p></div>
+          <div class="ui-alert hidden items-start group-data-[state=toomany]/bk:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg><p class="text-sm">Too many requests. Please wait a minute and try again, or <a class="font-semibold underline" href="https://wa.me/923053554532">message us on WhatsApp</a>.</p></div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-2"><p id="bk-from-label" class="ui-label">Departure date</p><button type="button" id="bk-from" class="ui-input flex cursor-pointer items-center justify-between gap-2 text-left aria-invalid:border-destructive" aria-labelledby="bk-from-label bk-from" data-invalid-in="errors" aria-invalid="false"><span><span class="group-data-[state=errors]/bk:hidden">Thursday, December 24th, 2026</span><span class="hidden text-muted-foreground group-data-[state=errors]/bk:inline">Choose a date</span></span><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-calendar" /></svg></button><p class="hidden items-start gap-2 text-sm text-destructive group-data-[state=errors]/bk:flex"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg>Choose a start date</p></div>
+            <div class="grid gap-2"><p id="bk-to-label" class="ui-label">Back by (optional)</p><button type="button" id="bk-to" class="ui-input flex cursor-pointer items-center justify-between gap-2 text-left aria-invalid:border-destructive" aria-labelledby="bk-to-label bk-to"><span>December 27th, 2026</span><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-calendar" /></svg></button></div>
+          </div>
+          <div class="grid gap-2"><label class="ui-label" for="bk-people">People</label>
+            <input id="bk-people" class="ui-input" type="number" inputmode="numeric" min="1" max="50" value="2" />
+            <p class="text-sm text-muted-foreground">Everyone travelling, children too. Up to 50.</p></div>
+          <div class="grid gap-2"><label class="ui-label" for="bk-note">Anything we should know? <span class="font-normal text-muted-foreground">(optional)</span></label>
+            <textarea id="bk-note" class="ui-input min-h-24 py-3" maxlength="1000" placeholder="Vegetarian meals, a child seat, a room near the stairs"></textarea></div>
+          <p class="rounded-xl bg-muted p-3 text-sm">We reply to <span class="font-semibold">Amna Siddiqui</span> on <span class="font-semibold tabular-nums">+92 300 1234567</span>. <a class="font-semibold underline underline-offset-4" href="m2-12-profile.html">Change in your profile</a></p>
+        </form>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t p-4 sm:p-5 group-data-[state=sent]/bk:hidden group-data-[state=duplicate]/bk:hidden">
+          <p class="text-sm text-muted-foreground">No payment now</p>
+          <button type="button" class="ui-button group-data-[state=sending]/bk:hidden">Send request <svg aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+          <button type="button" class="ui-button hidden group-data-[state=sending]/bk:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Sending…</button>
+        </div>
+        <div class="hidden p-6 text-center group-data-[state=sent]/bk:block sm:p-8 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
+          <span class="mx-auto grid size-14 place-items-center rounded-full bg-success text-success-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-circle-check" /></svg></span>
+          <h3 class="mt-4 text-h3">We got your request</h3>
+          <p class="mt-2 text-muted-foreground">We check availability and confirm on WhatsApp or by phone, usually within a day. Follow it in My bookings.</p>
+          <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row"><a class="ui-button" href="m5-04-my-bookings.html?view=detail">See my bookings</a><button type="button" class="ui-button" data-variant="outline" data-viewer-close>Close</button></div>
+        </div>
+        <div class="hidden p-6 text-center group-data-[state=duplicate]/bk:block sm:p-8 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none" role="status">
+          <span class="mx-auto grid size-14 place-items-center rounded-full bg-muted text-muted-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-calendar-check" /></svg></span>
+          <h3 class="mt-4 text-h3">You already have a pending request for this</h3>
+          <p class="mt-2 text-muted-foreground">We are working on it. To change the dates or people, message us or cancel it in My bookings and send a new one.</p>
+          <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row"><a class="ui-button" data-variant="outline" href="m5-04-my-bookings.html?view=detail">See my bookings</a><a class="ui-button" data-variant="whatsapp" href="https://wa.me/923053554532"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp us</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>

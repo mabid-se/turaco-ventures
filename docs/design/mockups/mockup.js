@@ -710,6 +710,17 @@
         else field.value = value;
       });
     });
+    // Account tabs (spec M5-10 AC-1): on a phone the row scrolls sideways, so it starts with the current tab in view.
+    // Runs after load, once the Tailwind browser script has styled the row.
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        document.querySelectorAll('nav[aria-label="Your account"] [aria-current="page"]').forEach(function (tab) {
+          var row = tab.closest('nav');
+          var offset = tab.getBoundingClientRect().left - row.getBoundingClientRect().left;
+          row.scrollLeft += offset - (row.clientWidth - tab.offsetWidth) / 2;
+        });
+      }, 300);
+    });
     syncThemeButtons();
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });

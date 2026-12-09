@@ -95,6 +95,8 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 | 2 | AC-8, AC-9: staff booking requests, account matches | web M5-06 |
 | 3 | AC-10, AC-11: reviews | web M5-07, M5-08, M5-09 |
 
+Round 1 drafted on December 10th, 2026 (waiting for the owner's review): `m5-01` to `m5-05`, the account band and tabs (also on `m2-12` for customers), the M5 links in the header account menu of every public mockup, and "Request booking" with its dialog on `m1-05`, `m1-06` and `m1-07`. `mockup.js` scrolls the current tab into view. Convention tests, format check, lint and typecheck green; scripted browser check at 375, 768 and 1280 px in light and dark clean in every state; two phone overflows and one small tap target fixed on the way.
+
 ## Assumptions
 
 - One spec for three rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.
