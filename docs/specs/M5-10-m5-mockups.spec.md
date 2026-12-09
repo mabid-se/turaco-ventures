@@ -97,6 +97,8 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 drafted on December 10th, 2026 and approved by the owner the same day ("approved, you just make sure the drafted mockups should be as per the docs"): `m5-01` to `m5-05`, the account band and tabs (also on `m2-12` for customers), the M5 links in the header account menu of every public mockup, and "Request booking" with its dialog on `m1-05`, `m1-06` and `m1-07`. `mockup.js` scrolls the current tab into view. Convention tests, format check, lint and typecheck green; scripted browser check at 375, 768 and 1280 px in light and dark clean in every state; two phone overflows and one small tap target fixed on the way. Docs check after the approval: no confirmed date on a request (the API has none for the customer), a payment is "for" its quotation number or else the trip title (API M5-03 AC-2), signed-out "Request booking" carries `next`.
 
+Round 2 drafted on December 10th, 2026 (waiting for the owner's review): `m5-06-admin-bookings.html` (list and a side sheet per request), "Booking requests" in every admin menu, and matching customer accounts on `m2-10`. Docs check against API M5-05 and M5-06 before review; convention tests and the scripted browser check clean.
+
 ## Assumptions
 
 - One spec for three rounds; each screen gets its own sign-off in `README.md`. Implemented when all are approved.

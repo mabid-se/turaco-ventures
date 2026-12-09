@@ -27,6 +27,16 @@
              no undo), and a Quotations card under the request: number, status, type, valid until and total
              from listQuotations (leadId), "Create quotation" and an empty, loading and error version (switch
              "Quotations"). Rows and Create quotation open the builder, m4-03-quotation-builder.html (round 3).
+  M5-10:     round 2 (December 10th, 2026, AC-9; API M5-06): "Matching customer accounts" under Contact while the lead
+             has no account. GET /admin/leads/:id/account-matches (listLeadAccountMatches): active customer accounts
+             whose phone or email (case ignored) is the lead's, at most 10, best first: name, email, phone, image,
+             matchedOn (phone, email or both) and createdAt ("Joined"). "Link to this account" asks first, then
+             POST /admin/leads/:id/link-user (linkLeadToUser, userId): the lead and its quotations get the account, a
+             history note "Linked to customer account <name>" is added, and the Contact card shows the account. No
+             unlink. Errors: 409 "This lead is already linked to another account", 422 "This account does not match
+             the lead's phone or email". Super admin and admin on every lead, sales on their own (others 404).
+             Switch "Account": Matches, No match, Linked, Just linked (toast); each link dialog has Confirm, Linking,
+             Already linked (409), No longer matches (422) and Failed.
 -->
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -366,6 +376,7 @@
         <circle cx="19" cy="12" r="1" />
         <circle cx="5" cy="12" r="1" />
       </symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
     </defs>
   </svg>
   <a href="#main"
@@ -443,11 +454,22 @@
             aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap"
             data-set-state="error" aria-pressed="false">Error</button></div>
       </div>
+      <div class="flex min-w-0 max-w-full items-center gap-2" data-state-group="#acct"><span
+          class="shrink-0 font-semibold">Account</span>
+        <div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+          aria-label="Preview customer account state"><button type="button" class="ui-tabs-trigger whitespace-nowrap"
+            data-set-state="matches" aria-pressed="true">Matches</button><button type="button"
+            class="ui-tabs-trigger whitespace-nowrap" data-set-state="none" aria-pressed="false">No match</button><button
+            type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="linked"
+            aria-pressed="false">Linked</button><button type="button" class="ui-tabs-trigger whitespace-nowrap"
+            data-set-state="justlinked" aria-pressed="false">Just linked</button></div>
+      </div>
     </div>
   </div>
   <div id="view" data-state="ready" class="group/view">
     <div id="upd" data-state="unchanged" class="group/upd">
       <div id="note" data-state="empty" class="group/note">
+      <div id="acct" data-state="matches" class="group/acct">
         <div id="shell" data-state="a" class="group/shell">
           <div id="role" data-state="super-admin" class="group/role">
             <div id="menu" data-state="full" class="group/menu">
@@ -517,13 +539,13 @@
                                 </svg><span
                                   class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Quotations</span></a>
                             </li>
-                            <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
-                                title="Bookings"
+                            <li class="group-data-[state=built]/menu:hidden"><a href="m5-06-admin-bookings.html"
+                                title="Booking requests"
                                 class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
                                   class="size-5 shrink-0" aria-hidden="true">
                                   <use href="#i-calendar-check" />
                                 </svg><span
-                                  class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Bookings</span></a>
+                                  class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Booking requests</span></a>
                             </li>
                           </ul>
                         </div>
@@ -706,8 +728,8 @@
                           <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
                               class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Quotations</a>
                           </li>
-                          <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
-                              class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Bookings</a>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m5-06-admin-bookings.html"
+                              class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Booking requests</a>
                           </li>
                           <li class="group-data-[state=built]/menu:hidden relative"><button type="button"
                               class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
@@ -1520,12 +1542,43 @@
                                   </svg>
                                   <div class="min-w-0">
                                     <dt class="text-sm text-muted-foreground">Customer account</dt>
-                                    <dd class="font-semibold">Hamza Iqbal</dd>
-                                    <dd class="truncate text-sm text-muted-foreground">hamza.iqbal@example.com</dd>
+                                    <dd class="hidden font-semibold group-data-[state=linked]/acct:block group-data-[state=justlinked]/acct:block">Hamza Iqbal</dd>
+                                    <dd class="hidden truncate text-sm text-muted-foreground group-data-[state=linked]/acct:block group-data-[state=justlinked]/acct:block">hamza.iqbal@example.com</dd>
+                                    <dd class="text-muted-foreground group-data-[state=linked]/acct:hidden group-data-[state=justlinked]/acct:hidden">Not linked yet</dd>
                                   </div>
                                 </div>
                               </dl>
                             </section>
+
+                            <!-- Matching customer accounts (spec M5-10 AC-9; API M5-06): only while the lead has no account.
+                                 Best match first (phone and email). Linking asks first; there is no unlink. -->
+                            <section aria-labelledby="matches-title"
+                              class="rounded-2xl border bg-card text-card-foreground shadow-sm group-data-[state=linked]/acct:hidden group-data-[state=justlinked]/acct:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+                              <div class="border-b px-5 py-4">
+                                <h2 id="matches-title" class="font-sans text-base font-semibold">Matching customer accounts</h2>
+                                <p class="mt-1 text-sm text-muted-foreground">Same phone or email as this lead. Linking moves the lead and its quotations to that account, so the customer sees them under My quotes.</p>
+                              </div>
+                              <ul class="divide-y group-data-[state=none]/acct:hidden" aria-label="Matching accounts">
+                                <li class="grid gap-3 px-5 py-4">
+                                  <div class="flex items-start gap-3"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground" aria-hidden="true">HI</span>
+                                    <div class="min-w-0 flex-1"><p class="font-semibold">Hamza Iqbal</p>
+                                      <p class="truncate text-sm text-muted-foreground">hamza.iqbal@example.com</p>
+                                      <p class="text-sm tabular-nums text-muted-foreground">+92 301 4567890 · Joined November 3rd, 2026</p>
+                                      <p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm"><span class="text-muted-foreground">Matches on</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5" aria-hidden="true"><use href="#i-check" /></svg>Phone</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5" aria-hidden="true"><use href="#i-check" /></svg>Email</span></p></div></div>
+                                  <button type="button" class="ui-button w-full sm:w-auto sm:justify-self-start" data-variant="outline" data-disclosure aria-controls="link-dialog-1" aria-expanded="false"><svg aria-hidden="true"><use href="#i-link" /></svg>Link to this account</button>
+                                </li>
+                                <li class="grid gap-3 px-5 py-4">
+                                  <div class="flex items-start gap-3"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground" aria-hidden="true">SI</span>
+                                    <div class="min-w-0 flex-1"><p class="font-semibold">Sadia Iqbal</p>
+                                      <p class="truncate text-sm text-muted-foreground">sadia.iqbal@example.com</p>
+                                      <p class="text-sm tabular-nums text-muted-foreground">+92 301 4567890 · Joined September 14th, 2026</p>
+                                      <p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm"><span class="text-muted-foreground">Matches on</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5" aria-hidden="true"><use href="#i-check" /></svg>Phone</span></p></div></div>
+                                  <button type="button" class="ui-button w-full sm:w-auto sm:justify-self-start" data-variant="outline" data-disclosure aria-controls="link-dialog-2" aria-expanded="false"><svg aria-hidden="true"><use href="#i-link" /></svg>Link to this account</button>
+                                </li>
+                              </ul>
+                              <p class="hidden px-5 py-4 text-sm text-muted-foreground group-data-[state=none]/acct:block">No customer account has this phone or email yet. If Hamza signs up with them later, the account shows here.</p>
+                            </section>
+
                           </div>
 
                           <!-- Quotations (spec M4-09 AC-4): this lead's quotations, newest first (listQuotations with leadId).
@@ -1926,9 +1979,90 @@
                       </div>
                     </div>
                   </div>
+                      <!-- Link lead to account 1 (spec M5-10 AC-9; linkLeadToUser). Done: the Contact card shows the
+                           account, the notes get "Linked to customer account Hamza Iqbal" and a toast confirms. -->
+                      <div id="link-dialog-1" data-state="closed" class="group/link1">
+                    <div
+                      class="fixed inset-0 z-60 hidden bg-inverse/40 backdrop-blur-sm group-data-[state=open]/link1:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                      data-close="link-dialog-1" data-return-focus></div>
+                    <div role="alertdialog" aria-modal="true" aria-labelledby="link-dialog-1-title"
+                      aria-describedby="link-dialog-1-text"
+                      class="fixed inset-x-4 bottom-4 z-60 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/link1:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs"
+                        data-state-group="#link-dialog-1-body"><span class="ui-badge"
+                          data-variant="outline">Mockup</span>
+                        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+                          aria-label="Preview link state"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="confirm" aria-pressed="true">Confirm</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="working" aria-pressed="false">Linking</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="conflict" aria-pressed="false">Already linked</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="mismatch" aria-pressed="false">No longer matches</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+                      </div>
+                      <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
+                        <div>
+                          <h2 id="link-dialog-1-title" class="font-sans text-lg font-semibold">Link this lead to Hamza Iqbal?</h2>
+                          <p class="mt-0.5 text-sm text-muted-foreground">hamza.iqbal@example.com · <span class="whitespace-nowrap tabular-nums">+92 301 4567890</span></p>
+                        </div>
+                        <button type="button" class="ui-button" data-variant="ghost" data-size="icon"
+                          data-close="link-dialog-1" data-return-focus aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+                      </div>
+                      <div id="link-dialog-1-body" data-state="confirm" class="group/link1b">
+                        <div class="grid gap-4 p-5">
+                          <p id="link-dialog-1-text" class="text-muted-foreground">TV 2611.58 and its quotations move to this account. Hamza then sees the sent quotations under My quotes. Check it is the right person: there is no unlink.</p>
+                          <div class="ui-alert hidden items-start text-sm group-data-[state=conflict]/link1b:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>This lead is already linked to another account</p></div>
+                          <div class="ui-alert hidden items-start text-sm group-data-[state=mismatch]/link1b:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>This account does not match the lead's phone or email</p></div>
+                          <div class="ui-alert hidden items-start text-sm group-data-[state=failed]/link1b:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>We could not reach the server. Please try again in a minute.</p></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+                          <button type="button" class="ui-button" data-variant="ghost" data-close="link-dialog-1" data-return-focus data-autofocus>Cancel</button>
+                          <button type="submit" class="ui-button group-data-[state=working]/link1b:hidden"><svg aria-hidden="true"><use href="#i-link" /></svg>Link account</button>
+                          <button type="button" class="ui-button hidden group-data-[state=working]/link1b:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Linking</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                      <!-- Link lead to account 2 (spec M5-10 AC-9; linkLeadToUser). Done: the Contact card shows the
+                           account, the notes get "Linked to customer account Sadia Iqbal" and a toast confirms. -->
+                      <div id="link-dialog-2" data-state="closed" class="group/link2">
+                    <div
+                      class="fixed inset-0 z-60 hidden bg-inverse/40 backdrop-blur-sm group-data-[state=open]/link2:block transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"
+                      data-close="link-dialog-2" data-return-focus></div>
+                    <div role="alertdialog" aria-modal="true" aria-labelledby="link-dialog-2-title"
+                      aria-describedby="link-dialog-2-text"
+                      class="fixed inset-x-4 bottom-4 z-60 mx-auto hidden max-h-viewport-xl max-w-lg flex-col overflow-y-auto rounded-2xl border bg-card text-card-foreground shadow-lg group-data-[state=open]/link2:flex sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 transition duration-300 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+                      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs"
+                        data-state-group="#link-dialog-2-body"><span class="ui-badge"
+                          data-variant="outline">Mockup</span>
+                        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group"
+                          aria-label="Preview link state"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="confirm" aria-pressed="true">Confirm</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="working" aria-pressed="false">Linking</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="conflict" aria-pressed="false">Already linked</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="mismatch" aria-pressed="false">No longer matches</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+                      </div>
+                      <div class="flex items-start justify-between gap-3 border-b px-5 py-4">
+                        <div>
+                          <h2 id="link-dialog-2-title" class="font-sans text-lg font-semibold">Link this lead to Sadia Iqbal?</h2>
+                          <p class="mt-0.5 text-sm text-muted-foreground">sadia.iqbal@example.com · <span class="whitespace-nowrap tabular-nums">+92 301 4567890</span></p>
+                        </div>
+                        <button type="button" class="ui-button" data-variant="ghost" data-size="icon"
+                          data-close="link-dialog-2" data-return-focus aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+                      </div>
+                      <div id="link-dialog-2-body" data-state="confirm" class="group/link2b">
+                        <div class="grid gap-4 p-5">
+                          <p id="link-dialog-2-text" class="text-muted-foreground">TV 2611.58 and its quotations move to this account. Sadia then sees the sent quotations under My quotes. Check it is the right person: there is no unlink.</p>
+                          <div class="ui-alert hidden items-start text-sm group-data-[state=conflict]/link2b:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>This lead is already linked to another account</p></div>
+                          <div class="ui-alert hidden items-start text-sm group-data-[state=mismatch]/link2b:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>This account does not match the lead's phone or email</p></div>
+                          <div class="ui-alert hidden items-start text-sm group-data-[state=failed]/link2b:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p>We could not reach the server. Please try again in a minute.</p></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+                          <button type="button" class="ui-button" data-variant="ghost" data-close="link-dialog-2" data-return-focus data-autofocus>Cancel</button>
+                          <button type="submit" class="ui-button group-data-[state=working]/link2b:hidden"><svg aria-hidden="true"><use href="#i-link" /></svg>Link account</button>
+                          <button type="button" class="ui-button hidden group-data-[state=working]/link2b:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Linking</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                       <!-- Toasts (shadcn Sonner in the app): saved, failed and note added -->
                       <div
                         class="pointer-events-none fixed inset-x-4 bottom-6 z-40 grid gap-3 sm:inset-x-auto sm:right-6 sm:w-96">
+                        <div role="status"
+                          class="hidden group-data-[state=justlinked]/acct:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                          <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-circle-check" /></svg>
+                          <div><p class="font-semibold">Linked to Hamza Iqbal's account</p><p class="mt-1 text-sm text-muted-foreground">The lead and its quotations now show under My quotes.</p></div>
+                        </div>
                         <div role="status"
                           class="hidden group-data-[state=saved]/upd:flex pointer-events-auto items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-lg transition duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none">
                           <svg class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true">
@@ -2036,11 +2170,11 @@
                             <use href="#i-file-text" />
                           </svg><span class="flex-1">Quotations</span><span
                             class="text-xs text-muted-foreground">Sales</span></a></li>
-                      <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                      <li class="group-data-[state=built]/menu:hidden"><a href="m5-06-admin-bookings.html"
                           class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
                             class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
                             <use href="#i-calendar-check" />
-                          </svg><span class="flex-1">Bookings</span><span
+                          </svg><span class="flex-1">Booking requests</span><span
                             class="text-xs text-muted-foreground">Sales</span></a></li>
                       <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
                           class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
@@ -2156,6 +2290,7 @@
           </div>
         </div>
       </div>
+</div>
     </div>
   </div>
 </body>
