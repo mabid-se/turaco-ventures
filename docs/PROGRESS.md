@@ -155,9 +155,9 @@ To close M4 (December 10th, 2026): no web M4 slice is left. Still open: the Maes
 
 ### M5, customer account and booking requests
 
-The API side of M5 is built (API PR #71, December 3rd, 2026), except API `M5-03-me-payments-and-receipts`, which waits for M6 payments; the web's `openapi.json` already holds every other M5 endpoint.
+The API side of M5 is built (API PR #71, December 3rd, 2026), except API `M5-03-me-payments-and-receipts` (no longer blocked: API `M6-03` and `M6-04` are built; its spec is still a draft); the web's `openapi.json` already holds every other M5 endpoint.
 
-Next slice (owner, December 10th, 2026): `M5-10-m5-mockups`, the batch 5 mockups, in three rounds (owner's choice A): round 1 customer screens (account frame, dashboard, my quotes, my trips, booking dialog, my bookings; unblocks M5-01, M5-02, M5-03, M5-05), round 2 staff booking requests and account matches (M5-06), round 3 reviews (M5-07 to M5-09). Spec `docs/specs/M5-10-m5-mockups.spec.md` drafted December 10th, 2026; waiting for the owner's answers (Q1 payments now or with batch 6, Q2 booking dialog, Q3 account navigation) and approval. Then the screen slices `M5-01` to `M5-09`; `M5-04-my-payments-and-receipts` last (waits for API `M5-03`).
+Next slice (owner, December 10th, 2026): `M5-10-m5-mockups`, the batch 5 mockups, in three rounds (owner's choice A): round 1 customer screens (account frame, dashboard, my quotes, my trips, booking dialog, my bookings, my payments; unblocks M5-01 to M5-05), round 2 staff booking requests and account matches (M5-06), round 3 reviews (M5-07 to M5-09). Spec `docs/specs/M5-10-m5-mockups.spec.md` drafted December 10th, 2026; owner's answers the same day: Q1 A (My payments in round 1; API `M5-03-me-payments-and-receipts` to be approved and built alongside), Q2 A (one-step booking dialog), Q3 A (account tabs); notes `M5-10-m5-mockups-notes.md`; approved by the owner the same day. Next: round 1. Then the screen slices `M5-01` to `M5-09`; `M5-04-my-payments-and-receipts` waits for API `M5-03`.
 
 ### M1 owner checks (close M1)
 
