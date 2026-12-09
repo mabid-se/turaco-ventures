@@ -56,7 +56,7 @@
 
 ## Next
 
-Current milestone: **M4, leads and quotations** (started December 6th, 2026 with the `M4-09-m4-mockups`). Every web M4 slice is built and merged (the last two, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. Next milestone: M5, customer account and booking requests (the owner picks the first slice). M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 and M3 sections below are kept as the record of those milestones.
+Current milestone: **M4, leads and quotations** (started December 6th, 2026 with the `M4-09-m4-mockups`). Every web M4 slice is built and merged (the last two, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. Next milestone: M5, customer account and booking requests; first slice `M5-10-m5-mockups` (see M5 below). M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 and M3 sections below are kept as the record of those milestones.
 
 ### M2, authentication and admin shell
 
@@ -152,6 +152,12 @@ To close M4 (December 10th, 2026): no web M4 slice is left. Still open: the Maes
 - `M4-05-whatsapp-text-dialog`: the WhatsApp text item in the Share menu and its dialog (English and Urdu tabs, edit, Copy text, Open in WhatsApp to the lead's phone). Spec `docs/specs/M4-05-whatsapp-text-dialog.spec.md` drafted December 9th, 2026 (notes `M4-05-whatsapp-text-dialog-notes.md`), built in one go with M4-11 and M4-04 (owner, the same day); owner's answer the same day (Q1 B: on a draft the Share menu says "Still a draft: mark it as sent once the customer has it.", in M4-04 AC-1); approved by the owner the same day ("all specs approved"). Implemented December 9th, 2026 (Prompt B, with M4-11 and M4-04): the WhatsApp text item for every role, English and Urdu tabs, edit, Copy text, Open in WhatsApp to the lead's phone. Still open: the Maestro run of the `ad10` WhatsApp step (needs the test API). No API change (API `M4-07-whatsapp-text` is built).
 - Then the other web M4 slices, each needing its own approved spec, on the approved `M4-09-m4-mockups` screens: `M4-03-quotation-builder` (`m4-03` design D, the `m2-10` card; API `M4-10-drop-quotation-level` is built, PR #82), `M4-11-quotation-status-and-list` (`m4-03` read view and status, `m4-04`), `M4-04-quotation-sharing` and `M4-05-whatsapp-text-dialog` (`m4-03` Share), `M4-06-public-quote-page` (`m4-05`), `M4-08-dashboard-insights` (`m4-06`). No PDF mockup (M4-09 Q2 A: the API draws it).
 - `M8-11-leads-board-drag` (owner, December 6th, 2026, M4-01 Q2): moved into `M4-01-leads-tracker-list` the same day ("in milestone 4, not later"); nothing left in M8.
+
+### M5, customer account and booking requests
+
+The API side of M5 is built (API PR #71, December 3rd, 2026), except API `M5-03-me-payments-and-receipts`, which waits for M6 payments; the web's `openapi.json` already holds every other M5 endpoint.
+
+Next slice (owner, December 10th, 2026): `M5-10-m5-mockups`, the batch 5 mockups, in three rounds (owner's choice A): round 1 customer screens (account frame, dashboard, my quotes, my trips, booking dialog, my bookings; unblocks M5-01, M5-02, M5-03, M5-05), round 2 staff booking requests and account matches (M5-06), round 3 reviews (M5-07 to M5-09). Spec `docs/specs/M5-10-m5-mockups.spec.md` drafted December 10th, 2026; waiting for the owner's answers (Q1 payments now or with batch 6, Q2 booking dialog, Q3 account navigation) and approval. Then the screen slices `M5-01` to `M5-09`; `M5-04-my-payments-and-receipts` last (waits for API `M5-03`).
 
 ### M1 owner checks (close M1)
 
