@@ -187,7 +187,7 @@ Done: `M6-08-m6-mockups` (recorded December 10th, 2026, owner), the batch 6 mock
 - M6-08 round 2 (December 10th, 2026, approved by the owner the same day): `m6-03-add-expense.html` (phone first add, edit and read views, install banner) and the Expenses tab on `m6-02-trip-run.html` (by day, filters, receipt viewer, Manage categories). Convention tests green; browser check at 375, 768 and 1280 px in light and dark clean.
 - M6-08 round 3 (December 10th, 2026, approved by the owner the same day; M6-08 complete): the Payments tab on `m6-02-trip-run.html` (totals, record, edit, archive, receipt, WhatsApp text) and `m6-04-reports.html` (range, rows, totals, by category, CSV); the Reports menu item opens it in every admin mockup. Convention tests green; browser check at 375, 768 and 1280 px in light and dark clean.
 
-Next slice: `M6-01-trip-runs-list-and-create` (spec to draft with Prompt A), from `m6-01` and the `m6-02` header, Edit, Change status and Archive. Then, in the milestone order:
+Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026, Q1 A to Q3 A answered, waiting for Q4: `docs/specs/M6-01-trip-runs-list-and-create.spec.md`), from `m6-01` and the `m6-02` header, Edit, Change status and Archive. Then, in the milestone order:
 
 - [ ] `M6-01-trip-runs-list-and-create` (mockups `m6-01`, `m6-02` header)
 - [ ] `M6-02-trip-run-overview` (`m6-02` Overview)
