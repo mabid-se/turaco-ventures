@@ -1,0 +1,1279 @@
+<!--
+  Screen:    Reviews (staff moderation)
+  Route:     /admin/reviews (noindex). Chips and page live in the URL; ?id=<review id> opens one review in the side
+             sheet, as on m5-06.
+  Milestone: M5 (customer account and booking requests), spec M5-10 round 3 (AC-11); built in web M5-08 on the shared
+             list frame of m3-07, m4-04 and m5-06 (chips with Include and Exclude, table from 1024 px, rows below).
+  Audience:  Super admin, admin and sales read and moderate; operations read only ("Read only" badge, no actions);
+             accounts and customers get /403 (the menu item is hidden for accounts). API M5-08.
+  API:       GET /admin/reviews (listReviews: page, pageSize, status with Include or Exclude, tripId, featured; newest
+             first; no text search): id, rating, text, travelMonth, trip (id, slug, title, or null), status,
+             rejectionReason, travelledWithUs, createdAt, publishedAt, isFeatured, customer (name, email, image) and
+             moderatedBy (name, image). PATCH /admin/reviews/:id (moderateReview): status published (from pending or
+             rejected), or rejected with rejectionReason (5 to 300 characters; from pending or published; it loses
+             its featured flag), and isFeatured true or false on a published review (409 "Only published reviews can
+             be featured"). 404 "Review not found".
+  Columns:   received, customer, rating, review (trip and the first lines), status (and Featured).
+  States:    "Mockup only" switches: Role and List (ready, loading, none yet, no match, error). In the sheet: View,
+             Reject (the reason form), Reason missing, Saving, Saved (toast), Not published (409), Failed.
+  Notes:     sample "today" is Thursday, December 10th, 2026. "Travelled with us" stays off until M6 adds trip runs;
+             one sample shows where it goes. The public site shows the author as first name and initial, and city.
+-->
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Reviews | Turaco Ventures</title>
+  <link rel="icon" href="assets/logo/Logo.png" />
+  <link rel="stylesheet" href="mockup.css" />
+  <script src="mockup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+</head>
+
+<body class="min-h-dvh">
+  <!-- Icon sprite: Lucide icons (ISC licence) plus the WhatsApp glyph (Simple Icons, CC0). Maps to lucide-react. -->
+  <svg aria-hidden="true" class="absolute size-0 overflow-hidden">
+    <defs>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M2 4v16" />
+        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+        <path d="M2 17h20" />
+        <path d="M6 8v9" />
+      </symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        <rect width="20" height="14" x="2" y="6" rx="2" />
+      </symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M8 6v6" />
+        <path d="M15 6v6" />
+        <path d="M2 12h19.6" />
+        <path
+          d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+        <circle cx="7" cy="18" r="2" />
+        <path d="M9 18h5" />
+        <circle cx="16" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+        <path d="m9 16 2 2 4-4" />
+      </symbol>
+      <symbol id="i-chart-column" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+        <path d="M18 17V9" />
+        <path d="M13 17V5" />
+        <path d="M8 17v-3" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+      </symbol>
+      <symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+        <path d="M10 9H8" />
+        <path d="M16 13H8" />
+        <path d="M16 17H8" />
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l4 2" />
+      </symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+        <path
+          d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+      </symbol>
+      <symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="7" height="9" x="3" y="3" rx="1" />
+        <rect width="7" height="5" x="14" y="3" rx="1" />
+        <rect width="7" height="9" x="14" y="12" rx="1" />
+        <rect width="7" height="5" x="3" y="16" rx="1" />
+      </symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12h16" />
+        <path d="M4 6h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-panel-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M9 3v18" />
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+        <path d="M12 17.5v-11" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3" />
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+        <circle cx="18" cy="5" r="3" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol id="i-star-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </symbol>
+      <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </symbol>
+      <symbol id="i-search-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m13.5 8.5-5 5" />
+        <path d="m8.5 8.5 5 5" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+        <path d="m21.854 2.147-10.94 10.939" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14" />
+        <path d="m19 12-7 7-7-7" />
+      </symbol>
+      <symbol id="i-arrow-down-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 16 4 4 4-4" />
+        <path d="M7 20V4" />
+        <path d="m21 8-4-4-4 4" />
+        <path d="M17 4v16" />
+      </symbol>
+      <symbol id="i-chevrons-up-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 15 5 5 5-5" />
+        <path d="m7 9 5-5 5 5" />
+      </symbol>
+      <symbol id="i-user-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m16 11 2 2 4-4" />
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m4.9 4.9 14.2 14.2" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+        <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+        <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+        <path d="m2 2 20 20" />
+      </symbol>
+      <symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+        <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+      </symbol>
+      <symbol id="i-mail-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        <path d="m16 19 2 2 4-4" />
+      </symbol>
+      <symbol id="i-google" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+      </symbol>
+      <symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M19 8v6" />
+        <path d="M22 11h-6" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </symbol>
+      <symbol id="i-ellipsis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+        <circle cx="5" cy="12" r="1" />
+      </symbol>
+      <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3 6h18" />
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      </symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18" /><path d="M6 18v-7" /><path d="M10 18v-7" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M12 2 20 7H4z" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+<symbol id="i-bold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" /></symbol>
+<symbol id="i-italic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4h-9" /><path d="M14 20H5" /><path d="M15 4 9 20" /></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></symbol>
+<symbol id="i-list-ordered" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h11" /><path d="M10 18h11" /><path d="M10 6h11" /><path d="M4 10h2" /><path d="M4 6h1v4" /><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" /></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></symbol>
+<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></symbol>
+      <symbol id="i-star-fill" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+      </symbol>
+      <symbol id="i-star-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+      </symbol>
+    </defs>
+  </svg>
+  <a href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-70 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:font-semibold focus:shadow-md">Skip
+    to content</a>
+
+<!-- Mockup only: preview switches in a floating panel (bottom left) so they stay in reach while scrolling. Not part of the app. -->
+<div class="pointer-events-none fixed inset-x-4 bottom-4 z-80 grid justify-items-start gap-2 sm:right-auto sm:w-md"><div id="mock-panel" data-state="closed" class="pointer-events-auto hidden max-h-viewport-md w-full gap-3 overflow-y-auto rounded-2xl border bg-muted p-3 text-sm shadow-lg data-[state=open]:grid origin-bottom-left transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none"><div class="flex items-center justify-between gap-2"><span class="ui-badge" data-variant="outline">Mockup only</span><button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-close="mock-panel" aria-label="Close mockup options"><svg class="" aria-hidden="true"><use href="#i-x" /></svg></button></div><div class="grid min-w-0 gap-1" data-state-group="#role"><span class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">Role</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview staff role"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="super-admin" aria-pressed="true">Super admin</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="admin" aria-pressed="false">Admin</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sales" aria-pressed="false">Sales</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="operations" aria-pressed="false">Operations</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="accounts" aria-pressed="false">Accounts</button></div></div><div class="grid min-w-0 gap-1" data-state-group="#view"><span class="text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">List</span><div class="ui-tabs-list min-w-0 max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview list state"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="ready" aria-pressed="true">Ready</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="loading" aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="empty" aria-pressed="false">None yet</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="nomatch" aria-pressed="false">No match</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="error" aria-pressed="false">Error</button></div></div></div><button type="button" class="pointer-events-auto ui-button shadow-lg" data-variant="inverse" data-disclosure aria-controls="mock-panel" aria-expanded="false"><svg class="" aria-hidden="true"><use href="#i-sliders" /></svg>Mockup options</button></div>
+<div><div id="view" data-state="ready" class="group/view"><div id="shell" data-state="a" class="group/shell"><div id="role" data-state="super-admin" class="group/role"><div id="menu" data-state="full" class="group/menu">
+            <div class="min-h-dvh lg:flex">
+
+              <!-- Sidebar (shadcn Sidebar in the app). A (chosen, Q16): icon rail (collapsible="icon"), "Expand menu" pins the
+         labels open. Kept for reference, not chosen: B floating (variant="floating"), C none from 1024 px. Below 1024 px every layout opens it as a sheet from the
+         menu button in the topbar: Escape, the close button or the backdrop closes it and focus returns to the button. -->
+              <div id="sidebar" data-state="closed"
+                class="group/sheet lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 group-data-[state=b]/shell:lg:p-3 group-data-[state=c]/shell:lg:hidden">
+                <div
+                  class="fixed inset-0 z-40 hidden bg-inverse/50 backdrop-blur-sm group-data-[state=open]/sheet:max-lg:block"
+                  data-close="sidebar" data-return-focus></div>
+                <div id="rail" data-state="closed" class="group/rail lg:h-full">
+                  <aside aria-label="Admin menu"
+                    class="fixed inset-y-0 left-0 z-50 hidden w-72 flex-col bg-sidebar text-sidebar-foreground shadow-lg group-data-[state=open]/sheet:flex lg:static lg:flex lg:h-full lg:shadow-none group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:w-18 group-data-[state=a]/shell:group-data-[state=open]/rail:lg:w-64 group-data-[state=a]/shell:lg:border-r group-data-[state=a]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:w-64 group-data-[state=b]/shell:lg:rounded-2xl group-data-[state=b]/shell:lg:border group-data-[state=b]/shell:lg:border-sidebar-border group-data-[state=b]/shell:lg:shadow-lg">
+                    <div
+                      class="flex h-16 shrink-0 items-center gap-3 px-4 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0">
+                      <a href="m2-07-admin-dashboard.html" class="flex min-h-11 min-w-0 items-center gap-3">
+                        <img src="assets/logo/Logo.png" alt="" class="h-9 w-auto dark:hidden" />
+                        <img src="assets/logo/logo-on-dark.png" alt="" class="hidden h-9 w-auto dark:block" />
+                        <span
+                          class="min-w-0 leading-none group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only"><span
+                            class="block truncate font-semibold">Turaco
+                            Ventures</span><span
+                            class="mt-1 block text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65">Admin</span></span>
+                      </a>
+                      <button type="button" class="ui-button ml-auto lg:hidden" data-variant="ghost" data-size="icon"
+                        data-close="sidebar" data-return-focus aria-label="Close menu"><svg class="size-5 shrink-0"
+                          aria-hidden="true">
+                          <use href="#i-x" />
+                        </svg></button>
+                    </div>
+                    <nav aria-label="Admin" class="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+                      <ul class="grid gap-1">
+                        <li class=""><a href="m2-07-admin-dashboard.html" title="Dashboard"
+                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                              class="size-5 shrink-0" aria-hidden="true">
+                              <use href="#i-layout-dashboard" />
+                            </svg><span
+                              class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Dashboard</span></a>
+                        </li>
+                      </ul>
+                      <div class="">
+                        <div class="mt-5 group-data-[state=built]/menu:hidden">
+                          <p
+                            class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                            Sales</p>
+                          <hr
+                            class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                        </div>
+                        <ul class="grid gap-1">
+                          <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                            <a href="m2-09-leads-inbox.html" title="Leads"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-inbox" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Leads</span></a>
+                          </li>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m4-04-quotations-list.html"
+                              title="Quotations"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-file-text" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Quotations</span></a>
+                          </li>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m5-06-admin-bookings.html" title="Booking requests"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-calendar-check" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Booking requests</span></a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="">
+                        <div class="mt-5 group-data-[state=built]/menu:hidden">
+                          <p
+                            class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                            Content</p>
+                          <hr
+                            class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                        </div>
+                        <ul class="grid gap-1">
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=destinations"
+                              title="Destinations"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-map-pin" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Destinations</span></a>
+                          </li>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=trips" title="Trips"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-route" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Trips</span></a>
+                          </li>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=hotels" title="Hotels"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-bed" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Hotels</span></a>
+                          </li>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=vehicles"
+                              title="Transport"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-bus" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Transport</span></a>
+                          </li>
+                          <li class="group-data-[state=built]/menu:hidden"><a href="m3-01-vendors-list.html" title="Vendors"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-briefcase" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Vendors</span></a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="">
+                        <div class="mt-5 group-data-[state=built]/menu:hidden">
+                          <p
+                            class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                            Operations</p>
+                          <hr
+                            class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                        </div>
+                        <ul class="grid gap-1">
+                          <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                              title="Trip runs"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-compass" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Trip
+                                runs</span></a></li>
+                          <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                              href="index.html#planned" title="Payments"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-wallet" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Payments</span></a>
+                          </li>
+                          <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                              href="index.html#planned" title="Expenses"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-receipt" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Expenses</span></a>
+                          </li>
+                          <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                              href="index.html#planned" title="Reports"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-chart-column" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Reports</span></a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="group-data-[state=accounts]/role:hidden">
+                        <div class="mt-5 group-data-[state=built]/menu:hidden">
+                          <p
+                            class="px-3 pb-2 text-xs font-semibold uppercase tracking-eyebrow text-sidebar-foreground/65 group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">
+                            Admin</p>
+                          <hr
+                            class="mx-2 mb-3 hidden border-sidebar-border group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:block" />
+                        </div>
+                        <ul class="grid gap-1">
+                          <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
+                              href="m5-08-admin-reviews.html" aria-current="page" title="Reviews"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-star-outline" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Reviews</span></a>
+                          </li>
+                          <li
+                            class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                            <a href="m2-11-staff.html" title="Staff"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-users" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Staff</span></a>
+                          </li>
+                          <li
+                            class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                            <a href="index.html#planned" title="Audit log"
+                              class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                                class="size-5 shrink-0" aria-hidden="true">
+                                <use href="#i-history" />
+                              </svg><span
+                                class="truncate group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only">Audit
+                                log</span></a>
+                          </li>
+                        </ul>
+                      </div>
+                    </nav>
+                    <div class="hidden shrink-0 border-t border-sidebar-border p-3 group-data-[state=a]/shell:lg:block">
+                      <button type="button" data-disclosure aria-controls="rail" aria-expanded="false"
+                        class="group/toggle flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:justify-center group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:px-0"><svg
+                          class="size-5 shrink-0" aria-hidden="true">
+                          <use href="#i-panel-left" />
+                        </svg><span class="group-data-[state=a]/shell:group-data-[state=closed]/rail:lg:sr-only"><span
+                            class="group-aria-expanded/toggle:hidden">Expand menu</span><span
+                            class="hidden group-aria-expanded/toggle:inline">Collapse menu</span></span></button>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+              <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
+
+                <!-- Topbar: menu button (phones), page title (A and B) or the top navigation (C), search (A), theme, website, user -->
+                <header
+                  class="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md group-data-[state=b]/shell:border-transparent">
+                  <div class="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+                    <button type="button" class="ui-button -ml-2 lg:hidden" data-variant="ghost" data-size="icon"
+                      data-disclosure aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><svg
+                        class="size-5 shrink-0" aria-hidden="true">
+                        <use href="#i-menu" />
+                      </svg></button>
+                    <a href="m2-07-admin-dashboard.html"
+                      class="flex min-h-11 shrink-0 items-center gap-2 group-data-[state=a]/shell:lg:hidden group-data-[state=b]/shell:lg:hidden">
+                      <img src="assets/logo/Logo.png" alt="" class="h-9 w-auto dark:hidden" />
+                      <img src="assets/logo/logo-on-dark.png" alt="" class="hidden h-9 w-auto dark:block" />
+                      <span
+                        class="sr-only font-semibold sm:not-sr-only group-data-[state=c]/shell:lg:sr-only group-data-[state=c]/shell:xl:not-sr-only">Turaco
+                        Ventures</span>
+                    </a>
+                    <p
+                      class="hidden text-sm font-semibold text-muted-foreground group-data-[state=a]/shell:lg:block group-data-[state=b]/shell:lg:block">
+                      Content</p>
+                    <!-- C (Q16 option, not chosen; kept for reference): top navigation from 1024 px -->
+                    <nav aria-label="Admin" class="ml-2 hidden min-w-0 group-data-[state=c]/shell:lg:block">
+                      <ul class="flex items-center gap-1">
+                        <li class=""><a href="m2-07-admin-dashboard.html"
+                            class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Dashboard</a>
+                        </li>
+                        <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><a
+                            href="m2-09-leads-inbox.html"
+                            class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Leads</a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                            class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Quotations</a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden"><a href="m5-06-admin-bookings.html"
+                            class="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">Booking requests</a>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden relative"><button type="button"
+                            class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
+                            data-disclosure data-menu aria-controls="top-content" aria-expanded="false">Content<svg
+                              class="size-4 transition-transform group-aria-expanded/top:rotate-180" aria-hidden="true">
+                              <use href="#i-chevron-down" />
+                            </svg></button>
+                          <div id="top-content" data-state="closed"
+                            class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                            <ul class="grid gap-1 text-sm font-semibold">
+                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=destinations"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-map-pin" />
+                                  </svg>Destinations</a></li>
+                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=trips"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-route" />
+                                  </svg>Trips</a></li>
+                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=hotels"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-bed" />
+                                  </svg>Hotels</a></li>
+                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=vehicles"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-bus" />
+                                  </svg>Transport</a></li>
+                              <li class="group-data-[state=built]/menu:hidden"><a href="m3-01-vendors-list.html"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-briefcase" />
+                                  </svg>Vendors</a></li>
+                            </ul>
+                          </div>
+                        </li>
+                        <li class="group-data-[state=built]/menu:hidden relative"><button type="button"
+                            class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
+                            data-disclosure data-menu aria-controls="top-operations"
+                            aria-expanded="false">Operations<svg
+                              class="size-4 transition-transform group-aria-expanded/top:rotate-180" aria-hidden="true">
+                              <use href="#i-chevron-down" />
+                            </svg></button>
+                          <div id="top-operations" data-state="closed"
+                            class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                            <ul class="grid gap-1 text-sm font-semibold">
+                              <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-compass" />
+                                  </svg>Trip runs</a></li>
+                              <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                  href="index.html#planned"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-wallet" />
+                                  </svg>Payments</a></li>
+                              <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                  href="index.html#planned"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-receipt" />
+                                  </svg>Expenses</a></li>
+                              <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                                  href="index.html#planned"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-chart-column" />
+                                  </svg>Reports</a></li>
+                            </ul>
+                          </div>
+                        </li>
+                        <li
+                          class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:group-data-[state=admin]/role:hidden group-data-[state=built]/menu:group-data-[state=sales]/role:hidden group-data-[state=built]/menu:group-data-[state=operations]/role:hidden relative">
+                          <button type="button"
+                            class="group/top flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground gap-1 cursor-pointer"
+                            data-disclosure data-menu aria-controls="top-admin" aria-expanded="false">Admin<svg
+                              class="size-4 transition-transform group-aria-expanded/top:rotate-180" aria-hidden="true">
+                              <use href="#i-chevron-down" />
+                            </svg></button>
+                          <div id="top-admin" data-state="closed"
+                            class="absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                            <ul class="grid gap-1 text-sm font-semibold">
+                              <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                                <a href="m5-08-admin-reviews.html" aria-current="page"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent aria-[current=page]:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-star-outline" />
+                                  </svg>Reviews</a></li>
+                              <li
+                                class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                                <a href="m2-11-staff.html"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-users" />
+                                  </svg>Staff</a>
+                              </li>
+                              <li
+                                class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                                <a href="index.html#planned"
+                                  class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                                    class="size-4 shrink-0" aria-hidden="true">
+                                    <use href="#i-history" />
+                                  </svg>Audit log</a>
+                              </li>
+                            </ul>
+                          </div>
+                        </li>
+                      </ul>
+                    </nav>
+                    <div class="ml-auto flex items-center gap-1">
+                      <!-- A: command palette (Ctrl K) -->
+                      <button type="button" data-command-open data-disclosure aria-controls="command"
+                        aria-expanded="false" aria-keyshortcuts="Control+K"
+                        class="mr-1 hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border bg-card px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground group-data-[state=a]/shell:flex lg:w-72 lg:justify-start"><svg
+                          class="size-4 shrink-0" aria-hidden="true">
+                          <use href="#i-search" />
+                        </svg><span class="sr-only lg:not-sr-only">Search or jump to</span><kbd
+                          class="ml-auto hidden rounded-md border bg-muted px-1.5 py-0.5 text-xs font-semibold lg:inline">Ctrl
+                          K</kbd></button>
+                      <button type="button" class="ui-button" data-variant="ghost" data-size="icon" data-theme-toggle
+                        aria-pressed="false" aria-label="Dark mode"><svg class="dark:hidden" aria-hidden="true">
+                          <use href="#i-moon" />
+                        </svg><svg class="hidden dark:block" aria-hidden="true">
+                          <use href="#i-sun" />
+                        </svg></button>
+                      <a class="ui-button hidden sm:inline-flex max-xl:w-11 max-xl:px-0" data-variant="ghost"
+                        href="m1-01-landing.html"><svg class="" aria-hidden="true">
+                          <use href="#i-external-link" />
+                        </svg><span class="sr-only xl:not-sr-only">View website</span></a>
+
+                      <!-- User menu (shadcn DropdownMenu): name, email, role badge, Profile, Sign out -->
+                      <div class="relative">
+                        <button type="button" class="ui-button rounded-full font-semibold" data-variant="secondary"
+                          data-size="icon" data-disclosure data-menu aria-controls="user-menu" aria-expanded="false"
+                          aria-label="Account menu"><span
+                            class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">AK</span><span
+                            class="hidden group-data-[state=admin]/role:inline">ZA</span><span
+                            class="hidden group-data-[state=sales]/role:inline">BA</span><span
+                            class="hidden group-data-[state=operations]/role:inline">UT</span><span
+                            class="hidden group-data-[state=accounts]/role:inline">HR</span></button>
+                        <div id="user-menu" data-state="closed"
+                          class="absolute right-0 top-full z-50 mt-2 hidden w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg data-[state=open]:block">
+                          <div class="px-3 py-2">
+                            <p class="flex flex-wrap items-center gap-2 font-semibold"><span
+                                class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Ayesha
+                                Khan</span><span class="hidden group-data-[state=admin]/role:inline">Zainab
+                                Ali</span><span class="hidden group-data-[state=sales]/role:inline">Bilal
+                                Ahmed</span><span class="hidden group-data-[state=operations]/role:inline">Usman
+                                Tariq</span><span class="hidden group-data-[state=accounts]/role:inline">Hina
+                                Raza</span>
+                              <span class="ui-badge" data-variant="info"><span
+                                  class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">Super
+                                  admin</span><span
+                                  class="hidden group-data-[state=admin]/role:inline">Admin</span><span
+                                  class="hidden group-data-[state=sales]/role:inline">Sales</span><span
+                                  class="hidden group-data-[state=operations]/role:inline">Operations</span><span
+                                  class="hidden group-data-[state=accounts]/role:inline">Accounts</span></span>
+                            </p>
+                            <p class="truncate text-sm text-muted-foreground"><span
+                                class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">ayesha.khan@example.com</span><span
+                                class="hidden group-data-[state=admin]/role:inline">zainab.ali@example.com</span><span
+                                class="hidden group-data-[state=sales]/role:inline">bilal.ahmed@example.com</span><span
+                                class="hidden group-data-[state=operations]/role:inline">usman.tariq@example.com</span><span
+                                class="hidden group-data-[state=accounts]/role:inline">hina.raza@example.com</span></p>
+                          </div>
+                          <ul class="mt-1 grid gap-1 border-t pt-2 text-sm font-semibold">
+                            <li><a
+                                class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                                href="m2-12-profile.html"><svg class="size-4" aria-hidden="true">
+                                  <use href="#i-user" />
+                                </svg>Profile</a></li>
+                            <li class="sm:hidden"><a
+                                class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                                href="m1-01-landing.html"><svg class="size-4" aria-hidden="true">
+                                  <use href="#i-external-link" />
+                                </svg>View website</a></li>
+                            <li><a
+                                class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-accent"
+                                href="m2-01-login.html"><svg class="size-4" aria-hidden="true">
+                                  <use href="#i-log-out" />
+                                </svg>Sign out</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </header>
+
+                <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+
+
+<div class="transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div><h1 class="flex flex-wrap items-center gap-3 text-h2">Reviews <span class="ui-badge font-sans hidden group-data-[state=operations]/role:inline-flex" data-variant="secondary"><svg aria-hidden="true"><use href="#i-eye" /></svg>Read only</span></h1>
+      <p class="mt-2 text-muted-foreground"><strong class="font-semibold text-foreground">3 waiting</strong> · newest first. Only published reviews show on the website; featured ones also show on the home page.</p></div>
+  </div>
+  <div class="mt-6 rounded-2xl border bg-card text-card-foreground shadow-sm">
+      <form data-filter="#reviews-results" data-changed="false" role="search" aria-label="Filter reviews" class="group/reviewsf flex flex-wrap items-center gap-2 border-b p-4 group-data-[state=empty]/view:hidden">
+<div class="group/cb relative" data-combobox data-key="rv-status" data-filter-combobox data-multiple data-values="" data-mode="include" data-pick="off" data-placeholder="Any status">
+  <button type="button" id="rv-status" data-disclosure data-menu aria-controls="rv-status-list" aria-expanded="false" aria-haspopup="listbox"
+    class="group/trig inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-input px-4 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground active:scale-95 aria-expanded:bg-accent group-data-[pick=in]/cb:border-solid group-data-[pick=in]/cb:border-transparent group-data-[pick=in]/cb:bg-secondary group-data-[pick=in]/cb:text-secondary-foreground group-data-[pick=out]/cb:border-solid group-data-[pick=out]/cb:border-destructive group-data-[pick=out]/cb:text-destructive motion-reduce:transition-none"><svg class="size-4 shrink-0 group-data-[pick=in]/cb:hidden group-data-[pick=out]/cb:hidden" aria-hidden="true"><use href="#i-plus" /></svg><span>Status<span class="hidden group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">:</span></span><span class="hidden font-normal group-data-[pick=out]/cb:inline">not</span><span data-combobox-label class="hidden max-w-40 truncate font-normal group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">Any status</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+  <div id="rv-status-list" data-state="closed" class="absolute left-0 top-full mt-2 z-30 hidden w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+    <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search statuses" aria-label="Search statuses" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div>
+    <div class="border-b p-2"><div class="ui-tabs-list flex w-full" role="group" aria-label="Include or exclude"><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="include" aria-pressed="true"><svg class="size-4" aria-hidden="true"><use href="#i-check" /></svg>Include</button><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="exclude" aria-pressed="false"><svg class="size-4" aria-hidden="true"><use href="#i-x" /></svg>Exclude</button></div></div>
+    <ul role="listbox" aria-multiselectable="true" aria-label="Statuses" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="st-pending" data-name="Pending" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Pending</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="st-published" data-name="Published" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Published</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="st-rejected" data-name="Rejected" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Rejected</span></button></li></ul>
+    <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">No statuses match</p>
+    <div class="flex items-center justify-between gap-2 border-t p-2"><button type="button" class="ui-button" data-variant="ghost" data-combobox-clear="rv-status">Clear</button><button type="button" class="ui-button" data-variant="secondary" data-close="rv-status-list" data-return-focus>Done</button></div>
+  </div>
+</div>
+        <div class="group/cb relative" data-combobox data-key="rv-trip" data-filter-combobox data-multiple data-values="" data-mode="include" data-pick="off" data-placeholder="Any trip">
+  <button type="button" id="rv-trip" data-disclosure data-menu aria-controls="rv-trip-list" aria-expanded="false" aria-haspopup="listbox"
+    class="group/trig inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-input px-4 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground active:scale-95 aria-expanded:bg-accent group-data-[pick=in]/cb:border-solid group-data-[pick=in]/cb:border-transparent group-data-[pick=in]/cb:bg-secondary group-data-[pick=in]/cb:text-secondary-foreground group-data-[pick=out]/cb:border-solid group-data-[pick=out]/cb:border-destructive group-data-[pick=out]/cb:text-destructive motion-reduce:transition-none"><svg class="size-4 shrink-0 group-data-[pick=in]/cb:hidden group-data-[pick=out]/cb:hidden" aria-hidden="true"><use href="#i-plus" /></svg><span>Trip<span class="hidden group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">:</span></span><span class="hidden font-normal group-data-[pick=out]/cb:inline">not</span><span data-combobox-label class="hidden max-w-40 truncate font-normal group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">Any trip</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+  <div id="rv-trip-list" data-state="closed" class="absolute left-0 top-full mt-2 z-30 hidden w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+    <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search trips" aria-label="Search trips" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div>
+    <div class="border-b p-2"><div class="ui-tabs-list flex w-full" role="group" aria-label="Include or exclude"><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="include" aria-pressed="true"><svg class="size-4" aria-hidden="true"><use href="#i-check" /></svg>Include</button><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="exclude" aria-pressed="false"><svg class="size-4" aria-hidden="true"><use href="#i-x" /></svg>Exclude</button></div></div>
+    <ul role="listbox" aria-multiselectable="true" aria-label="Trips" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-0" data-name="Ayubia Pipeline and Mushkpuri Top" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Ayubia Pipeline &amp; Mushkpuri Top</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-1" data-name="Hunza Valley and Attabad Lake" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Hunza Valley &amp; Attabad Lake</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-2" data-name="Kumrat Valley camping" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Kumrat Valley camping</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-3" data-name="Naran, Babusar and Fairy Meadows" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Naran, Babusar &amp; Fairy Meadows</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-4" data-name="Naran, Kaghan and Babusar Top" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Naran, Kaghan &amp; Babusar Top</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-5" data-name="Neelum Valley: Keran, Sharda and Arang Kel" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Neelum Valley: Keran, Sharda &amp; Arang Kel</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-6" data-name="Skardu, Shigar and Deosai Plains" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Skardu, Shigar &amp; Deosai Plains</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="tr-7" data-name="Swat: Kalam and Malam Jabba" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Swat: Kalam &amp; Malam Jabba</span></button></li></ul>
+    <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">No trips match</p>
+    <div class="flex items-center justify-between gap-2 border-t p-2"><button type="button" class="ui-button" data-variant="ghost" data-combobox-clear="rv-trip">Clear</button><button type="button" class="ui-button" data-variant="secondary" data-close="rv-trip-list" data-return-focus>Done</button></div>
+  </div>
+</div>
+        <div class="group/cb relative" data-combobox data-key="rv-featured" data-filter-combobox data-multiple data-values="" data-mode="include" data-pick="off" data-placeholder="Any">
+  <button type="button" id="rv-featured" data-disclosure data-menu aria-controls="rv-featured-list" aria-expanded="false" aria-haspopup="listbox"
+    class="group/trig inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-input px-4 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground active:scale-95 aria-expanded:bg-accent group-data-[pick=in]/cb:border-solid group-data-[pick=in]/cb:border-transparent group-data-[pick=in]/cb:bg-secondary group-data-[pick=in]/cb:text-secondary-foreground group-data-[pick=out]/cb:border-solid group-data-[pick=out]/cb:border-destructive group-data-[pick=out]/cb:text-destructive motion-reduce:transition-none"><svg class="size-4 shrink-0 group-data-[pick=in]/cb:hidden group-data-[pick=out]/cb:hidden" aria-hidden="true"><use href="#i-plus" /></svg><span>Featured<span class="hidden group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">:</span></span><span class="hidden font-normal group-data-[pick=out]/cb:inline">not</span><span data-combobox-label class="hidden max-w-40 truncate font-normal group-data-[pick=in]/cb:inline group-data-[pick=out]/cb:inline">Any</span><svg class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-aria-expanded/trig:rotate-180 motion-reduce:transition-none" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+  <div id="rv-featured-list" data-state="closed" class="absolute left-0 top-full mt-2 z-30 hidden w-72 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg data-[state=open]:block max-xl:fixed max-xl:inset-x-4 max-xl:bottom-4 max-xl:top-auto max-xl:mx-auto max-xl:mb-0 max-xl:w-auto max-xl:max-w-md max-xl:origin-bottom origin-top transition duration-150 ease-out starting:scale-95 starting:opacity-0 motion-reduce:transition-none">
+    <div class="flex items-center gap-2 border-b px-3"><svg class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-search" /></svg><input type="text" data-combobox-search data-autofocus placeholder="Search" aria-label="Search" autocomplete="off" class="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></div>
+    <div class="border-b p-2"><div class="ui-tabs-list flex w-full" role="group" aria-label="Include or exclude"><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="include" aria-pressed="true"><svg class="size-4" aria-hidden="true"><use href="#i-check" /></svg>Include</button><button type="button" class="ui-tabs-trigger min-h-11 flex-1 gap-1.5" data-combobox-mode="exclude" aria-pressed="false"><svg class="size-4" aria-hidden="true"><use href="#i-x" /></svg>Exclude</button></div></div>
+    <ul role="listbox" aria-multiselectable="true" aria-label="Featured" class="max-h-72 overflow-y-auto p-1.5"><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="ft-yes" data-name="Featured" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Featured</span></button></li><li role="none"><button type="button" role="option" aria-selected="false" data-combobox-option data-value="ft-no" data-name="Not featured" class="group/opt flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent data-[match=false]:hidden"><span class="grid size-4 shrink-0 place-items-center rounded border border-input transition-colors group-aria-selected/opt:border-primary group-aria-selected/opt:bg-primary group-aria-selected/opt:text-primary-foreground"><svg class="size-3 opacity-0 group-aria-selected/opt:opacity-100" aria-hidden="true"><use href="#i-check" /></svg></span><span data-option-label class="flex min-w-0 flex-1 items-center gap-2.5">Not featured</span></button></li></ul>
+    <p class="hidden px-3 py-6 text-center text-sm text-muted-foreground group-data-[results=none]/cb:block">Nothing matches</p>
+    <div class="flex items-center justify-between gap-2 border-t p-2"><button type="button" class="ui-button" data-variant="ghost" data-combobox-clear="rv-featured">Clear</button><button type="button" class="ui-button" data-variant="secondary" data-close="rv-featured-list" data-return-focus>Done</button></div>
+  </div>
+</div>
+                <button type="reset" class="hidden min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground group-data-[changed=true]/reviewsf:inline-flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-x" /></svg>Clear filters</button>
+      </form>
+      <div id="reviews-results" data-results="some" data-viewer-gallery="#rv-sheet" class="group/reviewsr group-data-[state=loading]/view:hidden group-data-[state=error]/view:hidden group-data-[state=nomatch]/view:hidden group-data-[state=empty]/view:hidden">
+        <div class="group-data-[results=none]/reviewsr:hidden">
+          <div class="hidden lg:block"><table class="ui-table"><caption class="sr-only">Reviews</caption><thead><tr><th scope="col">Received</th><th scope="col">Customer</th><th scope="col">Rating</th><th scope="col">Review</th><th scope="col">Status</th></tr></thead><tbody>
+<tr data-tags="st-pending tr-4 ft-no" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">December 8th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">7:20 PM</span></td>
+  <td><button type="button" data-viewer-open="0" data-viewer-label="Review by Amna Siddiqui" class="cursor-pointer text-left font-semibold hover:underline">Amna Siddiqui</button><span class="block text-sm text-muted-foreground">amna.siddiqui@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">Naran, Kaghan &amp; Babusar Top</span><span class="line-clamp-2 text-sm text-muted-foreground">Babusar Top at sunrise was worth the early start. The driver knew every stop and the hotel in Naran had heaters, as promised.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span></td>
+</tr>
+<tr data-tags="st-pending tr-none ft-no" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">December 7th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">10:05 AM</span></td>
+  <td><button type="button" data-viewer-open="1" data-viewer-label="Review by Hina Raza" class="cursor-pointer text-left font-semibold hover:underline">Hina Raza</button><span class="block text-sm text-muted-foreground">hina.raza@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">General review</span><span class="line-clamp-2 text-sm text-muted-foreground">Helpful team on WhatsApp and a fair price. Our van came 20 minutes late in Murree, but the driver was careful on the snow.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span></td>
+</tr>
+<tr data-tags="st-pending tr-6 ft-no" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">December 5th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">9:48 PM</span></td>
+  <td><button type="button" data-viewer-open="2" data-viewer-label="Review by Usman Tariq" class="cursor-pointer text-left font-semibold hover:underline">Usman Tariq</button><span class="block text-sm text-muted-foreground">usman.tariq@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="2 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">Skardu, Shigar &amp; Deosai Plains</span><span class="line-clamp-2 text-sm text-muted-foreground">Deosai was closed by snow and we heard only on the morning. Shigar Fort was lovely. Please warn people earlier.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span></td>
+</tr>
+<tr data-tags="st-published tr-4 ft-yes" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">June 20th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">4:12 PM</span></td>
+  <td><button type="button" data-viewer-open="3" data-viewer-label="Review by Imran Qureshi" class="cursor-pointer text-left font-semibold hover:underline">Imran Qureshi</button><span class="block text-sm text-muted-foreground">imran.qureshi@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">Naran, Kaghan &amp; Babusar Top</span><span class="line-clamp-2 text-sm text-muted-foreground">We took 42 students to Naran. The team stayed with us the whole time and every parent got updates on WhatsApp.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg>Featured</span></span></td>
+</tr>
+<tr data-tags="st-published tr-5 ft-yes" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">August 12th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">8:30 AM</span></td>
+  <td><button type="button" data-viewer-open="4" data-viewer-label="Review by Ayesha Karim" class="cursor-pointer text-left font-semibold hover:underline">Ayesha Karim</button><span class="block text-sm text-muted-foreground">ayesha.karim@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">Neelum Valley: Keran, Sharda &amp; Arang Kel</span><span class="line-clamp-2 text-sm text-muted-foreground">Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our kids still talk about Arang Kel.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg>Featured</span></span></td>
+</tr>
+<tr data-tags="st-published tr-4 ft-no" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">September 28th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">6:55 PM</span></td>
+  <td><button type="button" data-viewer-open="5" data-viewer-label="Review by Bilal Ahmed" class="cursor-pointer text-left font-semibold hover:underline">Bilal Ahmed</button><span class="block text-sm text-muted-foreground">bilal.ahmed@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">Naran, Kaghan &amp; Babusar Top</span><span class="line-clamp-2 text-sm text-muted-foreground">Lovely trip and a calm guide. The road to Lulusar is slow, so plan for a long first day. Food stops were clean.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span></span></td>
+</tr>
+<tr data-tags="st-rejected tr-2 ft-no" data-match="true" class="transition-colors data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+  <td class="whitespace-nowrap"><span class="block">September 30th, 2026</span><span class="block text-sm tabular-nums text-muted-foreground">11:15 AM</span></td>
+  <td><button type="button" data-viewer-open="6" data-viewer-label="Review by Amna Siddiqui" class="cursor-pointer text-left font-semibold hover:underline">Amna Siddiqui</button><span class="block text-sm text-muted-foreground">amna.siddiqui@example.com</span></td>
+  <td><span class="flex gap-0.5" role="img" aria-label="3 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></td>
+  <td class="max-w-md"><span class="block text-sm font-semibold">Kumrat Valley camping</span><span class="line-clamp-2 text-sm text-muted-foreground">Beautiful valley and good tents. The jeep was late on the second day; call the driver Asif on 0300 7654321 if you go.</span></td>
+  <td><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="destructive">Rejected</span></span></td>
+</tr>
+</tbody></table></div>
+          <ul class="divide-y lg:hidden" aria-label="Reviews">
+<li data-tags="st-pending tr-4 ft-no" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="0" data-viewer-label="Review by Amna Siddiqui" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Amna Siddiqui</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">Naran, Kaghan &amp; Babusar Top</span></span><span class="line-clamp-2 text-sm">Babusar Top at sunrise was worth the early start. The driver knew every stop and the hotel in Naran had heaters, as promised.</span><span class="text-sm text-muted-foreground">Received December 8th, 2026, 7:20 PM</span></button>
+</li>
+<li data-tags="st-pending tr-none ft-no" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="1" data-viewer-label="Review by Hina Raza" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Hina Raza</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">General review</span></span><span class="line-clamp-2 text-sm">Helpful team on WhatsApp and a fair price. Our van came 20 minutes late in Murree, but the driver was careful on the snow.</span><span class="text-sm text-muted-foreground">Received December 7th, 2026, 10:05 AM</span></button>
+</li>
+<li data-tags="st-pending tr-6 ft-no" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="2" data-viewer-label="Review by Usman Tariq" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Usman Tariq</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="2 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">Skardu, Shigar &amp; Deosai Plains</span></span><span class="line-clamp-2 text-sm">Deosai was closed by snow and we heard only on the morning. Shigar Fort was lovely. Please warn people earlier.</span><span class="text-sm text-muted-foreground">Received December 5th, 2026, 9:48 PM</span></button>
+</li>
+<li data-tags="st-published tr-4 ft-yes" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="3" data-viewer-label="Review by Imran Qureshi" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Imran Qureshi</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg>Featured</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">Naran, Kaghan &amp; Babusar Top</span></span><span class="line-clamp-2 text-sm">We took 42 students to Naran. The team stayed with us the whole time and every parent got updates on WhatsApp.</span><span class="text-sm text-muted-foreground">Received June 20th, 2026, 4:12 PM</span></button>
+</li>
+<li data-tags="st-published tr-5 ft-yes" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="4" data-viewer-label="Review by Ayesha Karim" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Ayesha Karim</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg>Featured</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">Neelum Valley: Keran, Sharda &amp; Arang Kel</span></span><span class="line-clamp-2 text-sm">Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our kids still talk about Arang Kel.</span><span class="text-sm text-muted-foreground">Received August 12th, 2026, 8:30 AM</span></button>
+</li>
+<li data-tags="st-published tr-4 ft-no" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="5" data-viewer-label="Review by Bilal Ahmed" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Bilal Ahmed</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">Naran, Kaghan &amp; Babusar Top</span></span><span class="line-clamp-2 text-sm">Lovely trip and a calm guide. The road to Lulusar is slow, so plan for a long first day. Food stops were clean.</span><span class="text-sm text-muted-foreground">Received September 28th, 2026, 6:55 PM</span></button>
+</li>
+<li data-tags="st-rejected tr-2 ft-no" data-match="true" class="data-[match=false]:hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none"><button type="button" data-viewer-open="6" data-viewer-label="Review by Amna Siddiqui" class="grid w-full cursor-pointer gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent">
+  <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">Amna Siddiqui</span><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="destructive">Rejected</span></span></span><span class="flex flex-wrap items-center gap-2"><span class="flex gap-0.5" role="img" aria-label="3 out of 5 stars"><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-4 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="text-sm text-muted-foreground">Kumrat Valley camping</span></span><span class="line-clamp-2 text-sm">Beautiful valley and good tents. The jeep was late on the second day; call the driver Asif on 0300 7654321 if you go.</span><span class="text-sm text-muted-foreground">Received September 30th, 2026, 11:15 AM</span></button>
+</li>
+</ul>
+        </div>
+        <div class="hidden flex-col items-center px-6 py-14 text-center transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[results=none]/reviewsr:flex"><span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-search-x" /></svg></span><h2 class="mt-5 font-sans text-lg font-semibold">No reviews match</h2><p class="mt-2 max-w-md text-muted-foreground">Try other filters, or clear them.</p></div>
+      </div>
+      <div class="hidden transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=loading]/view:block" aria-busy="true" aria-label="Loading reviews"><ul class="divide-y"><li class="flex items-center gap-4 px-4 py-4"><span class="min-w-0 flex-1"><span class="ui-skeleton block h-4 w-48 max-w-full"></span><span class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span class="ui-skeleton hidden h-6 w-24 rounded-full sm:block"></span></li><li class="flex items-center gap-4 px-4 py-4"><span class="min-w-0 flex-1"><span class="ui-skeleton block h-4 w-48 max-w-full"></span><span class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span class="ui-skeleton hidden h-6 w-24 rounded-full sm:block"></span></li><li class="flex items-center gap-4 px-4 py-4"><span class="min-w-0 flex-1"><span class="ui-skeleton block h-4 w-48 max-w-full"></span><span class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span class="ui-skeleton hidden h-6 w-24 rounded-full sm:block"></span></li><li class="flex items-center gap-4 px-4 py-4"><span class="min-w-0 flex-1"><span class="ui-skeleton block h-4 w-48 max-w-full"></span><span class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span class="ui-skeleton hidden h-6 w-24 rounded-full sm:block"></span></li><li class="flex items-center gap-4 px-4 py-4"><span class="min-w-0 flex-1"><span class="ui-skeleton block h-4 w-48 max-w-full"></span><span class="ui-skeleton mt-2 block h-3 w-64 max-w-full"></span></span><span class="ui-skeleton hidden h-6 w-24 rounded-full sm:block"></span></li></ul></div>
+      <div class="hidden flex-col items-center px-6 py-14 text-center transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=empty]/view:flex"><span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-star-line" /></svg></span><h2 class="mt-5 font-sans text-lg font-semibold">No reviews yet</h2><p class="mt-2 max-w-md text-muted-foreground">Customers write them from My reviews or a trip page. New ones wait here for a check.</p></div>
+      <div class="hidden flex-col items-center px-6 py-14 text-center transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=nomatch]/view:flex"><span class="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground"><svg class="size-7" aria-hidden="true"><use href="#i-search-x" /></svg></span><h2 class="mt-5 font-sans text-lg font-semibold">No reviews match</h2><p class="mt-2 max-w-md text-muted-foreground">Try other filters, or clear them.</p></div>
+      <div class="hidden p-4 transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none group-data-[state=error]/view:block"><div class="ui-alert items-start" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><div class="min-w-0 flex-1"><p class="font-semibold">We could not load the reviews</p><p class="mt-1 text-sm">We could not reach the server. Please try again in a minute.</p></div><button type="button" class="ui-button shrink-0" data-variant="outline"><svg aria-hidden="true"><use href="#i-refresh" /></svg>Try again</button></div></div>
+<div class="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between group-data-[state=loading]/view:hidden group-data-[state=error]/view:hidden group-data-[state=nomatch]/view:hidden group-data-[state=empty]/view:hidden">
+  <p class="text-sm text-muted-foreground">Showing 1 to 7 of 7</p>
+</div>
+  </div>
+</div>
+
+  <!-- One review (spec M5-10 AC-11): the side sheet of m5-06. Publish is one press; Reject asks for the reason the
+       customer sees; the Feature switch saves at once (published reviews only). Operations see it without actions. -->
+  <div id="rv-sheet" data-viewer data-viewer-backdrop data-state="closed" data-index="0" role="dialog" aria-modal="true" aria-labelledby="rv-sheet-title"
+    class="fixed inset-0 z-80 hidden items-end bg-inverse/40 backdrop-blur-sm data-[state=open]:flex sm:items-stretch sm:justify-end transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">
+    <div id="rq" data-state="view" data-state-initial="view" class="group/rq flex max-h-viewport-xl w-full flex-col overflow-hidden rounded-t-2xl bg-card text-card-foreground shadow-lg sm:max-h-none sm:max-w-lg sm:rounded-none transition duration-300 ease-out starting:translate-y-full sm:starting:translate-x-full sm:starting:translate-y-0 motion-reduce:transition-none">
+      <div class="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+        <h2 id="rv-sheet-title" class="flex items-center gap-2 font-sans text-lg font-semibold">Review <span class="ui-badge hidden font-sans group-data-[state=operations]/role:inline-flex" data-variant="secondary"><svg aria-hidden="true"><use href="#i-eye" /></svg>Read only</span></h2>
+        <button type="button" class="ui-button shrink-0" data-variant="ghost" data-size="icon" data-viewer-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+      </div>
+      <div class="flex items-center gap-2 border-b bg-muted px-4 py-2 text-xs" data-state-group="#rq"><span class="ui-badge" data-variant="outline">Mockup</span>
+        <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the review sheet"><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="view" aria-pressed="true">View</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="reject" aria-pressed="false">Reject</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="reason" aria-pressed="false">Reason missing</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="saving" aria-pressed="false">Saving</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="saved" aria-pressed="false">Saved</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="conflict" aria-pressed="false">Not published</button><button type="button" class="ui-tabs-trigger min-h-9 whitespace-nowrap px-3 text-xs" data-set-state="failed" aria-pressed="false">Failed</button></div>
+      </div>
+      <div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span><span class="text-sm text-muted-foreground">Received December 8th, 2026, 7:20 PM</span></div>
+    
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span></div><blockquote class="text-pretty">"Babusar Top at sunrise was worth the early start. The driver knew every stop and the hotel in Naran had heaters, as promised."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">Naran, Kaghan &amp; Babusar Top</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold">October 2026</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Amna Siddiqui</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:amna.siddiqui@example.com">amna.siddiqui@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Amna S., with their city</dd></div></dl>
+    
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Not checked yet.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden"><svg aria-hidden="true"><use href="#i-check" /></svg>Publish</button><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden" data-variant="outline" data-set-state="reject" data-focus="#rq-reason-0"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div><form data-mock-form class="hidden gap-3 group-data-[state=reject]/rq:grid group-data-[state=reason]/rq:grid" aria-label="Reject this review"><label class="ui-label" for="rq-reason-0">Why are we not publishing it? The customer sees this.</label><textarea id="rq-reason-0" class="ui-input min-h-24 py-3 aria-invalid:border-destructive" minlength="5" maxlength="300" data-invalid-in="reason" aria-invalid="false" aria-describedby="rq-reason-0-help" placeholder="Please take out the phone number…"></textarea><p id="rq-reason-0-help" class="text-sm text-muted-foreground group-data-[state=reason]/rq:hidden">5 to 300 characters. They can edit the review and send it again. A featured review also leaves the home page.</p><p class="hidden text-sm font-semibold text-destructive group-data-[state=reason]/rq:block">Write a reason of 5 to 300 characters.</p><div class="flex flex-wrap gap-2"><button type="submit" class="ui-button flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none" data-variant="destructive"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject review</button><button type="button" class="ui-button flex-1 sm:flex-none" data-variant="ghost" data-set-state="view">Keep it</button></div></form></div>
+</div>
+<div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span><span class="text-sm text-muted-foreground">Received December 7th, 2026, 10:05 AM</span></div>
+    
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></div><blockquote class="text-pretty">"Helpful team on WhatsApp and a fair price. Our van came 20 minutes late in Murree, but the driver was careful on the snow."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">No trip: a review of Turaco Ventures</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold"><span class="font-normal text-muted-foreground">Not given</span></dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Hina Raza</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:hina.raza@example.com">hina.raza@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Hina R., with their city</dd></div></dl>
+    
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Not checked yet.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden"><svg aria-hidden="true"><use href="#i-check" /></svg>Publish</button><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden" data-variant="outline" data-set-state="reject" data-focus="#rq-reason-1"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div><form data-mock-form class="hidden gap-3 group-data-[state=reject]/rq:grid group-data-[state=reason]/rq:grid" aria-label="Reject this review"><label class="ui-label" for="rq-reason-1">Why are we not publishing it? The customer sees this.</label><textarea id="rq-reason-1" class="ui-input min-h-24 py-3 aria-invalid:border-destructive" minlength="5" maxlength="300" data-invalid-in="reason" aria-invalid="false" aria-describedby="rq-reason-1-help" placeholder="Please take out the phone number…"></textarea><p id="rq-reason-1-help" class="text-sm text-muted-foreground group-data-[state=reason]/rq:hidden">5 to 300 characters. They can edit the review and send it again. A featured review also leaves the home page.</p><p class="hidden text-sm font-semibold text-destructive group-data-[state=reason]/rq:block">Write a reason of 5 to 300 characters.</p><div class="flex flex-wrap gap-2"><button type="submit" class="ui-button flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none" data-variant="destructive"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject review</button><button type="button" class="ui-button flex-1 sm:flex-none" data-variant="ghost" data-set-state="view">Keep it</button></div></form></div>
+</div>
+<div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="warning">Pending</span></span><span class="text-sm text-muted-foreground">Received December 5th, 2026, 9:48 PM</span></div>
+    
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="2 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></div><blockquote class="text-pretty">"Deosai was closed by snow and we heard only on the morning. Shigar Fort was lovely. Please warn people earlier."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">Skardu, Shigar &amp; Deosai Plains</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold">November 2026</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Usman Tariq</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:usman.tariq@example.com">usman.tariq@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Usman T., with their city</dd></div></dl>
+    
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Not checked yet.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden"><svg aria-hidden="true"><use href="#i-check" /></svg>Publish</button><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden" data-variant="outline" data-set-state="reject" data-focus="#rq-reason-2"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div><form data-mock-form class="hidden gap-3 group-data-[state=reject]/rq:grid group-data-[state=reason]/rq:grid" aria-label="Reject this review"><label class="ui-label" for="rq-reason-2">Why are we not publishing it? The customer sees this.</label><textarea id="rq-reason-2" class="ui-input min-h-24 py-3 aria-invalid:border-destructive" minlength="5" maxlength="300" data-invalid-in="reason" aria-invalid="false" aria-describedby="rq-reason-2-help" placeholder="Please take out the phone number…"></textarea><p id="rq-reason-2-help" class="text-sm text-muted-foreground group-data-[state=reason]/rq:hidden">5 to 300 characters. They can edit the review and send it again. A featured review also leaves the home page.</p><p class="hidden text-sm font-semibold text-destructive group-data-[state=reason]/rq:block">Write a reason of 5 to 300 characters.</p><div class="flex flex-wrap gap-2"><button type="submit" class="ui-button flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none" data-variant="destructive"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject review</button><button type="button" class="ui-button flex-1 sm:flex-none" data-variant="ghost" data-set-state="view">Keep it</button></div></form></div>
+</div>
+<div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg>Featured</span></span><span class="text-sm text-muted-foreground">Received June 20th, 2026, 4:12 PM</span></div>
+    
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span></div><blockquote class="text-pretty">"We took 42 students to Naran. The team stayed with us the whole time and every parent got updates on WhatsApp."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">Naran, Kaghan &amp; Babusar Top</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold">June 2026</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Imran Qureshi</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:imran.qureshi@example.com">imran.qureshi@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Imran Q., with their city</dd></div></dl>
+    <div class="group-data-[state=operations]/role:hidden"><label for="rq-feature-3" class="flex min-h-11 cursor-pointer items-start justify-between gap-4 rounded-xl border p-4 transition-colors hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/35"><span class="min-w-0"><span class="block font-semibold">Feature on the home page</span><span id="rq-feature-3-text" class="mt-0.5 block text-sm text-muted-foreground">The home page shows the two newest featured reviews.</span></span><input id="rq-feature-3" type="checkbox" role="switch" aria-describedby="rq-feature-3-text" class="peer sr-only" checked /><span aria-hidden="true" class="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-input transition-colors duration-150 peer-checked:bg-inverse after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-card after:shadow-sm after:transition-transform after:duration-150 peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"></span></label><p class="hidden text-sm font-semibold text-destructive group-data-[state=conflict]/rq:block">Only published reviews can be featured</p></div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Published by <span class="font-semibold text-foreground">Sana Malik</span> on June 21st, 2026.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden" data-variant="outline" data-set-state="reject" data-focus="#rq-reason-3"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div><form data-mock-form class="hidden gap-3 group-data-[state=reject]/rq:grid group-data-[state=reason]/rq:grid" aria-label="Reject this review"><label class="ui-label" for="rq-reason-3">Why are we not publishing it? The customer sees this.</label><textarea id="rq-reason-3" class="ui-input min-h-24 py-3 aria-invalid:border-destructive" minlength="5" maxlength="300" data-invalid-in="reason" aria-invalid="false" aria-describedby="rq-reason-3-help" placeholder="Please take out the phone number…"></textarea><p id="rq-reason-3-help" class="text-sm text-muted-foreground group-data-[state=reason]/rq:hidden">5 to 300 characters. They can edit the review and send it again. A featured review also leaves the home page.</p><p class="hidden text-sm font-semibold text-destructive group-data-[state=reason]/rq:block">Write a reason of 5 to 300 characters.</p><div class="flex flex-wrap gap-2"><button type="submit" class="ui-button flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none" data-variant="destructive"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject review</button><button type="button" class="ui-button flex-1 sm:flex-none" data-variant="ghost" data-set-state="view">Keep it</button></div></form></div>
+</div>
+<div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span><span class="ui-badge" data-variant="secondary"><svg class="size-3.5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg>Featured</span></span><span class="text-sm text-muted-foreground">Received August 12th, 2026, 8:30 AM</span></div>
+    
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="5 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg></span><span class="ui-badge" data-variant="success"><svg class="size-3.5" aria-hidden="true"><use href="#i-circle-check" /></svg>Travelled with us</span></div><blockquote class="text-pretty">"Clean hotel, a careful driver and a guide who knew every stop in Neelum. Our kids still talk about Arang Kel."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">Neelum Valley: Keran, Sharda &amp; Arang Kel</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold">August 2026</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Ayesha Karim</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:ayesha.karim@example.com">ayesha.karim@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Ayesha K., with their city</dd></div></dl>
+    <div class="group-data-[state=operations]/role:hidden"><label for="rq-feature-4" class="flex min-h-11 cursor-pointer items-start justify-between gap-4 rounded-xl border p-4 transition-colors hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/35"><span class="min-w-0"><span class="block font-semibold">Feature on the home page</span><span id="rq-feature-4-text" class="mt-0.5 block text-sm text-muted-foreground">The home page shows the two newest featured reviews.</span></span><input id="rq-feature-4" type="checkbox" role="switch" aria-describedby="rq-feature-4-text" class="peer sr-only" checked /><span aria-hidden="true" class="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-input transition-colors duration-150 peer-checked:bg-inverse after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-card after:shadow-sm after:transition-transform after:duration-150 peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"></span></label><p class="hidden text-sm font-semibold text-destructive group-data-[state=conflict]/rq:block">Only published reviews can be featured</p></div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Published by <span class="font-semibold text-foreground">Sana Malik</span> on August 14th, 2026.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden" data-variant="outline" data-set-state="reject" data-focus="#rq-reason-4"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div><form data-mock-form class="hidden gap-3 group-data-[state=reject]/rq:grid group-data-[state=reason]/rq:grid" aria-label="Reject this review"><label class="ui-label" for="rq-reason-4">Why are we not publishing it? The customer sees this.</label><textarea id="rq-reason-4" class="ui-input min-h-24 py-3 aria-invalid:border-destructive" minlength="5" maxlength="300" data-invalid-in="reason" aria-invalid="false" aria-describedby="rq-reason-4-help" placeholder="Please take out the phone number…"></textarea><p id="rq-reason-4-help" class="text-sm text-muted-foreground group-data-[state=reason]/rq:hidden">5 to 300 characters. They can edit the review and send it again. A featured review also leaves the home page.</p><p class="hidden text-sm font-semibold text-destructive group-data-[state=reason]/rq:block">Write a reason of 5 to 300 characters.</p><div class="flex flex-wrap gap-2"><button type="submit" class="ui-button flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none" data-variant="destructive"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject review</button><button type="button" class="ui-button flex-1 sm:flex-none" data-variant="ghost" data-set-state="view">Keep it</button></div></form></div>
+</div>
+<div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="success">Published</span></span><span class="text-sm text-muted-foreground">Received September 28th, 2026, 6:55 PM</span></div>
+    
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="4 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></div><blockquote class="text-pretty">"Lovely trip and a calm guide. The road to Lulusar is slow, so plan for a long first day. Food stops were clean."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">Naran, Kaghan &amp; Babusar Top</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold">September 2026</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Bilal Ahmed</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:bilal.ahmed@example.com">bilal.ahmed@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Bilal A., with their city</dd></div></dl>
+    <div class="group-data-[state=operations]/role:hidden"><label for="rq-feature-5" class="flex min-h-11 cursor-pointer items-start justify-between gap-4 rounded-xl border p-4 transition-colors hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/35"><span class="min-w-0"><span class="block font-semibold">Feature on the home page</span><span id="rq-feature-5-text" class="mt-0.5 block text-sm text-muted-foreground">The home page shows the two newest featured reviews.</span></span><input id="rq-feature-5" type="checkbox" role="switch" aria-describedby="rq-feature-5-text" class="peer sr-only" /><span aria-hidden="true" class="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-input transition-colors duration-150 peer-checked:bg-inverse after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-card after:shadow-sm after:transition-transform after:duration-150 peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"></span></label><p class="hidden text-sm font-semibold text-destructive group-data-[state=conflict]/rq:block">Only published reviews can be featured</p></div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Published by <span class="font-semibold text-foreground">Ali Raza</span> on September 29th, 2026.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden" data-variant="outline" data-set-state="reject" data-focus="#rq-reason-5"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div><form data-mock-form class="hidden gap-3 group-data-[state=reject]/rq:grid group-data-[state=reason]/rq:grid" aria-label="Reject this review"><label class="ui-label" for="rq-reason-5">Why are we not publishing it? The customer sees this.</label><textarea id="rq-reason-5" class="ui-input min-h-24 py-3 aria-invalid:border-destructive" minlength="5" maxlength="300" data-invalid-in="reason" aria-invalid="false" aria-describedby="rq-reason-5-help" placeholder="Please take out the phone number…"></textarea><p id="rq-reason-5-help" class="text-sm text-muted-foreground group-data-[state=reason]/rq:hidden">5 to 300 characters. They can edit the review and send it again. A featured review also leaves the home page.</p><p class="hidden text-sm font-semibold text-destructive group-data-[state=reason]/rq:block">Write a reason of 5 to 300 characters.</p><div class="flex flex-wrap gap-2"><button type="submit" class="ui-button flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none" data-variant="destructive"><svg aria-hidden="true"><use href="#i-ban" /></svg>Reject review</button><button type="button" class="ui-button flex-1 sm:flex-none" data-variant="ghost" data-set-state="view">Keep it</button></div></form></div>
+</div>
+<div data-slide data-active="false" class="hidden min-h-0 flex-1 flex-col data-[active=true]:flex">
+  <div class="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2"><span class="flex flex-wrap items-center gap-1.5"><span class="ui-badge" data-variant="destructive">Rejected</span></span><span class="text-sm text-muted-foreground">Received September 30th, 2026, 11:15 AM</span></div>
+    <div class="ui-alert items-start" role="status"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-ban" /></svg><div><p class="font-semibold">Not published</p><p class="mt-1 text-sm">The customer sees: "Please take out the phone number. We cannot publish personal numbers."</p></div></div>
+    <div class="grid gap-3 rounded-xl bg-muted p-4"><div class="flex flex-wrap items-center gap-3"><span class="flex gap-0.5" role="img" aria-label="3 out of 5 stars"><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-primary" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg><svg class="size-5 text-muted-foreground/30" aria-hidden="true"><use href="#i-star-fill" /></svg></span></div><blockquote class="text-pretty">"Beautiful valley and good tents. The jeep was late on the second day; call the driver Asif on 0300 7654321 if you go."</blockquote></div>
+    <dl class="grid grid-cols-2 gap-4"><div class="col-span-2"><dt class="text-sm text-muted-foreground">Trip</dt><dd class="font-semibold">Kumrat Valley camping</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Travelled in</dt><dd class="font-semibold">September 2026</dd></div><div class="col-span-2 sm:col-span-1"><dt class="text-sm text-muted-foreground">Customer</dt><dd class="font-semibold">Amna Siddiqui</dd><dd class="truncate text-sm"><a class="underline-offset-4 hover:underline" href="mailto:amna.siddiqui@example.com">amna.siddiqui@example.com</a></dd></div><div class="col-span-2"><dt class="text-sm text-muted-foreground">Shown publicly as</dt><dd class="font-semibold">Amna S., with their city</dd></div></dl>
+    
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#i-history" /></svg><span>Rejected by <span class="font-semibold text-foreground">Sana Malik</span> on October 1st, 2026.</span></p>
+  </div>
+  <div class="border-t bg-card p-4 group-data-[state=operations]/role:hidden sm:p-5" data-state-group="#rq"><div class="ui-alert mb-3 hidden items-start group-data-[state=failed]/rq:flex" data-variant="destructive" role="alert"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-alert" /></svg><p class="text-sm">We could not reach the server. Please try again in a minute.</p></div><div class="flex flex-wrap gap-2 group-data-[state=reject]/rq:hidden group-data-[state=reason]/rq:hidden"><button type="button" class="ui-button flex-1 sm:flex-none group-data-[state=saving]/rq:hidden"><svg aria-hidden="true"><use href="#i-check" /></svg>Publish</button><button type="button" class="ui-button hidden flex-1 group-data-[state=saving]/rq:inline-flex" disabled aria-busy="true"><svg class="animate-spin motion-reduce:animate-none" aria-hidden="true"><use href="#i-loader" /></svg>Saving…</button></div></div>
+</div>
+
+      <div role="status" class="fixed bottom-24 right-4 z-80 hidden w-80 max-w-full rounded-xl border bg-card p-4 text-card-foreground shadow-lg group-data-[state=saved]/rq:block sm:right-6 transition duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none">
+        <p class="flex items-start gap-2 font-semibold"><svg class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"><use href="#i-circle-check" /></svg>Review published</p>
+        <p class="mt-1 text-sm text-muted-foreground">It shows on the trip page now.</p>
+      </div>
+    </div>
+  </div>
+</main>
+              </div>
+            </div>
+
+            <!-- A: command palette (shadcn Command in a Dialog). Ctrl K or the search button opens it; the search box takes
+       focus; typing filters the pages the role can open; Escape or the backdrop closes it and focus returns. -->
+            <div id="command" data-state="closed" class="fixed inset-0 z-60 hidden data-[state=open]:block">
+              <div class="absolute inset-0 bg-inverse/40 backdrop-blur-sm" data-close="command" data-return-focus></div>
+              <div role="dialog" aria-modal="true" aria-labelledby="command-title"
+                class="relative mx-4 mt-20 overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-lg sm:mx-auto sm:max-w-xl">
+                <h2 id="command-title" class="sr-only">Search and go to</h2>
+                <div class="flex items-center gap-3 border-b px-4"><svg class="size-5 shrink-0 text-muted-foreground"
+                    aria-hidden="true">
+                    <use href="#i-search" />
+                  </svg>
+                  <label for="command-input" class="sr-only">Search pages</label>
+                  <input id="command-input" data-autofocus type="search" placeholder="Search pages"
+                    class="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+                  <kbd class="rounded-md border bg-muted px-1.5 py-0.5 text-xs font-semibold">Esc</kbd>
+                </div>
+                <div class="max-h-96 overflow-y-auto p-2 text-sm font-semibold">
+                  <p class="px-3 pb-1 pt-2 text-xs uppercase tracking-eyebrow text-muted-foreground">Go to</p>
+                  <ul class="grid gap-0.5">
+                    <li class=""><a href="m2-07-admin-dashboard.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-layout-dashboard" />
+                        </svg><span class="flex-1">Dashboard</span><span
+                          class="text-xs text-muted-foreground">Home</span></a></li>
+                    <li class="group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden"><a
+                        href="m2-09-leads-inbox.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-inbox" />
+                        </svg><span class="flex-1">Leads</span><span
+                          class="text-xs text-muted-foreground">Sales</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-file-text" />
+                        </svg><span class="flex-1">Quotations</span><span
+                          class="text-xs text-muted-foreground">Sales</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="m5-06-admin-bookings.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-calendar-check" />
+                        </svg><span class="flex-1">Booking requests</span><span
+                          class="text-xs text-muted-foreground">Sales</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=destinations"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-map-pin" />
+                        </svg><span class="flex-1">Destinations</span><span
+                          class="text-xs text-muted-foreground">Content</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=trips"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-route" />
+                        </svg><span class="flex-1">Trips</span><span
+                          class="text-xs text-muted-foreground">Content</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=hotels"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-bed" />
+                        </svg><span class="flex-1">Hotels</span><span
+                          class="text-xs text-muted-foreground">Content</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="m3-07-content-list.html?type=vehicles"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-bus" />
+                        </svg><span class="flex-1">Transport</span><span
+                          class="text-xs text-muted-foreground">Content</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="m3-01-vendors-list.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-briefcase" />
+                        </svg><span class="flex-1">Vendors</span><span
+                          class="text-xs text-muted-foreground">Content</span></a></li>
+                    <li class="group-data-[state=built]/menu:hidden"><a href="index.html#planned"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-compass" />
+                        </svg><span class="flex-1">Trip runs</span><span
+                          class="text-xs text-muted-foreground">Operations</span></a></li>
+                    <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                        href="index.html#planned"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-wallet" />
+                        </svg><span class="flex-1">Payments</span><span
+                          class="text-xs text-muted-foreground">Operations</span></a></li>
+                    <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                        href="index.html#planned"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-receipt" />
+                        </svg><span class="flex-1">Expenses</span><span
+                          class="text-xs text-muted-foreground">Operations</span></a></li>
+                    <li class="group-data-[state=sales]/role:hidden group-data-[state=built]/menu:hidden"><a
+                        href="index.html#planned"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-chart-column" />
+                        </svg><span class="flex-1">Reports</span><span
+                          class="text-xs text-muted-foreground">Operations</span></a></li>
+                    <li class="group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden"><a
+                        href="m5-08-admin-reviews.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-star-outline" />
+                        </svg><span class="flex-1">Reviews</span><span
+                          class="text-xs text-muted-foreground">Admin</span></a></li>
+                    <li
+                      class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden">
+                      <a href="m2-11-staff.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-users" />
+                        </svg><span class="flex-1">Staff</span><span
+                          class="text-xs text-muted-foreground">Admin</span></a>
+                    </li>
+                    <li
+                      class="group-data-[state=admin]/role:hidden group-data-[state=sales]/role:hidden group-data-[state=operations]/role:hidden group-data-[state=accounts]/role:hidden group-data-[state=built]/menu:hidden">
+                      <a href="index.html#planned"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent hover:text-accent-foreground"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-history" />
+                        </svg><span class="flex-1">Audit log</span><span
+                          class="text-xs text-muted-foreground">Admin</span></a>
+                    </li>
+                  </ul>
+                  <p class="mt-2 px-3 pb-1 pt-2 text-xs uppercase tracking-eyebrow text-muted-foreground">Account</p>
+                  <ul class="grid gap-0.5">
+                    <li><a href="m2-12-profile.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-user" />
+                        </svg>Profile</a></li>
+                    <li><a href="m1-01-landing.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-external-link" />
+                        </svg>View website</a></li>
+                    <li><a href="m2-01-login.html"
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-accent"><svg
+                          class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+                          <use href="#i-log-out" />
+                        </svg>Sign out</a></li>
+                  </ul>
+                </div>
+                <div class="hidden items-center gap-4 border-t px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+                  <span><kbd class="rounded border bg-muted px-1 font-semibold">Up</kbd> <kbd
+                      class="rounded border bg-muted px-1 font-semibold">Down</kbd> to move</span>
+                  <span><kbd class="rounded border bg-muted px-1 font-semibold">Enter</kbd> to open</span>
+                  <span><kbd class="rounded border bg-muted px-1 font-semibold">Esc</kbd> to close</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
