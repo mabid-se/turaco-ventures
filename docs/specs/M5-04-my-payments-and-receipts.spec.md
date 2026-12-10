@@ -2,7 +2,7 @@
 
 Status: approved
 Repo: web
-Related spec: API `M5-03-me-payments-and-receipts` (approved, not built yet; blocks this slice), API `M6-03`, `M6-04` (built). Web `M5-01` (account frame), `M5-10` (mockups, Q1 A).
+Related spec: API `M5-03-me-payments-and-receipts` (built, merged in API PR #85), API `M6-03`, `M6-04` (built). Web `M5-01` (account frame), `M5-10` (mockups, Q1 A).
 Drafted: December 10th, 2026. Notes: `M5-04-my-payments-and-receipts-notes.md`.
 Approved: December 10th, 2026 (owner, in chat: "1 (M5-03) a, 2 (m5-05) a, 3 (m5-06) b. Approved.")
 
@@ -17,7 +17,7 @@ A signed-in customer sees the payments Turaco Ventures recorded for their trips 
 
 ## Dependencies
 
-API `M5-03` built and its `openapi.json` synced (`npm run generate:type`) before Prompt B. Today `listMyPayments` and `getMyPaymentReceipt` are not in the generated client.
+API `M5-03` built and its `openapi.json` synced (`npm run generate:type`) before Prompt B. Done: merged in API PR #85 and synced on December 10th, 2026; `listMyPayments` and `getMyPaymentReceipt` are in the generated client.
 
 ## Acceptance criteria
 

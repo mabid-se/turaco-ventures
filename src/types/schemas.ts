@@ -2136,6 +2136,24 @@ const PaymentWhatsappTextDto = z
   .object({ lang: z.enum(['en', 'ur']), text: z.string() })
   .strict()
   .passthrough()
+const MyPaymentDto = z
+  .object({
+    id: z.string().uuid(),
+    receiptNumber: z.string(),
+    amount: z.number(),
+    method: PaymentMethod,
+    paidAt: z.string().datetime({ offset: true }),
+    reference: z.string().nullable(),
+    quotationId: z.string().uuid().nullable(),
+    quotationNumber: z.string().nullable(),
+    tripTitle: z.string(),
+  })
+  .strict()
+  .passthrough()
+const MyPaymentListDto = z
+  .object({ data: z.array(MyPaymentDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
 const TripRunSummaryRunDto = z
   .object({
     id: z.string().uuid(),
@@ -2470,6 +2488,8 @@ export const schemas = {
   CreatePaymentDto,
   UpdatePaymentDto,
   PaymentWhatsappTextDto,
+  MyPaymentDto,
+  MyPaymentListDto,
   TripRunSummaryRunDto,
   CategorySpendDto,
   TripRunSummaryDto,
@@ -4987,6 +5007,11 @@ You do not have permission to do this`,
       },
       {
         name: 'leadId',
+        type: 'Query',
+        schema: z.string().uuid().optional(),
+      },
+      {
+        name: 'customerId',
         type: 'Query',
         schema: z.string().uuid().optional(),
       },
@@ -8709,6 +8734,106 @@ You do not have permission to do this`,
           })
           .strict()
           .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/payments',
+    alias: 'listMyPayments',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+    ],
+    response: MyPaymentListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid page or pageSize`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/me/payments/:id/receipt',
+    alias: 'getMyPaymentReceipt',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Payment not found`,
+        schema: z.void(),
       },
     ],
   },

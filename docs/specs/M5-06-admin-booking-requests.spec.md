@@ -18,7 +18,7 @@ Staff see every booking request as soon as it is sent, confirm it, cancel it wit
 
 ## Dependencies
 
-API `M5-09-quotations-customer-filter` (Q1 B) built and its `openapi.json` synced (`npm run generate:type`) before Prompt B; the rest of this slice needs only built endpoints.
+API `M5-09-quotations-customer-filter` (Q1 B) built and its `openapi.json` synced (`npm run generate:type`) before Prompt B; the rest of this slice needs only built endpoints. Done: merged in API PR #86 and synced on December 10th, 2026.
 
 ## Acceptance criteria
 

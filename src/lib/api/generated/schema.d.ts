@@ -1523,6 +1523,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My payments, newest paid first */
+        get: operations["listMyPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the receipt PDF of one of my payments */
+        get: operations["getMyPaymentReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/trip-runs/{id}/summary": {
         parameters: {
             query?: never;
@@ -5872,6 +5906,39 @@ export interface components {
              */
             text: string;
         };
+        MyPaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example RC-2026-0047 */
+            receiptNumber: string;
+            /**
+             * @description Whole PKR
+             * @example 31500
+             */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date-time */
+            paidAt: string;
+            /** @example JC-552190 */
+            reference: string | null;
+            /**
+             * Format: uuid
+             * @description Opens in My quotes; null when the run has no quotation of hers
+             */
+            quotationId: string | null;
+            /** @example QT-2026-0019 */
+            quotationNumber: string | null;
+            /**
+             * @description The trip run title
+             * @example Skardu & Shangrila
+             */
+            tripTitle: string;
+        };
+        MyPaymentListDto: {
+            /** @description Newest paid first */
+            data: components["schemas"]["MyPaymentDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
         TripRunSummaryRunDto: {
             /** Format: uuid */
             id: string;
@@ -7778,6 +7845,8 @@ export interface operations {
                 pageSize?: number;
                 /** @description Only the quotations of this lead */
                 leadId?: string;
+                /** @description Only the quotations of this customer's account (M5-09) */
+                customerId?: string;
                 /** @description Any of them matches */
                 status?: ("draft" | "sent" | "accepted" | "rejected" | "expired")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
@@ -15645,6 +15714,157 @@ export interface operations {
                 };
             };
             /** @description A non-UUID id, or lang not en or ur */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Payment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyPayments: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPaymentListDto"];
+                };
+            };
+            /** @description Invalid page or pageSize */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getMyPaymentReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file, named like RC-2026-0001.pdf */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description A non-UUID id */
             400: {
                 headers: {
                     [name: string]: unknown;
