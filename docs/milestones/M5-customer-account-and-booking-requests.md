@@ -15,12 +15,15 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
+Specs `M5-01` to `M5-09` and `M5-06b` drafted on December 10th, 2026 (Prompt A) and approved by the owner the same day (M5-03 Q1 A, M5-05 Q1 A, M5-06 Q1 B; notes in `docs/specs/<id>-notes.md`). `M5-04` waits for API `M5-03` to be built; `M5-06` waits for API `M5-09-quotations-customer-filter` (M5-06 Q1 B).
+
 - `M5-01-customer-dashboard`
 - `M5-02-my-quotes`
 - `M5-03-my-itineraries`
 - `M5-04-my-payments-and-receipts`
 - `M5-05-booking-request-flow`: create and cancel
 - `M5-06-admin-booking-requests`
+- `M5-06b-lead-account-matches` (owner, December 10th, 2026): split from M5-06 to keep each spec under ten criteria; the matching customer accounts card and "Link to this account" on `/admin/leads/[id]` (API M5-06)
 - `M5-07-write-a-review-and-my-reviews`
 - `M5-08-admin-review-moderation`
 - `M5-09-public-reviews-on-trip-and-landing`: replaces the landing page's sample reviews
