@@ -1,6 +1,6 @@
 # M6-08 Batch 6 mockups (M6 trip operations and finance)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: web M5-10-m5-mockups (round pattern), M4-09 (shared rules, AC-12). API: M6-01 to M6-06 and M5-03, all built.
 Drafted: December 10th, 2026. Owner's answers the same day: Q1 B, Q2 A to Q5 A ("keep suggestions"), Q6 A to Q8 A. Notes: `M6-08-m6-mockups-notes.md`.
@@ -98,7 +98,7 @@ Round 1 drafted on December 10th, 2026 and approved by the owner the same day ("
 
 Round 2 drafted on December 10th, 2026 and approved by the owner the same day ("round approved go ahead"): `m6-03-add-expense.html` (add, `?mode=edit`, `?mode=read`, install banner) and the Expenses tab, receipt viewer and Manage categories on `m6-02-trip-run.html`. Same checks, all clean.
 
-Round 3 drafted on December 10th, 2026 (waiting for review): the Payments tab with Record payment, Edit, Archive, receipt download and WhatsApp text on `m6-02-trip-run.html`, and `m6-04-reports.html`; every admin Reports link now opens `m6-04`. Same checks, all clean.
+Round 3 drafted on December 10th, 2026 and approved by the owner the same day ("round 3 approved"): the Payments tab with Record payment, Edit, Archive, receipt download and WhatsApp text on `m6-02-trip-run.html`, and `m6-04-reports.html`; every admin Reports link now opens `m6-04`. Same checks, all clean. M6-08 is complete: every screen is approved, and the summary card, quick-add chip and receipt viewer rows are in `DESIGN.md`.
 
 ## Assumptions
 

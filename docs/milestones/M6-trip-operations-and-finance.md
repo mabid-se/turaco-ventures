@@ -22,7 +22,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M6-05-payments-ledger-and-record-payment`: payments list, running balance, PDF receipt (M6-08 Q8 A)
 - `M6-06-reports-and-csv-export`
 - `M6-07-pwa-install`: with the install banner on the add-expense screen (M6-08 Q5 A)
-- `M6-08-m6-mockups` (recorded December 10th, 2026, owner): the batch 6 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 6), built first, as `M4-09` and `M5-10` were. Proposed rounds: trip runs list, create and overview; add expense on a phone (one-handed, receipt photo) and the expense list with the receipt viewer; payments with record payment, reports and CSV export (no receipt PDF mockup: Q4 A). Tests: n/a (mockup); skill `html-mockup`. Spec drafted December 10th, 2026; owner's answers the same day: Q1 B, Q2 A to Q8 A.
+- `M6-08-m6-mockups` (recorded December 10th, 2026, owner): the batch 6 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 6), built first, as `M4-09` and `M5-10` were. Proposed rounds: trip runs list, create and overview; add expense on a phone (one-handed, receipt photo) and the expense list with the receipt viewer; payments with record payment, reports and CSV export (no receipt PDF mockup: Q4 A). Tests: n/a (mockup); skill `html-mockup`. Spec drafted December 10th, 2026; owner's answers the same day: Q1 B, Q2 A to Q8 A. Rounds 1 to 3 (`m6-01` to `m6-04`) approved the same day; complete.
 
 ---
 
