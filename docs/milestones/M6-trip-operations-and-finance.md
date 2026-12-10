@@ -22,6 +22,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M6-05-payments-ledger-and-record-payment`: schedule, balance, PDF receipt
 - `M6-06-reports-and-csv-export`
 - `M6-07-pwa-install`
+- `M6-08-m6-mockups` (recorded December 10th, 2026, owner): the batch 6 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 6), built first, as `M4-09` and `M5-10` were. Proposed rounds: trip runs list, create and overview; add expense on a phone (one-handed, receipt photo) and the expense list with the receipt viewer; payments with record payment, the receipt PDF layout, reports and CSV export. Tests: n/a (mockup); skill `html-mockup`. Spec not drafted yet.
 
 ---
 

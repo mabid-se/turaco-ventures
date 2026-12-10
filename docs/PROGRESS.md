@@ -56,7 +56,7 @@
 
 ## Next
 
-Current milestone: **M5, customer account and booking requests**: every web M5 slice is built and merged (`M5-01` to `M5-09`, `M5-06b` and `M5-10`; pull request #83 on December 10th, 2026); what still closes M5 is listed under M5 below. Next milestone: M6, trip operations and finance (no web M6 specs yet; the API side of M6 is built). M4 is built and merged (the last two slices, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 to M4 sections below are kept as the record of those milestones.
+Current milestone: **M5, customer account and booking requests**: every web M5 slice is built and merged (`M5-01` to `M5-09`, `M5-06b` and `M5-10`; pull request #83 on December 10th, 2026); what still closes M5 is listed under M5 below. Next milestone: M6, trip operations and finance; first slice `M6-08-m6-mockups` (see M6 below). M4 is built and merged (the last two slices, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 to M4 sections below are kept as the record of those milestones.
 
 ### M2, authentication and admin shell
 
@@ -175,6 +175,12 @@ Still open to close M5 (owner): run the `full` Maestro flows `12_account/ac02` t
 - [x] `M5-07-write-a-review-and-my-reviews` (December 10th, 2026): `/account/reviews` with the review cards per status, edit and delete; the review dialog (trip choice, stars, text, travel month, "Shown as") with thank you, 409, 404, 429 and failure messages; My reviews tab and menu item. Maestro `12_account/ac04_reviews.yaml` written.
 - [x] `M5-08-admin-review-moderation` (December 10th, 2026): `/admin/reviews` with the waiting count, Status, Trip and Featured chips and pages in the URL, table and cards; the side sheet (`?id=`) with publish, reject with a reason and the home page feature switch, 409 messages; operations read only, accounts `/403`; Reviews in the admin menu. Maestro `11_admin/ad13_reviews.yaml` written.
 - [x] `M5-09-public-reviews-on-trip-and-landing` (December 10th, 2026): trip page rating in the hero ("4.6 · 14 reviews") and a Reviews section (summary, newest six, Show more reviews, Write a review with the trip fixed, empty and error states); featured reviews replace the sample reviews on the home page and are left out when there are none.
+
+### M6, trip operations and finance
+
+The API side of M6 is built (API `M6-01` to `M6-06`; API `M6-01b-trip-run-staff` is still open). The web has no M6 spec or mockup yet.
+
+Next slice (recorded December 10th, 2026, owner): `M6-08-m6-mockups`, the batch 6 mockups, built first. Proposed rounds: trip runs list, create and overview; add expense on a phone and the expense list with the receipt viewer; payments with record payment, the receipt PDF layout, reports and CSV export. Spec `docs/specs/M6-08-m6-mockups.spec.md` not drafted yet. Then the screen slices `M6-01` to `M6-07` (milestone file).
 
 ### M1 owner checks (close M1)
 
