@@ -180,7 +180,7 @@ Still open to close M5 (owner): run the `full` Maestro flows `12_account/ac02` t
 
 The API side of M6 is built (API `M6-01` to `M6-06`; API `M6-01b-trip-run-staff` is still open). The web has no M6 spec or mockup yet.
 
-Next slice (recorded December 10th, 2026, owner): `M6-08-m6-mockups`, the batch 6 mockups, built first. Proposed rounds: trip runs list, create and overview; add expense on a phone and the expense list with the receipt viewer; payments with record payment, the receipt PDF layout, reports and CSV export. Spec `docs/specs/M6-08-m6-mockups.spec.md` not drafted yet. Then the screen slices `M6-01` to `M6-07` (milestone file).
+Next slice (recorded December 10th, 2026, owner): `M6-08-m6-mockups`, the batch 6 mockups, built first. Proposed rounds: trip runs list, create and overview; add expense on a phone and the expense list with the receipt viewer; payments with record payment, reports and CSV export (no receipt PDF mockup: Q4 A). Spec `docs/specs/M6-08-m6-mockups.spec.md` drafted December 10th, 2026 (status draft; owner's answers the same day: Q1 B, Q2 A to Q8 A; no open questions). Then the screen slices `M6-01` to `M6-07` (milestone file).
 
 ### M1 owner checks (close M1)
 

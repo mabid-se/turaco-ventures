@@ -16,13 +16,13 @@
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 - `M6-01-trip-runs-list-and-create`
-- `M6-02-trip-run-overview`: summary cards
+- `M6-02-trip-run-overview`: summary cards and the trip summary (M6-08 Q1 B)
 - `M6-03-add-expense-screen`: mobile-first, one-handed, receipt photo
-- `M6-04-expense-list-and-receipt-viewer`
-- `M6-05-payments-ledger-and-record-payment`: schedule, balance, PDF receipt
+- `M6-04-expense-list-and-receipt-viewer`: also the "Manage categories" dialog (M6-08 Q3 A)
+- `M6-05-payments-ledger-and-record-payment`: payments list, running balance, PDF receipt (M6-08 Q8 A)
 - `M6-06-reports-and-csv-export`
-- `M6-07-pwa-install`
-- `M6-08-m6-mockups` (recorded December 10th, 2026, owner): the batch 6 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 6), built first, as `M4-09` and `M5-10` were. Proposed rounds: trip runs list, create and overview; add expense on a phone (one-handed, receipt photo) and the expense list with the receipt viewer; payments with record payment, the receipt PDF layout, reports and CSV export. Tests: n/a (mockup); skill `html-mockup`. Spec not drafted yet.
+- `M6-07-pwa-install`: with the install banner on the add-expense screen (M6-08 Q5 A)
+- `M6-08-m6-mockups` (recorded December 10th, 2026, owner): the batch 6 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 6), built first, as `M4-09` and `M5-10` were. Proposed rounds: trip runs list, create and overview; add expense on a phone (one-handed, receipt photo) and the expense list with the receipt viewer; payments with record payment, reports and CSV export (no receipt PDF mockup: Q4 A). Tests: n/a (mockup); skill `html-mockup`. Spec drafted December 10th, 2026; owner's answers the same day: Q1 B, Q2 A to Q8 A.
 
 ---
 
@@ -53,7 +53,7 @@ _Reports_
 - Export to CSV
 
 **Routes**
-`/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]` (tabs: overview, expenses, payments, summary), `/admin/trip-runs/[id]/expenses/new`, `/admin/reports`
+`/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]` (tabs: overview, expenses, payments; the overview holds the trip summary, M6-08 Q1 B), `/admin/trip-runs/[id]/expenses/new`, `/admin/reports`
 
 **Acceptance criteria**
 - Adding an expense on a mid-range phone takes under 20 seconds

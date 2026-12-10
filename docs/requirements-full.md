@@ -97,7 +97,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
 | Super admin | Everything, including staff management | Owner |
 | Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; read-only on content, vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decisions 29 and 30) | Office manager |
-| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors, without vendor bank accounts (decisions 29 and 30) | Sales team |
+| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors, without vendor bank accounts (decisions 29 and 30); read-only on trip runs, and on the payments of runs made from their own leads' quotations, with no expenses, trip summary or reports (API M6-01, M6-03, M6-05; web M6-08 Q6 A) | Sales team |
 | Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests, reviews and vendor bank accounts (decision 30); no leads (decision 29); no payments (decision 26) | Trip managers |
 | Accounts | Payments, expenses, reports, vendor bank accounts (decision 30); read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
 
@@ -477,7 +477,7 @@ _Reports_
 - Export to CSV
 
 **Routes**
-`/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]` (tabs: overview, expenses, payments, summary), `/admin/trip-runs/[id]/expenses/new`, `/admin/reports`
+`/admin/trip-runs`, `/admin/trip-runs/new`, `/admin/trip-runs/[id]` (tabs: overview, expenses, payments; the overview holds the trip summary, M6-08 Q1 B), `/admin/trip-runs/[id]/expenses/new`, `/admin/reports`
 
 **Acceptance criteria**
 - Adding an expense on a mid-range phone takes under 20 seconds
@@ -520,7 +520,7 @@ _Reports_
 - **Images:** upload limit (for example 5 MB), accept JPEG/PNG/WebP, resize in the browser or on the server.
 - **Privacy:** customer phone numbers and emails appear only to staff and to that customer.
 - **Money:** whole rupees; display with thousand separators.
-- **Staff list filters** (owner, November 26th, 2026): wherever staff filter a list (leads, quotations, content, staff, trip runs, payments, expenses), each filter takes several values and either includes or excludes them, with a searchable dropdown; the API offers the same (API section 8). The leads inbox (M2-05) is the first.
+- **Staff list filters** (owner, November 26th, 2026): wherever staff filter a list (leads, quotations, content, staff, trip runs, payments, expenses), each filter takes several values and either includes or excludes them, with a searchable dropdown; the API offers the same (API section 8). Exception (owner, December 10th, 2026; web M6-08 Q7 A): a trip run's expenses filter by one category, one method and a date range, and its payments have no filters, as the API offers. The leads inbox (M2-05) is the first.
 - **Avatars** (owner, November 26th, 2026): wherever a person appears (menus, lists, assignees, notes, the profile), show their photo when the API gives one (the Google or Facebook picture), otherwise the first letters of their first and last names (for example "Muhammad Abid Khan" is "MK").
 - **Time and dates:** show Pakistan time; send ISO UTC to the API; display dates as `May 12th, 2026` through `formatDate` only (section 13.4).
 - **Styling:** no inline styles; no ternaries in `className` (use `aria-*` or `data-*` variants); avoid multiple inline ternaries (section 13.5).
@@ -598,7 +598,7 @@ Mock up each batch just before its milestone.
 | 3 | M3 (content panels) | Destination form (images, attractions); trip form with itinerary builder, inclusions and departures; hotel form with room types and rates; vehicle form with rates; vendors list and form |
 | 4 | M4 (leads and quotations) | Leads tracker (table and optional board) with add-lead form; quotation builder with line items and live total; quote PDF layout (A4 print style); public quote page (`/q/[token]`); WhatsApp text dialog (English and Urdu tabs); dashboard insights widgets on `/admin` (M4-08) |
 | 5 | M5 (customer) | Customer dashboard; my quotes; my itineraries; my payments with receipt download; booking request dialog and status list; staff booking-requests list; write a review dialog and my reviews; reviews section on the trip page; staff review moderation list |
-| 6 | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout; trip summary and reports |
+| 6 | M6 (operations and finance) | Trip run overview; expenses tab; **add-expense screen (phone, one-handed)**; payments tab with record-payment dialog; receipt PDF layout (no mockup: the API draws it, M6-08 Q4 A); trip summary and reports |
 | 7 | M7 | 404 and error pages (the 403 page moved to batch 2, M2-08 Q9) |
 
 **Tone:** friendly, trustworthy, family-oriented, adventurous. Northern Pakistan landscapes are the likely hero imagery.
