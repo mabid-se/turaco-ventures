@@ -8,7 +8,7 @@ import { startedFrom, type TripRun, tripRunDates } from '@/lib/trip-runs'
 const LINK = 'font-semibold text-primary hover:underline hover:underline-offset-4'
 
 const Row = ({ term, children }: { term: string; children: ReactNode }) => (
-  <div className="grid gap-1 px-5 py-3 sm:grid-cols-3 sm:gap-4">
+  <div className="grid gap-1 px-5 py-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-1 lg:gap-1">
     <dt className="text-sm text-muted-foreground">{term}</dt>
     <dd className="min-w-0 wrap-break-word sm:col-span-2">{children}</dd>
   </div>

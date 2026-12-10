@@ -14,6 +14,7 @@ import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tansta
 /** Every trip run query starts with this key (spec M6-01 Data and transaction behavior). */
 export const TRIP_RUNS_QUERY_KEY = ['admin', 'trip-runs'] as const
 export const tripRunKey = (id: string) => [...TRIP_RUNS_QUERY_KEY, id]
+const tripRunSummaryKey = (id: string) => [...tripRunKey(id), 'summary']
 
 type ListQuery = operations['listTripRuns']['parameters']['query']
 
@@ -45,9 +46,41 @@ export function useTripRun(id: string) {
   return { status: 'ready' as const, run: run.data, retry }
 }
 
-/** After a write: every list and run, and the dashboard's "Upcoming trip runs" (AC-12). */
+/**
+ * One run's Overview figures (spec M6-02): never asked for a role without the summary (sales, AC-10). A 404 is "not
+ * found"; a 403 keeps the API's message ("You are not assigned to this trip run", AC-9).
+ */
+export function useTripRunSummary(id: string, enabled: boolean) {
+  const summary = useQuery({
+    queryKey: tripRunSummaryKey(id),
+    queryFn: () =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/trip-runs/{id}/summary', { params: { path: { id } } })),
+    enabled,
+  })
+  useSignInOn([summary.error])
+  const retry = () => void summary.refetch()
+  const { error } = summary
+  if (!enabled) return { status: 'off' as const, retry }
+  if (error instanceof ApiError && error.status === 404) return { status: 'not-found' as const, retry }
+  if (error instanceof ApiError && error.status === 403) {
+    return { status: 'forbidden' as const, message: error.message, retry }
+  }
+  if (summary.isError) return { status: 'error' as const, retry }
+  if (!summary.data) return { status: 'loading' as const, retry }
+  return { status: 'ready' as const, summary: summary.data, retry }
+}
+
+export type TripRunSummaryState = ReturnType<typeof useTripRunSummary>
+
+/**
+ * After a write: every list and run, the run's figures (spec M6-02), and the dashboard's "Upcoming trip runs"
+ * (AC-12). An archived run's figures are not asked again: they would answer 404.
+ */
 function refreshTripRuns(client: QueryClient, run: TripRun, keep = true) {
-  if (keep) client.setQueryData(tripRunKey(run.id), run)
+  if (keep) {
+    client.setQueryData(tripRunKey(run.id), run)
+    void client.invalidateQueries({ queryKey: tripRunSummaryKey(run.id) })
+  }
   void client.invalidateQueries({ queryKey: TRIP_RUNS_QUERY_KEY, predicate: (query) => query.queryKey[2] !== run.id })
   void client.invalidateQueries({ queryKey: ADMIN_DASHBOARD_QUERY_KEY })
 }

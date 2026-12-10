@@ -70,6 +70,15 @@ export function tripRunPresets(today: string) {
   ]
 }
 
+/**
+ * The Overview's category bar (spec M6-02 AC-6): the share of all spending in 5% steps, 1 to 20, as the mockup draws
+ * it; 0 (a thin sliver) under 5%. The amounts come from the API; this only sizes the bar.
+ */
+export function spendBarStep(amount: number, spent: number) {
+  if (spent <= 0 || amount / spent < 0.05) return 0
+  return Math.round((amount / spent) * 20)
+}
+
 /** The dashboard card's "View trip runs" (AC-12): planned runs from today, as the API counts them. */
 export const upcomingTripRunsLink = (today: string) => `${TRIP_RUNS_PAGE_LINK}?status=planned&from=${today}`
 

@@ -190,7 +190,7 @@ Done: `M6-08-m6-mockups` (recorded December 10th, 2026, owner), the batch 6 mock
 Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026, approved the same day, Q1 A to Q4 A; built December 11th, 2026, all checks green, awaiting the owner's review and commit: `docs/specs/M6-01-trip-runs-list-and-create.spec.md`), from `m6-01` and the `m6-02` header, Edit, Change status and Archive. Then, in the milestone order:
 
 - [ ] `M6-01-trip-runs-list-and-create` (mockups `m6-01`, `m6-02` header)
-- [ ] `M6-02-trip-run-overview` (`m6-02` Overview)
+- [ ] `M6-02-trip-run-overview` (`m6-02` Overview; spec drafted December 11th, 2026, Q1 A to Q4 A and approved the same day; built December 11th, 2026, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-03-add-expense-screen` (`m6-03`)
 - [ ] `M6-04-expense-list-and-receipt-viewer` (`m6-02` Expenses, Manage categories)
 - [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments)

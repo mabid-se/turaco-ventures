@@ -8,6 +8,7 @@ type Schemas = components['schemas']
 type Run = Schemas['TripRunDto']
 type Quotation = Schemas['QuotationDetailDto']
 type QuotationRow = Schemas['QuotationListItemDto']
+type Summary = Schemas['TripRunSummaryDto']
 
 export const RUN_ID = '5d1c2b3a-4f5e-4a6b-8c7d-9e0f1a2b3c4d'
 export const NEW_RUN_ID = '6e2d3c4b-5a6f-4b7c-9d8e-0f1a2b3c4d5e'
@@ -93,6 +94,58 @@ export const updateTripRunHandler = (
 
 export const archiveTripRunHandler = (answer: Answer = () => new HttpResponse(null, { status: 204 })) =>
   recorded('delete', '/api/v1/admin/trip-runs/:id', answer)
+
+const spend = (name: string, amount: number, count: number, isActive = true) => ({
+  category: { id: `cat-${name.toLowerCase().replace(' ', '-')}`, name, isActive },
+  amount,
+  count,
+})
+
+/** `GET /admin/trip-runs/:id/summary` (spec M6-02, mockup `m6-02` Overview): the mockup's figures, highest first. */
+export const tripRunSummary = (overrides: Partial<Summary> = {}): Summary => ({
+  tripRun: {
+    id: RUN_ID,
+    title: 'Hunza and Skardu family trip',
+    status: 'ongoing',
+    startDate: '2026-12-06',
+    endDate: '2026-12-11',
+    customerName: 'Farhan Malik',
+    peopleCount: 6,
+  },
+  expected: 486000,
+  received: 300000,
+  balanceDue: 186000,
+  paymentCount: 2,
+  spent: 214350,
+  expenseCount: 23,
+  profit: 85650,
+  expectedProfit: 271650,
+  spentByCategory: [
+    spend('Accommodation', 96000, 6),
+    spend('Vehicle rent', 54000, 3),
+    spend('Fuel', 28400, 5),
+    spend('Meals', 21650, 4),
+    spend('Entry tickets', 6800, 2),
+    spend('Activities', 4500, 1),
+    spend('Toll', 1600, 1),
+    spend('Porter', 1400, 1, false),
+  ],
+  ...overrides,
+})
+
+/** Operations' summary (API M6-05 AC-7): spending only, every payment figure and both profits null. */
+export const operationsSummary = (): Summary =>
+  tripRunSummary({
+    expected: null,
+    received: null,
+    balanceDue: null,
+    paymentCount: null,
+    profit: null,
+    expectedProfit: null,
+  })
+
+export const tripRunSummaryHandler = (answer: Answer = () => HttpResponse.json(tripRunSummary())) =>
+  recorded('get', '/api/v1/admin/trip-runs/:id/summary', answer)
 
 /** The API's error body, as `apiRequest` reads it. */
 export const apiFailure = (status: number, message: string, errors: { field: string; message: string }[] = []) =>

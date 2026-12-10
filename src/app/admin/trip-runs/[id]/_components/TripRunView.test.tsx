@@ -14,6 +14,8 @@ import {
   RUN_ID,
   tripRun,
   tripRunHandler,
+  tripRunSummary,
+  tripRunSummaryHandler,
   updateTripRunHandler,
 } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
@@ -33,16 +35,19 @@ beforeEach(() => {
 })
 afterEach(() => toast.dismiss())
 
-function showRun({ run = tripRun(), role = 'operations', answer }: { run?: Run; role?: Role; answer?: Answer } = {}) {
+type ShowRun = { run?: Run; role?: Role; answer?: Answer; summary?: Answer }
+
+function showRun({ run = tripRun(), role = 'operations', answer, summary: summaryAnswer }: ShowRun = {}) {
   const get = tripRunHandler(answer ?? (() => HttpResponse.json(run)))
-  server.use(get.handler)
+  const summary = tripRunSummaryHandler(summaryAnswer)
+  server.use(get.handler, summary.handler)
   renderWithQuery(
     <>
       <TripRunView id={RUN_ID} role={role} />
       <Toaster />
     </>,
   )
-  return get
+  return { get, summary }
 }
 
 const details = () => within(screen.getByRole('region', { name: 'Details' }))
@@ -221,4 +226,66 @@ describe('TripRunView, read only (spec M6-01 AC-11)', () => {
       }
     },
   )
+})
+
+describe('TripRunView, the Overview tab (spec M6-02 AC-1, AC-9, AC-10)', () => {
+  it.each(['super_admin', 'admin', 'operations', 'accounts'] as const)(
+    'shows %s the tab row with Overview selected, beside the Details',
+    async (role) => {
+      showRun({ role })
+
+      const tab = await screen.findByRole('tab', { name: 'Overview' })
+      expect(screen.getByRole('tablist', { name: 'Trip run' })).toBeInTheDocument()
+      expect(tab).toHaveAttribute('aria-selected', 'true')
+      const panel = within(screen.getByRole('tabpanel', { name: 'Overview' }))
+      expect(await panel.findByText('PKR 214,350')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Details' })).toBeInTheDocument()
+    },
+  )
+
+  it('shows sales no tab row and asks for no summary', async () => {
+    const { summary } = showRun({ role: 'sales' })
+
+    await screen.findByRole('region', { name: 'Details' })
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(summary.requests).toHaveLength(0)
+  })
+
+  it("shows the API's message when operations is not assigned to the run", async () => {
+    showRun({ summary: () => apiFailure(403, 'You are not assigned to this trip run') })
+
+    expect(await screen.findByText('You are not assigned to this trip run')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Hunza and Skardu family trip' })).toBeInTheDocument()
+  })
+
+  it('shows not found when the run was archived meanwhile', async () => {
+    showRun({ summary: () => apiFailure(404, 'Trip run not found') })
+
+    expect(await screen.findByRole('heading', { name: 'Trip run not found' })).toBeInTheDocument()
+  })
+
+  it('keeps the header when the figures fail, and loads them on Try again', async () => {
+    let failing = true
+    showRun({ summary: () => (failing ? HttpResponse.error() : HttpResponse.json(tripRunSummary())) })
+
+    expect(await screen.findByText('We could not load the figures')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Hunza and Skardu family trip' })).toBeInTheDocument()
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('PKR 214,350')).toBeInTheDocument()
+  })
+
+  it('asks for the figures again after an edit', async () => {
+    const { summary } = showRun()
+    server.use(updateTripRunHandler().handler)
+    await screen.findByText('PKR 214,350')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit trip run' }))
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Title' }), ' 2')
+    await userEvent.click(dialog.getByRole('button', { name: 'Save changes' }))
+
+    await screen.findByText('Trip run updated')
+    await waitFor(() => expect(summary.requests).toHaveLength(2))
+  })
 })

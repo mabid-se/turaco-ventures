@@ -229,6 +229,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(tripRunPageLink('run 1')).toBe('/admin/trip-runs/run%201')
   })
 
+  it('lets all but sales read a trip run summary (spec M6-02 Authorization behavior, API M6-05 AC-9)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('trip-run-summary')).toEqual(['super_admin', 'admin', 'operations', 'accounts'])
+    expect(canSee('customer', 'trip-run-summary')).toBe(false)
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
     expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')

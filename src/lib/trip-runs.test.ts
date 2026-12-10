@@ -7,6 +7,7 @@ import {
   fillFromQuotation,
   firstTripLine,
   NEXT_STATUSES,
+  spendBarStep,
   startedFrom,
   startedFromNote,
   TRIP_RUN_STATUS_ITEMS,
@@ -256,5 +257,20 @@ describe('the start-date presets (spec M6-01 AC-3, mockup m6-01)', () => {
       { label: 'Next 3 months', range: { from: '2026-12-10', to: '2027-03-10' } },
     ])
     expect(tripRunPresets('2027-02-14')[0]!.range).toEqual({ from: '2027-02-01', to: '2027-02-28' })
+  })
+})
+
+describe('the spent by category bars (spec M6-02 AC-6)', () => {
+  it("gives each category's share of all spending in 5% steps, as the mockup draws it", () => {
+    expect(spendBarStep(96000, 214350)).toBe(9)
+    expect(spendBarStep(54000, 214350)).toBe(5)
+    expect(spendBarStep(28400, 214350)).toBe(3)
+    expect(spendBarStep(50000, 50000)).toBe(20)
+  })
+
+  it('gives 0, the thin sliver, to a share under 5% and when nothing was spent', () => {
+    expect(spendBarStep(6800, 214350)).toBe(0)
+    expect(spendBarStep(1400, 214350)).toBe(0)
+    expect(spendBarStep(0, 0)).toBe(0)
   })
 })

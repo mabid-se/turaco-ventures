@@ -96,7 +96,8 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * (spec M4-04 AC-8). `booking-requests` reads the customers' booking requests; `booking-requests-editing` confirms,
  * cancels and links a quotation (spec M5-06 AC-1, AC-9). `reviews` reads the customers' reviews; `review-moderation`
  * publishes, rejects and features them (spec M5-08 AC-1, AC-8). `trip-runs` reads the trip runs; `trip-run-editing`
- * starts, edits, changes the status of and archives them (spec M6-01 AC-1, AC-11; API M6-01 Q1 A).
+ * starts, edits, changes the status of and archives them (spec M6-01 AC-1, AC-11; API M6-01 Q1 A). `trip-run-summary`
+ * reads a run's Overview figures; sales gets 403 (spec M6-02 AC-10, API M6-05 AC-9).
  */
 const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -117,6 +118,7 @@ const AREA_ROLES = {
   'vendor-bank-editing': ['super_admin', 'accounts'],
   'trip-runs': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'trip-run-editing': ['super_admin', 'operations'],
+  'trip-run-summary': ['super_admin', 'admin', 'operations', 'accounts'],
 } satisfies Record<string, readonly Role[]>
 
 export type AdminArea = keyof typeof AREA_ROLES

@@ -33,6 +33,7 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   'vendor-bank-editing': Briefcase,
   'trip-runs': Compass,
   'trip-run-editing': Compass,
+  'trip-run-summary': Compass,
 }
 
 type AdminNavProps = {

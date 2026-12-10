@@ -1,0 +1,66 @@
+# AD-14 — a super admin starts a trip run from scratch, sees its Overview, marks it as ongoing and archives it (spec
+# M6-01 AC-4, AC-5, AC-9, AC-10; spec M6-02 AC-1, AC-2, AC-5, AC-7). Needs a running API with a seeded super admin
+# (ADMIN_EMAIL, ADMIN_PASSWORD). It changes data, and archives what it made: run it on the test API only.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Ftrip-runs%2Fnew
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'How does this trip start\?'
+    timeout: 30000
+# AC-4: from scratch, every detail typed. The 15th to 17th of next month are always ahead of today.
+- tapOn: 'From scratch'
+- tapOn: 'Title'
+- inputText: 'Maestro team retreat'
+- tapOn: 'Start date'
+- tapOn: 'Go to the Next Month'
+- tapOn: '15'
+- tapOn: 'End date'
+- tapOn: '17'
+- tapOn: 'Customer or group name'
+- inputText: 'Maestro test group'
+- tapOn: 'People'
+- inputText: '12'
+# AC-5: created once, then its page opens as Planned.
+- tapOn: 'Create trip run'
+- extendedWaitUntil:
+    visible: 'Trip run created'
+    timeout: 15000
+- assertVisible: 'Planned'
+# M6-02 AC-1, AC-2, AC-5, AC-7: the Overview of a new run, from scratch, with nothing paid or spent yet.
+- extendedWaitUntil:
+    visible: 'No expenses recorded yet'
+    timeout: 15000
+- assertVisible: 'Overview'
+- assertVisible: 'No payments yet'
+- assertVisible: 'This run has no quotation, so there is no expected total, balance due or expected profit\.'
+# AC-9: planned becomes ongoing without a confirm.
+- tapOn: 'Change status'
+- tapOn: 'Mark as ongoing'
+- extendedWaitUntil:
+    visible: 'The status is now Ongoing\.'
+    timeout: 15000
+# AC-10: archive behind the confirm, then the list opens.
+- tapOn: 'Archive'
+- tapOn: 'Archive trip run'
+- extendedWaitUntil:
+    visible: 'Trip run archived'
+    timeout: 15000
+- assertVisible: 'Trip runs'
