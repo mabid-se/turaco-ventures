@@ -19,6 +19,7 @@ import {
   summarizeTripsByDestination,
   type SummaryTrip,
   peopleLabel,
+  tripBadge,
   tripCountdown,
   toSearchParams,
   type TripSummary,
@@ -300,5 +301,25 @@ describe('peopleLabel (spec M5-01 AC-5)', () => {
   it('says "1 person" and "3 people"', () => {
     expect(peopleLabel(1)).toBe('1 person')
     expect(peopleLabel(3)).toBe('3 people')
+  })
+})
+
+describe('tripBadge (spec M5-03 AC-2)', () => {
+  const today = '2026-12-10'
+
+  it.each([
+    ['2026-12-18', '2026-12-20', 'In 8 days'],
+    ['2026-12-11', '2026-12-13', 'Tomorrow'],
+    ['2026-12-10', '2026-12-12', 'Today'],
+    ['2026-12-08', '2026-12-12', 'On the trip now'],
+    ['2026-12-08', '2026-12-10', 'On the trip now'],
+    ['2026-09-24', '2026-09-28', 'Travelled'],
+    ['2026-12-01', null, 'Travelled'],
+  ])('a trip from %s to %s is "%s"', (start, end, label) => {
+    expect(tripBadge(start, end, today)).toBe(label)
+  })
+
+  it('has no badge without a start date', () => {
+    expect(tripBadge(null, null, today)).toBeNull()
   })
 })

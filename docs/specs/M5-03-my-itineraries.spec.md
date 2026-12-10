@@ -1,6 +1,6 @@
 # M5-03 My trips (itineraries)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-02-me-itineraries` (built). Web `M1-04` (trip page timeline), `M5-01` (account frame), `M5-10` (mockups).
 Drafted: December 10th, 2026. Owner's answer the same day: Q1 A. Notes: `M5-03-my-itineraries-notes.md`.
@@ -101,11 +101,23 @@ No new logging; no console errors.
 
 - Q1 A: the plan opens on the same page with `?trip=<quotation id>-<trip slug>` in the URL (AC-3).
 
+## Implementation notes
+
+- The plan uses a small account timeline (`TripPlan`) beside the trip page's, not a shared one. The days differ in data (dated, no stop ids) and in wording: "2 hours on the road" here, "of travel" on the trip page.
+- The band follows the view: "My trips" over the cards, and the trip title with "All trips" over a plan. The client renders it, because the plan comes from the client query.
+- An unknown key shows the toast and replaces the URL with `/account/itineraries`, so a refresh doesn't toast again.
+- A trip with a start date and no end counts its start day as its last for the badge. The My trips tab and menu item are live.
+
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1, AC-6, AC-7 | Component (MSW) | `account/itineraries/_components/MyTrips.test.tsx` | cards, dates, undated; empty, loading, error |
-| AC-2 | Unit | `src/lib/utils.test.ts` | in N days, on the trip now, travelled (time mocked) |
-| AC-3, AC-8 | Page (MSW) | `account/itineraries/page.test.tsx` | plan from URL; unknown key toast |
-| AC-4, AC-5 | Component | `account/itineraries/_components/TripPlan.test.tsx` | dated days, stops, meals, night, travel time; facts and help |
+| AC-1, AC-3, AC-6 to AC-8 | Component (MSW) | `account/itineraries/_components/MyTrips.test.tsx` | cards in order, badges, undated; plan from the key with its band; unknown key toast; empty, loading, error |
+| AC-2 | Unit | `src/lib/utils.test.ts` | `tripBadge`: in N days, tomorrow, today, on the trip now, travelled, none undated |
+| AC-3 | Page (MSW) | `account/itineraries/page.test.tsx` | plan from `?trip=`, My trips tab current; staff to Profile |
+| AC-4 to AC-6 | Component | `account/itineraries/_components/TripPlan.test.tsx` | dated days, stops, meals, night, road time; undated days; facts and help |
+| AC-1 | Component | `AccountTabs.test.tsx`, `SiteHeader/AccountMenu.test.tsx` | My trips tab and menu item |
+
+Red (December 10th, 2026): `utils.test.ts` failed 9 (`tripBadge` not a function); the three new test files failed on their missing modules; `AccountTabs.test.tsx` and `AccountMenu.test.tsx` failed 1 each (no My trips).
+
+Green (December 10th, 2026): the slice's files pass (12 tests in `account/itineraries`, 134 across the account, utils and menu); full run 301 files, 1956 tests passed; `npm run lint` and `npm run typecheck` clean.

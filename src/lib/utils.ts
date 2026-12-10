@@ -64,6 +64,17 @@ export function tripCountdown(startDate: string | null, today: string): string |
 }
 
 /** "1 person", "3 people" (spec M5-01 AC-5). Display text only. */
+/**
+ * A booked trip's badge (spec M5-03 AC-2): the countdown before it starts, "On the trip now" until its last day (the
+ * start day when there is no end), then "Travelled"; none without a start date.
+ */
+export function tripBadge(startDate: string | null, endDate: string | null, today: string): string | null {
+  if (!startDate) return null
+  const countdown = tripCountdown(startDate, today)
+  if (countdown) return countdown
+  return (endDate ?? startDate) >= today ? 'On the trip now' : 'Travelled'
+}
+
 export const peopleLabel = (count: number) => `${count} ${count === 1 ? 'person' : 'people'}`
 
 /** "1 trip", "3 trips", "0 partners". Display text only. */

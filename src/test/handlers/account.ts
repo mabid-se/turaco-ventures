@@ -29,11 +29,21 @@ export const murreeItinerary = (overrides: Partial<Itinerary> = {}): Itinerary =
       details: 'We leave Islamabad after breakfast and spend the afternoon on Mall Road.',
       meals: ['breakfast', 'dinner'],
       overnightPlace: 'Murree',
-      travelTime: '2 hours on the road',
+      travelTime: '2 hours',
       stops: [
         { time: '07:00', label: 'Pickup in Islamabad' },
         { time: '10:00', label: 'Check in at the hotel in Murree' },
       ],
+    },
+    {
+      dayNumber: 2,
+      date: '2026-12-19',
+      title: 'Nathia Gali and the Pipeline Track',
+      details: 'A slow morning drive to the Galyat and the forest walk from Dunga Gali.',
+      meals: [],
+      overnightPlace: null,
+      travelTime: null,
+      stops: [],
     },
   ],
   ...overrides,
@@ -92,6 +102,18 @@ export const myQuotesHandler = (answer: Answer = () => HttpResponse.json(page([m
 
 export const myBookingRequestsHandler = (answer: Answer = () => HttpResponse.json(page([hunzaRequest()]))) =>
   recorded('/api/v1/me/booking-requests', answer)
+
+/** Amna's past Skardu trip (travelled in September). */
+export const skarduItinerary = (overrides: Partial<Itinerary> = {}): Itinerary => ({
+  quotationId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f',
+  quotationNumber: 'QT-2026-0004',
+  trip: { slug: 'skardu-shangrila', title: 'Skardu & Shangrila', coverImageUrl: null },
+  startDate: '2026-09-24',
+  endDate: '2026-09-28',
+  people: 2,
+  days: [],
+  ...overrides,
+})
 
 /** The API's standard 500 answer. */
 export const serverError = () =>

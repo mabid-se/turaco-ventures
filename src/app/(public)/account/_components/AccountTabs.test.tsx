@@ -16,7 +16,12 @@ describe('AccountTabs (spec M5-01 AC-1)', () => {
     expect(tabs.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
     expect(tabs.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/account/profile')
     expect(tabs.getByRole('link', { name: 'Profile' })).not.toHaveAttribute('aria-current')
-    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'My quotes', 'Profile'])
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Overview',
+      'My quotes',
+      'My trips',
+      'Profile',
+    ])
   })
 
   it("marks My quotes on a quote's page (spec M5-02)", () => {

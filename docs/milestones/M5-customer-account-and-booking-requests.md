@@ -19,7 +19,7 @@ Specs `M5-01` to `M5-09` and `M5-06b` drafted on December 10th, 2026 (Prompt A) 
 
 - `M5-01-customer-dashboard`: implemented December 10th, 2026 (Prompt B)
 - `M5-02-my-quotes`: implemented December 10th, 2026 (Prompt B)
-- `M5-03-my-itineraries`
+- `M5-03-my-itineraries`: implemented December 10th, 2026 (Prompt B)
 - `M5-04-my-payments-and-receipts`
 - `M5-05-booking-request-flow`: create and cancel
 - `M5-06-admin-booking-requests`
