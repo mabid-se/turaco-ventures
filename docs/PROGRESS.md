@@ -180,7 +180,9 @@ Still open to close M5 (owner): run the `full` Maestro flows `12_account/ac02` t
 
 The API side of M6 is built (API `M6-01` to `M6-06`; API `M6-01b-trip-run-staff` is still open). The web has no M6 spec or mockup yet.
 
-Next slice (recorded December 10th, 2026, owner): `M6-08-m6-mockups`, the batch 6 mockups, built first. Proposed rounds: trip runs list, create and overview; add expense on a phone and the expense list with the receipt viewer; payments with record payment, reports and CSV export (no receipt PDF mockup: Q4 A). Spec `docs/specs/M6-08-m6-mockups.spec.md` drafted December 10th, 2026 (status draft; owner's answers the same day: Q1 B, Q2 A to Q8 A; no open questions). Then the screen slices `M6-01` to `M6-07` (milestone file).
+Next slice (recorded December 10th, 2026, owner): `M6-08-m6-mockups`, the batch 6 mockups, built first. Proposed rounds: trip runs list, create and overview; add expense on a phone and the expense list with the receipt viewer; payments with record payment, reports and CSV export (no receipt PDF mockup: Q4 A). Spec `docs/specs/M6-08-m6-mockups.spec.md` drafted December 10th, 2026 (status draft; owner's answers the same day: Q1 B, Q2 A to Q8 A; no open questions; approved by the owner the same day). Then the screen slices `M6-01` to `M6-07` (milestone file).
+
+- M6-08 round 1 (December 10th, 2026, waiting for review): `m6-01-trip-runs.html` (list and New trip run), `m6-02-trip-run.html` (run page and Overview), and the admin menu change of Q2 A in every admin mockup and the command palette. Convention tests green; browser check at 375, 768 and 1280 px in light and dark clean.
 
 ### M1 owner checks (close M1)
 

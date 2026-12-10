@@ -1,9 +1,10 @@
 # M6-08 Batch 6 mockups (M6 trip operations and finance)
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: web M5-10-m5-mockups (round pattern), M4-09 (shared rules, AC-12). API: M6-01 to M6-06 and M5-03, all built.
 Drafted: December 10th, 2026. Owner's answers the same day: Q1 B, Q2 A to Q5 A ("keep suggestions"), Q6 A to Q8 A. Notes: `M6-08-m6-mockups-notes.md`.
+Approved: December 10th, 2026 (owner, in chat: "approved, go ahead")
 Tests: n/a (mockup). `src/app/tailwind-conventions.test.ts` and `src/app/tailwind-canonical.test.ts` still scan `docs/design/mockups`.
 
 ## Goal
@@ -92,6 +93,8 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 | 1 | AC-1 to AC-4: trip runs list, new run, run page, overview | web M6-01, M6-02 |
 | 2 | AC-5 to AC-9: add expense, install banner, expenses tab, receipt viewer, categories | web M6-03, M6-04, M6-07 |
 | 3 | AC-10, AC-11: payments, record payment, reports | web M6-05, M6-06 |
+
+Round 1 drafted on December 10th, 2026 (waiting for review): `m6-01-trip-runs.html` (list and `?view=new`), `m6-02-trip-run.html` (header, Edit, Change status, Archive, Overview), and the Q2 A admin menu in every admin mockup and the command palette. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean in every state, dialog and menu.
 
 ## Assumptions
 
