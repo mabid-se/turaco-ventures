@@ -56,7 +56,7 @@
 
 ## Next
 
-Current milestone: **M4, leads and quotations** (started December 6th, 2026 with the `M4-09-m4-mockups`). Every web M4 slice is built and merged (the last two, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. Next milestone: M5, customer account and booking requests; first slice `M5-10-m5-mockups` (see M5 below). M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 and M3 sections below are kept as the record of those milestones.
+Current milestone: **M5, customer account and booking requests**: every web M5 slice is built and merged (`M5-01` to `M5-09`, `M5-06b` and `M5-10`; pull request #83 on December 10th, 2026); what still closes M5 is listed under M5 below. Next milestone: M6, trip operations and finance (no web M6 specs yet; the API side of M6 is built). M4 is built and merged (the last two slices, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 to M4 sections below are kept as the record of those milestones.
 
 ### M2, authentication and admin shell
 
@@ -161,7 +161,9 @@ Next slice (owner, December 10th, 2026): `M5-10-m5-mockups`, the batch 5 mockups
 
 Specs drafted (Prompt A, December 10th, 2026) and approved by the owner the same day ("1 (M5-03) a, 2 (m5-05) a, 3 (m5-06) b. Approved."; Q&A in each slice's notes file): `M5-01-customer-dashboard` (account band, tabs and header menu links), `M5-02-my-quotes` (with signed-in quote requests linked to the account), `M5-03-my-itineraries` (Q1 A: the plan opens on the same page with `?trip=`), `M5-04-my-payments-and-receipts` (API `M5-03` merged in PR #85 on December 10th, 2026; client synced the same day), `M5-05-booking-request-flow` (Q1 A: a customer with no phone can still send), `M5-06-admin-booking-requests` (Q1 B: the quotation picker lists only that customer's quotations; needs API `M5-09-quotations-customer-filter`, merged in API PR #86 on December 10th, 2026; client synced the same day), new `M5-06b-lead-account-matches` (split from M5-06 to stay under ten criteria), `M5-07-write-a-review-and-my-reviews`, `M5-08-admin-review-moderation`, `M5-09-public-reviews-on-trip-and-landing`.
 
-Built (Prompt B, one slice per commit on `M5-CustomerAccount-BookingRequests`, owner December 10th, 2026):
+Built (Prompt B on `M5-CustomerAccount-BookingRequests`, owner December 10th, 2026): `M5-01` to `M5-03` one commit each, `M5-04` to `M5-09` in one commit after one full run (owner's choice; 324 test files, 2118 tests). Merged to `main` in pull request #83 on December 10th, 2026.
+
+Still open to close M5 (owner): run the `full` Maestro flows `12_account/ac02` to `ac04` and `11_admin/ad12`, `ad13` against the test API, and the 375 and 1280 px visual check of the new screens against the `m5-*` mockups.
 
 - [x] `M5-01-customer-dashboard` (December 10th, 2026): `/account` overview (next trip, latest quote, requests waiting, quick links, welcome), account band and tabs (also on Profile for customers), "My account" in the header menu, staff sent to Profile; `/account` pages use the overlay header; account links in `src/lib/account.ts`. Maestro `12_account/ac01_overview.yaml` written, run at the milestone end.
 - [x] `M5-02-my-quotes` (December 10th, 2026): `/account/quotes` list (table, phone cards, pages in the URL) and `/account/quotes/[id]` (the public quote's content in the account frame, Download PDF, not found); the shared quote content moved to `(public)/_components/quote/`; signed-in quote and contact forms go with the session (API M5-06 AC-8).

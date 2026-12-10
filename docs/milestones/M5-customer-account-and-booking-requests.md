@@ -17,6 +17,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
 Specs `M5-01` to `M5-09` and `M5-06b` drafted on December 10th, 2026 (Prompt A) and approved by the owner the same day (M5-03 Q1 A, M5-05 Q1 A, M5-06 Q1 B; notes in `docs/specs/<id>-notes.md`). API `M5-03` (PR #85) and API `M5-09-quotations-customer-filter` (PR #86, M5-06 Q1 B) were merged on December 10th, 2026 and the client synced the same day, so `M5-04` and `M5-06` can be built.
 
+Every slice below was merged to `main` in pull request #83 on December 10th, 2026. Still open: the `full` Maestro flows against the test API and the 375 and 1280 px visual check (see `docs/PROGRESS.md`, M5).
+
 - `M5-01-customer-dashboard`: implemented December 10th, 2026 (Prompt B)
 - `M5-02-my-quotes`: implemented December 10th, 2026 (Prompt B)
 - `M5-03-my-itineraries`: implemented December 10th, 2026 (Prompt B)
