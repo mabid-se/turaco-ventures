@@ -8,6 +8,7 @@ import {
   quoteDuplicateHandler,
   quoteFieldErrorsHandler,
   quoteNetworkErrorHandler,
+  quoteRequestBody as BODY,
   quoteRateLimitedHandler,
   quoteRequestsUrl,
   quoteServerErrorHandler,
@@ -15,25 +16,9 @@ import {
 import { server } from '@/test/msw/server'
 import { renderHookWithQuery } from '@/test/render'
 
-import { type QuoteRequestBody, useQuoteRequest } from './use-quote-request'
+import { useQuoteRequest } from './use-quote-request'
 
 type QuoteRequest = components['schemas']['CreateQuoteRequestDto']
-
-const BODY: QuoteRequestBody = {
-  turnstileToken: 'token',
-  website: '',
-  requestType: 'transport',
-  name: 'Ayesha Khan',
-  countryCode: '+92',
-  phoneNumber: '300 1234567',
-  preferredContact: 'whatsapp',
-  city: 'Lahore',
-  adults: 2,
-  children: 0,
-  travelStartDate: '2026-11-20',
-  days: 3,
-  vehicles: [{ vehicleId: '6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d94', vehicles: 1 }],
-}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 

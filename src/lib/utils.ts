@@ -239,3 +239,13 @@ export const toSearchParams = (record: Record<string, string | string[] | undefi
  */
 export const SHEET_DIALOG =
   'inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-4 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-5 text-base text-card-foreground shadow-lg ring-0 duration-300 ease-out motion-reduce:animate-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl'
+
+/** Saves a file the browser holds under a name, through a short-lived object URL. */
+export function saveFile(file: Blob, name: string) {
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+}

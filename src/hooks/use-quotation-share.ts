@@ -6,16 +6,7 @@ import { QUOTATIONS_QUERY_KEY, quotationKey } from '@/hooks/use-quotations'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { QuotationDetail } from '@/lib/quotation-builder'
-
-/** Saves a file the browser holds under a name, through a short-lived object URL. */
-function saveFile(file: Blob, name: string) {
-  const url = URL.createObjectURL(file)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  URL.revokeObjectURL(url)
-}
+import { saveFile } from '@/lib/utils'
 
 /**
  * "Download PDF" (spec M4-04 AC-2, AC-3): the API draws the PDF; the client fetches it with the session cookie, so a

@@ -47,7 +47,8 @@ describe('AccountMenu (spec M2-01 AC-9)', () => {
 
     expect(screen.getByRole('menuitem', { name: 'My account' })).toHaveAttribute('href', '/account')
     const names = screen.getAllByRole('menuitem').map((item) => item.textContent)
-    expect(names).toEqual(['My account', 'Profile', 'Sign out'])
+    expect(names).toEqual(['My account', 'My quotes', 'Profile', 'Sign out'])
+    expect(screen.getByRole('menuitem', { name: 'My quotes' })).toHaveAttribute('href', '/account/quotes')
   })
 
   it('keeps staff to Profile and Admin, without account pages (spec M5-01 AC-2)', async () => {

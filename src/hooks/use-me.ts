@@ -1,13 +1,14 @@
 'use client'
 
-import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
+import { apiClient, ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { authClient } from '@/lib/auth-client'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 export type Me = components['schemas']['MeResponseDto']
 
 export const ME_QUERY_KEY = ['me'] as const
+const ME_STALE_TIME = 5 * 60_000
 
 /** The signed-in user through the rewrite, or null when signed out (401). Other failures throw. */
 export async function fetchMe(): Promise<Me | null> {
@@ -37,9 +38,24 @@ export function useMe() {
   const query = useQuery({
     queryKey: ME_QUERY_KEY,
     queryFn: fetchMeIfSignedIn,
-    staleTime: 5 * 60_000,
+    staleTime: ME_STALE_TIME,
     retry: (failureCount) => failureCount < 1,
     retryDelay: 300,
   })
   return { user: query.data ?? null, isLoading: query.isPending }
+}
+
+/**
+ * The client for a public form (spec M5-02 AC-8): a signed-in person sends through the page's own `/api/v1` path, which
+ * carries the session cookie, so the API links the lead to their account; a guest goes straight to the API, as before.
+ * Asked at send time (the header's answer when it has one), so a form sent at once still knows; unreadable is a guest.
+ */
+export function usePublicApi() {
+  const client = useQueryClient()
+  return async () => {
+    const user = await client
+      .fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: fetchMeIfSignedIn, staleTime: ME_STALE_TIME })
+      .catch(() => null)
+    return user ? sessionApiClient : apiClient
+  }
 }

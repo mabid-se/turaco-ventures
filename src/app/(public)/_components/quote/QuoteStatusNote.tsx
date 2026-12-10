@@ -1,13 +1,12 @@
-import type { components } from '@/lib/api/generated/schema'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { CircleCheck, Clock } from 'lucide-react'
 
-type PublicQuote = components['schemas']['PublicQuoteDto']
+import type { QuoteView } from './QuoteContent'
 
 type Note = { title: string; line: string }
 
 /** The line above "Your trip" for every status but sent (spec M4-06 UI states). */
-const noteFor = (quote: PublicQuote): Note | null => {
+const noteFor = (quote: QuoteView): Note | null => {
   switch (quote.status) {
     case 'draft':
       return { title: 'This is a draft', line: 'Prices may still change. We will send you the final quotation.' }
@@ -20,7 +19,13 @@ const noteFor = (quote: PublicQuote): Note | null => {
         line: 'We will contact you about the booking and the advance payment.',
       }
     case 'rejected':
-      return { title: 'This quotation was declined', line: 'Message us on WhatsApp if you would like a new one.' }
+      return {
+        // Spec M5-02 UI states: the day the customer declined, when the API has it.
+        title: quote.decidedOn
+          ? `This quotation was declined on ${formatCalendarDate(quote.decidedOn)}`
+          : 'This quotation was declined',
+        line: 'Message us on WhatsApp if you would like a new one.',
+      }
     case 'expired':
       return {
         title: `This quotation expired on ${formatCalendarDate(quote.validUntil)}`,
@@ -32,7 +37,7 @@ const noteFor = (quote: PublicQuote): Note | null => {
 }
 
 /** The status note of a shared quotation; the colour follows `data-status`. */
-const QuoteStatusNote = ({ quote }: { quote: PublicQuote }) => {
+const QuoteStatusNote = ({ quote }: { quote: QuoteView }) => {
   const note = noteFor(quote)
   if (note === null) return null
   const Icon = quote.status === 'expired' ? Clock : CircleCheck

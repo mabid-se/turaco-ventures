@@ -1,4 +1,4 @@
-import { LayoutDashboard, type LucideIcon, User } from 'lucide-react'
+import { FileText, LayoutDashboard, type LucideIcon, User } from 'lucide-react'
 
 // The customer's account (milestone M5): page links, the account tabs and the words shared by its pages.
 // Kept apart from constants.ts, which imports ACCOUNT_PAGE_LINK for the overlay header routes.
@@ -27,5 +27,6 @@ export type AccountNavItem = { name: string; link: string; icon: LucideIcon; men
  */
 export const ACCOUNT_NAV_ITEMS: AccountNavItem[] = [
   { name: 'Overview', menuName: 'My account', link: ACCOUNT_PAGE_LINK, icon: LayoutDashboard },
+  { name: 'My quotes', link: MY_QUOTES_PAGE_LINK, icon: FileText },
   { name: 'Profile', link: PROFILE_PAGE_LINK, icon: User },
 ]

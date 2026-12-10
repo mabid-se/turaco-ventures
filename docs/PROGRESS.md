@@ -164,6 +164,7 @@ Specs drafted (Prompt A, December 10th, 2026) and approved by the owner the same
 Built (Prompt B, one slice per commit on `M5-CustomerAccount-BookingRequests`, owner December 10th, 2026):
 
 - [x] `M5-01-customer-dashboard` (December 10th, 2026): `/account` overview (next trip, latest quote, requests waiting, quick links, welcome), account band and tabs (also on Profile for customers), "My account" in the header menu, staff sent to Profile; `/account` pages use the overlay header; account links in `src/lib/account.ts`. Maestro `12_account/ac01_overview.yaml` written, run at the milestone end.
+- [x] `M5-02-my-quotes` (December 10th, 2026): `/account/quotes` list (table, phone cards, pages in the URL) and `/account/quotes/[id]` (the public quote's content in the account frame, Download PDF, not found); the shared quote content moved to `(public)/_components/quote/`; signed-in quote and contact forms go with the session (API M5-06 AC-8).
 
 ### M1 owner checks (close M1)
 

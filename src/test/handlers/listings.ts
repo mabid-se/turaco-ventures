@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
+import type { QuoteRequestBody } from '@/hooks/use-quote-request'
+
 import { apiUrl } from './api-url'
 import { naranHotels } from './destinations'
 
@@ -189,3 +191,20 @@ export const quoteServerErrorHandler = http.post(quoteRequestsUrl, () =>
   HttpResponse.json({ statusCode: 500, message: 'Internal server error', errors: [] }, { status: 500 }),
 )
 export const quoteNetworkErrorHandler = http.post(quoteRequestsUrl, () => HttpResponse.error())
+
+/** A filled transport quote request, as the form sends it (spec M1-05 AC-9). */
+export const quoteRequestBody: QuoteRequestBody = {
+  turnstileToken: 'token',
+  website: '',
+  requestType: 'transport',
+  name: 'Ayesha Khan',
+  countryCode: '+92',
+  phoneNumber: '300 1234567',
+  preferredContact: 'whatsapp',
+  city: 'Lahore',
+  adults: 2,
+  children: 0,
+  travelStartDate: '2026-11-20',
+  days: 3,
+  vehicles: [{ vehicleId: '6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d94', vehicles: 1 }],
+}

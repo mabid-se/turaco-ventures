@@ -1,13 +1,16 @@
 import { http, HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
+import { apiUrl } from './api-url'
 import { pageUrl } from './me'
+import { publicQuote } from './public-quote'
 import { page } from './staff'
 
 type Schemas = components['schemas']
 type Itinerary = Schemas['ItineraryDto']
 type MyQuoteRow = Schemas['MyQuoteListItemDto']
 type BookingRequest = Schemas['BookingRequestDto']
+type MyQuote = Schemas['MyQuoteDto']
 export type Answer = (request: Request) => Response | Promise<Response>
 
 /** Amna's accepted Murree trip, starting eight days after the sample today (Thursday, December 10th, 2026). */
@@ -93,3 +96,40 @@ export const myBookingRequestsHandler = (answer: Answer = () => HttpResponse.jso
 /** The API's standard 500 answer. */
 export const serverError = () =>
   HttpResponse.json({ statusCode: 500, message: 'Something went wrong', errors: [] }, { status: 500 })
+
+/** `count` quotations, newest first, numbered down from QT-2026-0031 (spec M5-02 AC-1, AC-3). */
+export const quoteRows = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    myQuoteRow({
+      id: `3c4d5e6f-7a8b-4c9d-8e0f-${String(index).padStart(12, '0')}`,
+      number: `QT-2026-${String(31 - index).padStart(4, '0')}`,
+    }),
+  )
+
+/** QT-2026-0031 for Amna as `getMyQuote` answers it: the public quote's fields and the id (spec M5-02 AC-4). */
+export const myQuote = (overrides: Partial<MyQuote> = {}): MyQuote => ({
+  ...publicQuote,
+  id: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
+  number: 'QT-2026-0031',
+  customerName: 'Amna Siddiqui',
+  issuedOn: '2026-12-08',
+  travelStartDate: '2026-12-24',
+  validUntil: '2026-12-15',
+  ...overrides,
+})
+
+/** `GET /api/v1/me/quotes/{id}` server to server (the detail page reads it with the forwarded cookie). */
+export const myQuoteHandler = (answer: MyQuote | number = myQuote()) => {
+  const requests: Request[] = []
+  const handler = http.get(apiUrl('/api/v1/me/quotes/:id'), ({ request }) => {
+    requests.push(request.clone())
+    if (typeof answer === 'number') return new HttpResponse(null, { status: answer })
+    return HttpResponse.json(answer)
+  })
+  return { handler, requests }
+}
+
+/** `GET /api/v1/me/quotes/{id}/pdf` from the browser; a PDF by default. */
+export const myQuotePdfHandler = (
+  answer: Answer = () => new HttpResponse('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } }),
+) => recorded('/api/v1/me/quotes/:id/pdf', answer)

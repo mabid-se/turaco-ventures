@@ -16,6 +16,15 @@ describe('AccountTabs (spec M5-01 AC-1)', () => {
     expect(tabs.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
     expect(tabs.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/account/profile')
     expect(tabs.getByRole('link', { name: 'Profile' })).not.toHaveAttribute('aria-current')
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'My quotes', 'Profile'])
+  })
+
+  it("marks My quotes on a quote's page (spec M5-02)", () => {
+    vi.mocked(usePathname).mockReturnValue('/account/quotes/3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f')
+    render(<AccountTabs />)
+
+    expect(screen.getByRole('link', { name: 'My quotes' })).toHaveAttribute('href', '/account/quotes')
+    expect(screen.getByRole('link', { name: 'My quotes' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('marks Profile on the profile page, not Overview', () => {

@@ -1,6 +1,6 @@
 # M5-02 My quotes
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-01-me-quotes`, `M5-06-link-earlier-leads-to-account` AC-8 (both built). Web `M4-06` (public quote page), `M5-01` (account frame), `M5-10` (mockups).
 Drafted: December 10th, 2026.
@@ -107,13 +107,26 @@ No new logging. No quote numbers, names or prices in logs or the console; no con
 - Page size 20, as the admin lists.
 - AC-8 needs no API change: API M5-06 AC-8 reads the optional session on both public form routes.
 
+## Implementation notes
+
+- Only the shared quote body moved: `QuoteContent`, `QuoteStatusNote` and `QuoteTotal` now live in `src/app/(public)/_components/quote/`. `PublicQuote` keeps the share page's own band in `q/[token]`.
+- The declined line shows its date whenever the API sends `decidedOn`, on the share page too (mockup `m5-02`).
+- The detail page reads the quote on the server (`getMyQuote`, with the session cookie forwarded), so 404 and 400 use Next's `not-found`. Pages change through `router.push('?page=N')`.
+- AC-8: one helper, `usePublicApi()` in `use-me.ts`, picks the client when a form is sent: the session client if signed in, the API origin for a guest or when the session can't be read. Its tests are in `use-me.test.ts`, not in the form hooks' test files.
+- My quotes joins the account tabs and the header menu. A missing travel date shows "Not set" in the table.
+
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 to AC-3, AC-9 | Component (MSW) | `account/quotes/_components/MyQuotes.test.tsx` | table, cards, status words, pages in URL; empty, loading, error |
-| AC-4, AC-5, AC-7 | Page (MSW) | `account/quotes/[id]/page.test.tsx` | quote content; status line per status; contact links |
-| AC-6 | Component (MSW) | `_components/quote/DownloadQuotePdf.test.tsx` | one request, file name, busy, failed toast |
-| AC-8 | Unit (MSW) | `use-quote-request.test.ts`, `use-contact-form.test.ts` | same-origin with session when signed in; API origin for guests |
-| AC-10 | Page (MSW) | `account/quotes/[id]/page.test.tsx` | 404 and bad id show Quote not found |
-| AC-4 | Page | `q/[token]/page.test.tsx` | public page unchanged after the move |
+| AC-1 to AC-3, AC-9 | Component (MSW) | `account/quotes/_components/MyQuotes.test.tsx` | table, cards, status words, pages through the URL, one page; empty, loading, error and Try again |
+| AC-1, AC-3 | Page | `account/quotes/page.test.tsx` | band, My quotes tab current, page from the URL, bad page is 1, staff to Profile |
+| AC-4, AC-5, AC-7, AC-10 | Page (MSW) | `account/quotes/[id]/page.test.tsx` | content with cookie; status line per status; PDF, WhatsApp, call; 404 and 400 not found; staff |
+| AC-6 | Component (MSW) | `_components/quote/DownloadQuotePdf.test.tsx` | one request, file name, busy, failed toast, network down |
+| AC-8 | Unit (MSW) | `src/hooks/use-me.test.ts` | session client when signed in (a quote request arrives on the page's origin); API origin for a guest or unreadable session |
+| AC-4 | Component, page | `q/[token]/_components/PublicQuote.test.tsx`, `q/[token]/page.test.tsx` | public page unchanged after the move |
+| AC-1 | Component | `AccountTabs.test.tsx`, `SiteHeader/AccountMenu.test.tsx` | My quotes tab and menu item |
+
+Red (December 10th, 2026): the four new test files failed on their missing modules; `use-me.test.ts` failed 3 (`usePublicApi` not a function); the signed-in quote request went to the API origin (MSW unhandled); `AccountTabs.test.tsx` failed 2 and `AccountMenu.test.tsx` failed 1 (no My quotes).
+
+Green (December 10th, 2026): the slice's files pass (23 tests in `account/quotes`, 18 in the hooks); full run 298 files, 1936 tests passed; `npm run lint` and `npm run typecheck` clean.
