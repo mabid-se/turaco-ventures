@@ -1,0 +1,39 @@
+# AC-01 — a customer signs in to their account overview and opens the tabs (spec M5-01 AC-1, AC-4, AC-8).
+# Needs a running API with the seeded, verified customer of AU-01: CUSTOMER_EMAIL and CUSTOMER_PASSWORD in
+# .maestro/env/env. Works for a new customer (welcome) and one with trips (cards): only shared parts are checked.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Faccount
+tags:
+  - full
+  - account
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- tapOn: 'Email'
+- inputText: ${CUSTOMER_EMAIL}
+- tapOn: 'Password'
+- inputText: ${CUSTOMER_PASSWORD}
+- pressKey: Enter
+# Sign-in returns to the overview (the `next` page): the band, its greeting and the tabs.
+- extendedWaitUntil:
+    visible: 'Your trips, quotes and bookings in one place\.'
+    timeout: 30000
+- assertVisible: 'Welcome back, .*'
+- assertVisible: 'Overview'
+# The overview has loaded: either the welcome or the cards beside the quick links.
+- extendedWaitUntil:
+    visible: '(Your first trip starts here|Quick links)'
+    timeout: 15000
+# AC-1: the Profile tab opens the profile, still inside the account band.
+- tapOn: 'Profile'
+- extendedWaitUntil:
+    visible: 'Your details'
+    timeout: 15000
+- assertVisible: 'Overview'

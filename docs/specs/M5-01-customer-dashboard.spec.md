@@ -1,6 +1,6 @@
 # M5-01 Customer dashboard and account frame
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-01-me-quotes`, `M5-02-me-itineraries`, `M5-04-booking-requests-customer` (all built). Web `M2-03` (account layout), `M2-12` (profile), `M5-10` (mockups).
 Drafted: December 10th, 2026.
@@ -109,14 +109,29 @@ No new logging. No names, phones or prices in logs or the console; no console er
 - Staff redirect (AC-3) as the mockup header says.
 - The milestone check "a customer sees only their own data" is proven by the API tests (API M5-01 to M5-07 AC "two customers").
 
+## Implementation notes
+
+- Staff go to Profile through `requireCustomer()` on each customer page, not the layout (a layout does not run again on a client-side move between pages).
+- Every `/account` page is now an overlay route, so the header sits over the navy band as both mockups show (`m5-01`, `m2-12`).
+- Account links, tabs and quote type names live in the new `src/lib/account.ts`: `constants.ts` reached its 200-line limit. `PROFILE_PAGE_LINK` moved there; `@/lib/auth` re-exports it.
+- A shared `QuoteStatusBadge` replaces the public quote page's own status map. The phone uses the same header account menu (the mockup's phone menu has no account links), so `MobileMenu` is unchanged.
+- Tabs show built pages only (Overview, Profile). "All quotes", "All bookings" and the plan link open pages that M5-02, M5-05 and M5-03 build.
+
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-1 | Component | `account/_components/AccountTabs.test.tsx` | tabs, current page, links |
-| AC-2 | Component | `SiteHeader/AccountMenu.test.tsx`, `MobileMenu.test.tsx` | customer links; staff unchanged |
-| AC-3 | Page | `account/layout.test.tsx` | staff redirected; customer stays |
-| AC-4 to AC-8 | Component (MSW) | `account/_components/AccountOverview.test.tsx` | greeting, next trip, latest quote, waiting, quick links |
+| AC-1, AC-3 | Component | `account/profile/_components/ProfileView.test.tsx` | tabs for a customer, none for staff |
+| AC-1 | Unit | `src/lib/utils.test.ts` | account pages use the overlay header |
+| AC-2 | Component | `SiteHeader/AccountMenu.test.tsx` | customer links before Profile; staff unchanged |
+| AC-3, AC-4 | Page | `account/page.test.tsx` | greeting in the band; staff to Profile; signed out to sign in |
+| AC-4 to AC-8 | Component (MSW) | `account/_components/AccountOverview.test.tsx` | next trip, latest quote, waiting, quick links, empty cards left out |
 | AC-9, AC-10 | Component (MSW) | `account/_components/AccountOverview.test.tsx` | welcome; skeleton; error and Try again |
-| AC-5 | Unit | `src/lib/utils.test.ts` | days until start: today, tomorrow, in N days (time mocked) |
-| AC-1, AC-5 | Maestro | `ac01_overview.yaml` | sign in, overview, open My quotes tab (needs the test API) |
+| AC-5 | Unit | `src/lib/utils.test.ts` | countdown: today, tomorrow, in N days, none once started; "1 person", "3 people" |
+| AC-6 | Component | `shared/QuoteStatusBadge.test.tsx` | Valid, Accepted, Declined, Expired, Draft |
+| AC-1, AC-4 | Maestro | `.maestro/12_account/ac01_overview.yaml` | sign in, overview, Profile tab (written, not run: needs the test API) |
+
+Red (tests before the code, December 10th, 2026): `utils.test.ts` failed 5 (`tripCountdown` and `peopleLabel` not functions; `/account` not an overlay route); `AccountMenu.test.tsx` failed 1 (no "My account" item); `ProfileView.test.tsx` failed 1 (no tabs); `page.test.tsx`, `AccountOverview.test.tsx`, `AccountTabs.test.tsx` and `QuoteStatusBadge.test.tsx` failed on their missing modules.
+
+Green (December 10th, 2026): the slice's files pass (account, layout, utils, q: 104 and 29 tests); full run 294 files, 1905 tests passed; `npm run lint` and `npm run typecheck` clean.

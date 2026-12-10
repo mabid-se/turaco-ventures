@@ -9,8 +9,10 @@ import {
   canSee,
   CURRENT_PATH_HEADER,
   FORBIDDEN_PAGE_LINK,
+  isStaff,
   landingPath,
   LOGIN_PAGE_LINK,
+  PROFILE_PAGE_LINK,
   withNext,
 } from '.'
 
@@ -41,5 +43,15 @@ export async function requireUser(area?: AdminArea) {
   const user = await getCurrentUser()
   if (!user) redirect(withNext(LOGIN_PAGE_LINK, (await headers()).get(CURRENT_PATH_HEADER)))
   if (area && !canSee(user.role, area)) redirect(FORBIDDEN_PAGE_LINK)
+  return user
+}
+
+/**
+ * The signed-in customer for a customer-only account page (spec M5-01 AC-3). Staff have no customer data (the `/me`
+ * routes answer 403 to them), so they go to their profile; signed out goes to `/login`, as `requireUser`.
+ */
+export async function requireCustomer() {
+  const user = await requireUser()
+  if (isStaff(user.role)) redirect(PROFILE_PAGE_LINK)
   return user
 }

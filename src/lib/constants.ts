@@ -1,3 +1,4 @@
+import { ACCOUNT_PAGE_LINK } from '@/lib/account'
 import type { TripDates, TripSort } from '@/lib/trips'
 import type { DestinationSort } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
@@ -22,6 +23,10 @@ export const WHATSAPP_LINK = 'https://wa.me/923053554532'
 /** WhatsApp with the quotation's number in the message (spec M4-06 AC-4). */
 export const quoteWhatsAppLink = (number: string) =>
   `${WHATSAPP_LINK}?text=${encodeURIComponent(`Assalam o Alaikum, about my quotation ${number}`)}`
+
+/** WhatsApp about a booked trip, with its quotation number (spec M5-01 AC-5). */
+export const tripWhatsAppLink = (quotationNumber: string) =>
+  `${WHATSAPP_LINK}?text=${encodeURIComponent(`Assalam o Alaikum, about my trip ${quotationNumber}`)}`
 
 /** Call number (owner, November 9th, 2026): +92 330 5978097 takes calls and WhatsApp. */
 export const CALL_NUMBER = '+92 330 5978097'
@@ -264,9 +269,15 @@ export const OVERLAY_HEADER_ROUTES: string[] = [
   REQUEST_QUOTE_PAGE_LINK,
   PRIVACY_PAGE_LINK,
   TERMS_PAGE_LINK,
+  ACCOUNT_PAGE_LINK,
 ]
 /** Route prefixes with a band on every page: each destination and trip page (spec M1-03 AC-10, M1-04 AC-9). */
-export const OVERLAY_HEADER_PREFIXES: string[] = [`${DESTINATIONS_PAGE_LINK}/`, `${TRIPS_PAGE_LINK}/`]
+export const OVERLAY_HEADER_PREFIXES: string[] = [
+  `${DESTINATIONS_PAGE_LINK}/`,
+  `${TRIPS_PAGE_LINK}/`,
+  // The navy account band (mockups m5-01, m2-12; spec M5-01 AC-1).
+  `${ACCOUNT_PAGE_LINK}/`,
+]
 
 /** Cloudflare Turnstile, rendered explicitly (spec M1-02 AC-9; API guide public-form-setup.md 5.5). */
 export const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'

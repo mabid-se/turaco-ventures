@@ -12,7 +12,7 @@ import ProfileView from './ProfileView'
 
 type Me = components['schemas']['MeResponseDto']
 
-vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: vi.fn(), usePathname: () => '/account/profile' }))
 beforeEach(() => {
   vi.mocked(useRouter).mockReturnValue({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() } as unknown as ReturnType<
     typeof useRouter
@@ -26,6 +26,20 @@ const band = () => screen.getByRole('region', { name: 'Amna Siddiqui' })
 const account = () => screen.getByRole('region', { name: 'Account' })
 
 describe('ProfileView (spec M2-07)', () => {
+  it('shows a customer the account tabs with Profile current (spec M5-01 AC-1)', () => {
+    renderWithQuery(<ProfileView user={amna} />)
+
+    const tabs = within(screen.getByRole('navigation', { name: 'Your account' }))
+    expect(tabs.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
+    expect(tabs.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/account')
+  })
+
+  it('shows staff no account tabs (spec M5-01 AC-3)', () => {
+    renderWithQuery(<ProfileView user={bilal} />)
+
+    expect(screen.queryByRole('navigation', { name: 'Your account' })).not.toBeInTheDocument()
+  })
+
   it('shows the band with the initials, name, email and city, and no staff extras for a customer (AC-1, AC-2)', () => {
     renderWithQuery(<ProfileView user={amna} />)
 

@@ -2,6 +2,7 @@ import { TZDate } from '@date-fns/tz'
 import type { z } from 'zod'
 
 import { OVERLAY_HEADER_PREFIXES, OVERLAY_HEADER_ROUTES, REGION_NAMES, type Region } from '@/lib/constants'
+import { countCalendarDays } from '@/lib/format/formatCalendarDate'
 import { IMAGE_HOSTS } from '@/lib/photos'
 import type { schemas } from '@/types/schemas'
 
@@ -48,6 +49,22 @@ export function isAllowedImageUrl(url: string | null): url is string {
 export function isOverlayRoute(path: string): boolean {
   return OVERLAY_HEADER_ROUTES.includes(path) || OVERLAY_HEADER_PREFIXES.some((prefix) => path.startsWith(prefix))
 }
+
+/**
+ * When a trip starts, from Pakistan's today (spec M5-01 AC-5): "Today", "Tomorrow", "In 8 days"; null once it has
+ * started or without a date. Display text only.
+ */
+export function tripCountdown(startDate: string | null, today: string): string | null {
+  if (!startDate) return null
+  const days = (countCalendarDays(today, startDate) ?? 0) - 1
+  if (days < 0) return null
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  return `In ${days} days`
+}
+
+/** "1 person", "3 people" (spec M5-01 AC-5). Display text only. */
+export const peopleLabel = (count: number) => `${count} ${count === 1 ? 'person' : 'people'}`
 
 /** "1 trip", "3 trips", "0 partners". Display text only. */
 export function countLabel(count: number, word: string): string {

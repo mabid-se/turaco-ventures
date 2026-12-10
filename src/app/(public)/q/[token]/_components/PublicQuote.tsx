@@ -1,4 +1,4 @@
-import StatusBadge, { type StatusTone } from '@/app/_components/shared/StatusBadge'
+import QuoteStatusBadge from '@/app/_components/shared/QuoteStatusBadge'
 import type { components } from '@/lib/api/generated/schema'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
@@ -8,15 +8,6 @@ import QuoteStatusNote from './QuoteStatusNote'
 import QuoteTotal from './QuoteTotal'
 
 type PublicQuote = components['schemas']['PublicQuoteDto']
-
-/** The customer's words for each status (mockup `m4-05`: Valid and Declined, as approved). */
-const BADGES: Record<PublicQuote['status'], { label: string; tone: StatusTone }> = {
-  sent: { label: 'Valid', tone: 'info' },
-  draft: { label: 'Draft', tone: 'secondary' },
-  accepted: { label: 'Accepted', tone: 'success' },
-  rejected: { label: 'Declined', tone: 'destructive' },
-  expired: { label: 'Expired', tone: 'warning' },
-}
 
 const TYPE_LABELS: Record<PublicQuote['type'], string> = {
   trip: 'A trip',
@@ -41,8 +32,6 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
  * staff names can appear. Dates are calendar dates; every amount is the API's.
  */
 const PublicQuote = ({ quote }: { quote: PublicQuote }) => {
-  const badge = BADGES[quote.status]
-
   return (
     <>
       <section aria-labelledby="page-title" className="bg-inverse bg-topo text-inverse-foreground">
@@ -50,7 +39,7 @@ const PublicQuote = ({ quote }: { quote: PublicQuote }) => {
           <p className="text-xs font-semibold tracking-eyebrow text-inverse-foreground/75 uppercase">Your quotation</p>
           <h1 id="page-title" className="mt-2 flex flex-wrap items-center gap-3 text-h1 font-bold">
             <span className="tabular-nums">{quote.number}</span>
-            <StatusBadge tone={badge.tone} label={badge.label} status={quote.status} />
+            <QuoteStatusBadge status={quote.status} />
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-inverse-foreground/90">
             Prepared for {quote.customerName} · issued {formatCalendarDate(quote.issuedOn)}

@@ -15,9 +15,9 @@
 
 Suggestions only; split or merge as the work shows. Each line becomes one spec.
 
-Specs `M5-01` to `M5-09` and `M5-06b` drafted on December 10th, 2026 (Prompt A) and approved by the owner the same day (M5-03 Q1 A, M5-05 Q1 A, M5-06 Q1 B; notes in `docs/specs/<id>-notes.md`). `M5-04` waits for API `M5-03` to be built; `M5-06` waits for API `M5-09-quotations-customer-filter` (M5-06 Q1 B).
+Specs `M5-01` to `M5-09` and `M5-06b` drafted on December 10th, 2026 (Prompt A) and approved by the owner the same day (M5-03 Q1 A, M5-05 Q1 A, M5-06 Q1 B; notes in `docs/specs/<id>-notes.md`). `M5-04` waits for API `M5-03` (merged December 10th, 2026) to be synced; `M5-06` waits for API `M5-09-quotations-customer-filter` (M5-06 Q1 B).
 
-- `M5-01-customer-dashboard`
+- `M5-01-customer-dashboard`: implemented December 10th, 2026 (Prompt B)
 - `M5-02-my-quotes`
 - `M5-03-my-itineraries`
 - `M5-04-my-payments-and-receipts`
