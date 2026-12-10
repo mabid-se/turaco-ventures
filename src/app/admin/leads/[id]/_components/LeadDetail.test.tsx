@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  accountMatchesHandler,
   archiveLeadHandler,
   createLeadNoteHandler,
   LEAD_ID,
@@ -30,7 +31,7 @@ const push = vi.fn()
 
 beforeEach(() => {
   // The Quotations card (spec M4-03 AC-1) asks for the lead's quotations on every render of the page.
-  server.use(listQuotationsHandler().handler)
+  server.use(listQuotationsHandler().handler, accountMatchesHandler().handler)
   replace.mockReset()
   push.mockReset()
   vi.mocked(useRouter).mockReturnValue({ replace, push } as unknown as ReturnType<typeof useRouter>)
@@ -118,19 +119,12 @@ describe('LeadDetail, the facts (spec M2-05 AC-10)', () => {
     })
 
     await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
-    for (const term of [
-      'Email',
-      'Lives in',
-      'Customer account',
-      'Starting from',
-      'Message',
-      'Hotels and transport',
-      'Days',
-    ]) {
+    for (const term of ['Email', 'Lives in', 'Starting from', 'Message', 'Hotels and transport', 'Days']) {
       expect(screen.queryByText(term)).not.toBeInTheDocument()
     }
     expect(screen.queryByText('Fixed departure')).not.toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Request' })).getByText('Not set')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Contact' })).getByText('Not linked yet')).toBeInTheDocument()
   })
 })
 

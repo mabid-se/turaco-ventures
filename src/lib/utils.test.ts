@@ -18,6 +18,9 @@ import {
   summarizeTrips,
   summarizeTripsByDestination,
   type SummaryTrip,
+  peopleLabel,
+  tripBadge,
+  tripCountdown,
   toSearchParams,
   type TripSummary,
 } from './utils'
@@ -151,6 +154,12 @@ describe('isOverlayRoute', () => {
     expect(isOverlayRoute('/status')).toBe(false)
   })
 
+  it('puts the header over the navy account band on every account page (spec M5-01 AC-1)', () => {
+    expect(isOverlayRoute('/account')).toBe(true)
+    expect(isOverlayRoute('/account/profile')).toBe(true)
+    expect(isOverlayRoute('/accounts')).toBe(false)
+  })
+
   it('uses the overlay header on /request-quote (spec M1-06 AC-1)', () => {
     expect(isOverlayRoute('/request-quote')).toBe(true)
   })
@@ -268,5 +277,49 @@ describe('toSearchParams (spec M2-05 AC-7, M2-06 AC-4)', () => {
 
     expect(params.getAll('role')).toEqual(['sales', 'admin'])
     expect(params.toString()).toBe('role=sales&role=admin&q=khan')
+  })
+})
+
+describe('tripCountdown (spec M5-01 AC-5)', () => {
+  const today = '2026-12-10'
+
+  it.each([
+    ['2026-12-10', 'Today'],
+    ['2026-12-11', 'Tomorrow'],
+    ['2026-12-18', 'In 8 days'],
+  ])('says when a trip starting %s begins', (startDate, label) => {
+    expect(tripCountdown(startDate, today)).toBe(label)
+  })
+
+  it('has no label for a trip that has started or has no date', () => {
+    expect(tripCountdown('2026-12-09', today)).toBeNull()
+    expect(tripCountdown(null, today)).toBeNull()
+  })
+})
+
+describe('peopleLabel (spec M5-01 AC-5)', () => {
+  it('says "1 person" and "3 people"', () => {
+    expect(peopleLabel(1)).toBe('1 person')
+    expect(peopleLabel(3)).toBe('3 people')
+  })
+})
+
+describe('tripBadge (spec M5-03 AC-2)', () => {
+  const today = '2026-12-10'
+
+  it.each([
+    ['2026-12-18', '2026-12-20', 'In 8 days'],
+    ['2026-12-11', '2026-12-13', 'Tomorrow'],
+    ['2026-12-10', '2026-12-12', 'Today'],
+    ['2026-12-08', '2026-12-12', 'On the trip now'],
+    ['2026-12-08', '2026-12-10', 'On the trip now'],
+    ['2026-09-24', '2026-09-28', 'Travelled'],
+    ['2026-12-01', null, 'Travelled'],
+  ])('a trip from %s to %s is "%s"', (start, end, label) => {
+    expect(tripBadge(start, end, today)).toBe(label)
+  })
+
+  it('has no badge without a start date', () => {
+    expect(tripBadge(null, null, today)).toBeNull()
   })
 })

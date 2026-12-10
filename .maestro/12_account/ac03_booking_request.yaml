@@ -1,0 +1,72 @@
+# AC-03 — a customer requests a booking from a trip page, sees it in My bookings and cancels it (spec M5-05 AC-1,
+# AC-4, AC-8). Needs a running API with the seeded customer of AU-01 (CUSTOMER_EMAIL, CUSTOMER_PASSWORD), at least one
+# published trip and no pending request of theirs for it. Tagged `full`, so CI (smoke only, no API) skips it.
+# On web, an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
+url: ${APP_URL}/login?next=%2Ftrips
+tags:
+  - full
+  - account
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- tapOn: 'Email'
+- inputText: ${CUSTOMER_EMAIL}
+- tapOn: 'Password'
+- inputText: ${CUSTOMER_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Who is travelling'
+    timeout: 30000
+- tapOn:
+    text: 'Days'
+    index: 0
+# AC-1: the trip page's price card; signed in as a customer it opens the dialog.
+- extendedWaitUntil:
+    visible:
+      id: 'Request booking for .*'
+    timeout: 15000
+- tapOn:
+    id: 'Request booking for .*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Request a booking'
+    timeout: 10000
+# AC-4: a departure date next month, the default 1 person, then one request.
+- tapOn: 'Departure date'
+- tapOn:
+    id: 'Next month'
+- tapOn:
+    text: '15'
+    index: 0
+- tapOn: 'Send request'
+- extendedWaitUntil:
+    visible: 'We got your request'
+    timeout: 15000
+- tapOn: 'See my bookings'
+- extendedWaitUntil:
+    visible: 'Your booking requests|Pending'
+    timeout: 15000
+# AC-8: open the newest request and cancel it.
+- tapOn:
+    text: 'Pending'
+    index: 1
+- extendedWaitUntil:
+    visible: 'What happens next'
+    timeout: 15000
+- tapOn: 'Cancel request'
+- extendedWaitUntil:
+    visible: 'Cancel this request\?'
+    timeout: 5000
+- tapOn:
+    text: 'Cancel request'
+    index: 1
+- extendedWaitUntil:
+    visible: 'You cancelled this request on .*'
+    timeout: 15000

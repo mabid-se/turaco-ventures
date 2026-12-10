@@ -7,6 +7,7 @@ import { Button } from '@/app/_components/ui/button'
 import { vehicleTypeName } from '@/lib/constants'
 import type { schemas } from '@/types/schemas'
 import { Car, Users } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { z } from 'zod'
 
 export type VehicleCardVehicle = z.infer<typeof schemas.PublicVehicleListItemDto>
@@ -15,13 +16,15 @@ type VehicleCardProps = {
   vehicle: VehicleCardVehicle
   /** "Get a quote": opens the quote dialog with this vehicle (spec M1-05 AC-6). */
   onQuote: () => void
+  /** "Request booking" beside "Get a quote" (spec M5-05 AC-1); the page passes it, the card stays presentational. */
+  bookingAction?: ReactNode
 }
 
 /**
  * The one vehicle card for every page that lists vehicles (spec M1-05 AC-4, mockup m1-07): the photo carousel with
  * the type badge, the name, description, "Up to 12 passengers", up to three features, the day rate and "Get a quote".
  */
-const VehicleCard = ({ vehicle, onQuote }: VehicleCardProps) => (
+const VehicleCard = ({ vehicle, onQuote, bookingAction }: VehicleCardProps) => (
   <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
     <ItemPhotos
       name={vehicle.name}
@@ -57,9 +60,12 @@ const VehicleCard = ({ vehicle, onQuote }: VehicleCardProps) => (
             </span>
             <MoneyText amount={vehicle.startingPrice} className="font-heading text-2xl font-bold" />
           </p>
-          <Button type="button" variant="outline" onClick={onQuote} aria-label={`Get a quote for ${vehicle.name}`}>
-            Get a quote
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onQuote} aria-label={`Get a quote for ${vehicle.name}`}>
+              Get a quote
+            </Button>
+            {bookingAction}
+          </div>
         </div>
       </div>
     </div>

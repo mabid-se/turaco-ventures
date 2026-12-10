@@ -2,6 +2,7 @@ import { TZDate } from '@date-fns/tz'
 import type { z } from 'zod'
 
 import { OVERLAY_HEADER_PREFIXES, OVERLAY_HEADER_ROUTES, REGION_NAMES, type Region } from '@/lib/constants'
+import { countCalendarDays } from '@/lib/format/formatCalendarDate'
 import { IMAGE_HOSTS } from '@/lib/photos'
 import type { schemas } from '@/types/schemas'
 
@@ -48,6 +49,33 @@ export function isAllowedImageUrl(url: string | null): url is string {
 export function isOverlayRoute(path: string): boolean {
   return OVERLAY_HEADER_ROUTES.includes(path) || OVERLAY_HEADER_PREFIXES.some((prefix) => path.startsWith(prefix))
 }
+
+/**
+ * When a trip starts, from Pakistan's today (spec M5-01 AC-5): "Today", "Tomorrow", "In 8 days"; null once it has
+ * started or without a date. Display text only.
+ */
+export function tripCountdown(startDate: string | null, today: string): string | null {
+  if (!startDate) return null
+  const days = (countCalendarDays(today, startDate) ?? 0) - 1
+  if (days < 0) return null
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  return `In ${days} days`
+}
+
+/** "1 person", "3 people" (spec M5-01 AC-5). Display text only. */
+/**
+ * A booked trip's badge (spec M5-03 AC-2): the countdown before it starts, "On the trip now" until its last day (the
+ * start day when there is no end), then "Travelled"; none without a start date.
+ */
+export function tripBadge(startDate: string | null, endDate: string | null, today: string): string | null {
+  if (!startDate) return null
+  const countdown = tripCountdown(startDate, today)
+  if (countdown) return countdown
+  return (endDate ?? startDate) >= today ? 'On the trip now' : 'Travelled'
+}
+
+export const peopleLabel = (count: number) => `${count} ${count === 1 ? 'person' : 'people'}`
 
 /** "1 trip", "3 trips", "0 partners". Display text only. */
 export function countLabel(count: number, word: string): string {
@@ -222,3 +250,19 @@ export const toSearchParams = (record: Record<string, string | string[] | undefi
  */
 export const SHEET_DIALOG =
   'inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-4 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-5 text-base text-card-foreground shadow-lg ring-0 duration-300 ease-out motion-reduce:animate-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl'
+
+/** Saves a file the browser holds under a name, through a short-lived object URL. */
+export function saveFile(file: Blob, name: string) {
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+/** `?page=2` as a page number; anything else is the first page (spec M5-02 AC-3, M5-04 AC-6). */
+export const pageFrom = (value: string | string[] | undefined) => {
+  const page = Number(value)
+  return Number.isInteger(page) && page > 0 ? page : 1
+}

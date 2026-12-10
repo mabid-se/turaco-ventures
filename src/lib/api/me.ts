@@ -46,3 +46,26 @@ export async function loadCurrentUser(requestHeaders: Headers): Promise<CurrentU
 
 /** The signed-in user for the current request, fetched once per server render. */
 export const getCurrentUser = cache(async () => loadCurrentUser(await headers()))
+
+export type MyQuote = components['schemas']['MyQuoteDto']
+
+/**
+ * One of the signed-in customer's quotations for its page and metadata (spec M5-02 AC-4, AC-10), server to server with
+ * the session cookie. Not theirs, a draft, unknown (404) or a bad id (400) is "not found"; other failures are thrown.
+ */
+export const getMyQuote = cache(async (id: string): Promise<MyQuote | null> => {
+  const cookie = authCookies(await headers())
+  try {
+    return await apiRequest(() =>
+      apiClient.GET('/api/v1/me/quotes/{id}', {
+        params: { path: { id } },
+        headers: { cookie },
+        cache: 'no-store',
+      }),
+    )
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null
+    console.error(`[api] getMyQuote failed (status ${error instanceof ApiError ? error.status : 'unknown'})`)
+    throw error
+  }
+})

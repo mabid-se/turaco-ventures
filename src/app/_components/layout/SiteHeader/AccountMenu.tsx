@@ -13,15 +13,19 @@ import {
 import type { Me } from '@/hooks/use-me'
 import { useSignOut } from '@/hooks/use-sign-out'
 import { ADMIN_PAGE_LINK, isStaff, PROFILE_PAGE_LINK, ROLE_LABELS } from '@/lib/auth'
+import { ACCOUNT_NAV_ITEMS } from '@/lib/account'
 import { initialsOf } from '@/lib/utils'
 import { LayoutDashboard, LogOut, User } from 'lucide-react'
 import Link from 'next/link'
 
 const ITEM = 'min-h-11 cursor-pointer gap-3 rounded-lg px-3 font-semibold'
+/** The customer's account pages before Profile (spec M5-01 AC-2); staff get none (the `/me` routes answer 403). */
+const CUSTOMER_ITEMS = ACCOUNT_NAV_ITEMS.filter((item) => item.link !== PROFILE_PAGE_LINK)
 
 /**
  * The signed-in account menu in the public header (spec M2-01 AC-9, m1-01 header): name, email, the role badge and
- * "Admin" for staff, "Profile" for everyone (Q2), and "Sign out". Hiding Admin is not security: the API decides.
+ * "Admin" for staff, "Profile" for everyone (Q2), and "Sign out". Customers also get their account pages (spec M5-01
+ * AC-2). Hiding Admin is not security: the API decides.
  */
 const AccountMenu = ({ user }: { user: Me }) => {
   const { signOut } = useSignOut()
@@ -43,6 +47,15 @@ const AccountMenu = ({ user }: { user: Me }) => {
           <span className="block truncate text-sm text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {!staff &&
+          CUSTOMER_ITEMS.map(({ name, menuName, link, icon: Icon }) => (
+            <DropdownMenuItem key={link} asChild className={ITEM}>
+              <Link href={link}>
+                <Icon aria-hidden="true" />
+                {menuName ?? name}
+              </Link>
+            </DropdownMenuItem>
+          ))}
         <DropdownMenuItem asChild className={ITEM}>
           <Link href={PROFILE_PAGE_LINK}>
             <User aria-hidden="true" />

@@ -42,6 +42,31 @@ describe('AccountMenu (spec M2-01 AC-9)', () => {
     expect(screen.queryByText('Customer')).not.toBeInTheDocument()
   })
 
+  it("lists a customer's account pages before Profile (spec M5-01 AC-2)", async () => {
+    await openMenu()
+
+    expect(screen.getByRole('menuitem', { name: 'My account' })).toHaveAttribute('href', '/account')
+    const names = screen.getAllByRole('menuitem').map((item) => item.textContent)
+    expect(names).toEqual([
+      'My account',
+      'My quotes',
+      'My trips',
+      'My bookings',
+      'My payments',
+      'My reviews',
+      'Profile',
+      'Sign out',
+    ])
+    expect(screen.getByRole('menuitem', { name: 'My quotes' })).toHaveAttribute('href', '/account/quotes')
+  })
+
+  it('keeps staff to Profile and Admin, without account pages (spec M5-01 AC-2)', async () => {
+    await openMenu(salesUser)
+
+    expect(screen.queryByRole('menuitem', { name: 'My account' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Profile', 'Admin', 'Sign out'])
+  })
+
   it('shows the role badge and Admin for staff only (Q2)', async () => {
     await openMenu(salesUser)
 

@@ -1,5 +1,7 @@
 'use client'
 
+import RequestBookingButton from '@/app/(public)/_components/booking-request/RequestBookingButton'
+import { hotelBookingItem } from '@/lib/booking-request'
 import ListingChips from '@/app/(public)/_components/listing/ListingChips'
 import ListingSection, { LISTING_GRID } from '@/app/(public)/_components/listing/ListingSection'
 import EmptyState from '@/app/_components/shared/EmptyState'
@@ -64,7 +66,11 @@ const HotelFilter = ({ hotels, initial = null }: HotelFilterProps) => {
           <ul className={LISTING_GRID}>
             {visible.map((hotel) => (
               <li key={hotel.id}>
-                <HotelCard hotel={hotel} onQuote={() => openQuote?.({ need: 'hotel', hotel: hotel.id })} />
+                <HotelCard
+                  hotel={hotel}
+                  onQuote={() => openQuote?.({ need: 'hotel', hotel: hotel.id })}
+                  bookingAction={<RequestBookingButton item={hotelBookingItem(hotel)} />}
+                />
               </li>
             ))}
           </ul>

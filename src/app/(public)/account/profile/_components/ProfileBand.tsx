@@ -7,6 +7,8 @@ import { ArrowLeft } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import AccountTabs from '../../_components/AccountTabs'
+
 type Me = components['schemas']['MeResponseDto']
 
 /**
@@ -38,7 +40,8 @@ const BandAvatar = ({ user }: { user: Me }) => {
 
 /**
  * The navy profile band (spec M2-07 AC-1, AC-2; mockup m2-12): "Back to admin" for staff, the photo or initials,
- * "Your profile", the name, the email, the role badge for staff and the city when set.
+ * "Your profile", the name, the email, the role badge for staff and the city when set. Customers also get the account
+ * tabs (spec M5-01 AC-1); staff have no customer pages (AC-3).
  */
 const ProfileBand = ({ user }: { user: Me }) => {
   const staff = isStaff(user.role)
@@ -67,6 +70,7 @@ const ProfileBand = ({ user }: { user: Me }) => {
             </p>
           </div>
         </div>
+        {!staff && <AccountTabs />}
       </div>
     </section>
   )

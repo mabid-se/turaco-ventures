@@ -5,10 +5,13 @@ import TripHero from '@/app/(public)/trips/[slug]/_components/TripHero'
 import TripInclusions from '@/app/(public)/trips/[slug]/_components/TripInclusions'
 import TripItinerary from '@/app/(public)/trips/[slug]/_components/TripItinerary'
 import TripOverview from '@/app/(public)/trips/[slug]/_components/TripOverview'
+import TripReviews from '@/app/(public)/trips/[slug]/_components/TripReviews'
 import JsonLd from '@/app/_components/shared/JsonLd'
 import PhotoGallery from '@/app/_components/shared/PhotoGallery'
 import { env } from '@/env'
-import { getTrip } from '@/lib/api/public'
+import { tripBookingItem } from '@/lib/booking-request'
+import { formatDuration } from '@/lib/utils'
+import { getTrip, getTripReviews } from '@/lib/api/public'
 import { tripDetailLink } from '@/lib/constants'
 import { tripJsonLd } from '@/lib/json-ld'
 import { pageMetadata, shareImage, tripTitle } from '@/lib/seo'
@@ -41,6 +44,8 @@ const TripPage = async ({ params }: TripPageProps) => {
   const { slug } = await params
   const trip = await getTrip(slug)
   if (!trip) notFound()
+  // The first reviews render with the page, so they are in its HTML (spec M5-09 Data and transaction behavior).
+  const reviews = await getTripReviews(slug)
 
   // Weekdays come from the departure dates; a flexible trip has none (Decision Q4).
   const weekdays = trip.type === 'flexible' ? null : dayWeekdays(trip.itineraryDays, trip.departures)
@@ -48,7 +53,7 @@ const TripPage = async ({ params }: TripPageProps) => {
   return (
     <>
       <JsonLd data={tripJsonLd(trip, env.NEXT_PUBLIC_SITE_URL)} />
-      <TripHero trip={trip} />
+      <TripHero trip={trip} rating={reviews?.summary} />
       <PhotoGallery name={trip.title} images={trip.images} />
       <div className="mx-auto grid w-full max-w-page gap-12 px-gutter py-section lg:grid-cols-end-88 lg:gap-14">
         <div className="grid content-start gap-14">
@@ -56,10 +61,11 @@ const TripPage = async ({ params }: TripPageProps) => {
           <TripItinerary days={trip.itineraryDays} weekdays={weekdays} />
           <TripInclusions inclusions={trip.inclusions} />
           <TripDepartures trip={trip} />
+          <TripReviews trip={trip} first={reviews} />
         </div>
         <PriceCard trip={trip} />
       </div>
-      <TripCta slug={trip.slug} />
+      <TripCta slug={trip.slug} booking={tripBookingItem({ ...trip, duration: formatDuration(trip.durationDays) })} />
     </>
   )
 }

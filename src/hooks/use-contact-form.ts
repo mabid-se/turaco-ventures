@@ -1,7 +1,8 @@
 'use client'
 
 import { getTurnstileMode, useTurnstile } from '@/hooks/use-turnstile'
-import { apiClient, ApiError, apiRequest } from '@/lib/api'
+import { usePublicApi } from '@/hooks/use-me'
+import { ApiError, apiRequest } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { TURNSTILE_DUMMY_TOKEN, WHATSAPP_LINK } from '@/lib/constants'
 import { cityRule, contactDetailsShape, optionalText, phoneOf, TURNSTILE_FAILED } from '@/lib/contact-details'
@@ -88,8 +89,12 @@ export function useContactForm({ siteKey, isProduction }: { siteKey?: string; is
   const [sentTo, setSentTo] = useState<SentTo | null>(null)
   const [notice, setNotice] = useState<ContactNotice>(null)
   const inFlight = useRef(false)
+  const publicApi = usePublicApi()
   const mutation = useMutation({
-    mutationFn: (body: ContactRequest) => apiRequest(() => apiClient.POST('/api/v1/public/contact', { body })),
+    mutationFn: async (body: ContactRequest) => {
+      const api = await publicApi()
+      return apiRequest(() => api.POST('/api/v1/public/contact', { body }))
+    },
   })
 
   const showFailure = (error: unknown) => {

@@ -139,6 +139,8 @@ export function page<Item>(data: Item[]) {
 export const publicHandlers = [
   http.get(tripsUrl, () => HttpResponse.json(page(featuredTrips))),
   http.get(destinationsUrl, () => HttpResponse.json(page(featuredDestinations))),
+  // No published reviews yet (spec M5-09 AC-6, AC-9).
+  http.get(apiUrl('/api/v1/public/reviews'), () => HttpResponse.json({ ...page([]), summary: null })),
 ]
 
 export const emptyTripsHandler = http.get(tripsUrl, () => HttpResponse.json(page([])))

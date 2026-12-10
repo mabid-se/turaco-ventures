@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -8,7 +8,7 @@ import { renderWithQuery } from '@/test/render'
 
 import VehicleResults from './VehicleResults'
 
-vi.mock('next/navigation', () => ({ useRouter: vi.fn(), useSearchParams: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: vi.fn(), useSearchParams: vi.fn(), usePathname: () => '/transport' }))
 const refresh = vi.fn()
 
 beforeEach(() => {
@@ -37,7 +37,7 @@ describe('VehicleResults (spec M1-05 AC-4, AC-5)', () => {
 
   it('shows the empty state without the filter when no vehicle is published', async () => {
     server.use(vehiclesHandler([]))
-    render(await VehicleResults())
+    renderWithQuery(await VehicleResults())
 
     expect(screen.queryByRole('region', { name: 'Filter vehicles' })).not.toBeInTheDocument()
     expect(within(results()).getByText('No vehicles listed yet')).toBeInTheDocument()
@@ -52,7 +52,7 @@ describe('VehicleResults (spec M1-05 AC-4, AC-5)', () => {
 
   it('shows the error with Try again without the filter when the API fails', async () => {
     server.use(vehiclesFailureHandler)
-    render(await VehicleResults())
+    renderWithQuery(await VehicleResults())
 
     expect(screen.queryByRole('region', { name: 'Filter vehicles' })).not.toBeInTheDocument()
     const alert = within(results()).getByRole('alert')
