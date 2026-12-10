@@ -96,7 +96,9 @@ Not applicable: mockups send and log nothing. Every screen opens with no console
 
 Round 1 drafted on December 10th, 2026 and approved by the owner the same day ("round 1 approved, go ahead"): `m6-01-trip-runs.html` (list and `?view=new`), `m6-02-trip-run.html` (header, Edit, Change status, Archive, Overview), and the Q2 A admin menu in every admin mockup and the command palette. Convention tests green; scripted browser check at 375, 768 and 1280 px in light and dark clean in every state, dialog and menu.
 
-Round 2 drafted on December 10th, 2026 (waiting for review): `m6-03-add-expense.html` (add, `?mode=edit`, `?mode=read`, install banner) and the Expenses tab, receipt viewer and Manage categories on `m6-02-trip-run.html`. Same checks, all clean.
+Round 2 drafted on December 10th, 2026 and approved by the owner the same day ("round approved go ahead"): `m6-03-add-expense.html` (add, `?mode=edit`, `?mode=read`, install banner) and the Expenses tab, receipt viewer and Manage categories on `m6-02-trip-run.html`. Same checks, all clean.
+
+Round 3 drafted on December 10th, 2026 (waiting for review): the Payments tab with Record payment, Edit, Archive, receipt download and WhatsApp text on `m6-02-trip-run.html`, and `m6-04-reports.html`; every admin Reports link now opens `m6-04`. Same checks, all clean.
 
 ## Assumptions
 
