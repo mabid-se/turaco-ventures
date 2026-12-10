@@ -18,6 +18,7 @@ import {
   ROLE_LABELS,
   safeNextPath,
   socialFailureOf,
+  addExpenseLink,
   tripRunPageLink,
   withNext,
 } from '.'
@@ -234,6 +235,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
 
     expect(rolesFor('trip-run-summary')).toEqual(['super_admin', 'admin', 'operations', 'accounts'])
     expect(canSee('customer', 'trip-run-summary')).toBe(false)
+  })
+
+  it('lets the super admin, accounts and operations add expenses (spec M6-03 AC-11, API M6-02)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('expense-adding')).toEqual(['super_admin', 'operations', 'accounts'])
+    expect(addExpenseLink('run 1')).toBe('/admin/trip-runs/run%201/expenses/new')
   })
 
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {

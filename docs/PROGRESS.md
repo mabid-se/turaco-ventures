@@ -191,7 +191,7 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 
 - [ ] `M6-01-trip-runs-list-and-create` (mockups `m6-01`, `m6-02` header)
 - [ ] `M6-02-trip-run-overview` (`m6-02` Overview; spec drafted December 11th, 2026, Q1 A to Q4 A and approved the same day; built December 11th, 2026, all checks green, awaiting the owner's review and commit)
-- [ ] `M6-03-add-expense-screen` (`m6-03`)
+- [ ] `M6-03-add-expense-screen` (`m6-03` add view; spec drafted December 11th, 2026, Q1 A to Q4 A and approved the same day; built December 11th, 2026, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-04-expense-list-and-receipt-viewer` (`m6-02` Expenses, Manage categories)
 - [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments)
 - [ ] `M6-06-reports-and-csv-export` (`m6-04`)

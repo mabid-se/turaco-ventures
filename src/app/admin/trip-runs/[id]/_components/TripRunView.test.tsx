@@ -289,3 +289,28 @@ describe('TripRunView, the Overview tab (spec M6-02 AC-1, AC-9, AC-10)', () => {
     await waitFor(() => expect(summary.requests).toHaveLength(2))
   })
 })
+
+describe('TripRunView, Add expense (spec M6-03 AC-1)', () => {
+  it.each(['super_admin', 'accounts', 'operations'] as const)('offers %s "Add expense"', async (role) => {
+    showRun({ role })
+
+    expect(await screen.findByRole('link', { name: 'Add expense' })).toHaveAttribute(
+      'href',
+      `/admin/trip-runs/${RUN_ID}/expenses/new`,
+    )
+  })
+
+  it.each(['admin', 'sales'] as const)('offers %s no "Add expense"', async (role) => {
+    showRun({ role })
+
+    await screen.findByRole('heading', { level: 1, name: 'Hunza and Skardu family trip' })
+    expect(screen.queryByRole('link', { name: 'Add expense' })).not.toBeInTheDocument()
+  })
+
+  it('hides it from operations once the Overview says the run is not theirs (Q2 A)', async () => {
+    showRun({ summary: () => apiFailure(403, 'You are not assigned to this trip run') })
+
+    expect(await screen.findByText('You are not assigned to this trip run')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add expense' })).not.toBeInTheDocument()
+  })
+})

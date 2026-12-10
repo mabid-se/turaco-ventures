@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, Eye, SearchX } from 'lucide-react'
+import { ArrowLeft, Eye, Plus, SearchX } from 'lucide-react'
 import Link from 'next/link'
 
 import EmptyState from '@/app/_components/shared/EmptyState'
@@ -10,7 +10,7 @@ import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import { TripRunStatus } from '@/app/admin/trip-runs/_components/TripRunRows'
 import { type TripRunSummaryState, useTripRun, useTripRunSummary } from '@/hooks/use-trip-runs'
-import { canSee, type Role, TRIP_RUNS_PAGE_LINK } from '@/lib/auth'
+import { addExpenseLink, canSee, type Role, TRIP_RUNS_PAGE_LINK } from '@/lib/auth'
 import { type TripRun, tripRunDates } from '@/lib/trip-runs'
 
 import TripRunActions from './TripRunActions'
@@ -89,7 +89,8 @@ type TripRunViewProps = { id: string; role: Role }
 /**
  * A trip run's page (spec M6-01 AC-7 to AC-11, mockup `m6-02`): the title, status and facts, the writers' actions,
  * the Overview tab (spec M6-02) and the Details card beside it. Sales reads no summary, so it gets the Details alone
- * (M6-02 AC-10). The Expenses and Payments tabs come in web M6-04 and M6-05.
+ * (M6-02 AC-10). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses and Payments tabs come in web M6-04
+ * and M6-05.
  */
 const TripRunView = ({ id, role }: TripRunViewProps) => {
   const run = useTripRun(id)
@@ -116,6 +117,8 @@ const TripRunView = ({ id, role }: TripRunViewProps) => {
   }
 
   const canWrite = canSee(role, 'trip-run-editing')
+  // Spec M6-03 AC-1 (Q2 A): not once the Overview says the run is not theirs.
+  const canAdd = canSee(role, 'expense-adding') && summary.status !== 'forbidden'
   return (
     <>
       <BackLink />
@@ -133,7 +136,17 @@ const TripRunView = ({ id, role }: TripRunViewProps) => {
           </div>
           <p className="mt-2 text-muted-foreground">{headerLine(run.run)}</p>
         </div>
-        {canWrite && <TripRunActions run={run.run} />}
+        <div className="flex flex-wrap items-center gap-2">
+          {canAdd && (
+            <Button asChild>
+              <Link href={addExpenseLink(id)}>
+                <Plus aria-hidden="true" />
+                Add expense
+              </Link>
+            </Button>
+          )}
+          {canWrite && <TripRunActions run={run.run} />}
+        </div>
       </header>
       {!showsSummary && (
         <div className="mt-6 lg:max-w-md">
