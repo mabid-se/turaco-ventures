@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/app/_components/ui/sonner'
 import type { Role } from '@/lib/auth'
 import type { components } from '@/lib/api/generated/schema'
+import { NO_EXPENSE_FILTERS, type TripRunTab } from '@/lib/expenses'
+import { allCategoriesHandler, expenseListHandler } from '@/test/handlers/expenses'
 import {
   apiFailure,
   archiveTripRunHandler,
@@ -35,19 +37,21 @@ beforeEach(() => {
 })
 afterEach(() => toast.dismiss())
 
-type ShowRun = { run?: Run; role?: Role; answer?: Answer; summary?: Answer }
+type ShowRun = { run?: Run; role?: Role; answer?: Answer; summary?: Answer; tab?: TripRunTab }
 
-function showRun({ run = tripRun(), role = 'operations', answer, summary: summaryAnswer }: ShowRun = {}) {
+function showRun({ run = tripRun(), role = 'operations', answer, summary: summaryAnswer, tab }: ShowRun = {}) {
   const get = tripRunHandler(answer ?? (() => HttpResponse.json(run)))
   const summary = tripRunSummaryHandler(summaryAnswer)
-  server.use(get.handler, summary.handler)
+  const expenses = expenseListHandler()
+  server.use(get.handler, summary.handler, expenses.handler, allCategoriesHandler().handler)
+  const initial = tab && { tab, filters: NO_EXPENSE_FILTERS }
   renderWithQuery(
     <>
-      <TripRunView id={RUN_ID} role={role} />
+      <TripRunView id={RUN_ID} role={role} initial={initial} today="2026-12-10" />
       <Toaster />
     </>,
   )
-  return { get, summary }
+  return { get, summary, expenses }
 }
 
 const details = () => within(screen.getByRole('region', { name: 'Details' }))
@@ -312,5 +316,57 @@ describe('TripRunView, Add expense (spec M6-03 AC-1)', () => {
 
     expect(await screen.findByText('You are not assigned to this trip run')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Add expense' })).not.toBeInTheDocument()
+  })
+})
+
+describe('TripRunView, the Expenses tab (spec M6-04 AC-1)', () => {
+  beforeEach(() => window.history.replaceState(null, '', `/admin/trip-runs/${RUN_ID}`))
+
+  it.each(['super_admin', 'admin', 'operations', 'accounts'] as const)(
+    'shows %s the Overview and Expenses tabs, and asks for no expenses until Expenses opens',
+    async (role) => {
+      const { expenses } = showRun({ role })
+
+      await screen.findByRole('tab', { name: 'Overview' })
+      const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent)
+      expect(tabs).toEqual(['Overview', 'Expenses'])
+      expect(expenses.requests).toHaveLength(0)
+    },
+  )
+
+  it('opens Expenses on a tap, with the tab in the URL, and goes back to the Overview', async () => {
+    const { expenses } = showRun({ role: 'accounts' })
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Expenses' }))
+    expect(screen.getByRole('tab', { name: 'Expenses' })).toHaveAttribute('aria-selected', 'true')
+    const panel = within(screen.getByRole('tabpanel', { name: 'Expenses' }))
+    expect(await panel.findByText('Diesel, Skardu')).toBeInTheDocument()
+    expect(window.location.search).toBe('?tab=expenses')
+    expect(expenses.requests).toHaveLength(1)
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+    expect(await screen.findByRole('tabpanel', { name: 'Overview' })).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
+
+  it('opens on Expenses from ?tab=expenses and keeps each filter in the URL', async () => {
+    showRun({ role: 'accounts', tab: 'expenses' })
+
+    expect(await screen.findByText('Diesel, Skardu')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Paid by' }))
+    await userEvent.click(within(await screen.findByRole('listbox', { name: 'Payment methods' })).getByText('Cash'))
+
+    await waitFor(() => expect(window.location.search).toBe('?tab=expenses&method=cash'))
+  })
+
+  it('moves between the tabs with the arrow keys', async () => {
+    showRun({ role: 'admin' })
+
+    const overview = await screen.findByRole('tab', { name: 'Overview' })
+    overview.focus()
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(screen.getByRole('tab', { name: 'Expenses' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Expenses' })).toHaveAttribute('aria-selected', 'true')
   })
 })

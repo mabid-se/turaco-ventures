@@ -9,13 +9,16 @@ import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import { TripRunStatus } from '@/app/admin/trip-runs/_components/TripRunRows'
-import { type TripRunSummaryState, useTripRun, useTripRunSummary } from '@/hooks/use-trip-runs'
+import { type TripRunView as View, useTripRunTabs } from '@/hooks/use-expenses'
+import { useTripRun, useTripRunSummary } from '@/hooks/use-trip-runs'
 import { addExpenseLink, canSee, type Role, TRIP_RUNS_PAGE_LINK } from '@/lib/auth'
+import { NO_EXPENSE_FILTERS } from '@/lib/expenses'
+import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import { type TripRun, tripRunDates } from '@/lib/trip-runs'
 
 import TripRunActions from './TripRunActions'
 import TripRunDetails from './TripRunDetails'
-import TripRunOverview from './TripRunOverview'
+import TripRunTabs from './TripRunTabs'
 
 const BackLink = () => (
   <Link
@@ -48,52 +51,29 @@ const Loading = () => (
   </section>
 )
 
-type OverviewTabsProps = { run: TripRun; summary: TripRunSummaryState }
-
-/** Spec M6-02 AC-1 (Q1 A): the tab row with Overview alone; web M6-04 and M6-05 add Expenses and Payments. */
-const OverviewTabs = ({ run, summary }: OverviewTabsProps) => (
-  <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-    <div
-      role="tablist"
-      aria-label="Trip run"
-      className="inline-flex max-w-full scrollbar-none gap-1 overflow-x-auto rounded-full bg-muted p-1"
-    >
-      <button
-        type="button"
-        role="tab"
-        id="trip-run-tab-overview"
-        aria-selected="true"
-        aria-controls="trip-run-panel-overview"
-        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-sm motion-reduce:transition-none"
-      >
-        Overview
-      </button>
-    </div>
-    <div
-      role="tabpanel"
-      id="trip-run-panel-overview"
-      aria-labelledby="trip-run-tab-overview"
-      tabIndex={0}
-      className="mt-5"
-    >
-      <TripRunOverview summary={summary} quotationNumber={run.quotation?.number ?? null} />
-    </div>
-  </div>
-)
-
 /** "December 6th to 11th, 2026 · Farhan Malik · 6 people". */
 const headerLine = (run: TripRun) => `${tripRunDates(run)} · ${run.customerName} · ${run.peopleCount} people`
 
-type TripRunViewProps = { id: string; role: Role }
+const OVERVIEW: View = { tab: 'overview', filters: NO_EXPENSE_FILTERS }
+
+type TripRunViewProps = {
+  id: string
+  role: Role
+  /** The tab and Expenses filters from the URL (spec M6-04 AC-1, AC-4). */
+  initial?: View
+  /** Today on the Pakistan calendar, `YYYY-MM-DD`. */
+  today?: string
+}
 
 /**
  * A trip run's page (spec M6-01 AC-7 to AC-11, mockup `m6-02`): the title, status and facts, the writers' actions,
  * the Overview tab (spec M6-02) and the Details card beside it. Sales reads no summary, so it gets the Details alone
- * (M6-02 AC-10). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses and Payments tabs come in web M6-04
- * and M6-05.
+ * (M6-02 AC-10). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses tab is spec M6-04; the Payments
+ * tab comes in web M6-05.
  */
-const TripRunView = ({ id, role }: TripRunViewProps) => {
+const TripRunView = ({ id, role, initial = OVERVIEW, today = pakistanToday() }: TripRunViewProps) => {
   const run = useTripRun(id)
+  const view = useTripRunTabs(initial)
   const showsSummary = canSee(role, 'trip-run-summary')
   const summary = useTripRunSummary(id, showsSummary)
 
@@ -155,7 +135,7 @@ const TripRunView = ({ id, role }: TripRunViewProps) => {
       )}
       {showsSummary && (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-end-80">
-          <OverviewTabs run={run.run} summary={summary} />
+          <TripRunTabs run={run.run} role={role} summary={summary} view={view} today={today} />
           <div className="lg:col-start-2 lg:row-start-1">
             <TripRunDetails run={run.run} />
           </div>

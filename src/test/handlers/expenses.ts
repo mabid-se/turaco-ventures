@@ -75,3 +75,69 @@ export const receiptLinkHandler = (
 /** A receipt photo as a phone camera names it. */
 export const receiptFile = (bytes = 812_000, type = 'image/jpeg') =>
   new File([new Uint8Array(bytes)], 'IMG_20261210_1518.jpg', { type })
+
+const HINA = { id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', name: 'Hina Raza', image: null }
+const byName = (name: string) => expenseCategories.find((item) => item.name === name)!
+
+/** A saved expense on the Hunza run (spec M6-04, mockup `m6-02` Expenses). */
+export const expense = (overrides: Partial<Expense> = {}): Expense => ({
+  ...savedExpense({ amount: 5400, categoryId: byName('Fuel').id, paymentMethod: 'cash' }),
+  ...overrides,
+})
+
+/** The mockup's rows, latest `spentAt` first as the API sorts them: two on Thursday, one on Wednesday. */
+export const expenseRows: Expense[] = [
+  expense({
+    id: 'ex-lunch',
+    amount: 3200,
+    category: byName('Meals'),
+    spentAt: '2026-12-10T08:15:00.000Z',
+    note: 'Lunch at Shangrila',
+    addedBy: HINA,
+  }),
+  expense({ id: 'ex-fuel', spentAt: '2026-12-10T02:50:00.000Z', note: 'Diesel, Skardu', receiptUrl: RECEIPT_URL }),
+  expense({
+    id: 'ex-hotel',
+    amount: 15000,
+    category: byName('Accommodation'),
+    paymentMethod: 'transaction',
+    spentAt: '2026-12-09T16:10:00.000Z',
+    note: 'Mashabrum Hotel, 2 rooms',
+    addedBy: HINA,
+  }),
+]
+
+/** `GET /admin/trip-runs/:id/expenses`: the rows as one page of 50. */
+export const expenseListHandler = (
+  answer: Answer = () => HttpResponse.json({ data: expenseRows, meta: { page: 1, pageSize: 50, total: 3 } }),
+) => recorded('get', '/api/v1/admin/trip-runs/:id/expenses', answer)
+
+export const archiveExpenseHandler = (answer: Answer = () => new HttpResponse(null, { status: 204 })) =>
+  recorded('delete', '/api/v1/admin/expenses/:id', answer)
+
+/** Every category, with Porter turned off (mockup `m6-02` Manage categories). */
+export const allExpenseCategories: Category[] = [
+  ...expenseCategories.slice(0, 6),
+  { id: 'cat-porter', name: 'Porter', isActive: false },
+  ...expenseCategories.slice(6),
+]
+
+export const allCategoriesHandler = (answer: Answer = () => HttpResponse.json({ data: allExpenseCategories })) =>
+  recorded('get', '/api/v1/admin/expense-categories', answer)
+
+/** `POST /admin/expense-categories`: the new active category. */
+export const createCategoryHandler = (
+  answer: Answer = async (request) => {
+    const { name } = (await request.json()) as { name: string }
+    return HttpResponse.json({ id: 'cat-new', name, isActive: true }, { status: 201 })
+  },
+) => recorded('post', '/api/v1/admin/expense-categories', answer)
+
+/** `PATCH /admin/expense-categories/:id`: the category with the sent change. */
+export const updateCategoryHandler = (
+  answer: Answer = async (request) => {
+    const id = new URL(request.url).pathname.split('/').at(-1)!
+    const found = allExpenseCategories.find((item) => item.id === id)!
+    return HttpResponse.json({ ...found, ...((await request.json()) as Partial<Category>) })
+  },
+) => recorded('patch', '/api/v1/admin/expense-categories/:id', answer)

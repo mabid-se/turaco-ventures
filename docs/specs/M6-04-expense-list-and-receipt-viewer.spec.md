@@ -1,9 +1,10 @@
 # M6-04 Expense list and receipt viewer
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: web M6-08 (mockup `m6-02` Expenses tab, receipt viewer, Manage categories), web M6-02 and M6-03. API: M6-02 (implemented) and M6-02b-expense-day-totals (not built yet).
 Drafted: December 11th, 2026. Owner's answers the same day: Q1 A, Q2 A. Notes: `M6-04-expense-list-and-receipt-viewer-notes.md`.
+Approved: December 11th, 2026 (owner, in chat: "approve run prompt b").
 
 ## Goal
 
@@ -75,13 +76,13 @@ yours."
 
 ## Affected modules
 
-- `src/app/admin/trip-runs/[id]/_components`: the tab row (TripRunView), a new Expenses tab with rows, filters,
-  the archive dialog and the categories dialog; ReceiptViewer reused as is.
-- `src/hooks/use-expenses.ts`: list, archive and category hooks; their MSW handlers.
+- `src/app/admin/trip-runs/[id]`: page (tab and filters from the URL); `_components`: TripRunTabs, TripRunExpenses
+  (filters, days, archive), ManageCategories; ReceiptViewer reused as is.
+- `src/hooks`: `use-expenses.ts` (tabs in the URL, list, archive), `use-expense-categories.ts`; MSW handlers.
 - `src/lib/auth/index.ts`: areas `expenses` (read) and `expense-books` (archive, categories). `src/lib/expenses.ts`:
   the filter and URL rules, row and toast lines.
-- Reused: `EmptyState`, `ErrorState`, `ConfirmDialog`, `FormAlert`, `FilterChip`, `DateRangeChip`,
-  `ListPages`; DESIGN.md receipt viewer, Motion. Maestro `ad16`.
+- Reused: `EmptyState`, `ErrorState`, `ConfirmDialog`, `FormAlert`, `ClearFilters`, `DateRangeChip`, `ListPages`;
+  DESIGN.md receipt viewer, Motion. Maestro `ad16`.
 
 ## API contract
 
@@ -144,7 +145,21 @@ No new logging; no amounts, notes or photo addresses in logs or the console; no 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
 | AC-1, AC-10 | Component (MSW) | `[id]/_components/TripRunView.test.tsx` | tab per role, `?tab=expenses` opens it |
-| AC-2 to AC-7, AC-10, errors | Component (MSW) | `[id]/_components/TripRunExpenses.test.tsx` | days, row, filters in URL, pages, viewer, archive, states |
-| AC-8, AC-9 | Component (MSW) | `[id]/_components/ManageCategories.test.tsx` | list, add, rename, turn off and on, 409, failed |
+| AC-1, AC-4 | Page | `[id]/page.test.tsx` | `?tab=expenses&method=cash` opens filtered |
+| AC-2 to AC-7, AC-10, errors | Component (MSW) | `[id]/_components/TripRunExpenses/index.test.tsx` | days, row, filters, pages, viewer, archive, states |
+| AC-8, AC-9 | Component (MSW) | `[id]/_components/ManageCategories/index.test.tsx` | list, add, rename, turn off and on, 409, failed |
 | AC-4, AC-7 | Unit | `src/lib/expenses.test.ts`, `src/lib/auth/index.test.ts` | URL rules, toast line; `expenses`, `expense-books` |
-| AC-6, AC-7 | Maestro | `ad16_expense_list.yaml` | open a receipt, archive; written, not run (needs the test API) |
+| AC-1, AC-7 | Maestro | `ad16_expense_list.yaml` | Expenses tab, archive; written, not run (needs the test API) |
+
+Red (December 11th, 2026): 16 tests failed on missing behavior (the lib rules, the two areas, the Expenses tab); the
+two component files failed on their missing modules.
+
+Green (December 11th, 2026): the full run passed, 340 test files and 2332 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.
+
+## Implementation notes
+
+- AC-2's day count and amount are not built: `days` waits for API M6-02b. The day headings and rows are built.
+- Category and Paid by use a one-pick chip in the Expenses folder: the shared `FilterChip` picks several values with
+  Include and Exclude, and the API takes one of each (M6-08 Q7 A).
+- A date preset keeps the panel open, as on the trip runs list; the category hooks sit in their own file to keep
+  `use-expenses.ts` under the hooks' 150-line limit.

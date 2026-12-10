@@ -35,6 +35,8 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   'trip-run-editing': Compass,
   'trip-run-summary': Compass,
   'expense-adding': Compass,
+  expenses: Compass,
+  'expense-books': Compass,
 }
 
 type AdminNavProps = {

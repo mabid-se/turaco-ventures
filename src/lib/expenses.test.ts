@@ -1,16 +1,29 @@
 import { describe, expect, it } from 'vitest'
 
 import type { components } from '@/lib/api/generated/schema'
+import { expense, expenseRows } from '@/test/handlers/expenses'
+
 import {
+  archivedLine,
+  archiveSummary,
   createExpenseBody,
+  expenseDays,
   expenseDefaults,
   expenseLine,
+  expenseListQuery,
+  expenseName,
   type ExpenseFormInput,
   expenseSchema,
+  isExpenseFiltered,
+  NO_EXPENSE_FILTERS,
+  parseExpenseFilters,
   photoSizeText,
   quickAddsFor,
+  receiptDetails,
   receiptFileProblem,
   spentAtOf,
+  tripRunSearch,
+  tripRunTabOf,
 } from './expenses'
 
 type Category = components['schemas']['ExpenseCategoryDto']
@@ -164,5 +177,72 @@ describe('photoSizeText (spec M6-03 AC-7)', () => {
     expect(photoSizeText(812_000)).toBe('812 KB')
     expect(photoSizeText(1_240_000)).toBe('1.2 MB')
     expect(photoSizeText(400)).toBe('1 KB')
+  })
+})
+
+describe('the Expenses tab in the URL (spec M6-04 AC-1, AC-4, AC-5)', () => {
+  const params = (search: string) => new URLSearchParams(search)
+
+  it('opens the Expenses tab only from ?tab=expenses', () => {
+    expect(tripRunTabOf(params('tab=expenses'))).toBe('expenses')
+    expect(tripRunTabOf(params('tab=payments'))).toBe('overview')
+    expect(tripRunTabOf(params(''))).toBe('overview')
+  })
+
+  it('reads one category, one method, the range and the page, and drops bad values', () => {
+    expect(parseExpenseFilters(params('category=cat-fuel&method=cash&from=2026-12-06&to=2026-12-11&page=2'))).toEqual({
+      category: 'cat-fuel',
+      method: 'cash',
+      from: '2026-12-06',
+      to: '2026-12-11',
+      page: 2,
+    })
+    expect(parseExpenseFilters(params('method=card&from=12-06&page=-1'))).toEqual(NO_EXPENSE_FILTERS)
+  })
+
+  it('writes the tab and the set filters, and nothing for the Overview', () => {
+    const filters = { ...NO_EXPENSE_FILTERS, method: 'transaction' as const, from: '2026-12-10', page: 3 }
+    expect(tripRunSearch('expenses', filters)).toBe('?tab=expenses&method=transaction&from=2026-12-10&page=3')
+    expect(tripRunSearch('expenses', NO_EXPENSE_FILTERS)).toBe('?tab=expenses')
+    expect(tripRunSearch('overview', filters)).toBe('')
+  })
+
+  it('asks the API for pages of 50 with its own names', () => {
+    const filters = { category: 'cat-fuel', method: 'cash' as const, from: '2026-12-06', to: '', page: 2 }
+    expect(expenseListQuery(filters)).toEqual({
+      page: 2,
+      pageSize: 50,
+      categoryId: 'cat-fuel',
+      paymentMethod: 'cash',
+      from: '2026-12-06',
+    })
+    expect(expenseListQuery(NO_EXPENSE_FILTERS)).toEqual({ page: 1, pageSize: 50 })
+  })
+
+  it('says when a filter is set; the page alone is not a filter', () => {
+    expect(isExpenseFiltered(NO_EXPENSE_FILTERS)).toBe(false)
+    expect(isExpenseFiltered({ ...NO_EXPENSE_FILTERS, page: 2 })).toBe(false)
+    expect(isExpenseFiltered({ ...NO_EXPENSE_FILTERS, to: '2026-12-11' })).toBe(true)
+  })
+})
+
+describe('the expense rows (spec M6-04 AC-2, AC-6, AC-7)', () => {
+  it('groups the rows by Pakistan day, keeping the API order', () => {
+    const late = expense({ id: 'ex-late', spentAt: '2026-12-09T19:30:00.000Z' })
+    const days = expenseDays([late, ...expenseRows])
+
+    expect(days.map((day) => [day.date, day.expenses.map((item) => item.id)])).toEqual([
+      ['2026-12-10', ['ex-late', 'ex-lunch', 'ex-fuel']],
+      ['2026-12-09', ['ex-hotel']],
+    ])
+  })
+
+  it('names an expense, its receipt and its archive lines', () => {
+    const fuel = expenseRows[1]!
+
+    expect(expenseName(fuel)).toBe('Fuel, PKR 5,400')
+    expect(receiptDetails(fuel)).toBe('December 10th, 2026, 7:50 AM · Cash · Usman Tariq')
+    expect(archiveSummary(fuel)).toBe('Fuel · PKR 5,400 · December 10th, 2026')
+    expect(archivedLine(fuel)).toBe('Fuel · PKR 5,400. The trip totals are updated.')
   })
 })

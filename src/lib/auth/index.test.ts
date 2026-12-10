@@ -244,6 +244,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(addExpenseLink('run 1')).toBe('/admin/trip-runs/run%201/expenses/new')
   })
 
+  it('lets every staff role but sales read expenses, and only the super admin and accounts keep the books (spec M6-04)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('expenses')).toEqual(['super_admin', 'admin', 'operations', 'accounts'])
+    expect(rolesFor('expense-books')).toEqual(['super_admin', 'accounts'])
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
     expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')

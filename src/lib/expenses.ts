@@ -3,7 +3,8 @@ import { format } from 'date-fns'
 import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
-import { pakistanToday } from '@/lib/format/formatCalendarDate'
+import { isCalendarDate, pakistanToday } from '@/lib/format/formatCalendarDate'
+import { formatDate, formatDateTime } from '@/lib/format/formatDate'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '@/lib/photos'
 
@@ -115,3 +116,102 @@ export function photoSizeText(bytes: number) {
   if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`
   return `${Math.max(1, Math.round(bytes / 1000))} KB`
 }
+
+// The Expenses tab (spec M6-04, mockup `m6-02`): the tab and filters in the URL, the list request, the day groups and
+// the lines of the receipt viewer and Archive.
+
+export type TripRunTab = 'overview' | 'expenses'
+
+/** One category, one method (M6-08 Q7 A), the Pakistan days (both included, `''` for an open end) and the page. */
+export type ExpenseFilters = {
+  category: string
+  method: ExpensePaymentMethod | ''
+  from: string
+  to: string
+  page: number
+}
+
+export const NO_EXPENSE_FILTERS: ExpenseFilters = { category: '', method: '', from: '', to: '', page: 1 }
+const EXPENSE_PAGE_SIZE = 50
+const CATEGORY_ID = /^[\w-]{1,64}$/
+
+/** AC-1: `?tab=expenses` opens the Expenses tab; anything else the Overview. */
+export const tripRunTabOf = (params: URLSearchParams): TripRunTab =>
+  params.get('tab') === 'expenses' ? 'expenses' : 'overview'
+
+/** AC-4, AC-5: the filters from the URL; unknown values are dropped. */
+export function parseExpenseFilters(params: URLSearchParams): ExpenseFilters {
+  const read = (key: string, valid: (value: string) => boolean) => {
+    const value = params.get(key) ?? ''
+    return valid(value) ? value : ''
+  }
+  const method = read('method', (value) => value in PAYMENT_METHOD_LABELS) as ExpenseFilters['method']
+  const page = Number(params.get('page'))
+  return {
+    category: read('category', (value) => CATEGORY_ID.test(value)),
+    method,
+    from: read('from', isCalendarDate),
+    to: read('to', isCalendarDate),
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+  }
+}
+
+const filterEntries = ({ category, method, from, to }: ExpenseFilters) =>
+  Object.entries({ category, method, from, to }).filter(([, value]) => value)
+
+/** `?tab=expenses&category=…&method=cash&from=…&to=…&page=2`; the Overview has no search at all. */
+export function tripRunSearch(tab: TripRunTab, filters: ExpenseFilters): string {
+  if (tab === 'overview') return ''
+  const params = new URLSearchParams({ tab, ...Object.fromEntries(filterEntries(filters)) })
+  if (filters.page > 1) params.set('page', String(filters.page))
+  return `?${params.toString()}`
+}
+
+/** `GET /admin/trip-runs/:id/expenses` with the API's names, in pages of 50 (the API's largest). */
+export function expenseListQuery(filters: ExpenseFilters) {
+  const { category, method, from, to, page } = filters
+  return {
+    page,
+    pageSize: EXPENSE_PAGE_SIZE,
+    ...(category && { categoryId: category }),
+    ...(method && { paymentMethod: method }),
+    ...(from && { from }),
+    ...(to && { to }),
+  }
+}
+
+/** A filter is set: "Clear filters" shows, and an empty list is "no match". */
+export const isExpenseFiltered = (filters: ExpenseFilters) => filterEntries(filters).length > 0
+
+/** AC-2: the rows by Pakistan day, in the API's order (latest first). */
+export function expenseDays(expenses: Expense[]) {
+  const days: { date: string; expenses: Expense[] }[] = []
+  for (const expense of expenses) {
+    const date = format(new Date(expense.spentAt), 'yyyy-MM-dd', { in: KARACHI })
+    const last = days.at(-1)
+    if (last?.date === date) last.expenses.push(expense)
+    else days.push({ date, expenses: [expense] })
+  }
+  return days
+}
+
+/** "Fuel, PKR 5,400": the receipt viewer's title and the row buttons' names (AC-6, AC-7). */
+export const expenseName = (expense: Expense) => `${expense.category.name}, ${formatPKR(expense.amount)}`
+
+/** "December 10th, 2026, 7:50 AM · Cash · Usman Tariq" under the receipt viewer's title (AC-6). */
+export const receiptDetails = (expense: Expense) =>
+  `${formatDateTime(expense.spentAt)} · ${PAYMENT_METHOD_LABELS[expense.paymentMethod]} · ${expense.addedBy.name}`
+
+/** "Fuel · PKR 5,400 · December 10th, 2026" in the Archive confirm (AC-7). */
+export const archiveSummary = (expense: Expense) =>
+  `${expense.category.name} · ${formatPKR(expense.amount)} · ${formatDate(expense.spentAt)}`
+
+/** The "Expense archived" toast's line (AC-7). */
+export const archivedLine = (expense: Expense) =>
+  `${expense.category.name} · ${formatPKR(expense.amount)}. The trip totals are updated.`
+
+/** A category's name (API M6-02 limits; spec M6-04 AC-8, AC-9). */
+export const categoryNameSchema = z.object({
+  name: z.string().trim().min(2, 'Use 2 to 40 characters.').max(40, 'Use 2 to 40 characters.'),
+})
+export type CategoryNameValues = z.infer<typeof categoryNameSchema>

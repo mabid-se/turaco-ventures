@@ -54,3 +54,13 @@ Checked against the docs after the answers:
 
 What API M6-02b is asked for: on `GET /admin/trip-runs/:id/expenses`, a `days` list of `{ date (Pakistan day),
 count, amount }`, newest first, over every expense the filters match (not only the page), archived ones left out.
+
+## Built (December 11th, 2026)
+
+- The tab row moved out of `TripRunView` into `TripRunTabs` (arrow keys move between tabs; only the chosen tab is in
+  the Tab order). The tab replaces the history entry; a filter adds one, as the admin lists do.
+- `useContentList` was not reused: its `tab` is Active or Archived, which clashes with `?tab=expenses`.
+- The "· Today" separator sits outside its span: inside it, the heading's accessible name lost the space.
+- The test that pressed the Date chip again after a preset was wrong about the shared chip (its panel stays open
+  after a preset); the step was removed, not the behavior.
+- Not checked in a browser: the run page needs the API; a 375 and 1280 px check belongs with the owner's review.
