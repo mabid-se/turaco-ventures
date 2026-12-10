@@ -9,7 +9,7 @@ import type { Metadata } from 'next'
 
 import DashboardLeads from './_components/DashboardLeads'
 import Insights from './_components/Insights/Insights'
-import NoLeadAccess from './_components/NoLeadAccess'
+import UpcomingTripRuns from './_components/UpcomingTripRuns'
 
 export const metadata: Metadata = { title: `Dashboard | ${SITE_NAME}` }
 
@@ -17,7 +17,7 @@ type AdminPageProps = { searchParams: Promise<Record<string, string | string[] |
 
 /**
  * The staff dashboard (spec M2-04, mockup `m2-07` layout A): today's Pakistan date, the greeting (M2-03) and the role's
- * line, then the lead cards, or the no-access card for roles without leads, which then ask the API for nothing (AC-8).
+ * line, then the lead cards, or for roles without leads only the "Upcoming trip runs" card (AC-8, spec M6-01 AC-12).
  * Roles with leads also get the Insights section for the period in the address (spec M4-08 AC-1, AC-2).
  */
 const AdminPage = async ({ searchParams }: AdminPageProps) => {
@@ -38,8 +38,8 @@ const AdminPage = async ({ searchParams }: AdminPageProps) => {
       </h1>
       <p className="mt-2 text-muted-foreground">{copy.line}</p>
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        {copy.leads && <DashboardLeads copy={copy.leads} />}
-        {!copy.leads && <NoLeadAccess />}
+        {copy.leads && <DashboardLeads copy={copy.leads} today={today} />}
+        {!copy.leads && <UpcomingTripRuns today={today} />}
       </div>
       {copy.leads && (
         <Insights

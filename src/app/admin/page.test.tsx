@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -79,7 +79,7 @@ describe('/admin dashboard (spec M2-04)', () => {
   })
 
   it.each(['operations', 'accounts'] as const)(
-    'shows %s the nothing-to-show card and asks the API for no lead data (AC-8)',
+    'shows %s the upcoming trip runs instead of the nothing-to-show card, and asks for no lead data (AC-8, M6-01 AC-12)',
     async (role) => {
       signInAs(role, 'Usman Tariq')
       const dashboard = dashboardHandler()
@@ -89,18 +89,33 @@ describe('/admin dashboard (spec M2-04)', () => {
 
       renderWithQuery((await openDashboard())!)
 
-      expect(
-        screen.getByText('Quotations and trip runs show here once they are part of the system.'),
-      ).toBeInTheDocument()
-      expect(screen.getByRole('heading', { level: 2, name: 'Nothing to show here yet' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/account/profile')
-      expect(screen.getByRole('link', { name: 'View website' })).toHaveAttribute('href', '/')
+      expect(screen.getByText('Here are the trip runs coming up.')).toBeInTheDocument()
+      const card = await screen.findByRole('link', { name: /Upcoming trip runs/ })
+      expect(card).toHaveTextContent('4')
+      expect(screen.queryByRole('heading', { name: 'Nothing to show here yet' })).not.toBeInTheDocument()
       expect(screen.queryByText('New leads')).not.toBeInTheDocument()
-      await Promise.resolve()
-      expect(dashboard.requests).toHaveLength(0)
+      expect(dashboard.requests).toHaveLength(1)
       expect(leads.requests).toHaveLength(0)
       expect(insights.requests).toHaveLength(0)
       expect(screen.queryByRole('region', { name: 'Insights' })).not.toBeInTheDocument()
+    },
+  )
+})
+
+describe('/admin upcoming trip runs card (spec M6-01 AC-12, Q4 A)', () => {
+  it.each(['super_admin', 'admin', 'sales', 'operations', 'accounts'] as const)(
+    "shows %s the API's count, opening the planned runs from today",
+    async (role) => {
+      signInAs(role)
+      server.use(dashboardHandler().handler, leadsHandler().handler)
+
+      renderWithQuery((await openDashboard())!)
+
+      const card = await screen.findByRole('link', { name: /Upcoming trip runs/ })
+      expect(card).toHaveAttribute('href', '/admin/trip-runs?status=planned&from=2026-11-17')
+      expect(card).toHaveTextContent('Planned, from today')
+      expect(card).toHaveTextContent('View trip runs')
+      expect(within(card).getByText('4')).toBeInTheDocument()
     },
   )
 })

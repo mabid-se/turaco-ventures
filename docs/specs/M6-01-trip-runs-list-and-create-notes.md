@@ -27,9 +27,10 @@ Spec: `docs/specs/M6-01-trip-runs-list-and-create.spec.md`.
 | Q1 | Fill the form when a source is picked | A web fills; B API fills on save; C API preview first | A | A |
 | Q2 | Departure picker across trips | A trip then departure; B API list of departures first | A | A |
 | Q3 | "Open it" on the 409 | A message only; B API returns the run id | A | A |
-| Q4 | "Upcoming trip runs" dashboard card has no M6 slice | A here as AC-12; B later slice `M6-09` | A | |
+| Q4 | "Upcoming trip runs" dashboard card has no M6 slice | A here as AC-12; B later slice `M6-09` | A | A |
 
-Owner, December 10th, 2026: "keep the suggestions, but stay alinged with docs".
+Owner, December 10th, 2026: "keep the suggestions, but stay alinged with docs" (Q1 to Q3). Then "apprpoved - run
+pormpt b" with Q4 still open: taken as Q4 A under "keep the suggestions".
 
 Checked against the docs after the answers:
 

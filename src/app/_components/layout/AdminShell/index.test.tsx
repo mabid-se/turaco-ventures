@@ -36,6 +36,7 @@ describe('AdminShell (spec M2-03 AC-3, AC-4, AC-11)', () => {
       'Hotels',
       'Transport',
       'Vendors',
+      'Trip runs',
     ])
     expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
     expect(within(screen.getByRole('banner')).getByText('Dashboard')).toBeInTheDocument()

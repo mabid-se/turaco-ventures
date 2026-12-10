@@ -18,6 +18,7 @@ import {
   ROLE_LABELS,
   safeNextPath,
   socialFailureOf,
+  tripRunPageLink,
   withNext,
 } from '.'
 
@@ -220,6 +221,14 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(canSee('customer', 'reviews')).toBe(false)
   })
 
+  it('lets every staff role read trip runs, and only the super admin and operations change them (spec M6-01 AC-1, AC-11)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('trip-runs')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
+    expect(rolesFor('trip-run-editing')).toEqual(['super_admin', 'operations'])
+    expect(tripRunPageLink('run 1')).toBe('/admin/trip-runs/run%201')
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
     expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')
@@ -236,6 +245,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Hotels', '/admin/hotels', 'Content'],
       ['Transport', '/admin/transport', 'Content'],
       ['Vendors', '/admin/vendors', 'Content'],
+      ['Trip runs', '/admin/trip-runs', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Staff', '/admin/staff', 'Admin'],
     ])
@@ -253,6 +263,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
         ['Hotels', '/admin/hotels', 'Content'],
         ['Transport', '/admin/transport', 'Content'],
         ['Vendors', '/admin/vendors', 'Content'],
+        ['Trip runs', '/admin/trip-runs', 'Operations'],
         ['Reviews', '/admin/reviews', 'Admin'],
       ])
     }
@@ -261,9 +272,15 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ...contentAndSales,
       'Transport',
       'Vendors',
+      'Trip runs',
       'Reviews',
     ])
-    expect(adminNavFor('accounts').map((item) => item.name)).toEqual([...contentAndSales, 'Transport', 'Vendors'])
+    expect(adminNavFor('accounts').map((item) => item.name)).toEqual([
+      ...contentAndSales,
+      'Transport',
+      'Vendors',
+      'Trip runs',
+    ])
     expect(adminNavFor('customer')).toEqual([])
   })
 

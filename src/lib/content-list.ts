@@ -1,3 +1,4 @@
+import { isCalendarDate } from '@/lib/format/formatCalendarDate'
 import type { ChipFilter } from '@/lib/lead-inbox'
 
 // The shared content list (spec M3-03 AC-1 to AC-3, M3-08 Q1 C): destinations, hotels, transport and trips keep the
@@ -16,7 +17,12 @@ export type ContentListState<Chips extends ContentChips = ContentChips> = {
   q: string
   page: number
   chips: { [Key in keyof Chips]: ChipFilter }
+  /** A date range on the list's own date (the trip runs' start, spec M6-01 AC-3), `''` for an open end. */
+  range?: { from: string; to: string }
 }
+
+/** A list that filters by a date range reads `from` and `to` from the URL too. */
+export type ContentListOptions = { range?: boolean }
 
 export const CONTENT_PAGE_SIZE = 20
 
@@ -31,7 +37,12 @@ export function defaultContentList<Chips extends ContentChips>(chips: Chips): Co
 export function parseContentList<Chips extends ContentChips>(
   params: URLSearchParams,
   chips: Chips,
+  options: ContentListOptions = {},
 ): ContentListState<Chips> {
+  const date = (key: string) => {
+    const value = params.get(key) ?? ''
+    return isCalendarDate(value) ? value : ''
+  }
   const page = Number(params.get('page'))
   const read = (key: string, allowed: Chips[string]): ChipFilter => ({
     values: [...new Set(params.getAll(key))].filter((value) =>
@@ -45,8 +56,13 @@ export function parseContentList<Chips extends ContentChips>(
     q: (params.get('q') ?? '').trim().slice(0, 100),
     page: Number.isInteger(page) && page > 0 ? page : 1,
     chips: parsed as ContentListState<Chips>['chips'],
+    ...(options.range && { range: { from: date('from'), to: date('to') } }),
   }
 }
+
+/** The range's set ends, as the URL and the API name them. */
+const rangeEntries = (state: ContentListState) =>
+  Object.entries(state.range ?? {}).filter(([, value]) => value) as ['from' | 'to', string][]
 
 const chipEntries = (state: ContentListState) => Object.entries(state.chips).filter(([, chip]) => chip.values.length)
 
@@ -59,6 +75,7 @@ export function contentListSearch(state: ContentListState): string {
     chip.values.forEach((value) => params.append(key, value))
     if (chip.mode === 'exclude') params.set(`${key}Mode`, 'exclude')
   }
+  for (const [key, value] of rangeEntries(state)) params.set(key, value)
   if (state.page > 1) params.set('page', String(state.page))
   const search = params.toString()
   return search && `?${search}`
@@ -72,16 +89,18 @@ export function contentListQuery(state: ContentListState): Record<string, string
     query[key] = chip.values
     if (chip.mode === 'exclude') query[`${key}Mode`] = 'exclude'
   }
+  for (const [key, value] of rangeEntries(state)) query[key] = value
   if (state.tab === 'archived') query.archived = true
   return query
 }
 
 /** A search or a chip is set: "Clear filters" shows, and an empty list is "no match". */
-export const isContentFiltered = (state: ContentListState) => state.q !== '' || chipEntries(state).length > 0
+export const isContentFiltered = (state: ContentListState) =>
+  state.q !== '' || chipEntries(state).length > 0 || rangeEntries(state).length > 0
 
 export function clearedContentList<State extends ContentListState>(state: State): State {
   const chips = Object.fromEntries(Object.keys(state.chips).map((key) => [key, { values: [], mode: 'include' }]))
-  return { ...state, q: '', page: 1, chips }
+  return { ...state, q: '', page: 1, chips, ...(state.range && { range: { from: '', to: '' } }) }
 }
 
 /**

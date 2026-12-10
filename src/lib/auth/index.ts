@@ -44,6 +44,11 @@ export const BOOKINGS_PAGE_LINK = '/admin/bookings'
 
 /** The staff reviews list; one review opens in its side sheet with `?id=` (spec M5-08 AC-1, AC-4). */
 export const REVIEWS_PAGE_LINK = '/admin/reviews'
+/** The trip runs list, "New trip run" and a run's page (spec M6-01 AC-1, AC-4, AC-7). */
+export const TRIP_RUNS_PAGE_LINK = '/admin/trip-runs'
+export const NEW_TRIP_RUN_PAGE_LINK = `${TRIP_RUNS_PAGE_LINK}/new`
+export const tripRunPageLink = (id: string) => `${TRIP_RUNS_PAGE_LINK}/${encodeURIComponent(id)}`
+
 export const quotationPageLink = (id: string) => `${QUOTATIONS_PAGE_LINK}/${encodeURIComponent(id)}`
 export const newQuotationLink = (leadId: string) => `${QUOTATIONS_PAGE_LINK}/new?leadId=${encodeURIComponent(leadId)}`
 
@@ -90,27 +95,10 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * makes and changes drafts, marks the status and duplicates (spec M4-03, M4-11); `quotation-sharing` makes share links
  * (spec M4-04 AC-8). `booking-requests` reads the customers' booking requests; `booking-requests-editing` confirms,
  * cancels and links a quotation (spec M5-06 AC-1, AC-9). `reviews` reads the customers' reviews; `review-moderation`
- * publishes, rejects and features them (spec M5-08 AC-1, AC-8).
+ * publishes, rejects and features them (spec M5-08 AC-1, AC-8). `trip-runs` reads the trip runs; `trip-run-editing`
+ * starts, edits, changes the status of and archives them (spec M6-01 AC-1, AC-11; API M6-01 Q1 A).
  */
-export type AdminArea =
-  | 'dashboard'
-  | 'leads'
-  | 'quotations'
-  | 'quotation-building'
-  | 'quotation-sharing'
-  | 'booking-requests'
-  | 'booking-requests-editing'
-  | 'reviews'
-  | 'review-moderation'
-  | 'staff'
-  | 'content'
-  | 'content-editing'
-  | 'vendors'
-  | 'vendor-editing'
-  | 'vendor-bank-accounts'
-  | 'vendor-bank-editing'
-
-const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
+const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   leads: ['super_admin', 'admin', 'sales'],
   quotations: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -127,10 +115,14 @@ const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
   'vendor-editing': ['super_admin', 'operations'],
   'vendor-bank-accounts': ['super_admin', 'operations', 'accounts'],
   'vendor-bank-editing': ['super_admin', 'accounts'],
-}
+  'trip-runs': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  'trip-run-editing': ['super_admin', 'operations'],
+} satisfies Record<string, readonly Role[]>
+
+export type AdminArea = keyof typeof AREA_ROLES
 
 /** The one place that says which role may open which admin area. The API still decides every request. */
-export const canSee = (role: Role, area: AdminArea) => AREA_ROLES[area].includes(role)
+export const canSee = (role: Role, area: AdminArea) => (AREA_ROLES[area] as readonly Role[]).includes(role)
 
 /** Who may assign a lead and filter by assignee (spec M2-05, API M2-10); sales see only their own leads. */
 export const canAssignLeads = (role: Role) => role === 'super_admin' || role === 'admin'
@@ -154,6 +146,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Hotels', link: HOTELS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Transport', link: TRANSPORT_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Vendors', link: VENDORS_PAGE_LINK, area: 'vendors', section: 'Content' },
+  { name: 'Trip runs', link: TRIP_RUNS_PAGE_LINK, area: 'trip-runs', section: 'Operations' },
   { name: 'Reviews', link: REVIEWS_PAGE_LINK, area: 'reviews', section: 'Admin' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]

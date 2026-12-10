@@ -1,9 +1,10 @@
 # M6-01 Trip runs list and create
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: web M6-08 (mockups `m6-01`, `m6-02` header). API: M6-01 (trip runs, built), M4-03 (quotations), M3-07 (departures).
-Drafted: December 10th, 2026. Owner's answers the same day: Q1 A to Q3 A ("keep the suggestions"). Notes: `M6-01-trip-runs-list-and-create-notes.md`.
+Drafted: December 10th, 2026. Owner's answers the same day: Q1 A to Q4 A ("keep the suggestions").
+Approved: December 10th, 2026 (owner, in chat: "approved") Notes: `M6-01-trip-runs-list-and-create-notes.md`.
 
 ## Goal
 
@@ -72,11 +73,16 @@ Given admin, sales or accounts
 When they open the list or a run
 Then they see a "Read only" badge and no New trip run, Edit, Change status or Archive; `/admin/trip-runs/new` shows `/403`.
 
+AC-12 Dashboard card (Q4 A)
+Given any staff role on `/admin`
+When the dashboard loads
+Then an "Upcoming trip runs" card shows the API's `upcomingTripRuns` and "View trip runs" (Planned, from today); operations and accounts see it instead of "Nothing to show here yet"; no "Next" line (the API gives no next run).
+
 ## Affected modules
 
 - New routes `src/app/admin/trip-runs` (list), `new`, `[id]`, each with its `_components`; noindex.
 - `src/lib/auth/index.ts`: areas `trip-runs` and `trip-run-editing`, the "Trip runs" menu item; `src/lib/constants.ts`: the page link.
-- `src/hooks`: list, detail, create, update and archive hooks; MSW handlers.
+- `src/hooks`: list, detail, create, update and archive hooks; MSW handlers. `src/app/admin/page.tsx` and `_components`: the AC-12 card.
 - Reused shared pieces: `SearchBox`, `FilterChip`, `ListPages`, `DataTable`, `StatusBadge`, `ConfirmDialog`, form fields. Motion as DESIGN.md "Motion"; a Maestro flow in `.maestro/11_admin`.
 
 ## API contract
@@ -132,26 +138,29 @@ No new logging. No customer names or notes in logs or the console; no console er
 - Q1 A: the web fills the form from the quotation or departure and its trip, with the API's rules: a quotation's first trip line (else the quotation number as title), the end date from the trip's length with Day 0 (as the trip pages).
 - Q2 A: departures are picked in two steps, the published trip, then one of its scheduled dates; this differs from the one picker in the approved `m6-01`.
 - Q3 A: no "Open it" link on the 409; the API gives no run id.
+- Q4 A: the dashboard's "Upcoming trip runs" card is built here (AC-12); no M6 slice owned it.
 
-## Open questions
+## Implementation notes
 
-Q4 "Upcoming trip runs" dashboard card. The docs (web M2-04, the M2 milestone) keep this card hidden "until M6 makes it real", and `m2-07` previews it with "View trip runs", but no M6 slice owns it. The API count is real now (API M6-01 AC-9).
-A: add it here as AC-12: the count and "View trip runs" (Planned, from today), for every staff role; operations and accounts see it instead of "Nothing to show here yet"; no "Next: <trip>" line (the API has no next run). B: a later slice `M6-09-dashboard-trip-runs-card`.
-Recommended: A.
+- The web fills the New form (Q1 A) once per pick; a quotation without a trip line leaves People to type (operations cannot read the lead).
+- The content list gained an opt-in start-date range (`from`, `to`) and a shared `DateRangeChip`; other lists are unchanged.
+- `AdminArea` now comes from the area table, to keep `src/lib/auth/index.ts` under 200 lines.
+- The dashboard card replaces `NoLeadAccess` for operations and accounts, who now ask only `GET /admin/dashboard`.
+- The Maestro flow is `ad14_trip_runs.yaml` (create, mark as ongoing, archive); written, not run (needs the test API).
 
 ## Test evidence
 
-| AC | Level | Main tests |
-| --- | --- | --- |
-| AC-1 | Unit | `adminNavFor` has "Trip runs" for each staff role; area roles |
-| AC-2 | Component (MSW) | row facts and "started from" text; latest first; row link |
-| AC-3 | Component (MSW) | search, chips, Exclude, range and page sent and kept in the URL; Clear filters |
-| AC-4 | Unit, component (MSW) | fill rules and end date with Day 0; three starts; trip then date; fields editable |
-| AC-5 | Component (MSW) | body sent once; busy button; opens the run; toast |
-| AC-6 | Component (MSW) | 400 field errors; each 409 under the picker |
-| AC-7 | Component (MSW) | header and Details card facts; links |
-| AC-8 | Component (MSW) | only changed fields sent; toast; 400 on fields |
-| AC-9 | Component (MSW) | steps per status; final note; confirm for complete and cancel; 409 message |
-| AC-10 | Component (MSW) | confirm, 204, back to the list, toast |
-| AC-11 | Component | Read only badge; no write buttons; `/new` 403 per role |
-| AC-5, AC-9 | Maestro | create from scratch, mark as ongoing |
+| AC | Level | File | Test |
+| --- | --- | --- | --- |
+| AC-1 | Unit | `src/lib/auth/index.test.ts`, `AdminShell/index.test.tsx` | menu item and areas per role |
+| AC-2, AC-3 | Component (MSW) | `admin/trip-runs/_components/TripRunsList.test.tsx` | rows, cards, chips, range, URL; empty, no match, error |
+| AC-4 | Unit | `src/lib/trip-runs.test.ts` | fill rules, Day 0 end date, body, changed fields |
+| AC-4 to AC-6 | Component (MSW) | `admin/trip-runs/new/_components/NewTripRun.test.tsx` | three starts; quotation and departure fill; once; 400; 409 |
+| AC-7 to AC-11 | Component (MSW) | `admin/trip-runs/[id]/_components/TripRunView.test.tsx` | header, details; edit; steps; archive; read only |
+| AC-11 | Page | `trip-runs/page.test.tsx`, `[id]/page.test.tsx`, `new/page.test.tsx` | roles; `/new` 403 |
+| AC-12 | Page (MSW) | `src/app/admin/page.test.tsx` | count and link per role; no empty card |
+| AC-5, AC-9, AC-10 | Maestro | `ad14_trip_runs.yaml` | create from scratch, mark as ongoing, archive |
+
+Red (December 11th, 2026): each new test file failed on its missing module (`TripRunsList`, `TripRunView`, `NewTripRun`, the three pages, `DateRangeChip`); the auth, content-list and dashboard tests failed on the missing menu item, range and card.
+
+Green (December 11th, 2026): the full run passed, 332 test files and 2197 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.
