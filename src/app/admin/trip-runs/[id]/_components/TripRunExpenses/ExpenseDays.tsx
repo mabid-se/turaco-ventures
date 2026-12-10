@@ -1,6 +1,7 @@
 'use client'
 
-import { Archive, EllipsisVertical, Receipt } from 'lucide-react'
+import { Archive, Eye, EllipsisVertical, Pencil, Receipt } from 'lucide-react'
+import Link from 'next/link'
 import { useId } from 'react'
 
 import MoneyText from '@/app/_components/shared/MoneyText'
@@ -12,18 +13,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu'
+import { editExpenseLink, expensePageLink } from '@/lib/auth'
 import { type Expense, expenseDays, expenseName, PAYMENT_METHOD_LABELS } from '@/lib/expenses'
 import { formatCalendarDate, formatCalendarWeekday } from '@/lib/format/formatCalendarDate'
 import { formatTime } from '@/lib/format/formatDate'
 
 type RowActions = {
+  runId: string
   onView: (expense: Expense) => void
-  /** Only for those who keep the books (spec M6-04 AC-7); without it the row has no menu. */
+  /** Edit for those who may change the row (spec M6-04b AC-1, Q3 A). */
+  canEdit: (expense: Expense) => boolean
+  /** Only for those who keep the books (spec M6-04 AC-7). */
   onArchive?: (expense: Expense) => void
 }
 
-/** The row menu (mockup `m6-02`): Archive for the super admin and accounts; Edit comes in web M6-04b. */
-const RowMenu = ({ expense, onArchive }: { expense: Expense; onArchive: (expense: Expense) => void }) => (
+/** The row menu (mockup `m6-02`, spec M6-04b AC-1): View for everyone, then Edit and Archive for who may. */
+const RowMenu = ({ expense, runId, canEdit, onArchive }: { expense: Expense } & Omit<RowActions, 'onView'>) => (
   <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
       <Button type="button" variant="ghost" size="icon" aria-label={`Actions for ${expenseName(expense)}`}>
@@ -31,16 +36,32 @@ const RowMenu = ({ expense, onArchive }: { expense: Expense; onArchive: (expense
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" className="w-48">
-      <DropdownMenuItem variant="destructive" onSelect={() => onArchive(expense)} className="min-h-11">
-        <Archive aria-hidden="true" />
-        Archive
+      <DropdownMenuItem asChild className="min-h-11">
+        <Link href={expensePageLink(runId, expense.id)}>
+          <Eye aria-hidden="true" />
+          View
+        </Link>
       </DropdownMenuItem>
+      {canEdit(expense) && (
+        <DropdownMenuItem asChild className="min-h-11">
+          <Link href={editExpenseLink(runId, expense.id)}>
+            <Pencil aria-hidden="true" />
+            Edit
+          </Link>
+        </DropdownMenuItem>
+      )}
+      {onArchive && (
+        <DropdownMenuItem variant="destructive" onSelect={() => onArchive(expense)} className="min-h-11">
+          <Archive aria-hidden="true" />
+          Archive
+        </DropdownMenuItem>
+      )}
     </DropdownMenuContent>
   </DropdownMenu>
 )
 
 /** One expense (AC-3): time, category, method, note, who added it, the amount, the receipt and the menu. */
-const ExpenseRow = ({ expense, onView, onArchive }: { expense: Expense } & RowActions) => (
+const ExpenseRow = ({ expense, onView, ...actions }: { expense: Expense } & RowActions) => (
   <li className="flex items-start gap-3 px-4 py-3">
     <span className="w-16 shrink-0 pt-0.5 text-sm text-muted-foreground tabular-nums">
       {formatTime(expense.spentAt)}
@@ -66,7 +87,7 @@ const ExpenseRow = ({ expense, onView, onArchive }: { expense: Expense } & RowAc
           <Receipt aria-hidden="true" />
         </Button>
       )}
-      {onArchive && <RowMenu expense={expense} onArchive={onArchive} />}
+      <RowMenu expense={expense} {...actions} />
     </div>
   </li>
 )

@@ -12,8 +12,8 @@ import { useReceiptUpload } from '@/hooks/use-receipt-upload'
 import { tripRunPageLink } from '@/lib/auth'
 import { expenseLine } from '@/lib/expenses'
 
-import ExpenseFields from './ExpenseFields'
-import ReceiptPhoto from './ReceiptPhoto'
+import ExpenseFields from '@/app/admin/trip-runs/[id]/_components/ExpenseFields'
+import ReceiptPhoto from '@/app/admin/trip-runs/[id]/_components/ReceiptPhoto'
 
 /**
  * The add-expense form (spec M6-03 AC-2 to AC-10, mockup `m6-03`): the fields, the receipt photo and one large Save in

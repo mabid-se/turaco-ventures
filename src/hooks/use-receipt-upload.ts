@@ -24,10 +24,13 @@ const EMPTY: ReceiptState = { status: 'none', file: null, percent: 0, url: '' }
 /**
  * One receipt photo (spec M6-03 AC-7, AC-8; skill image-upload): checked, then a link from the API's receipt route
  * and a `PUT` straight to storage with its progress. `onChange` gets the address once uploaded, and '' when the photo
- * goes. A failed upload keeps its file for "Try again"; Cancel and Remove drop it, and nothing late comes back.
+ * goes. A failed upload keeps its file for "Try again"; Cancel and Remove drop it, and nothing late comes back. An
+ * expense's saved photo (`savedUrl`, spec M6-04b AC-5) starts as added.
  */
-export function useReceiptUpload(onChange: (url: string) => void) {
-  const [state, setState] = useState<ReceiptState>(EMPTY)
+export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '') {
+  const [state, setState] = useState<ReceiptState>(
+    savedUrl ? { ...EMPTY, status: 'added', percent: 100, url: savedUrl } : EMPTY,
+  )
   const [problem, setProblem] = useState<string | null>(null)
   const [signInError, setSignInError] = useState<unknown>(null)
   const picked = useRef<File | null>(null)

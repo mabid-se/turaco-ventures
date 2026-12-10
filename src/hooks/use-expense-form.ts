@@ -3,15 +3,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type Resolver, type UseFormReturn } from 'react-hook-form'
 
+import { useUpdateExpense } from '@/hooks/use-expense'
 import { useCreateExpense } from '@/hooks/use-expenses'
 import { ApiError } from '@/lib/api'
 import {
   createExpenseBody,
   type Expense,
   expenseDefaults,
+  expenseFormValues,
   type ExpenseFormInput,
   type ExpenseFormValues,
   expenseSchema,
+  updateExpenseBody,
 } from '@/lib/expenses'
 
 export type ExpenseForm = UseFormReturn<ExpenseFormInput, unknown, ExpenseFormValues>
@@ -42,8 +45,18 @@ function failureOf(error: unknown): ExpenseFailure | null {
 const resolver: Resolver<ExpenseFormInput, unknown, ExpenseFormValues> = (values, context, options) =>
   zodResolver(expenseSchema(new Date()))(values, context, options)
 
-/** The add form's values, empty with Cash, today and now (AC-2). */
-export const useExpenseFormState = (): ExpenseForm => useForm({ resolver, defaultValues: expenseDefaults() })
+/** The form's values: empty with Cash, today and now to add (AC-2); a saved expense's to edit (spec M6-04b AC-5). */
+export const useExpenseFormState = (defaults: ExpenseFormInput = expenseDefaults()): ExpenseForm =>
+  useForm({ resolver, defaultValues: defaults })
+
+/** The API's field errors under their fields; the rest shows in the form's alert. */
+function showFieldErrors(form: ExpenseForm, error: unknown) {
+  if (!(error instanceof ApiError)) return
+  for (const [apiField, message] of Object.entries(error.fieldErrors)) {
+    const field = FIELD_OF[apiField]
+    if (field) form.setError(field, { message })
+  }
+}
 
 /**
  * "Add expense" (spec M6-03 AC-2 to AC-10): checked, then sent once. Saved, the form clears to its defaults for the
@@ -59,15 +72,35 @@ export function useAddExpenseForm(runId: string, form: ExpenseForm, onSaved: (ex
         form.reset(expenseDefaults())
         onSaved(expense)
       },
-      onError: (error) => {
-        if (!(error instanceof ApiError)) return
-        for (const [apiField, message] of Object.entries(error.fieldErrors)) {
-          const field = FIELD_OF[apiField]
-          if (field) form.setError(field, { message })
-        }
-      },
+      onError: (error) => showFieldErrors(form, error),
     })
   })
 
   return { submit, isPending: create.isPending, failure: failureOf(create.error) }
+}
+
+/**
+ * "Save changes" (spec M6-04b AC-8, AC-10): checked, then sent once. Saved, the form keeps the API's values; failed,
+ * what was typed stays and the API's field errors show under their fields.
+ */
+export function useEditExpenseForm(
+  runId: string,
+  saved: Expense,
+  form: ExpenseForm,
+  onSaved: (expense: Expense) => void,
+) {
+  const update = useUpdateExpense(runId, saved.id)
+
+  const submit = form.handleSubmit((values) => {
+    if (update.isPending) return
+    update.mutate(updateExpenseBody(values, saved), {
+      onSuccess: (expense) => {
+        form.reset(expenseFormValues(expense))
+        onSaved(expense)
+      },
+      onError: (error) => showFieldErrors(form, error),
+    })
+  })
+
+  return { submit, isPending: update.isPending, failure: failureOf(update.error) }
 }

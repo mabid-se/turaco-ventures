@@ -22,6 +22,13 @@ const CHIP =
 
 type FieldsProps = { form: ExpenseForm }
 
+type ExpenseFieldsProps = FieldsProps & {
+  /** The quick-add chips, on the add form only (spec M6-04b AC-5). */
+  quickAdd?: boolean
+  /** The saved expense's category, listed as "Tips · Not in use" when turned off (spec M6-04b AC-7). */
+  saved?: ExpenseCategory
+}
+
 /** The amount, big for the thumb, with the number keypad (AC-3). */
 const AmountField = ({ form }: FieldsProps) => (
   <FieldFrame
@@ -82,7 +89,9 @@ const QuickAdd = ({ form, categories }: FieldsProps & { categories: ExpenseCateg
 }
 
 /** The active categories with a search (AC-4); a failed load offers "Try again" in their place. */
-const CategoryField = ({ form, categories }: FieldsProps & { categories: ReturnType<typeof useExpenseCategories> }) => {
+type CategoryProps = FieldsProps & { categories: ReturnType<typeof useExpenseCategories>; saved?: ExpenseCategory }
+
+const CategoryField = ({ form, categories, saved }: CategoryProps) => {
   if (categories.isError) {
     return (
       <div className="grid gap-2">
@@ -98,6 +107,7 @@ const CategoryField = ({ form, categories }: FieldsProps & { categories: ReturnT
     )
   }
   const options = (categories.data ?? []).map((item) => ({ value: item.id, label: item.name }))
+  if (saved && !saved.isActive) options.push({ value: saved.id, label: `${saved.name} · Not in use` })
   return (
     <Controller
       control={form.control}
@@ -123,7 +133,7 @@ const CategoryField = ({ form, categories }: FieldsProps & { categories: ReturnT
  * The add-expense fields in thumb order (spec M6-03 AC-2 to AC-6, mockup `m6-03`): amount, quick add, category, how it
  * was paid, the Pakistan date and time, and the note with its counter.
  */
-const ExpenseFields = ({ form }: FieldsProps) => {
+const ExpenseFields = ({ form, quickAdd = true, saved }: ExpenseFieldsProps) => {
   const categories = useExpenseCategories()
   const note = useWatch({ control: form.control, name: 'note' })
   const { errors } = form.formState
@@ -131,8 +141,8 @@ const ExpenseFields = ({ form }: FieldsProps) => {
   return (
     <>
       <AmountField form={form} />
-      <QuickAdd form={form} categories={categories.data ?? []} />
-      <CategoryField form={form} categories={categories} />
+      {quickAdd && <QuickAdd form={form} categories={categories.data ?? []} />}
+      <CategoryField form={form} categories={categories} saved={saved} />
       <div className="grid gap-2">
         <p aria-hidden="true" className="text-sm font-medium">
           Paid by

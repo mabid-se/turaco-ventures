@@ -59,6 +59,8 @@ const OVERVIEW: View = { tab: 'overview', filters: NO_EXPENSE_FILTERS }
 type TripRunViewProps = {
   id: string
   role: Role
+  /** The signed-in person (spec M6-04b AC-1). */
+  userId: string
   /** The tab and Expenses filters from the URL (spec M6-04 AC-1, AC-4). */
   initial?: View
   /** Today on the Pakistan calendar, `YYYY-MM-DD`. */
@@ -71,7 +73,7 @@ type TripRunViewProps = {
  * (M6-02 AC-10). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses tab is spec M6-04; the Payments
  * tab comes in web M6-05.
  */
-const TripRunView = ({ id, role, initial = OVERVIEW, today = pakistanToday() }: TripRunViewProps) => {
+const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanToday() }: TripRunViewProps) => {
   const run = useTripRun(id)
   const view = useTripRunTabs(initial)
   const showsSummary = canSee(role, 'trip-run-summary')
@@ -135,7 +137,7 @@ const TripRunView = ({ id, role, initial = OVERVIEW, today = pakistanToday() }: 
       )}
       {showsSummary && (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-end-80">
-          <TripRunTabs run={run.run} role={role} summary={summary} view={view} today={today} />
+          <TripRunTabs run={run.run} role={role} userId={userId} summary={summary} view={view} today={today} />
           <div className="lg:col-start-2 lg:row-start-1">
             <TripRunDetails run={run.run} />
           </div>

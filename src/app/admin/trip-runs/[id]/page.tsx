@@ -23,7 +23,7 @@ const TripRunPage = async ({ params, searchParams }: TripRunPageProps) => {
   const { id } = await params
   const search = toSearchParams(await searchParams)
   const initial = { tab: tripRunTabOf(search), filters: parseExpenseFilters(search) }
-  return <TripRunView id={id} role={user.role} initial={initial} today={pakistanToday()} />
+  return <TripRunView id={id} role={user.role} userId={user.id} initial={initial} today={pakistanToday()} />
 }
 
 export default TripRunPage

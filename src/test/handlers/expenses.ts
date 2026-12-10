@@ -11,7 +11,9 @@ type Expense = Schemas['ExpenseDto']
 type CreateExpense = Schemas['CreateExpenseDto']
 
 export const EXPENSE_ID = '8a4f5e6d-7c8b-4d9e-9f0a-2b3c4d5e6f7a'
-const USMAN = { id: '0b9d4c1e-5f3a-4a2b-9c7d-1e2f3a4b5c6d', name: 'Usman Tariq', image: null }
+/** Usman Tariq (operations), who added the sample expenses. */
+export const USMAN_ID = '0b9d4c1e-5f3a-4a2b-9c7d-1e2f3a4b5c6d'
+const USMAN = { id: USMAN_ID, name: 'Usman Tariq', image: null }
 
 /** Where a receipt photo is served from once uploaded (API M6-02 AC-9: the `expense` folder). */
 export const RECEIPT_URL = `${PHOTO_HOST}/expense/2026/receipt.jpg`
@@ -141,3 +143,20 @@ export const updateCategoryHandler = (
     return HttpResponse.json({ ...found, ...((await request.json()) as Partial<Category>) })
   },
 ) => recorded('patch', '/api/v1/admin/expense-categories/:id', answer)
+
+/** The mockup's fuel expense (`m6-03` edit and read views): added December 10th, 2026, 7:52 AM, with its receipt. */
+export const fuelExpense = (overrides: Partial<Expense> = {}): Expense =>
+  expense({ ...expenseRows[1], createdAt: '2026-12-10T02:52:00.000Z', ...overrides })
+
+/** `GET /admin/expenses/:id`: the fuel expense (spec M6-04b). */
+export const getExpenseHandler = (answer: Answer = () => HttpResponse.json(fuelExpense())) =>
+  recorded('get', '/api/v1/admin/expenses/:id', answer)
+
+/** `PATCH /admin/expenses/:id`: the fuel expense with the sent fields (spec M6-04b AC-8). */
+export const updateExpenseHandler = (
+  answer: Answer = async (request) => {
+    const body = (await request.json()) as Partial<Expense> & { categoryId?: string }
+    const found = expenseCategories.find((item) => item.id === body.categoryId)
+    return HttpResponse.json({ ...fuelExpense(), ...body, ...(found && { category: found }) })
+  },
+) => recorded('patch', '/api/v1/admin/expenses/:id', answer)

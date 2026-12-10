@@ -19,6 +19,8 @@ import {
   safeNextPath,
   socialFailureOf,
   addExpenseLink,
+  editExpenseLink,
+  expensePageLink,
   tripRunPageLink,
   withNext,
 } from '.'
@@ -242,6 +244,11 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
 
     expect(rolesFor('expense-adding')).toEqual(['super_admin', 'operations', 'accounts'])
     expect(addExpenseLink('run 1')).toBe('/admin/trip-runs/run%201/expenses/new')
+  })
+
+  it("links one expense's read and edit pages (spec M6-04b Q1 A)", () => {
+    expect(expensePageLink('run 1', 'ex 2')).toBe('/admin/trip-runs/run%201/expenses/ex%202')
+    expect(editExpenseLink('run 1', 'ex 2')).toBe('/admin/trip-runs/run%201/expenses/ex%202/edit')
   })
 
   it('lets every staff role but sales read expenses, and only the super admin and accounts keep the books (spec M6-04)', () => {

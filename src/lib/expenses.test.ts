@@ -7,8 +7,11 @@ import {
   archivedLine,
   archiveSummary,
   createExpenseBody,
+  editableUntilText,
+  editWindowOf,
   expenseDays,
   expenseDefaults,
+  expenseFormValues,
   expenseLine,
   expenseListQuery,
   expenseName,
@@ -24,6 +27,7 @@ import {
   spentAtOf,
   tripRunSearch,
   tripRunTabOf,
+  updateExpenseBody,
 } from './expenses'
 
 type Category = components['schemas']['ExpenseCategoryDto']
@@ -244,5 +248,59 @@ describe('the expense rows (spec M6-04 AC-2, AC-6, AC-7)', () => {
     expect(receiptDetails(fuel)).toBe('December 10th, 2026, 7:50 AM · Cash · Usman Tariq')
     expect(archiveSummary(fuel)).toBe('Fuel · PKR 5,400 · December 10th, 2026')
     expect(archivedLine(fuel)).toBe('Fuel · PKR 5,400. The trip totals are updated.')
+  })
+})
+
+describe('editing an expense (spec M6-04b)', () => {
+  const USMAN = expense().addedBy.id
+  // The Hunza run ends December 11th, 2026: operations edits until the end of December 12th, Pakistan time.
+  const fuel = expense({
+    spentAt: '2026-12-10T02:50:23.000Z',
+    note: 'Diesel, Skardu',
+    receiptUrl: 'https://images.example.com/expense/2026/receipt.jpg',
+    editableUntil: '2026-12-12T19:00:00.000Z',
+  })
+  const before = new Date('2026-12-12T18:59:00.000Z')
+  const after = new Date('2026-12-12T19:00:00.000Z')
+
+  it('fills the form from the saved expense, on the Pakistan clock (AC-5)', () => {
+    expect(expenseFormValues(fuel)).toEqual({
+      amount: '5400',
+      categoryId: fuel.category.id,
+      paymentMethod: 'cash',
+      date: '2026-12-10',
+      time: '07:50',
+      note: 'Diesel, Skardu',
+      receiptUrl: 'https://images.example.com/expense/2026/receipt.jpg',
+    })
+    expect(expenseFormValues(expense({ note: null, receiptUrl: null }))).toMatchObject({ note: '', receiptUrl: '' })
+  })
+
+  it('saves a cleared note and a removed photo as empty, and keeps the exact time when it did not change (AC-8)', () => {
+    const values = { ...expenseSchema(after).parse(expenseFormValues(fuel)), note: '', receiptUrl: '' }
+
+    expect(updateExpenseBody(values, fuel)).toEqual({
+      amount: 5400,
+      categoryId: fuel.category.id,
+      paymentMethod: 'cash',
+      spentAt: '2026-12-10T02:50:23.000Z',
+      note: null,
+      receiptUrl: null,
+    })
+    expect(updateExpenseBody({ ...values, time: '08:05' }, fuel).spentAt).toBe('2026-12-10T03:05:00.000Z')
+  })
+
+  it('reads the last minute operations may edit (AC-6)', () => {
+    expect(editableUntilText(fuel)).toBe('December 12th, 2026, 11:59 PM')
+  })
+
+  it('lets the books keepers always edit, and operations its own rows until the window closes (AC-1, AC-6)', () => {
+    expect(editWindowOf('super_admin', 'someone', fuel, after)).toBe('always')
+    expect(editWindowOf('accounts', 'someone', fuel, after)).toBe('always')
+    expect(editWindowOf('operations', USMAN, fuel, before)).toBe('open')
+    expect(editWindowOf('operations', USMAN, fuel, after)).toBe('closed')
+    expect(editWindowOf('operations', 'hina', fuel, before)).toBe('none')
+    expect(editWindowOf('admin', USMAN, fuel, before)).toBe('none')
+    expect(editWindowOf('sales', USMAN, fuel, before)).toBe('none')
   })
 })

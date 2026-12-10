@@ -1,22 +1,18 @@
 'use client'
 
-import { Lock, Plus, Receipt, SearchX } from 'lucide-react'
+import { Plus, Receipt, SearchX } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import { toast } from 'sonner'
 
-import ConfirmDialog from '@/app/_components/shared/ConfirmDialog'
 import EmptyState from '@/app/_components/shared/EmptyState'
 import ErrorState from '@/app/_components/shared/ErrorState'
 import ListPages from '@/app/_components/shared/ListPages'
 import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
-import { useArchiveExpense, useTripRunExpenses } from '@/hooks/use-expenses'
-import { vendorFailureOf } from '@/hooks/use-vendors'
+import { useTripRunExpenses } from '@/hooks/use-expenses'
 import { addExpenseLink, canSee, type Role } from '@/lib/auth'
 import {
-  archivedLine,
-  archiveSummary,
+  editWindowOf,
   type Expense,
   type ExpenseFilters as Filters,
   expenseName,
@@ -27,7 +23,9 @@ import { formatPKR } from '@/lib/format/formatPKR'
 import type { TripRun } from '@/lib/trip-runs'
 import { countLabel } from '@/lib/utils'
 
+import ArchiveExpense from '../ArchiveExpense'
 import ManageCategories from '../ManageCategories'
+import NotAssigned from '../NotAssigned'
 import ReceiptViewer from '../ReceiptViewer'
 import ExpenseDays from './ExpenseDays'
 import ExpenseFilters from './ExpenseFilters'
@@ -40,52 +38,11 @@ const Loading = () => (
   </section>
 )
 
-const NotAssigned = () => (
-  <EmptyState
-    icon={<Lock />}
-    title="You are not assigned to this trip run"
-    description="Operations see and add expenses only on the trip runs they work on. Ask an admin if this one is yours."
-  />
-)
-
-type ArchiveProps = { runId: string; expense: Expense | null; onClose: () => void }
-
-/** "Archive this expense?" (AC-7): once, then the toast; a failure stays in the dialog. */
-const ArchiveExpense = ({ runId, expense, onClose }: ArchiveProps) => {
-  const archive = useArchiveExpense(runId)
-  const close = () => {
-    archive.reset()
-    onClose()
-  }
-  const confirm = (picked: Expense) =>
-    archive.mutate(picked.id, {
-      onSuccess: () => {
-        toast.success('Expense archived', { description: archivedLine(picked) })
-        close()
-      },
-    })
-  return (
-    <ConfirmDialog
-      open={expense !== null}
-      onOpenChange={(open) => !open && close()}
-      title="Archive this expense?"
-      description={expense ? archiveSummary(expense) : ''}
-      confirmLabel="Archive expense"
-      pendingLabel="Archiving…"
-      cancelLabel="Keep expense"
-      destructive
-      isPending={archive.isPending}
-      error={vendorFailureOf(archive.error) ?? undefined}
-      onConfirm={() => expense && confirm(expense)}
-    >
-      It leaves the expenses list and the trip totals. This cannot be undone.
-    </ConfirmDialog>
-  )
-}
-
 type TripRunExpensesProps = {
   run: TripRun
   role: Role
+  /** The signed-in person: operations edits only the rows it added (spec M6-04b AC-1). */
+  userId: string
   /** The whole run's count and amount from its summary (spec M6-02), or null while it loads. */
   totals: { expenseCount: number; spent: number } | null
   filters: Filters
@@ -97,7 +54,7 @@ type TripRunExpensesProps = {
  * The Expenses tab (spec M6-04, mockup `m6-02`): the run's expenses by day with filters and pages, each receipt full
  * screen, and for the super admin and accounts Archive and "Manage categories".
  */
-const TripRunExpenses = ({ run, role, totals, filters, onFiltersChange, today }: TripRunExpensesProps) => {
+const TripRunExpenses = ({ run, role, userId, totals, filters, onFiltersChange, today }: TripRunExpensesProps) => {
   const expenses = useTripRunExpenses(run.id, filters)
   const [viewing, setViewing] = useState<Expense | null>(null)
   const [archiving, setArchiving] = useState<Expense | null>(null)
@@ -148,7 +105,9 @@ const TripRunExpenses = ({ run, role, totals, filters, onFiltersChange, today }:
         <ExpenseDays
           expenses={data}
           today={today}
+          runId={run.id}
           onView={setViewing}
+          canEdit={(expense) => editWindowOf(role, userId, expense) !== 'none'}
           {...(keepsBooks && { onArchive: setArchiving })}
         />
         <ListPages

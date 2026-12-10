@@ -9,7 +9,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/app/_components/ui/sonner'
 import type { Role } from '@/lib/auth'
 import { type ExpenseFilters, NO_EXPENSE_FILTERS } from '@/lib/expenses'
-import { allCategoriesHandler, archiveExpenseHandler, expenseListHandler, expenseRows } from '@/test/handlers/expenses'
+import {
+  allCategoriesHandler,
+  archiveExpenseHandler,
+  expenseListHandler,
+  expenseRows,
+  USMAN_ID,
+} from '@/test/handlers/expenses'
 import { apiFailure, RUN_ID, tripRun } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
 import { holdAnswer, renderWithQuery } from '@/test/render'
@@ -33,6 +39,7 @@ const Harness = ({ role, initial, totals }: { role: Role; initial: ExpenseFilter
     <TripRunExpenses
       run={tripRun()}
       role={role}
+      userId={USMAN_ID}
       totals={totals ? { expenseCount: 23, spent: 214350 } : null}
       filters={filters}
       onFiltersChange={setFilters}
@@ -216,12 +223,11 @@ describe('TripRunExpenses, who sees what (spec M6-04 AC-10)', () => {
     expect(screen.getByRole('button', { name: 'Manage categories' })).toBeInTheDocument()
   })
 
-  it.each(['admin', 'operations'] as const)('shows %s the rows without actions', async (role) => {
-    showExpenses({ role })
+  it('hides Manage categories from admin and operations', async () => {
+    showExpenses({ role: 'admin' })
 
     await screen.findByText('Diesel, Skardu')
     expect(screen.getByRole('button', { name: 'View the receipt: Fuel, PKR 5,400' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Manage categories' })).not.toBeInTheDocument()
   })
 
@@ -234,6 +240,38 @@ describe('TripRunExpenses, who sees what (spec M6-04 AC-10)', () => {
         'Operations see and add expenses only on the trip runs they work on. Ask an admin if this one is yours.',
       ),
     ).toBeInTheDocument()
+  })
+})
+
+describe('TripRunExpenses, the row menu (spec M6-04b AC-1)', () => {
+  const menuOf = async (name: string) => {
+    await userEvent.click(await screen.findByRole('button', { name: `Actions for ${name}` }))
+    const menu = await screen.findByRole('menu')
+    return within(menu)
+      .getAllByRole('menuitem')
+      .map((item) => [item.textContent, item.getAttribute('href')])
+  }
+  const view = (id: string) => [`View`, `/admin/trip-runs/${RUN_ID}/expenses/${id}`]
+  const edit = (id: string) => [`Edit`, `/admin/trip-runs/${RUN_ID}/expenses/${id}/edit`]
+
+  it.each(['super_admin', 'accounts'] as const)('gives %s View, Edit and Archive on every row', async (role) => {
+    showExpenses({ role })
+
+    expect(await menuOf('Meals, PKR 3,200')).toEqual([view('ex-lunch'), edit('ex-lunch'), ['Archive', null]])
+  })
+
+  it('gives admin View only', async () => {
+    showExpenses({ role: 'admin' })
+
+    expect(await menuOf('Fuel, PKR 5,400')).toEqual([view('ex-fuel')])
+  })
+
+  it('gives operations Edit only on the rows it added (Q3 A)', async () => {
+    showExpenses({ role: 'operations' })
+
+    expect(await menuOf('Fuel, PKR 5,400')).toEqual([view('ex-fuel'), edit('ex-fuel')])
+    await userEvent.keyboard('{Escape}')
+    expect(await menuOf('Meals, PKR 3,200')).toEqual([view('ex-lunch')])
   })
 })
 

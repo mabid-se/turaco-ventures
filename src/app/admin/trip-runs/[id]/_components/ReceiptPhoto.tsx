@@ -18,10 +18,16 @@ const PICKER = cn(
 const CARD =
   'flex items-center gap-3 rounded-xl border p-3 transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0'
 
-type PartProps = { upload: ReceiptUpload }
+type PartProps = {
+  upload: ReceiptUpload
+  /** "Take photo" on the add form, "New photo" on the edit form (spec M6-04b AC-5). */
+  takeLabel?: string
+  /** A saved photo's line, "Added December 10th, 2026, 7:52 AM" (spec M6-04b AC-5). */
+  savedLine?: string
+}
 
 /** "Take photo" opens the back camera on phones; "From gallery" picks a saved photo (AC-7). */
-const Pickers = ({ upload }: PartProps) => {
+const Pickers = ({ upload, takeLabel = 'Take photo' }: PartProps) => {
   const hintId = useId()
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0]
@@ -41,7 +47,7 @@ const Pickers = ({ upload }: PartProps) => {
             className="sr-only"
           />
           <Camera aria-hidden="true" />
-          Take photo
+          {takeLabel}
         </label>
         <label className={PICKER}>
           <input type="file" accept={ACCEPT} aria-describedby={hintId} onChange={onChange} className="sr-only" />
@@ -88,7 +94,7 @@ const Uploading = ({ upload }: PartProps) => (
 )
 
 /** The added photo: a thumbnail that opens the receipt viewer (AC-9, Q4 A), and "Remove the receipt photo". */
-const Added = ({ upload }: PartProps) => {
+const Added = ({ upload, savedLine }: PartProps) => {
   const [isViewing, setViewing] = useState(false)
   return (
     <div className={CARD}>
@@ -103,7 +109,7 @@ const Added = ({ upload }: PartProps) => {
       </button>
       <div className="grid min-w-0 flex-1 gap-0.5 text-sm">
         <p className="font-semibold">Receipt added</p>
-        <p className="truncate text-muted-foreground">{fileLine(upload)}</p>
+        <p className="truncate text-muted-foreground">{fileLine(upload) || savedLine}</p>
       </div>
       <Button
         type="button"
@@ -151,16 +157,16 @@ type ReceiptPhotoProps = PartProps & {
   error?: string
 }
 
-/** "Receipt photo (optional)" on the add form (spec M6-03 AC-7 to AC-9, mockup `m6-03`). The form owns the upload. */
-const ReceiptPhoto = ({ upload, error }: ReceiptPhotoProps) => {
+/** "Receipt photo (optional)" on the add and edit forms (spec M6-03 AC-7 to AC-9, M6-04b AC-5); the form owns it. */
+const ReceiptPhoto = ({ error, ...part }: ReceiptPhotoProps) => {
   const labelId = useId()
-  const Part = PARTS[upload.status]
+  const Part = PARTS[part.upload.status]
   return (
     <div role="group" aria-labelledby={labelId} className="grid gap-2">
       <p id={labelId} className="text-sm font-medium">
         Receipt photo (optional)
       </p>
-      <Part upload={upload} />
+      <Part {...part} />
       {error && (
         <p className="flex items-start gap-2 text-sm text-destructive">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

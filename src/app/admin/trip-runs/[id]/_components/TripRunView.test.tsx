@@ -9,7 +9,7 @@ import { Toaster } from '@/app/_components/ui/sonner'
 import type { Role } from '@/lib/auth'
 import type { components } from '@/lib/api/generated/schema'
 import { NO_EXPENSE_FILTERS, type TripRunTab } from '@/lib/expenses'
-import { allCategoriesHandler, expenseListHandler } from '@/test/handlers/expenses'
+import { allCategoriesHandler, expenseListHandler, USMAN_ID } from '@/test/handlers/expenses'
 import {
   apiFailure,
   archiveTripRunHandler,
@@ -47,7 +47,7 @@ function showRun({ run = tripRun(), role = 'operations', answer, summary: summar
   const initial = tab && { tab, filters: NO_EXPENSE_FILTERS }
   renderWithQuery(
     <>
-      <TripRunView id={RUN_ID} role={role} initial={initial} today="2026-12-10" />
+      <TripRunView id={RUN_ID} role={role} userId={USMAN_ID} initial={initial} today="2026-12-10" />
       <Toaster />
     </>,
   )

@@ -50,6 +50,12 @@ export const NEW_TRIP_RUN_PAGE_LINK = `${TRIP_RUNS_PAGE_LINK}/new`
 export const tripRunPageLink = (id: string) => `${TRIP_RUNS_PAGE_LINK}/${encodeURIComponent(id)}`
 /** A run's "Add expense" (spec M6-03 AC-1). */
 export const addExpenseLink = (id: string) => `${tripRunPageLink(id)}/expenses/new`
+/** The run's Expenses tab, where one expense's pages go back to (spec M6-04b AC-2). */
+export const tripRunExpensesLink = (id: string) => `${tripRunPageLink(id)}?tab=expenses`
+/** One expense's read page and its edit page (spec M6-04b Q1 A). */
+export const expensePageLink = (runId: string, id: string) =>
+  `${tripRunPageLink(runId)}/expenses/${encodeURIComponent(id)}`
+export const editExpenseLink = (runId: string, id: string) => `${expensePageLink(runId, id)}/edit`
 
 export const quotationPageLink = (id: string) => `${QUOTATIONS_PAGE_LINK}/${encodeURIComponent(id)}`
 export const newQuotationLink = (leadId: string) => `${QUOTATIONS_PAGE_LINK}/new?leadId=${encodeURIComponent(leadId)}`

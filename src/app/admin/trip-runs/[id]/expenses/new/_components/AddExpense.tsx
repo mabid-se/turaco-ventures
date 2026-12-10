@@ -10,6 +10,7 @@ import { Skeleton } from '@/app/_components/ui/skeleton'
 import { TripRunStatus } from '@/app/admin/trip-runs/_components/TripRunRows'
 import { useTripRun } from '@/hooks/use-trip-runs'
 import { canSee, type Role, TRIP_RUNS_PAGE_LINK, tripRunPageLink } from '@/lib/auth'
+import { EXPENSES_NOT_FOR_SALES } from '@/lib/expenses'
 import { type TripRun, tripRunDates } from '@/lib/trip-runs'
 
 import ExpenseForm from './ExpenseForm'
@@ -17,7 +18,7 @@ import ExpenseForm from './ExpenseForm'
 /** Why a role that reads the run sees no form (AC-11, roles-and-routes.md section 4). */
 const NOT_ADDING: Partial<Record<Role, string>> = {
   admin: 'Admins read expenses but do not add them. Super admins, accounts and operations add expenses.',
-  sales: 'Sales do not see expenses. They are for super admins, admins, accounts and operations.',
+  sales: EXPENSES_NOT_FOR_SALES,
 }
 
 const NotFound = () => (

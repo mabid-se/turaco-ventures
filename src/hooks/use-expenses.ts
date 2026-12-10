@@ -19,8 +19,8 @@ import {
 /** A run's expense lists (spec M6-04 Data and transaction behavior): one key per filters and page. */
 const expensesKey = (runId: string) => [...tripRunKey(runId), 'expenses']
 
-/** After an add or an archive: the run's Overview figures (spec M6-02) and its expense lists. */
-function refreshExpenses(client: QueryClient, runId: string) {
+/** After an add, an edit or an archive: the run's Overview figures (spec M6-02) and its expense lists. */
+export function refreshExpenses(client: QueryClient, runId: string) {
   void client.invalidateQueries({ queryKey: [...tripRunKey(runId), 'summary'] })
   void client.invalidateQueries({ queryKey: expensesKey(runId) })
 }

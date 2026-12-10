@@ -20,6 +20,7 @@ const ARROW_STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 }
 type TripRunTabsProps = {
   run: TripRun
   role: Role
+  userId: string
   summary: TripRunSummaryState
   view: ReturnType<typeof useTripRunTabs>
   today: string
@@ -33,7 +34,7 @@ const totalsOf = (summary: TripRunSummaryState) =>
  * The run's tabs (spec M6-02 AC-1, M6-04 AC-1, mockup `m6-02`): Overview and Expenses; web M6-05 adds Payments. The
  * arrow keys move between the tabs, and only the chosen panel is drawn.
  */
-const TripRunTabs = ({ run, role, summary, view, today }: TripRunTabsProps) => {
+const TripRunTabs = ({ run, role, userId, summary, view, today }: TripRunTabsProps) => {
   // Only the chosen tab is in the Tab order and names its panel; the others are reached with the arrow keys.
   const tabProps = (tab: TripRunTab) =>
     tab === view.tab ? { tabIndex: 0, 'aria-controls': `trip-run-panel-${tab}` } : { tabIndex: -1 }
@@ -84,6 +85,7 @@ const TripRunTabs = ({ run, role, summary, view, today }: TripRunTabsProps) => {
           <TripRunExpenses
             run={run}
             role={role}
+            userId={userId}
             totals={totalsOf(summary)}
             filters={view.filters}
             onFiltersChange={view.setFilters}

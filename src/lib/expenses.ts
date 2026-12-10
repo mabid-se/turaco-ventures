@@ -3,6 +3,7 @@ import { format } from 'date-fns'
 import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
+import { canSee, type Role } from '@/lib/auth'
 import { isCalendarDate, pakistanToday } from '@/lib/format/formatCalendarDate'
 import { formatDate, formatDateTime } from '@/lib/format/formatDate'
 import { formatPKR } from '@/lib/format/formatPKR'
@@ -15,12 +16,17 @@ type Schemas = components['schemas']
 export type Expense = Schemas['ExpenseDto']
 export type ExpenseCategory = Schemas['ExpenseCategoryDto']
 export type CreateExpense = Schemas['CreateExpenseDto']
+export type UpdateExpense = Schemas['UpdateExpenseDto']
 export type ExpensePaymentMethod = Schemas['ExpensePaymentMethod']
 
 const KARACHI = tz('Asia/Karachi')
 export const NOTE_MAX = 500
 const AMOUNT_MAX = 10_000_000
 const WHOLE_RUPEES = /^\d{1,3}(,?\d{3})*$/
+
+/** Why sales sees no expense (spec M6-03 AC-11, M6-04b Authorization; roles-and-routes.md section 4). */
+export const EXPENSES_NOT_FOR_SALES =
+  'Sales do not see expenses. They are for super admins, admins, accounts and operations.'
 
 export const PAYMENT_METHOD_LABELS: Record<ExpensePaymentMethod, string> = { cash: 'Cash', transaction: 'Transaction' }
 
@@ -83,6 +89,54 @@ export function createExpenseBody(values: ExpenseFormValues): CreateExpense {
     ...(values.receiptUrl && { receiptUrl: values.receiptUrl }),
   }
 }
+
+// Editing one expense (spec M6-04b, mockup `m6-03` edit and read views).
+
+/** Pakistan `YYYY-MM-DD` and `HH:mm` of an instant. */
+const pakistanDateTime = (iso: string) => ({
+  date: format(new Date(iso), 'yyyy-MM-dd', { in: KARACHI }),
+  time: format(new Date(iso), 'HH:mm', { in: KARACHI }),
+})
+
+/** AC-5: the edit form filled in from the saved expense. */
+export const expenseFormValues = (expense: Expense): ExpenseFormInput => ({
+  amount: String(expense.amount),
+  categoryId: expense.category.id,
+  paymentMethod: expense.paymentMethod,
+  ...pakistanDateTime(expense.spentAt),
+  note: expense.note ?? '',
+  receiptUrl: expense.receiptUrl ?? '',
+})
+
+/** AC-8: `PATCH /admin/expenses/:id`; a cleared note or photo is `null`, an untouched date and time keep the instant. */
+export function updateExpenseBody(values: ExpenseFormValues, saved: Expense): UpdateExpense {
+  const was = pakistanDateTime(saved.spentAt)
+  const sameTime = was.date === values.date && was.time === values.time
+  return {
+    amount: values.amount,
+    categoryId: values.categoryId,
+    paymentMethod: values.paymentMethod,
+    spentAt: sameTime ? saved.spentAt : spentAtOf(values.date, values.time),
+    note: values.note || null,
+    receiptUrl: values.receiptUrl || null,
+  }
+}
+
+/** AC-6: "December 12th, 2026, 11:59 PM", the last minute before `editableUntil`. */
+export const editableUntilText = (expense: Expense) =>
+  formatDateTime(new Date(Date.parse(expense.editableUntil) - 1).toISOString())
+
+/**
+ * Who may change an expense (AC-1, AC-6; API M6-02): the books keepers always; operations its own rows until the
+ * window closes; nobody else. The API still decides each save.
+ */
+export function editWindowOf(role: Role, userId: string, expense: Expense, now: Date = new Date()) {
+  if (canSee(role, 'expense-books')) return 'always'
+  if (role !== 'operations' || expense.addedBy.id !== userId) return 'none'
+  return now.getTime() < Date.parse(expense.editableUntil) ? 'open' : 'closed'
+}
+
+export type EditWindow = ReturnType<typeof editWindowOf>
 
 /** The quick-add chips (AC-5, DESIGN.md quick-add chip): a fixed web list, no API; the category each fills, by name. */
 export const EXPENSE_QUICK_ADDS = [
