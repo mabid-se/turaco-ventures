@@ -1,6 +1,6 @@
 # M5-04 My payments and receipts
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-03-me-payments-and-receipts` (built, merged in API PR #85), API `M6-03`, `M6-04` (built). Web `M5-01` (account frame), `M5-10` (mockups, Q1 A).
 Drafted: December 10th, 2026. Notes: `M5-04-my-payments-and-receipts-notes.md`.
@@ -93,10 +93,23 @@ Customers only, own payments (API M5-03 AC-1, AC-8). Staff are sent to Profile (
 
 No new logging. No receipt numbers, amounts or references in logs or the console; no console errors.
 
+## Implementation notes
+
+- The receipt buttons are named "Download receipt RC-2026-0047" with `aria-label`, because the hidden " RC-…" text lost its leading space in the accessible name. The table uses an icon button and the phone card the full button; each row's button has its own busy state.
+- "Paid on" uses `formatDate`, in Pakistan time. My payments is live in the tabs, the header menu and the overview's quick links.
+- `pageFrom` (the `?page=` reader) moved to `src/lib/utils.ts` for My quotes and My payments. `.maestro/12_account/ac02_payments.yaml` is written but not run, because it needs the test API.
+- Built in one batch with M5-05 to M5-09: one full test run and one commit for all of them (owner, December 10th, 2026).
+
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 to AC-3, AC-6 to AC-8 | Component (MSW) | `account/payments/_components/MyPayments.test.tsx` | table, cards, for, methods, pages, help line; empty, loading, error |
-| AC-4, AC-9 | Component (MSW) | `account/payments/_components/ReceiptButton.test.tsx` | one request, file name, busy row only, failed toast |
-| AC-5 | Maestro | `ac02_payments.yaml` | 375 px, download a receipt (needs the test API) |
+| AC-1 to AC-3, AC-6 to AC-8 | Component (MSW) | `account/payments/_components/MyPayments.test.tsx` | table, cards, for, methods, None, pages, help line; empty, loading, error |
+| AC-4, AC-9 | Component (MSW) | `account/payments/_components/ReceiptButton.test.tsx` | one request, file name, busy row only; 404, 500 and network toast |
+| AC-1, AC-6 | Page | `account/payments/page.test.tsx` | band, My payments tab current, page from the URL; staff to Profile |
+| AC-1 | Component | `AccountOverview.test.tsx`, `AccountTabs.test.tsx`, `SiteHeader/AccountMenu.test.tsx` | quick link, tab, menu item |
+| AC-5 | Maestro | `.maestro/12_account/ac02_payments.yaml` | 375 px, download a receipt (written, not run: needs the test API) |
+
+Red (December 10th, 2026): the three new test files failed on their missing modules; `AccountOverview.test.tsx`, `AccountTabs.test.tsx` and `AccountMenu.test.tsx` failed 1 each (no My payments).
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

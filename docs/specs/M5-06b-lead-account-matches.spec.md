@@ -1,6 +1,6 @@
 # M5-06b Lead account matches
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-06-link-earlier-leads-to-account` (built). Web `M4-02` (lead detail), `M5-02` (My quotes), `M5-10` round 2 (mockups). Split from `M5-06` on December 10th, 2026 to keep each slice under ten criteria.
 Drafted: December 10th, 2026.
@@ -94,6 +94,13 @@ Hiding the card is not security: the API checks every request.
 
 No new logging. No names, phones or emails in logs or the console; no console errors.
 
+## Implementation notes
+
+- The card sits under Contact only while the lead has no account and the person is a super admin, admin or sales; otherwise no matches call is made.
+- The link answer (the lead with its account and the "Linked to customer account" history note) replaces the shown lead; the lead's quotations and the lead lists are asked again and the matches are dropped.
+- The pending label is "Linking…", with the ellipsis like the other confirms. The confirm shows the account's email and phone under the description.
+- Built in one batch with M5-04 to M5-09: one full test run and one commit (owner, December 10th, 2026).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -101,3 +108,7 @@ No new logging. No names, phones or emails in logs or the console; no console er
 | AC-1 | Component | `leads/[id]/_components/LeadFacts.test.tsx` | linked account or "Not linked yet" |
 | AC-2, AC-3, AC-7 | Component (MSW) | `leads/[id]/_components/AccountMatches.test.tsx` | matches, badges, order; no match; hidden when linked; loading, failed |
 | AC-4 to AC-6 | Component (MSW) | `AccountMatches.test.tsx` | confirm text; one request; toast, row filled, notes refetched; 409, 422, 404 |
+
+Red (December 10th, 2026): `LeadFacts.test.tsx` failed 2 (no account row, no "Not linked yet"), `AccountMatches.test.tsx` failed 9 (no matches card) and `LeadDetail.test.tsx` failed 1 (the unlinked lead now shows "Not linked yet").
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

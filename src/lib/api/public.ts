@@ -1,6 +1,7 @@
 import { cache } from 'react'
 
 import { TRIPS_API_MODE_FROM, TRIPS_API_PAGE_SIZE } from '@/lib/constants'
+import { TRIP_REVIEWS_PAGE_SIZE } from '@/lib/review'
 import { summarizeTripsByDestination } from '@/lib/utils'
 import { apiClient } from './client'
 import { ApiError } from './errors'
@@ -31,6 +32,29 @@ export const getFeaturedTrips = cache(() =>
     apiRequest(() => apiClient.GET('/api/v1/public/trips', { params: { query: { featured: true, pageSize: 4 } } })),
   ),
 )
+
+/** The two newest featured reviews of the landing page (spec M5-09 AC-8, AC-9); null when the call fails. */
+export const getFeaturedReviews = cache(() =>
+  loadList('listPublicReviews', () =>
+    apiRequest(() => apiClient.GET('/api/v1/public/reviews', { params: { query: { featured: true, pageSize: 2 } } })),
+  ),
+)
+
+export type PublicReviewList = components['schemas']['PublicReviewListDto']
+
+/** A trip's first page of reviews with its summary (spec M5-09 AC-1, AC-2); null when the call fails (AC-7). */
+export const getTripReviews = cache(async (slug: string): Promise<PublicReviewList | null> => {
+  try {
+    return await apiRequest(() =>
+      apiClient.GET('/api/v1/public/reviews', {
+        params: { query: { trip: slug, page: 1, pageSize: TRIP_REVIEWS_PAGE_SIZE } },
+      }),
+    )
+  } catch (error) {
+    logFailure('listPublicReviews', error)
+    return null
+  }
+})
 
 /** The five featured destinations of the landing page. */
 export const getFeaturedDestinations = cache(() =>

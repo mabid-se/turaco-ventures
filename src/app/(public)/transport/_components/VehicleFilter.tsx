@@ -1,5 +1,7 @@
 'use client'
 
+import RequestBookingButton from '@/app/(public)/_components/booking-request/RequestBookingButton'
+import { vehicleBookingItem } from '@/lib/booking-request'
 import ListingChips from '@/app/(public)/_components/listing/ListingChips'
 import ListingSection, { LISTING_GRID } from '@/app/(public)/_components/listing/ListingSection'
 import EmptyState from '@/app/_components/shared/EmptyState'
@@ -69,6 +71,7 @@ const VehicleFilter = ({ vehicles, initial }: VehicleFilterProps) => {
                 <VehicleCard
                   vehicle={vehicle}
                   onQuote={() => openQuote?.({ need: 'transport', vehicle: vehicle.id })}
+                  bookingAction={<RequestBookingButton item={vehicleBookingItem(vehicle)} />}
                 />
               </li>
             ))}

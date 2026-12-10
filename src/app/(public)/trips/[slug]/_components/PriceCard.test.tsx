@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { naranTrip } from '@/test/handlers/trips'
 
 import PriceCard from './PriceCard'
+import { renderWithQuery } from '@/test/render'
 
 const aside = () => screen.getByRole('complementary', { name: 'Price and booking' })
 const facts = () => {
@@ -15,7 +16,7 @@ const facts = () => {
 
 describe('PriceCard (spec M1-04 AC-8)', () => {
   it('shows the price per person and the facts', () => {
-    render(<PriceCard trip={naranTrip} />)
+    renderWithQuery(<PriceCard trip={naranTrip} />)
 
     expect(within(aside()).getByText('Per person, from Lahore')).toBeInTheDocument()
     expect(within(aside()).getByText('PKR 16,500')).toBeInTheDocument()
@@ -23,7 +24,7 @@ describe('PriceCard (spec M1-04 AC-8)', () => {
   })
 
   it('shows Price on request without a price and hides Next departure without departures', () => {
-    render(<PriceCard trip={{ ...naranTrip, startingPrice: null, departures: [] }} />)
+    renderWithQuery(<PriceCard trip={{ ...naranTrip, startingPrice: null, departures: [] }} />)
 
     expect(within(aside()).getByText('Price on request')).toBeInTheDocument()
     expect(
@@ -33,7 +34,7 @@ describe('PriceCard (spec M1-04 AC-8)', () => {
   })
 
   it('links the quote form and WhatsApp', () => {
-    render(<PriceCard trip={naranTrip} />)
+    renderWithQuery(<PriceCard trip={naranTrip} />)
 
     expect(within(aside()).getByRole('link', { name: 'Request a quote' })).toHaveAttribute(
       'href',
@@ -47,7 +48,7 @@ describe('PriceCard (spec M1-04 AC-8)', () => {
   })
 
   it('links every destination of the trip', () => {
-    render(<PriceCard trip={naranTrip} />)
+    renderWithQuery(<PriceCard trip={naranTrip} />)
 
     expect(within(aside()).getByRole('link', { name: /Naran & Kaghan Valley/ })).toHaveAttribute(
       'href',

@@ -20,6 +20,9 @@ describe('AccountTabs (spec M5-01 AC-1)', () => {
       'Overview',
       'My quotes',
       'My trips',
+      'My bookings',
+      'My payments',
+      'My reviews',
       'Profile',
     ])
   })

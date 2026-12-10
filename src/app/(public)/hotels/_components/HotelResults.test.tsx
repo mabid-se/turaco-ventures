@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,7 +9,7 @@ import { renderWithQuery } from '@/test/render'
 
 import HotelResults from './HotelResults'
 
-vi.mock('next/navigation', () => ({ useRouter: vi.fn(), useSearchParams: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: vi.fn(), useSearchParams: vi.fn(), usePathname: () => '/hotels' }))
 const refresh = vi.fn()
 
 beforeEach(() => {
@@ -38,7 +38,7 @@ describe('HotelResults (spec M1-05 AC-2, AC-5)', () => {
 
   it('shows the empty state without the filter when no hotel is published', async () => {
     server.use(hotelsHandler([]))
-    render(await HotelResults())
+    renderWithQuery(await HotelResults())
 
     expect(screen.queryByRole('region', { name: 'Filter hotels' })).not.toBeInTheDocument()
     expect(within(results()).getByText('No hotels listed yet')).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe('HotelResults (spec M1-05 AC-2, AC-5)', () => {
 
   it('shows the error with Try again without the filter when the API fails', async () => {
     server.use(hotelsFailureHandler)
-    render(await HotelResults())
+    renderWithQuery(await HotelResults())
 
     expect(screen.queryByRole('region', { name: 'Filter hotels' })).not.toBeInTheDocument()
     const alert = within(results()).getByRole('alert')

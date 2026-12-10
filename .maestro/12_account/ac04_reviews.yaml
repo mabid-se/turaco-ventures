@@ -1,0 +1,55 @@
+# AC-04 — a customer writes a general review, sees it pending under My reviews and deletes it (spec M5-07 AC-1, AC-6,
+# AC-9). Needs a running API with the seeded customer of AU-01 (CUSTOMER_EMAIL, CUSTOMER_PASSWORD) and no general review
+# of theirs yet. Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+# On web, an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
+url: ${APP_URL}/login?next=%2Faccount%2Freviews
+tags:
+  - full
+  - account
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- tapOn: 'Email'
+- inputText: ${CUSTOMER_EMAIL}
+- tapOn: 'Password'
+- inputText: ${CUSTOMER_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Tell other travellers how it went\..*'
+    timeout: 30000
+# AC-6: a general review with five stars.
+- tapOn:
+    text: 'Write a review'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Your rating'
+    timeout: 10000
+- tapOn:
+    id: 'Excellent'
+- tapOn: 'Your review'
+- inputText: 'Maestro test review: quick answers on WhatsApp and a fair price.'
+- tapOn: 'Send review'
+- extendedWaitUntil:
+    visible: 'Thank you'
+    timeout: 15000
+- pressKey: Escape
+- extendedWaitUntil:
+    visible: 'Turaco Ventures in general'
+    timeout: 15000
+# AC-9: delete it again.
+- tapOn:
+    id: 'Delete your review of Turaco Ventures in general'
+- extendedWaitUntil:
+    visible: 'Delete this review\?'
+    timeout: 5000
+- tapOn: 'Delete review'
+- extendedWaitUntil:
+    notVisible: 'Delete this review\?'
+    timeout: 15000

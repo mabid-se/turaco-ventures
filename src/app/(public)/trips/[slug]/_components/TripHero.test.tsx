@@ -47,3 +47,21 @@ describe('TripHero (spec M1-04 AC-5)', () => {
     ).toEqual(['3 days, 2 nights', 'Departs from Lahore'])
   })
 })
+
+describe('TripHero, the rating (spec M5-09 AC-1)', () => {
+  it('shows the average and the count, linking to the reviews', () => {
+    render(<TripHero trip={naranTrip} rating={{ averageRating: 4.6, count: 14 }} />)
+
+    const link = screen.getByRole('link', { name: /4\.6.*14 reviews/ })
+    expect(link).toHaveAttribute('href', '#reviews')
+    expect(link).toHaveTextContent('4.6 · 14 reviews')
+  })
+
+  it('says "1 review" for one, and shows no rating without reviews', () => {
+    const { rerender } = render(<TripHero trip={naranTrip} rating={{ averageRating: 5, count: 1 }} />)
+    expect(screen.getByRole('link', { name: /1 review$/ })).toHaveTextContent('5.0 · 1 review')
+
+    rerender(<TripHero trip={naranTrip} rating={{ averageRating: null, count: 0 }} />)
+    expect(screen.queryByRole('link', { name: /review/ })).not.toBeInTheDocument()
+  })
+})

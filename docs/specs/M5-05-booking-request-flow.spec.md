@@ -1,6 +1,6 @@
 # M5-05 Booking request flow (create and cancel)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-04-booking-requests-customer` (built). Web `M1-04`, `M1-05` (trip, hotel and vehicle pages), `M5-01` (account frame), `M5-10` (mockups, Q2 A).
 Drafted: December 10th, 2026. Owner's answer the same day: Q1 A. Notes: `M5-05-booking-request-flow-notes.md`.
@@ -119,6 +119,14 @@ No new logging. Notes, names and phones never reach logs or the console; no cons
 
 - Q1 A: a customer with no phone can still send; the dialog says how we reply by email (UI states).
 
+## Implementation notes
+
+- "Request booking" sits on the trip price card and the closing call to action, and on every hotel and vehicle card through a `bookingAction` slot, so the shared cards stay presentational. Signed out, it links to `/login?next=` with the page; staff see nothing.
+- The dialog item line comes from the card's facts ("Naran · PKR 9,500 a night"); hotels and vehicles have no page of their own, so the request page links "See hotels" or "See vehicles".
+- The chip counts come from four `pageSize=1` reads (`meta.total`); "Try again" reloads the list and the counts. Create and cancel refresh every `['me', 'booking-requests']` query, the overview's "Waiting for us" too.
+- After a 409 on cancel the page keeps the "already confirmed" alert and reloads the request. The trip, hotel and transport tests now render with a query client, because the cards hold the button.
+- Built in one batch with M5-04 and M5-06 to M5-09: one full test run and one commit (owner, December 10th, 2026). `ac03_booking_request.yaml` is written but not run (needs the test API).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -129,3 +137,7 @@ No new logging. Notes, names and phones never reach logs or the console; no cons
 | AC-6, AC-10 | Component (MSW) | `account/bookings/_components/MyBookings.test.tsx` | chips and counts in URL, rows; empty, no match, loading, error |
 | AC-7 to AC-10 | Page (MSW) | `account/bookings/[id]/page.test.tsx` | detail, banners, cancel confirm, 409, not found |
 | AC-1, AC-4, AC-8 | Maestro | `ac03_booking_request.yaml` | request from a trip, see it, cancel it (needs the test API) |
+
+Red (December 10th, 2026): the five new test files failed on their missing modules (`booking-request`, `RequestBookingButton`, `BookingRequestDialog`, `MyBookings`, `[id]/page`); `AccountTabs.test.tsx` and `AccountMenu.test.tsx` failed 1 each (no My bookings).
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

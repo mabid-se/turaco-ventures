@@ -1,0 +1,50 @@
+# AD-12 — a super admin opens a booking request, confirms it, then cancels it with a reason (spec M5-06 AC-4 to AC-6).
+# Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD) and at least one pending booking request
+# (run AC-03 without its cancel step, or send one as the customer). It changes data: run it on the test API only.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Fadmin%2Fbookings%3FstatusMode%3Dinclude%26status%3Dpending
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: '.* waiting'
+    timeout: 30000
+# AC-4: the first pending request opens in the sheet.
+- tapOn:
+    text: 'Pending'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Received .*'
+    timeout: 15000
+- assertVisible: 'Open the public page'
+# AC-5: confirm.
+- tapOn: 'Confirm request'
+- extendedWaitUntil:
+    visible: 'Request confirmed'
+    timeout: 15000
+# AC-6: cancel with a reason the customer sees.
+- tapOn: 'Cancel request'
+- tapOn: 'Why are we cancelling\? The customer sees this\.'
+- inputText: 'Maestro test: the hotel is full on those dates.'
+- tapOn:
+    text: 'Cancel request'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Cancelled by .*'
+    timeout: 15000

@@ -1,0 +1,38 @@
+# AC-02 — a customer downloads a receipt from My payments (spec M5-04 AC-4, AC-5).
+# Needs a running API with the seeded customer of AU-01 (CUSTOMER_EMAIL, CUSTOMER_PASSWORD) and at least one
+# recorded payment for them. Run at a phone width (`--screen-size 375x812`) so the payment cards show; the 375 px
+# check of the milestone ("receipts open and download correctly on mobile") is this flow.
+# Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/login?next=%2Faccount%2Fpayments
+tags:
+  - full
+  - account
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+- tapOn: 'Email'
+- inputText: ${CUSTOMER_EMAIL}
+- tapOn: 'Password'
+- inputText: ${CUSTOMER_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Payments we recorded for your trips\. Download a receipt any time\.'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: '.*payments?(, newest first)?'
+    timeout: 15000
+# AC-4: the first card's button; it reads "Downloading…" while the PDF comes, then "Download receipt" again.
+- tapOn:
+    text: 'Download receipt'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Download receipt'
+    timeout: 15000
+- assertNotVisible: 'We could not download the receipt'

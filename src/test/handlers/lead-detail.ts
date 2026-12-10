@@ -150,3 +150,38 @@ export const createLeadHandler = (
 export const archiveLeadHandler = (
   answer: Answer = () => HttpResponse.json(leadDetail({ archivedAt: '2026-11-17T08:00:00.000Z' })),
 ) => recorded('delete', '/api/v1/admin/leads/:id', answer)
+
+type AccountMatch = components['schemas']['LeadAccountMatchDto']
+
+/** A customer account with the lead's phone and email (API M5-06): Hamza, joined November 3rd, 2026. */
+export const accountMatch = (overrides: Partial<AccountMatch> = {}): AccountMatch => ({
+  id: '8b9c0d1e-2f3a-4b4c-9d5e-7f8a9b0c1d23',
+  name: 'Hamza Iqbal',
+  email: 'hamza.iqbal@example.com',
+  phone: '+923014567890',
+  image: null,
+  matchedOn: ['phone', 'email'],
+  createdAt: '2026-11-03T05:00:00.000Z',
+  ...overrides,
+})
+
+/** Answers `GET /api/v1/admin/leads/:id/account-matches`; none by default. */
+export const accountMatchesHandler = (answer: Answer = () => HttpResponse.json({ data: [] })) =>
+  recorded('get', '/api/v1/admin/leads/:id/account-matches', answer)
+
+/** Answers `POST /api/v1/admin/leads/:id/link-user` with the linked lead and its new history note. */
+export const linkLeadHandler = (
+  answer: Answer = () =>
+    HttpResponse.json(
+      leadDetail({
+        notes: [
+          leadNote({
+            id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+            text: 'Linked to customer account Hamza Iqbal',
+            kind: 'history',
+            createdAt: '2026-12-10T08:00:00.000Z',
+          }),
+        ],
+      }),
+    ),
+) => recorded('post', '/api/v1/admin/leads/:id/link-user', answer)

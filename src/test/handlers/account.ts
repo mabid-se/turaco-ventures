@@ -11,6 +11,7 @@ type Itinerary = Schemas['ItineraryDto']
 type MyQuoteRow = Schemas['MyQuoteListItemDto']
 type BookingRequest = Schemas['BookingRequestDto']
 type MyQuote = Schemas['MyQuoteDto']
+type MyPayment = Schemas['MyPaymentDto']
 export type Answer = (request: Request) => Response | Promise<Response>
 
 /** Amna's accepted Murree trip, starting eight days after the sample today (Thursday, December 10th, 2026). */
@@ -155,3 +156,73 @@ export const myQuoteHandler = (answer: MyQuote | number = myQuote()) => {
 export const myQuotePdfHandler = (
   answer: Answer = () => new HttpResponse('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } }),
 ) => recorded('/api/v1/me/quotes/:id/pdf', answer)
+
+/** Amna's mobile wallet payment for her Murree trip (mockup `m5-05`). */
+export const walletPayment = (overrides: Partial<MyPayment> = {}): MyPayment => ({
+  id: 'd4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f70',
+  receiptNumber: 'RC-2026-0047',
+  amount: 31500,
+  method: 'mobile_wallet',
+  paidAt: '2026-12-09T06:30:00.000Z',
+  reference: 'JC-552190',
+  quotationId: '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+  quotationNumber: 'QT-2026-0019',
+  tripTitle: 'Murree & Nathia Gali winter getaway',
+  ...overrides,
+})
+
+/** A cash payment with no reference and no quotation (an older trip). */
+export const cashPayment = (overrides: Partial<MyPayment> = {}): MyPayment => ({
+  id: 'e5f6a7b8-c9d0-4e1f-8a2b-3c4d5e6f7a81',
+  receiptNumber: 'RC-2026-0021',
+  amount: 38000,
+  method: 'cash',
+  paidAt: '2026-09-23T10:00:00.000Z',
+  reference: null,
+  quotationId: null,
+  quotationNumber: null,
+  tripTitle: 'Skardu & Shangrila',
+  ...overrides,
+})
+
+export const myPaymentsHandler = (answer: Answer = () => HttpResponse.json(page([walletPayment()]))) =>
+  recorded('/api/v1/me/payments', answer)
+
+/** `GET /api/v1/me/payments/{id}/receipt` from the browser; a PDF by default. */
+export const myReceiptHandler = (
+  answer: Answer = () => new HttpResponse('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } }),
+) => recorded('/api/v1/me/payments/:id/receipt', answer)
+
+/** `POST /api/v1/me/booking-requests` from the browser; records each body. 201 with the new request by default. */
+export const createBookingRequestHandler = (
+  answer: (body: unknown) => Response | Promise<Response> = () => HttpResponse.json(hunzaRequest(), { status: 201 }),
+) => {
+  const bodies: unknown[] = []
+  const handler = http.post(pageUrl('/api/v1/me/booking-requests'), async ({ request }) => {
+    const body = await request.json()
+    bodies.push(body)
+    return answer(body)
+  })
+  return { handler, bodies }
+}
+
+/** `GET /api/v1/me/booking-requests/{id}` from the browser. */
+export const myBookingRequestHandler = (answer: Answer = () => HttpResponse.json(hunzaRequest())) =>
+  recorded('/api/v1/me/booking-requests/:id', answer)
+
+/** `PATCH /api/v1/me/booking-requests/{id}/cancel` from the browser; cancelled now by default. */
+export const cancelBookingRequestHandler = (
+  answer: Answer = () =>
+    HttpResponse.json(hunzaRequest({ status: 'cancelled', cancelledAt: '2026-12-10T08:00:00.000Z' })),
+) => {
+  const requests: Request[] = []
+  const handler = http.patch(pageUrl('/api/v1/me/booking-requests/:id/cancel'), ({ request }) => {
+    requests.push(request.clone())
+    return answer(request)
+  })
+  return { handler, requests }
+}
+
+/** An API error answer with its status and message. */
+export const apiError = (status: number, message = 'Something went wrong') =>
+  HttpResponse.json({ statusCode: status, message, errors: [] }, { status })

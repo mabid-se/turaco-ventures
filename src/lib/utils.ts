@@ -260,3 +260,9 @@ export function saveFile(file: Blob, name: string) {
   link.click()
   URL.revokeObjectURL(url)
 }
+
+/** `?page=2` as a page number; anything else is the first page (spec M5-02 AC-3, M5-04 AC-6). */
+export const pageFrom = (value: string | string[] | undefined) => {
+  const page = Number(value)
+  return Number.isInteger(page) && page > 0 ? page : 1
+}

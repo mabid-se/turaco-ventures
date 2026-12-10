@@ -83,3 +83,17 @@ export function clearedContentList<State extends ContentListState>(state: State)
   const chips = Object.fromEntries(Object.keys(state.chips).map((key) => [key, { values: [], mode: 'include' }]))
   return { ...state, q: '', page: 1, chips }
 }
+
+/**
+ * Puts a list's open record in the URL (`?id=`, spec M5-06 AC-4, M5-08 AC-4) or takes it out, keeping the filters.
+ * Opening adds a history entry; closing replaces it.
+ */
+export function setOpenIdInUrl(id: string | null) {
+  const params = new URLSearchParams(window.location.search)
+  if (id) params.set('id', id)
+  else params.delete('id')
+  const search = params.toString()
+  const url = `${window.location.pathname}${search && `?${search}`}`
+  if (id) window.history.pushState(null, '', url)
+  else window.history.replaceState(null, '', url)
+}

@@ -6,9 +6,10 @@ import { http, HttpResponse } from 'msw'
 
 import { DEFAULT_OG_IMAGE } from '@/lib/seo'
 import { apiUrl } from '@/test/handlers/api-url'
+import { publicReview, publicReviewPage, publicReviewsHandler } from '@/test/handlers/reviews'
 import { naranTrip, tripDetailErrorHandler } from '@/test/handlers/trips'
 import { server } from '@/test/msw/server'
-import { getAllJsonLd } from '@/test/render'
+import { getAllJsonLd, renderWithQuery } from '@/test/render'
 
 import TripError from './error'
 import TripLoading from './loading'
@@ -77,7 +78,7 @@ describe('Trip page (spec M1-04 AC-5 to AC-9)', () => {
 
   // Spec M1-07 AC-7.
   it('renders one ld+json script on the trip page', async () => {
-    render(await TripPage(params(naranTrip.slug)))
+    renderWithQuery(await TripPage(params(naranTrip.slug)))
 
     const blocks = getAllJsonLd()
     expect(blocks).toHaveLength(1)
@@ -85,7 +86,7 @@ describe('Trip page (spec M1-04 AC-5 to AC-9)', () => {
   })
 
   it('renders the sections in order, with weekdays from the departures', async () => {
-    render(await TripPage(params(naranTrip.slug)))
+    renderWithQuery(await TripPage(params(naranTrip.slug)))
 
     expect(screen.getByRole('heading', { level: 1, name: naranTrip.title })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
@@ -94,14 +95,36 @@ describe('Trip page (spec M1-04 AC-5 to AC-9)', () => {
       'Day by day',
       'Included and not included',
       'Upcoming departures',
+      'Reviews',
       'Bringing a group of 10 or more?',
     ])
     expect(screen.getByText('Day 0, Thursday night')).toBeInTheDocument()
     expect(screen.getByRole('complementary', { name: 'Price and booking' })).toBeInTheDocument()
   })
 
+  it('asks for the newest six reviews of the trip and shows the rating (spec M5-09 AC-1, AC-2)', async () => {
+    const reviews = publicReviewsHandler(() => HttpResponse.json(publicReviewPage([publicReview()], { total: 14 })))
+    server.use(reviews.handler)
+
+    renderWithQuery(await TripPage(params(naranTrip.slug)))
+
+    const query = new URL(reviews.requests[0]!.url).searchParams
+    expect([query.get('trip'), query.get('page'), query.get('pageSize')]).toEqual([naranTrip.slug, '1', '6'])
+    expect(screen.getByRole('link', { name: /4\.6.*14 reviews/ })).toHaveAttribute('href', '#reviews')
+    expect(screen.getByText('from 14 reviews')).toBeInTheDocument()
+  })
+
+  it('still shows the trip when the reviews fail (spec M5-09 AC-7)', async () => {
+    server.use(publicReviewsHandler(() => HttpResponse.json({}, { status: 500 })).handler)
+
+    renderWithQuery(await TripPage(params(naranTrip.slug)))
+
+    expect(screen.getByRole('heading', { level: 1, name: naranTrip.title })).toBeInTheDocument()
+    expect(screen.getByText('We could not load the reviews')).toBeInTheDocument()
+  })
+
   it('links the call to action to the quote form with the trip and to WhatsApp', async () => {
-    render(await TripPage(params(naranTrip.slug)))
+    renderWithQuery(await TripPage(params(naranTrip.slug)))
 
     const cta = screen.getByRole('region', { name: 'Bringing a group of 10 or more?' })
     expect(

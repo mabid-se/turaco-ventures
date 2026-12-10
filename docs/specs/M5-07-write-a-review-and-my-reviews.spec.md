@@ -1,6 +1,6 @@
 # M5-07 Write a review and My reviews
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-07-reviews-customer` (built). Web `M5-01` (account frame), `M5-09` (trip page uses this dialog), `M5-10` round 3 (mockups).
 Drafted: December 10th, 2026.
@@ -113,6 +113,14 @@ No new logging. Review text, names and cities never reach logs or the console; n
 - The travel month list covers the last 12 months, as the mockup; older trips leave it empty.
 - Trips the customer already reviewed stay in the list; the API's 409 answers a second one.
 
+## Implementation notes
+
+- The dialog (`(public)/_components/review/ReviewDialog`) takes the customer's name and city from the page, a fixed `trip` for the trip page (M5-09) and a `review` to edit. The trip and month choices use `ComboboxField`; the stars are five radios named Poor to Excellent.
+- "Review saved" is a toast and the dialog closes; a new review shows "Thank you" in the dialog. After a 409 the alert links "See My reviews".
+- "Shown as" leaves out the city link when the profile has no city. The read-only stars are a shared `Stars` component, for M5-08 and M5-09 too.
+- My reviews sits in the account tabs and header menu before Profile. `formatMonth` is new in `src/lib/format`; the review rules, `publicName` and `recentMonths` are in `src/lib/review.ts`.
+- Built in one batch with M5-04 to M5-09: one full test run and one commit (owner, December 10th, 2026). `ac04_reviews.yaml` is written but not run (needs the test API).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -122,3 +130,7 @@ No new logging. Review text, names and cities never reach logs or the console; n
 | AC-8, AC-9 | Component (MSW) | `account/reviews/_components/MyReviews.test.tsx` | edit filled and locked trip; delete confirm; 409 |
 | AC-4 | Unit | `src/lib/format/formatMonth.test.ts` | "October 2026" |
 | AC-6, AC-9 | Maestro | `ac04_reviews.yaml` | write, see pending, delete (needs the test API) |
+
+Red (December 10th, 2026): the five new test files failed on their missing modules (`review`, `formatMonth`, `ReviewDialog`, `MyReviews`, `page`); `AccountTabs.test.tsx` and `AccountMenu.test.tsx` failed 1 each (no My reviews).
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

@@ -9,10 +9,14 @@ import { LEADS_PAGE_LINK } from '@/lib/auth'
 import { ArrowLeft, SearchX } from 'lucide-react'
 import Link from 'next/link'
 
+import AccountMatches from './AccountMatches'
 import { ContactCard, LeadHeader, RequestCard } from './LeadFacts'
 import LeadNotes from './LeadNotes'
 import LeadQuotations from './LeadQuotations'
 import LeadUpdateCard, { type Me } from './LeadUpdateCard'
+
+/** Who links a lead to a customer account (spec M5-06b AC-7); the API checks it again. */
+const LINKERS = new Set<Me['role']>(['super_admin', 'admin', 'sales'])
 
 /**
  * One lead (spec M2-05 AC-10 to AC-17, mockup `m2-10`): the header, the Request card, the quotations (spec M4-03 AC-1)
@@ -48,6 +52,7 @@ const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
         <div className="flex flex-col gap-6">
           <LeadUpdateCard lead={lead} me={me} />
           <ContactCard lead={lead} />
+          {!lead.account && LINKERS.has(me.role) && <AccountMatches key={lead.id} lead={lead} />}
         </div>
       </div>
     </article>

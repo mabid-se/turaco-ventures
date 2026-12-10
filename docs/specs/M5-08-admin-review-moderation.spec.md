@@ -1,6 +1,6 @@
 # M5-08 Review moderation (staff)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-08-reviews-moderation-and-public` (built). Web `M5-06` (same list and sheet frame), `M5-07` (customer side), `M5-10` round 3 (mockups).
 Drafted: December 10th, 2026.
@@ -62,7 +62,7 @@ No match: "No reviews match" / "Try other filters, or clear them." with "Clear f
 - New `src/app/admin/reviews/page.tsx` with route-local `_components` (list, chips, sheet, reject form), on the M5-06 frame.
 - `src/lib/auth/index.ts`: `reviews` (super admin, admin, sales, operations) and `review-moderation` (super admin, admin, sales) areas, the menu item; its icon in `AdminNav`.
 - `src/hooks`: list, moderate; MSW handlers. The star display from M5-07 is reused.
-- Maestro `.maestro/11_admin/ad12_reviews.yaml`.
+- Maestro `.maestro/11_admin/ad13_reviews.yaml`.
 - Mockup (approved December 10th, 2026): `m5-08-admin-reviews.html`.
 
 ## API contract
@@ -106,6 +106,14 @@ Noindex. Hiding a button is not security: the API checks every request.
 
 No new logging. Review text, reasons and names never reach logs or the console; no console errors.
 
+## Implementation notes
+
+- The list reuses the M5-06 frame; the sheet shows the row from the list, then the API's answer after a change. `?id=` not on the page shows "Review not found".
+- The API has no exclude for `tripId`, so the Trip chip only includes. `featured` is one flag: one chosen value is sent as `true` or `false` (flipped when excluded); both mean no filter.
+- The API keeps no rejection date, so the moderator line reads "Rejected by Sana Malik." (published: "Published by … on <date>."). The Feature switch reuses `SwitchCard`; it says "Featured on the home page" or "Taken off the home page".
+- Reviews sits under Admin before Staff. `setOpenIdInUrl` moved to `src/lib/content-list.ts` for both staff lists. The Maestro flow is `ad13_reviews.yaml` (`ad12` went to M5-06); written, not run (needs the test API).
+- Built in one batch with M5-04 to M5-09: one full test run and one commit (owner, December 10th, 2026).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -115,4 +123,8 @@ No new logging. Review text, reasons and names never reach logs or the console; 
 | AC-4 to AC-7 | Component (MSW) | `admin/reviews/_components/ReviewSheet.test.tsx` | details; publish; reject reason; feature; 409 |
 | AC-8 | Component (MSW) | `ReviewSheet.test.tsx` | operations read only |
 | AC-1, AC-3 | Page | `admin/reviews/page.test.tsx` | accounts 403; URL state and `?id=` |
-| AC-5, AC-6 | Maestro | `ad12_reviews.yaml` | publish one, reject one (needs the test API) |
+| AC-5, AC-6 | Maestro | `ad13_reviews.yaml` | publish one, reject one (needs the test API) |
+
+Red (December 10th, 2026): the three new test files failed on their missing modules (`page`, `ReviewsList`, `ReviewSheet`); `src/lib/auth/index.test.ts` failed 3 (no Reviews areas or menu item).
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

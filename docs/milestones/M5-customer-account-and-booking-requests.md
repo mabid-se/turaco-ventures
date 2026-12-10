@@ -20,13 +20,13 @@ Specs `M5-01` to `M5-09` and `M5-06b` drafted on December 10th, 2026 (Prompt A) 
 - `M5-01-customer-dashboard`: implemented December 10th, 2026 (Prompt B)
 - `M5-02-my-quotes`: implemented December 10th, 2026 (Prompt B)
 - `M5-03-my-itineraries`: implemented December 10th, 2026 (Prompt B)
-- `M5-04-my-payments-and-receipts`
-- `M5-05-booking-request-flow`: create and cancel
-- `M5-06-admin-booking-requests`
-- `M5-06b-lead-account-matches` (owner, December 10th, 2026): split from M5-06 to keep each spec under ten criteria; the matching customer accounts card and "Link to this account" on `/admin/leads/[id]` (API M5-06)
-- `M5-07-write-a-review-and-my-reviews`
-- `M5-08-admin-review-moderation`
-- `M5-09-public-reviews-on-trip-and-landing`: replaces the landing page's sample reviews
+- `M5-04-my-payments-and-receipts`: implemented December 10th, 2026 (Prompt B)
+- `M5-05-booking-request-flow`: implemented December 10th, 2026 (Prompt B)
+- `M5-06-admin-booking-requests`: implemented December 10th, 2026 (Prompt B)
+- `M5-06b-lead-account-matches` (owner, December 10th, 2026): split from M5-06 to keep each spec under ten criteria; the matching customer accounts card and "Link to this account" on `/admin/leads/[id]` (API M5-06); implemented December 10th, 2026 (Prompt B)
+- `M5-07-write-a-review-and-my-reviews`: implemented December 10th, 2026 (Prompt B)
+- `M5-08-admin-review-moderation`: implemented December 10th, 2026 (Prompt B)
+- `M5-09-public-reviews-on-trip-and-landing`: replaces the landing page's sample reviews; implemented December 10th, 2026 (Prompt B)
 - `M5-10-m5-mockups` (owner, December 10th, 2026): the batch 5 HTML mockups in `docs/design/mockups` (`docs/reference/mockup-brief.md` batch 5), built first, in three rounds (owner's choice A): customer screens (account frame, dashboard, my quotes, my trips, booking dialog, my bookings, my payments), then staff booking requests and account matches, then reviews (Tests: n/a, mockup; skill `html-mockup`). Spec `docs/specs/M5-10-m5-mockups.spec.md` drafted December 10th, 2026, owner's answers the same day (Q1 A: My payments in round 1, with API `M5-03` built alongside; Q2 A; Q3 A; notes `M5-10-m5-mockups-notes.md`); approved the same day Rounds 1 to 3 approved by the owner on December 10th, 2026; implemented.
 
 ---

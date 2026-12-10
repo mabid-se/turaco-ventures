@@ -1,6 +1,6 @@
 # M5-09 Public reviews on the trip and landing pages
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-08-reviews-moderation-and-public` (built). Web `M1-01` (landing), `M1-04` (trip page), `M5-07` (review dialog), `M5-10` round 3 (mockups).
 Drafted: December 10th, 2026.
@@ -99,6 +99,14 @@ No new logging; no console errors. No review text or names in logs.
 
 - Six reviews per load, newest published first (the mockup shows three as sample data).
 
+## Implementation notes
+
+- The server loads the first six reviews with the trip (`getTripReviews`); `useTripReviews` adds later pages in the browser and, after a failed server call, loads the first page on "Try again".
+- The trip card is the shared `ReviewQuote`; the home page card keeps the mockup's one-line form (name, city · trip link, month), so `FeaturedReviews` writes its own line. `Stars` takes an optional label for the trip average ("4.6 out of 5 stars", stars rounded).
+- `SampleReviews` and its test are removed. The smoke flows need no change: neither checked the sample reviews, and smoke runs without the API, so no reviews show.
+- The signed-out link reads "Write a review (sign in first)" for screen readers, as the mockup has it.
+- Built in one batch with M5-04 to M5-09: one full test run and one commit (owner, December 10th, 2026).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -109,3 +117,7 @@ No new logging; no console errors. No review text or names in logs.
 | AC-5 | Component | `TripReviews.test.tsx` | customer opens dialog with trip; signed out link with next; staff hidden |
 | AC-8, AC-9 | Component, page | `_components/FeaturedReviews.test.tsx`, `(public)/page.test.tsx` | two featured; no sample badge; section left out when none or failed |
 | AC-10 | Page | `trips/[slug]/page.test.tsx` | `revalidate` stays 60 |
+
+Red (December 10th, 2026): `TripReviews`, `ReviewQuote` and `FeaturedReviews` failed on their missing modules; `TripHero.test.tsx` failed 2 (no rating) and `page.test.tsx` failed 3 (no Reviews section, no reviews call).
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

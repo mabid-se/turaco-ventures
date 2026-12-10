@@ -1,9 +1,9 @@
 import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { PROFILE_PAGE_LINK } from '@/lib/account'
+import { MY_PAYMENTS_PAGE_LINK, PROFILE_PAGE_LINK } from '@/lib/account'
 import { CALL_LINK, CALL_NUMBER, TRIPS_PAGE_LINK, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@/lib/constants'
-import { ChevronRight, Compass, FileText, type LucideIcon, Phone, User } from 'lucide-react'
+import { ChevronRight, Compass, FileText, type LucideIcon, Phone, Receipt, User } from 'lucide-react'
 import Link from 'next/link'
 
 const LINK =
@@ -23,8 +23,8 @@ const LinkBody = ({ icon: Icon, title, line }: { icon: LucideIcon; title: string
 )
 
 /**
- * The overview's side column (spec M5-01 AC-8): quick links (Browse trips, Get a quote, Your profile; My payments
- * joins in M5-04) and "Questions about a trip?" with WhatsApp and call.
+ * The overview's side column (spec M5-01 AC-8): quick links (Browse trips, Get a quote, My payments from M5-04, Your
+ * profile) and "Questions about a trip?" with WhatsApp and call.
  */
 const AccountShortcuts = () => (
   <aside aria-label="Shortcuts" className="grid content-start gap-6">
@@ -45,6 +45,11 @@ const AccountShortcuts = () => (
           <QuoteLink opening={{}} className={LINK}>
             <LinkBody icon={FileText} title="Get a quote" line="For a trip, a hotel or transport" />
           </QuoteLink>
+        </li>
+        <li>
+          <Link href={MY_PAYMENTS_PAGE_LINK} className={LINK}>
+            <LinkBody icon={Receipt} title="My payments" line="Receipts for what you paid" />
+          </Link>
         </li>
         <li>
           <Link href={PROFILE_PAGE_LINK} className={LINK}>

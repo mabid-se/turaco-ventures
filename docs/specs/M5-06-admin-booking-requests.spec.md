@@ -1,6 +1,6 @@
 # M5-06 Booking requests (staff)
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M5-05-booking-requests-admin` (built). Web `M4-11` (list frame), `M5-05` (customer side), `M5-06b` (account matches, split from this slice), `M5-10` round 2 (mockups).
 Drafted: December 10th, 2026. Owner's answer the same day: Q1 B. Notes: `M5-06-admin-booking-requests-notes.md`.
@@ -119,6 +119,14 @@ No new logging. No names, phones, notes or reasons in logs or the console; no co
 
 - Q1 B: the picker lists only this customer's quotations, through a customer filter added to `listQuotations` in API `M5-09-quotations-customer-filter` (AC-7).
 
+## Implementation notes
+
+- The list uses the M4-11 frame (`useContentList` without tabs); "3 waiting" is a second read of the pending list with `pageSize=1`. The open request lives in `?id=` next to the filters; closing the sheet takes it out.
+- A row's customer name is the keyboard button that opens the sheet; the cards are buttons too. The sheet opens from the right on every width (the shared `Sheet` has one side).
+- A 409 shows "This request is already <status>…" with the status of the reloaded request. The quotation picker asks `listQuotations` with `customerId` (Q1 B) and links on a pick; readers see the number in the facts instead.
+- `requestDates` and `publicItemLink` moved to `src/lib/booking-request.ts` for the customer and staff pages. The Maestro flow is `ad12_booking_requests.yaml`, because `ad11` was already the dashboard insights flow; written, not run (needs the test API).
+- Built in one batch with M5-04 to M5-09: one full test run and one commit (owner, December 10th, 2026).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -128,4 +136,8 @@ No new logging. No names, phones, notes or reasons in logs or the console; no co
 | AC-4 to AC-8 | Component (MSW) | `admin/bookings/_components/BookingRequestSheet.test.tsx` | details; confirm; cancel reason; link, unlink; 409, 422 |
 | AC-9 | Component (MSW) | `BookingRequestSheet.test.tsx` | accounts read only |
 | AC-3 | Page | `admin/bookings/page.test.tsx` | URL state and `?id=` opens the sheet |
-| AC-5, AC-6 | Maestro | `ad11_booking_requests.yaml` | open, confirm, cancel with reason (needs the test API) |
+| AC-5, AC-6 | Maestro | `ad12_booking_requests.yaml` | open, confirm, cancel with reason (needs the test API) |
+
+Red (December 10th, 2026): the three new test files failed on their missing modules (`page`, `BookingRequestsList`, `BookingRequestSheet`); `src/lib/auth/index.test.ts` failed 3 and `AdminShell/index.test.tsx` failed 1 (no Booking requests areas or menu item).
+
+Green (December 10th, 2026): the full run passed, 324 test files and 2118 tests; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

@@ -38,6 +38,12 @@ export const leadEditLink = (id: string) => `${leadPageLink(id)}/edit`
 
 /** The quotations list (spec M4-11 AC-1), a quotation's page, and the builder for a lead (spec M4-03 AC-1, AC-9). */
 export const QUOTATIONS_PAGE_LINK = '/admin/quotations'
+
+/** The staff booking requests list; one request opens in its side sheet with `?id=` (spec M5-06 AC-1, AC-4). */
+export const BOOKINGS_PAGE_LINK = '/admin/bookings'
+
+/** The staff reviews list; one review opens in its side sheet with `?id=` (spec M5-08 AC-1, AC-4). */
+export const REVIEWS_PAGE_LINK = '/admin/reviews'
 export const quotationPageLink = (id: string) => `${QUOTATIONS_PAGE_LINK}/${encodeURIComponent(id)}`
 export const newQuotationLink = (leadId: string) => `${QUOTATIONS_PAGE_LINK}/new?leadId=${encodeURIComponent(leadId)}`
 
@@ -82,7 +88,9 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * hotels (spec M3-04), transport (spec M3-05) and trips (spec M3-06); `content-editing` adds, edits and archives them
  * (spec M3-03 AC-12; admins too since spec M4-10). `quotations` reads them (spec M4-11 AC-10); `quotation-building`
  * makes and changes drafts, marks the status and duplicates (spec M4-03, M4-11); `quotation-sharing` makes share links
- * (spec M4-04 AC-8).
+ * (spec M4-04 AC-8). `booking-requests` reads the customers' booking requests; `booking-requests-editing` confirms,
+ * cancels and links a quotation (spec M5-06 AC-1, AC-9). `reviews` reads the customers' reviews; `review-moderation`
+ * publishes, rejects and features them (spec M5-08 AC-1, AC-8).
  */
 export type AdminArea =
   | 'dashboard'
@@ -90,6 +98,10 @@ export type AdminArea =
   | 'quotations'
   | 'quotation-building'
   | 'quotation-sharing'
+  | 'booking-requests'
+  | 'booking-requests-editing'
+  | 'reviews'
+  | 'review-moderation'
   | 'staff'
   | 'content'
   | 'content-editing'
@@ -104,6 +116,10 @@ const AREA_ROLES: Record<AdminArea, readonly Role[]> = {
   quotations: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'quotation-building': ['super_admin', 'admin', 'sales'],
   'quotation-sharing': ['super_admin', 'admin', 'sales'],
+  'booking-requests': ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
+  'booking-requests-editing': ['super_admin', 'admin', 'sales', 'operations'],
+  reviews: ['super_admin', 'admin', 'sales', 'operations'],
+  'review-moderation': ['super_admin', 'admin', 'sales'],
   staff: ['super_admin'],
   content: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'content-editing': ['super_admin', 'admin', 'operations'],
@@ -132,11 +148,13 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Dashboard', link: ADMIN_PAGE_LINK, area: 'dashboard', section: 'Home' },
   { name: 'Leads', link: LEADS_PAGE_LINK, area: 'leads', section: 'Sales' },
   { name: 'Quotations', link: QUOTATIONS_PAGE_LINK, area: 'quotations', section: 'Sales' },
+  { name: 'Booking requests', link: BOOKINGS_PAGE_LINK, area: 'booking-requests', section: 'Sales' },
   { name: 'Destinations', link: DESTINATIONS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Trips', link: TRIPS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Hotels', link: HOTELS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Transport', link: TRANSPORT_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Vendors', link: VENDORS_PAGE_LINK, area: 'vendors', section: 'Content' },
+  { name: 'Reviews', link: REVIEWS_PAGE_LINK, area: 'reviews', section: 'Admin' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]
 

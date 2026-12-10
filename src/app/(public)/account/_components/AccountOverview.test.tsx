@@ -91,6 +91,8 @@ describe('AccountOverview (spec M5-01)', () => {
     expect(within(links).getByRole('link', { name: /Browse trips/ })).toHaveAttribute('href', '/trips')
     expect(within(links).getByRole('link', { name: /Get a quote/ })).toHaveAttribute('href', '/request-quote')
     expect(within(links).getByRole('link', { name: /Your profile/ })).toHaveAttribute('href', '/account/profile')
+    // Spec M5-04 (owner's M5-01 note): My payments joins once its page exists.
+    expect(within(links).getByRole('link', { name: /My payments/ })).toHaveAttribute('href', '/account/payments')
     const help = screen.getByRole('region', { name: 'Questions about a trip?' })
     expect(within(help).getByRole('link', { name: /WhatsApp \+92 305 3554532/ })).toBeInTheDocument()
     expect(within(help).getByRole('link', { name: /Call \+92 330 5978097/ })).toHaveAttribute(

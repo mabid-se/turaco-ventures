@@ -145,6 +145,23 @@ export const RequestCard = ({ lead }: { lead: LeadDetail }) => {
   )
 }
 
+/** The linked customer account, or "Not linked yet" (spec M5-06b AC-1). */
+const AccountFact = ({ account }: { account: LeadDetail['account'] }) => {
+  if (!account) {
+    return (
+      <Fact term="Customer account">
+        <span className="font-normal text-muted-foreground">Not linked yet</span>
+      </Fact>
+    )
+  }
+  return (
+    <Fact term="Customer account">
+      <span className="block">{account.name}</span>
+      <span className="block text-sm font-normal break-all text-muted-foreground">{account.email}</span>
+    </Fact>
+  )
+}
+
 /** How to reach the customer (spec M2-05 AC-10): the phone and preferred way, email, city and account. */
 export const ContactCard = ({ lead }: { lead: LeadDetail }) => (
   <section aria-labelledby="lead-contact-title" className={CARD}>
@@ -166,7 +183,7 @@ export const ContactCard = ({ lead }: { lead: LeadDetail }) => (
         </Fact>
       )}
       {lead.city && <Fact term="Lives in">{lead.city}</Fact>}
-      {lead.account && <Fact term="Customer account">{lead.account.email}</Fact>}
+      <AccountFact account={lead.account} />
     </dl>
   </section>
 )

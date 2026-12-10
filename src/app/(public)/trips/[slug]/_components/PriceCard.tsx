@@ -1,3 +1,4 @@
+import RequestBookingButton from '@/app/(public)/_components/booking-request/RequestBookingButton'
 import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import type { Trip } from '@/app/(public)/trips/[slug]/_components/TripHero'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
@@ -5,6 +6,7 @@ import MoneyText from '@/app/_components/shared/MoneyText'
 import { Button } from '@/app/_components/ui/button'
 import { WHATSAPP_LINK, WHATSAPP_NUMBER, destinationDetailLink } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
+import { tripBookingItem } from '@/lib/booking-request'
 import { formatDuration } from '@/lib/utils'
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
 import Link from 'next/link'
@@ -60,6 +62,11 @@ const PriceCard = ({ trip }: { trip: Trip }) => {
               Request a quote <ArrowRight aria-hidden="true" />
             </QuoteLink>
           </Button>
+          <RequestBookingButton
+            size="lg"
+            className="w-full"
+            item={tripBookingItem({ ...trip, duration: formatDuration(trip.durationDays) })}
+          />
           <Button asChild variant="whatsapp" size="lg" className="w-full">
             <a href={WHATSAPP_LINK}>
               <WhatsAppIcon />
