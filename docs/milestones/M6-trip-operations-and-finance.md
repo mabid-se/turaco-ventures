@@ -18,7 +18,8 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M6-01-trip-runs-list-and-create`
 - `M6-02-trip-run-overview`: summary cards and the trip summary (M6-08 Q1 B)
 - `M6-03-add-expense-screen`: mobile-first, one-handed, receipt photo
-- `M6-04-expense-list-and-receipt-viewer`: also the "Manage categories" dialog (M6-08 Q3 A)
+- `M6-04-expense-list-and-receipt-viewer`: also the "Manage categories" dialog (M6-08 Q3 A). Waits for API `M6-02b-expense-day-totals` (M6-04 Q1 A)
+- `M6-04b-expense-edit-and-read-view` (owner, December 11th, 2026; M6-04 Q2 A): the add form filled in to edit, the read view, operations' edit window and 403 messages, and Edit in the expense row menu. Spec not drafted yet
 - `M6-05-payments-ledger-and-record-payment`: payments list, running balance, PDF receipt (M6-08 Q8 A)
 - `M6-06-reports-and-csv-export`
 - `M6-07-pwa-install`: with the install banner on the add-expense screen (M6-08 Q5 A)
