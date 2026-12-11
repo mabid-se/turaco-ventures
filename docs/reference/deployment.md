@@ -153,6 +153,12 @@ preview's URL is added to the API's `CORS_ORIGINS` by hand; Google, Facebook and
 email links always return to the production site. Test sign-in on `localhost`
 and in production.
 
+## Error reporting (Sentry, M7)
+
+The website sends crashes and API 5xx errors to Sentry (spec M7-03), on the free plan. Without
+`NEXT_PUBLIC_SENTRY_DSN` nothing is sent, so local runs, tests and CI need nothing. Setup, Vercel variables and the
+preview checks: `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`.
+
 ## Custom domain (later)
 
 Vercel project → **Settings → Domains** → add `www.<your-domain>` and follow the

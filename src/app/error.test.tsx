@@ -1,10 +1,18 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { startErrorReporting } from '@/test/sentry'
 import AppError from './error'
 
 describe('app error page (spec M2-03 Error behavior)', () => {
+  let reporting: ReturnType<typeof startErrorReporting> | undefined
+
+  afterEach(async () => {
+    await reporting?.stop()
+    reporting = undefined
+  })
+
   it('says the server could not be reached and tries again', async () => {
     const retry = vi.fn()
     render(<AppError error={new Error('down')} retry={retry} />)
@@ -13,5 +21,17 @@ describe('app error page (spec M2-03 Error behavior)', () => {
     expect(screen.getByText('Please try again in a minute.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(retry).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports the error it shows, once (spec M7-03 AC-2)', async () => {
+    reporting = startErrorReporting()
+    const error = new Error('Page crashed')
+
+    const { rerender } = render(<AppError error={error} retry={vi.fn()} />)
+    rerender(<AppError error={error} retry={vi.fn()} />)
+
+    const events = await reporting.sentEvents()
+    expect(events).toHaveLength(1)
+    expect(events[0].exception?.values?.[0]?.value).toBe('Page crashed')
   })
 })

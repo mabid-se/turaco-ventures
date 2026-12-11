@@ -18,11 +18,21 @@ const errorBodySchema = z.object({
 
 export type ApiErrorKind = 'http' | 'network'
 
-type ApiErrorInit = {
+/** Where a failed call went and how the API named it, for error reports (spec M7-03). */
+export type ApiCallInfo = {
+  /** The method and path pattern, for example `GET /api/v1/admin/trips/{id}`. */
+  route?: string
+  /** The API's `x-request-id`, when the browser could read it. */
+  requestId?: string
+}
+
+type ApiErrorInit = ApiCallInfo & {
   kind: ApiErrorKind
   status: number
   message: string
   fieldErrors?: Record<string, string>
+  /** True when the body had the API's error shape. */
+  fromApi?: boolean
 }
 
 /** The one error type every API call throws. The message is safe to show. */
@@ -30,13 +40,19 @@ export class ApiError extends Error {
   readonly kind: ApiErrorKind
   readonly status: number
   readonly fieldErrors: Record<string, string>
+  readonly fromApi: boolean
+  readonly route: string | undefined
+  readonly requestId: string | undefined
 
-  constructor({ kind, status, message, fieldErrors = {} }: ApiErrorInit) {
+  constructor({ kind, status, message, fieldErrors = {}, fromApi = false, route, requestId }: ApiErrorInit) {
     super(message)
     this.name = 'ApiError'
     this.kind = kind
     this.status = status
     this.fieldErrors = fieldErrors
+    this.fromApi = fromApi
+    this.route = route
+    this.requestId = requestId
   }
 
   get isUnauthorized() {
@@ -49,14 +65,14 @@ export class ApiError extends Error {
 }
 
 /** Maps an HTTP error response to an ApiError. The raw body is never kept. */
-export function toApiError(status: number, body: unknown): ApiError {
+export function toApiError(status: number, body: unknown, call: ApiCallInfo = {}): ApiError {
   const parsed = errorBodySchema.safeParse(body)
   if (!parsed.success) {
-    return new ApiError({ kind: 'http', status, message: FALLBACK_MESSAGE })
+    return new ApiError({ kind: 'http', status, message: FALLBACK_MESSAGE, ...call })
   }
 
   const fieldErrors = Object.fromEntries(parsed.data.errors.map(({ field, message }) => [field, message]))
-  return new ApiError({ kind: 'http', status, message: parsed.data.message, fieldErrors })
+  return new ApiError({ kind: 'http', status, message: parsed.data.message, fieldErrors, fromApi: true, ...call })
 }
 
 export function toNetworkError(): ApiError {

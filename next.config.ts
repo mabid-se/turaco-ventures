@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config'
 import type { NextConfig } from 'next'
 import { env } from './src/env.js'
 import { apiRewrites } from './src/lib/api/rewrites'
@@ -14,4 +15,14 @@ const nextConfig: NextConfig = {
   rewrites: async () => apiRewrites(env.NEXT_PUBLIC_API_URL),
 }
 
-export default nextConfig
+// Error reporting (spec M7-03). With SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT (Vercel build variables) the
+// build uploads source maps so stack traces are readable, then deletes them so the site never serves them (AC-8).
+// Without the token the build skips the upload and still works.
+export default withSentryConfig(nextConfig, {
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { delete: true },
+  // No performance tracing in this slice, so router transitions are not instrumented.
+  suppressOnRouterTransitionStartWarning: true,
+})

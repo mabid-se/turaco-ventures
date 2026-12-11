@@ -69,6 +69,17 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     expect(within(sees).queryByText('WhatsApp (Meta) and Gmail (Google), when you message or email us.')).toBeNull()
   })
 
+  it('says error reports go to Sentry (spec M7-03 AC-9)', () => {
+    render(<PrivacyPage />)
+
+    const sees = screen.getByRole('region', { name: 'Who sees your details' })
+    expect(
+      within(sees).getByText(
+        'When a page on this website fails, we send a technical error report to Sentry, our error-tracking service. It holds the page and the error, never your name, phone number or email.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('says what Google and Facebook sign-in gives us (spec M2-10-11 AC-2)', () => {
     render(<PrivacyPage />)
 

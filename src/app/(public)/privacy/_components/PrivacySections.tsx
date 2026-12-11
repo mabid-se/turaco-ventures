@@ -83,22 +83,28 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'who-sees',
     heading: 'Who sees your details',
     content: (
-      <ul className={LEGAL_LIST}>
-        <li>our own team, to answer you and run your trip;</li>
-        <li>
-          the hotel or transport company of a booking you confirm, and only what they need, for example the names of the
-          guests for a hotel check-in;
-        </li>
-        <li>the police or other authorities, when the law requires it;</li>
-        <li>
-          the services that run this website: Vercel (the website), Render (our server), Neon (our database) and
-          Cloudflare Turnstile (the spam check on our forms);
-        </li>
-        <li>
-          WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your
-          account, such as confirming your email or resetting your password.
-        </li>
-      </ul>
+      <>
+        <ul className={LEGAL_LIST}>
+          <li>our own team, to answer you and run your trip;</li>
+          <li>
+            the hotel or transport company of a booking you confirm, and only what they need, for example the names of
+            the guests for a hotel check-in;
+          </li>
+          <li>the police or other authorities, when the law requires it;</li>
+          <li>
+            the services that run this website: Vercel (the website), Render (our server), Neon (our database) and
+            Cloudflare Turnstile (the spam check on our forms);
+          </li>
+          <li>
+            WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your
+            account, such as confirming your email or resetting your password.
+          </li>
+        </ul>
+        <p>
+          When a page on this website fails, we send a technical error report to Sentry, our error-tracking service. It
+          holds the page and the error, never your name, phone number or email.
+        </p>
+      </>
     ),
   },
   {

@@ -199,6 +199,10 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 - [ ] `M6-07-pwa-install` (`m6-03` install banner; spec drafted December 11th, 2026, Q1 A to Q4 A, Q5 B, Q6 A and Q7 A (tech-stack, requirements-full, SETUP-M0, the pwa-setup skill and mockup `m6-03` aligned), approved the same day; built the same day, all checks green, awaiting the owner's review and commit, the icon approval and the phone check (AC-9))
 - [ ] `M6-09-trip-run-staff` (recorded December 12th, 2026; API `M6-01b-trip-run-staff` merged, waits for API `M6-01c-staff-options-for-every-staff-role`; spec `docs/specs/M6-09-trip-run-staff.spec.md` drafted and approved December 12th, 2026, Q1 A, Q2 B (API M6-01b opens staff options to every staff role), Q3 A, Q4 A; mockups approved December 12th, 2026; built the same day, all checks green, awaiting the owner's review and commit; admin, sales and accounts need API `M6-01c` for the Staff chip's names)
 
+### M7, hardening and launch
+
+- [ ] `M7-03-error-tracking-and-analytics` (spec drafted December 12th, 2026, Q1 A, Q2 B, Q3 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit). Sentry error reports with the API's `x-request-id`, no personal data; no outside analytics, `quote_request_sent` dropped. New dependency `@sentry/nextjs`. Owner after the merge: the Sentry setup and preview checks (AC-7, AC-8) in `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`. The request id on public browser calls waits for API `M7-04-monitoring-and-error-tracking` (`exposedHeaders`).
+
 ### M1 owner checks (close M1)
 
 Owner checks to close M1:

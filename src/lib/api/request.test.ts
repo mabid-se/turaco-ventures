@@ -42,6 +42,31 @@ describe('apiRequest', () => {
     await expect(getHealth()).rejects.toMatchObject({ status: 500, message: FALLBACK_MESSAGE })
   })
 
+  it('keeps the request id, method and path pattern of a failed call (spec M7-03 AC-3, AC-5)', async () => {
+    server.use(
+      http.get(apiUrl('/api/v1/health'), () =>
+        HttpResponse.json(
+          { statusCode: 503, message: 'Service unavailable', errors: [] },
+          { status: 503, headers: { 'x-request-id': 'req-123' } },
+        ),
+      ),
+    )
+
+    await expect(getHealth()).rejects.toMatchObject({
+      requestId: 'req-123',
+      route: 'GET /api/v1/health',
+      fromApi: true,
+    })
+  })
+
+  it('has no request id when the header is missing, and marks a body that is not the API shape (spec M7-03 AC-5)', async () => {
+    server.use(http.get(apiUrl('/api/v1/health'), () => HttpResponse.html('<html>502</html>', { status: 502 })))
+
+    const error = await getHealth().catch((caught: unknown) => caught)
+
+    expect(error).toMatchObject({ requestId: undefined, route: 'GET /api/v1/health', fromApi: false })
+  })
+
   it('maps a rejected fetch to a network error', async () => {
     server.use(healthNetworkErrorHandler)
 

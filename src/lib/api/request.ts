@@ -1,3 +1,4 @@
+import { routeOf } from './client'
 import { toApiError, toNetworkError } from './errors'
 
 type FetchResult = { data?: unknown; error?: unknown; response: Response }
@@ -17,7 +18,11 @@ export async function apiRequest<Result extends FetchResult>(
   }
 
   if (!result.response.ok) {
-    throw toApiError(result.response.status, result.error)
+    const { response } = result
+    throw toApiError(response.status, result.error, {
+      route: routeOf(response),
+      requestId: response.headers.get('x-request-id') ?? undefined,
+    })
   }
   return result.data as Exclude<Result['data'], undefined>
 }

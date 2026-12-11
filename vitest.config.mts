@@ -12,6 +12,8 @@ export default defineConfig({
       '@': path.resolve(root, 'src'),
       // server-only throws outside a React Server build; tests load server modules directly (spec M2-00).
       'server-only': path.resolve(root, 'node_modules/server-only/empty.js'),
+      // Vitest picks Sentry's Node build even under jsdom; the code these tests run is browser code (spec M7-03).
+      '@sentry/nextjs': path.resolve(root, 'node_modules/@sentry/nextjs/build/cjs/index.client.js'),
     },
   },
   test: {
