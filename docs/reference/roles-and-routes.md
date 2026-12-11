@@ -8,7 +8,7 @@
 | Customer | Public site + `/account` | Parent, teacher, corporate contact, family |
 | Super admin | Everything, including staff management | Owner |
 | Admin | Every lead (assigns leads to staff) and every quotation; booking requests like sales; review moderation; adds, edits and archives destinations, trips, hotels and transport like operations (spec M4-10, API M4-12), but never sees cost prices; read-only on vendors, trip runs, payments, expenses, reports and the audit log; no staff management, cost prices or vendor bank accounts (decisions 29 and 30) | Office manager |
-| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors, without vendor bank accounts (decisions 29 and 30) | Sales team |
+| Sales | Only the leads assigned to them and those leads' quotations (cannot assign; a lead they add is assigned to them); read-only on trips, destinations, vendors, without vendor bank accounts (decisions 29 and 30); read-only on trip runs, and on the payments of runs made from their own leads' quotations, with no expenses, trip summary or reports (API M6-01, M6-03, M6-05; web M6-08 Q6 A) | Sales team |
 | Operations | Destinations, trips, vendors, transport, hotels, trip runs and expenses; read-only on quotations, booking requests, reviews and vendor bank accounts (decision 30); no leads (decision 29); no payments (decision 26) | Trip managers |
 | Accounts | Payments, expenses, reports, vendor bank accounts (decision 30); read-only on content, quotations, booking requests and trip runs; no leads (decision 29); no reviews | Accountant |
 
