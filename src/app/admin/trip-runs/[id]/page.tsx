@@ -1,6 +1,6 @@
 import { requireUser } from '@/lib/auth/signed-in'
 import { SITE_NAME } from '@/lib/constants'
-import { parseExpenseFilters, tripRunTabOf } from '@/lib/expenses'
+import { tripRunViewOf } from '@/lib/trip-run-tabs'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import { toSearchParams } from '@/lib/utils'
 import type { Metadata } from 'next'
@@ -16,13 +16,14 @@ type TripRunPageProps = {
 
 /**
  * A trip run (spec M6-01 AC-7 to AC-11, mockup `m6-02` header): every staff role opens it; the super admin and
- * operations change it. Customers go to `/403`. The tab and the Expenses filters start from the URL (spec M6-04 AC-1).
+ * operations change it. Customers go to `/403`. The tab, the Expenses filters and the Payments page start from the
+ * URL (spec M6-04 AC-1, M6-05 AC-3).
  */
 const TripRunPage = async ({ params, searchParams }: TripRunPageProps) => {
   const user = await requireUser('trip-runs')
   const { id } = await params
   const search = toSearchParams(await searchParams)
-  const initial = { tab: tripRunTabOf(search), filters: parseExpenseFilters(search) }
+  const initial = tripRunViewOf(search)
   return <TripRunView id={id} role={user.role} userId={user.id} initial={initial} today={pakistanToday()} />
 }
 

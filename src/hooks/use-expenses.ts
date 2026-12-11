@@ -6,15 +6,8 @@ import { useEffect, useState } from 'react'
 import { tripRunKey } from '@/hooks/use-trip-runs'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
-import {
-  type CreateExpense,
-  type ExpenseFilters,
-  expenseListQuery,
-  parseExpenseFilters,
-  type TripRunTab,
-  tripRunSearch,
-  tripRunTabOf,
-} from '@/lib/expenses'
+import { type CreateExpense, type ExpenseFilters, expenseListQuery } from '@/lib/expenses'
+import { type TripRunTab, type TripRunView, tripRunSearch, tripRunViewOf } from '@/lib/trip-run-tabs'
 
 /** A run's expense lists (spec M6-04 Data and transaction behavior): one key per filters and page. */
 const expensesKey = (runId: string) => [...tripRunKey(runId), 'expenses']
@@ -56,34 +49,32 @@ export function useCreateExpense(runId: string) {
   return create
 }
 
-export type TripRunView = { tab: TripRunTab; filters: ExpenseFilters }
+export type { TripRunView }
 
 /**
- * The run page's tab and the Expenses filters (spec M6-04 AC-1, AC-4) live in the URL: a filter adds a history entry,
- * a tab replaces it, and Back restores the earlier state.
+ * The run page's tab, the Expenses filters (spec M6-04 AC-1, AC-4) and the Payments page (spec M6-05 AC-3) live in the
+ * URL: a filter or a page adds a history entry, a tab replaces it, and Back restores the earlier state.
  */
 export function useTripRunTabs(initial: TripRunView) {
   const [view, setView] = useState(initial)
 
   useEffect(() => {
-    const restore = () => {
-      const params = new URLSearchParams(window.location.search)
-      setView({ tab: tripRunTabOf(params), filters: parseExpenseFilters(params) })
-    }
+    const restore = () => setView(tripRunViewOf(new URLSearchParams(window.location.search)))
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])
 
   const go = (next: TripRunView, how: 'push' | 'replace') => {
     setView(next)
-    const url = `${window.location.pathname}${tripRunSearch(next.tab, next.filters)}`
+    const url = `${window.location.pathname}${tripRunSearch(next)}`
     if (how === 'push') window.history.pushState(null, '', url)
     else window.history.replaceState(null, '', url)
   }
   return {
     ...view,
     openTab: (tab: TripRunTab) => go({ ...view, tab }, 'replace'),
-    setFilters: (filters: ExpenseFilters) => go({ tab: 'expenses', filters }, 'push'),
+    setFilters: (filters: ExpenseFilters) => go({ ...view, tab: 'expenses', filters }, 'push'),
+    setPaymentPage: (paymentPage: number) => go({ ...view, tab: 'payments', paymentPage }, 'push'),
   }
 }
 

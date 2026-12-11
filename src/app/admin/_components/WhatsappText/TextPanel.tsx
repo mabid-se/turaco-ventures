@@ -10,8 +10,6 @@ import { Textarea } from '@/app/_components/ui/textarea'
 import type { TextLanguage } from '@/hooks/use-quotation-share'
 import { ApiError } from '@/lib/api'
 
-import { NOT_FOUND } from './ShareLinkDialog'
-
 export const LANGUAGES: { lang: TextLanguage; tab: string; box: string }[] = [
   { lang: 'en', tab: 'English', box: 'English text' },
   { lang: 'ur', tab: 'اردو Urdu', box: 'Urdu text' },
@@ -52,18 +50,24 @@ export const LanguageTabs = ({ lang, onChange }: TabsProps) => {
   )
 }
 
+/** What a 404 says: "Quotation not found" (spec M4-05 AC-7) or "Payment not found" (spec M6-05 AC-10). */
+export type NotFoundLines = { title: string; line: string }
+
 type PanelProps = {
   lang: TextLanguage
   text: string | undefined
   error: Error | null
+  notFound: NotFoundLines
   onEdit: (text: string) => void
   onRetry: () => void
 }
 
-/** A failed text (AC-7): "Quotation not found" on a 404, otherwise the failure with "Try again". */
-const LoadFailed = ({ error, onRetry }: { error: Error; onRetry: () => void }) => {
+type FailedProps = { error: Error; notFound: NotFoundLines; onRetry: () => void }
+
+/** A failed text (spec M4-05 AC-7): the not-found lines on a 404, otherwise the failure with "Try again". */
+const LoadFailed = ({ error, notFound: lines, onRetry }: FailedProps) => {
   const notFound = error instanceof ApiError && error.status === 404
-  const [title, line] = notFound ? [NOT_FOUND.title, NOT_FOUND.line] : ['We could not load the text', UNREACHABLE]
+  const [title, line] = notFound ? [lines.title, lines.line] : ['We could not load the text', UNREACHABLE]
   return (
     <div
       role="alert"
@@ -87,12 +91,12 @@ const LoadFailed = ({ error, onRetry }: { error: Error; onRetry: () => void }) =
 const UNREACHABLE = 'We could not reach the server. Please try again in a minute.'
 
 /** One language's text: loading, failed, or the editable box (Urdu right to left). */
-export const TextPanel = ({ lang, text, error, onEdit, onRetry }: PanelProps) => {
+export const TextPanel = ({ lang, text, error, notFound, onEdit, onRetry }: PanelProps) => {
   const item = LANGUAGES.find((language) => language.lang === lang)!
   const boxId = `wa-text-${lang}`
   return (
     <div role="tabpanel" id={`wa-panel-${lang}`} aria-labelledby={`wa-tab-${lang}`} className="pt-4">
-      {error && <LoadFailed error={error} onRetry={onRetry} />}
+      {error && <LoadFailed error={error} notFound={notFound} onRetry={onRetry} />}
       {!error && text === undefined && (
         <div aria-busy="true" aria-label="Loading the text" className="grid gap-3">
           <Skeleton className="h-4 w-3/4" />

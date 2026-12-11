@@ -33,6 +33,10 @@ describe('/admin layout (spec M2-03)', () => {
     expect(metadata.robots).toEqual({ index: false, follow: false })
   })
 
+  it('links the staff app manifest, so staff can install it (spec M6-07 AC-2)', () => {
+    expect(metadata.manifest).toBe('/staff.webmanifest')
+  })
+
   it('sends a stale or revoked session to /login with the page as next (AC-1)', async () => {
     setRequestCookie(SESSION_COOKIE)
     setRequestPath('/admin/leads?status=new')

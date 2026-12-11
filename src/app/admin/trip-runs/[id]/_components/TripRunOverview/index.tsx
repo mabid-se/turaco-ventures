@@ -5,12 +5,12 @@ import EmptyState from '@/app/_components/shared/EmptyState'
 import ErrorState from '@/app/_components/shared/ErrorState'
 import MoneyText from '@/app/_components/shared/MoneyText'
 import { Skeleton } from '@/app/_components/ui/skeleton'
+import SpentByCategory from '@/app/admin/_components/SpentByCategory'
+import SummaryCard from '@/app/admin/_components/SummaryCard'
 import type { TripRunSummaryState } from '@/hooks/use-trip-runs'
 import type { components } from '@/lib/api/generated/schema'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { countLabel } from '@/lib/utils'
-
-import SpentByCategory from './SpentByCategory'
 
 type Summary = components['schemas']['TripRunSummaryDto']
 
@@ -20,26 +20,6 @@ const ICON = 'size-4 shrink-0'
 const OUTCOME = {
   profit: { label: 'Profit', icon: <TrendingUp aria-hidden="true" className={ICON} /> },
   loss: { label: 'Loss', icon: <TrendingDown aria-hidden="true" className={ICON} /> },
-}
-
-type CardProps = { icon: ReactNode; label: string; note: string; children: ReactNode }
-
-/** DESIGN.md "Summary card": a label with an icon, the figure, one muted line. */
-const SummaryCard = ({ icon, label, note, children }: CardProps) => {
-  const id = useId()
-  return (
-    <section
-      aria-labelledby={id}
-      className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition-shadow hover:shadow-md"
-    >
-      <p id={id} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-        {icon}
-        {label}
-      </p>
-      <p className="mt-3 font-heading text-h3 tabular-nums">{children}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{note}</p>
-    </section>
-  )
 }
 
 /** "2 payments", "1 expense", or "No payments yet" (AC-2). */
@@ -177,7 +157,7 @@ const TripRunOverview = ({ summary: state, quotationNumber }: TripRunOverviewPro
         <OutcomeCard summary={summary} />
       </div>
       <AgainstQuotation summary={summary} quotationNumber={quotationNumber} />
-      <SpentByCategory summary={summary} />
+      <SpentByCategory rows={summary.spentByCategory} spent={summary.spent} />
       {summary.received === null && (
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

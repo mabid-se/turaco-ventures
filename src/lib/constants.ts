@@ -10,6 +10,8 @@ import type { z } from 'zod'
 
 export const SITE_NAME = 'Turaco Ventures'
 export const SITE_TAGLINE = 'Mountains are calling you'
+/** The installed staff app's name under its home screen icon (spec M6-07 AC-1). */
+export const APP_SHORT_NAME = 'Turaco'
 /** The site-wide description (footer, root metadata, company JSON-LD); "Pakistan" until international trips list (spec M1-07 A8). */
 export const SITE_DESCRIPTION =
   'Tours, hotels and transport across Pakistan: weekly group departures and custom trips for travellers from every city.'

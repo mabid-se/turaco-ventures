@@ -108,6 +108,9 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * reads a run's Overview figures; sales gets 403 (spec M6-02 AC-10, API M6-05 AC-9). `expense-adding` adds a run's
  * expenses; admin reads them only and sales has none (spec M6-03 AC-11, API M6-02). `expenses` reads a run's
  * Expenses tab; `expense-books` archives expenses and manages the categories (spec M6-04 AC-10, API M6-02).
+ * `payments` reads a run's Payments tab, sales only on runs from its own leads; `payment-books` records, edits and
+ * archives payments (spec M6-05 AC-1, AC-4; API M6-03). `reports` reads the trip runs report and its CSV (spec M6-06
+ * AC-1; API M6-06 AC-10).
  */
 const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -132,6 +135,9 @@ const AREA_ROLES = {
   'expense-adding': ['super_admin', 'operations', 'accounts'],
   expenses: ['super_admin', 'admin', 'operations', 'accounts'],
   'expense-books': ['super_admin', 'accounts'],
+  payments: ['super_admin', 'admin', 'sales', 'accounts'],
+  'payment-books': ['super_admin', 'accounts'],
+  reports: ['super_admin', 'admin', 'accounts'],
 } satisfies Record<string, readonly Role[]>
 
 export type AdminArea = keyof typeof AREA_ROLES
@@ -162,6 +168,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Transport', link: TRANSPORT_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Vendors', link: VENDORS_PAGE_LINK, area: 'vendors', section: 'Content' },
   { name: 'Trip runs', link: TRIP_RUNS_PAGE_LINK, area: 'trip-runs', section: 'Operations' },
+  { name: 'Reports', link: '/admin/reports', area: 'reports', section: 'Operations' },
   { name: 'Reviews', link: REVIEWS_PAGE_LINK, area: 'reviews', section: 'Admin' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]

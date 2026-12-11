@@ -194,9 +194,9 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 - [ ] `M6-03-add-expense-screen` (`m6-03` add view; spec drafted December 11th, 2026, Q1 A to Q4 A and approved the same day; built December 11th, 2026, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-04-expense-list-and-receipt-viewer` (`m6-02` Expenses, Manage categories; spec drafted December 11th, 2026, Q1 A and Q2 A, approved the same day; built December 11th, 2026, all checks green, awaiting the owner's review and commit). The day count and amount (AC-2) still wait for API `M6-02b-expense-day-totals` (built December 11th, 2026 on API branch `M6-02b-ExpenseDayTotals`, not merged yet; then `npm run generate:type` and AC-2's figures)
 - [ ] `M6-04b-expense-edit-and-read-view` (`m6-03` edit and read views, the row menu's Edit; recorded December 11th, 2026, M6-04 Q2 A; spec drafted December 11th, 2026, Q1 A to Q3 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
-- [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments)
-- [ ] `M6-06-reports-and-csv-export` (`m6-04`)
-- [ ] `M6-07-pwa-install` (`m6-03` install banner)
+- [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments; spec drafted December 11th, 2026, Q1 A and Q2 B (DESIGN.md summary card updated), approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
+- [ ] `M6-06-reports-and-csv-export` (`m6-04`; spec drafted December 11th, 2026, Q1 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
+- [ ] `M6-07-pwa-install` (`m6-03` install banner; spec drafted December 11th, 2026, Q1 A to Q4 A, Q5 B, Q6 A and Q7 A (tech-stack, requirements-full, SETUP-M0, the pwa-setup skill and mockup `m6-03` aligned), approved the same day; built the same day, all checks green, awaiting the owner's review and commit, the icon approval and the phone check (AC-9))
 
 ### M1 owner checks (close M1)
 

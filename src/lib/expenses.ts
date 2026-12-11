@@ -171,10 +171,8 @@ export function photoSizeText(bytes: number) {
   return `${Math.max(1, Math.round(bytes / 1000))} KB`
 }
 
-// The Expenses tab (spec M6-04, mockup `m6-02`): the tab and filters in the URL, the list request, the day groups and
+// The Expenses tab (spec M6-04, mockup `m6-02`): the filters in the URL, the list request, the day groups and
 // the lines of the receipt viewer and Archive.
-
-export type TripRunTab = 'overview' | 'expenses'
 
 /** One category, one method (M6-08 Q7 A), the Pakistan days (both included, `''` for an open end) and the page. */
 export type ExpenseFilters = {
@@ -188,10 +186,6 @@ export type ExpenseFilters = {
 export const NO_EXPENSE_FILTERS: ExpenseFilters = { category: '', method: '', from: '', to: '', page: 1 }
 const EXPENSE_PAGE_SIZE = 50
 const CATEGORY_ID = /^[\w-]{1,64}$/
-
-/** AC-1: `?tab=expenses` opens the Expenses tab; anything else the Overview. */
-export const tripRunTabOf = (params: URLSearchParams): TripRunTab =>
-  params.get('tab') === 'expenses' ? 'expenses' : 'overview'
 
 /** AC-4, AC-5: the filters from the URL; unknown values are dropped. */
 export function parseExpenseFilters(params: URLSearchParams): ExpenseFilters {
@@ -210,16 +204,9 @@ export function parseExpenseFilters(params: URLSearchParams): ExpenseFilters {
   }
 }
 
-const filterEntries = ({ category, method, from, to }: ExpenseFilters) =>
+/** The set filters, in URL order (also the run page's search, `src/lib/trip-run-tabs.ts`). */
+export const expenseFilterEntries = ({ category, method, from, to }: ExpenseFilters) =>
   Object.entries({ category, method, from, to }).filter(([, value]) => value)
-
-/** `?tab=expenses&category=…&method=cash&from=…&to=…&page=2`; the Overview has no search at all. */
-export function tripRunSearch(tab: TripRunTab, filters: ExpenseFilters): string {
-  if (tab === 'overview') return ''
-  const params = new URLSearchParams({ tab, ...Object.fromEntries(filterEntries(filters)) })
-  if (filters.page > 1) params.set('page', String(filters.page))
-  return `?${params.toString()}`
-}
 
 /** `GET /admin/trip-runs/:id/expenses` with the API's names, in pages of 50 (the API's largest). */
 export function expenseListQuery(filters: ExpenseFilters) {
@@ -235,7 +222,7 @@ export function expenseListQuery(filters: ExpenseFilters) {
 }
 
 /** A filter is set: "Clear filters" shows, and an empty list is "no match". */
-export const isExpenseFiltered = (filters: ExpenseFilters) => filterEntries(filters).length > 0
+export const isExpenseFiltered = (filters: ExpenseFilters) => expenseFilterEntries(filters).length > 0
 
 /** AC-2: the rows by Pakistan day, in the API's order (latest first). */
 export function expenseDays(expenses: Expense[]) {

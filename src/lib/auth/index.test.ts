@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { ApiError, toNetworkError } from '@/lib/api'
 import {
   type AdminArea,
+  type Role,
   adminNavFor,
   canAssignLeads,
   canSee,
@@ -258,6 +259,19 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('expense-books')).toEqual(['super_admin', 'accounts'])
   })
 
+  it('lets every staff role but operations read payments, and only the super admin and accounts write them (spec M6-05)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('payments')).toEqual(['super_admin', 'admin', 'sales', 'accounts'])
+    expect(rolesFor('payment-books')).toEqual(['super_admin', 'accounts'])
+  })
+
+  it('lets the super admin, admin and accounts read the reports (spec M6-06 AC-1)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('reports')).toEqual(['super_admin', 'admin', 'accounts'])
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
     expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')
@@ -275,27 +289,33 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Transport', '/admin/transport', 'Content'],
       ['Vendors', '/admin/vendors', 'Content'],
       ['Trip runs', '/admin/trip-runs', 'Operations'],
+      ['Reports', '/admin/reports', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Staff', '/admin/staff', 'Admin'],
     ])
   })
 
   it('lists only built items: Leads for lead roles, Quotations under Sales and Destinations, Trips, Hotels, Transport and Vendors under Content for every staff role, nothing for a customer (M2-05 AC-1, M3-02 to M3-06, M4-11 AC-3)', () => {
-    for (const role of ['admin', 'sales'] as const) {
-      expect(adminNavFor(role).map((item) => [item.name, item.link, item.section])).toEqual([
-        ['Dashboard', '/admin', 'Home'],
-        ['Leads', '/admin/leads', 'Sales'],
-        ['Quotations', '/admin/quotations', 'Sales'],
-        ['Booking requests', '/admin/bookings', 'Sales'],
-        ['Destinations', '/admin/destinations', 'Content'],
-        ['Trips', '/admin/trips', 'Content'],
-        ['Hotels', '/admin/hotels', 'Content'],
-        ['Transport', '/admin/transport', 'Content'],
-        ['Vendors', '/admin/vendors', 'Content'],
-        ['Trip runs', '/admin/trip-runs', 'Operations'],
-        ['Reviews', '/admin/reviews', 'Admin'],
-      ])
-    }
+    const salesItems = [
+      ['Dashboard', '/admin', 'Home'],
+      ['Leads', '/admin/leads', 'Sales'],
+      ['Quotations', '/admin/quotations', 'Sales'],
+      ['Booking requests', '/admin/bookings', 'Sales'],
+      ['Destinations', '/admin/destinations', 'Content'],
+      ['Trips', '/admin/trips', 'Content'],
+      ['Hotels', '/admin/hotels', 'Content'],
+      ['Transport', '/admin/transport', 'Content'],
+      ['Vendors', '/admin/vendors', 'Content'],
+      ['Trip runs', '/admin/trip-runs', 'Operations'],
+    ]
+    const navOf = (role: Role) => adminNavFor(role).map((item) => [item.name, item.link, item.section])
+    expect(navOf('sales')).toEqual([...salesItems, ['Reviews', '/admin/reviews', 'Admin']])
+    // Spec M6-06 AC-1: Reports after Trip runs for admin and accounts, never for sales or operations.
+    expect(navOf('admin')).toEqual([
+      ...salesItems,
+      ['Reports', '/admin/reports', 'Operations'],
+      ['Reviews', '/admin/reviews', 'Admin'],
+    ])
     const contentAndSales = ['Dashboard', 'Quotations', 'Booking requests', 'Destinations', 'Trips', 'Hotels']
     expect(adminNavFor('operations').map((item) => item.name)).toEqual([
       ...contentAndSales,
@@ -309,6 +329,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       'Transport',
       'Vendors',
       'Trip runs',
+      'Reports',
     ])
     expect(adminNavFor('customer')).toEqual([])
   })

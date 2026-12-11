@@ -54,7 +54,7 @@ npm install @tanstack/react-table react-hook-form @hookform/resolvers date-fns @
 npm install -D @types/node@22 prettier prettier-plugin-tailwindcss eslint-config-prettier eslint-plugin-testing-library @vitest/eslint-plugin vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event msw husky lint-staged @commitlint/cli @commitlint/config-conventional openapi-typescript @vitest/coverage-v8
 ```
 
-Left out on purpose (the spec of the milestone that needs them will add them): Tiptap or a markdown editor (M3), Serwist (M6), an error-tracking SDK (M7). Prisma is never added: SQLite through Drizzle exists only for Better Auth sessions.
+Left out on purpose (the spec of the milestone that needs them will add them): Tiptap or a markdown editor (M3), an error-tracking SDK (M7). Serwist was planned for M6; web M6-07 Q1 A chose a hand-written service worker instead. Prisma is never added: SQLite through Drizzle exists only for Better Auth sessions.
 
 If npm 12 prints "install scripts blocked", run `npm install-scripts ls` and approve only packages you recognise from this list (for example `npm install-scripts approve <package>`). None of the packages above needs a script to work for this milestone.
 

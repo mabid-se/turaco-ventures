@@ -95,7 +95,7 @@ export const updateTripRunHandler = (
 export const archiveTripRunHandler = (answer: Answer = () => new HttpResponse(null, { status: 204 })) =>
   recorded('delete', '/api/v1/admin/trip-runs/:id', answer)
 
-const spend = (name: string, amount: number, count: number, isActive = true) => ({
+export const spend = (name: string, amount: number, count: number, isActive = true) => ({
   category: { id: `cat-${name.toLowerCase().replace(' ', '-')}`, name, isActive },
   amount,
   count,

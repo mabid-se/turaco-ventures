@@ -7,7 +7,7 @@ import type { components } from '@/lib/api/generated/schema'
 import { spendBarStep } from '@/lib/trip-runs'
 import { cn, countLabel } from '@/lib/utils'
 
-type Summary = components['schemas']['TripRunSummaryDto']
+type CategorySpend = components['schemas']['CategorySpendDto']
 
 /** The bar for each 5% step of `spendBarStep`; 0 is the mockup's thin sliver. Fixed text, so Tailwind finds them. */
 const BAR_WIDTHS = [
@@ -44,17 +44,27 @@ const NoExpenses = () => (
   </div>
 )
 
-/** Spec M6-02 AC-6, AC-7: the API's rows in its order, highest first; each bar is its share of all spending. */
-const SpentByCategory = ({ summary }: { summary: Summary }) => {
+type SpentByCategoryProps = {
+  rows: CategorySpend[]
+  /** All the spending, for each bar's share. */
+  spent: number
+  /** The line beside the heading: "Highest first" (spec M6-02), "These 4 runs · highest first" (spec M6-06 AC-7). */
+  note?: string
+}
+
+/**
+ * Spec M6-02 AC-6, AC-7 and M6-06 AC-7: the API's rows in its order, highest first; each bar is its share of all
+ * spending. The run's Overview and the report use it.
+ */
+const SpentByCategory = ({ rows, spent, note = 'Highest first' }: SpentByCategoryProps) => {
   const id = useId()
-  const rows = summary.spentByCategory
   return (
     <section aria-labelledby={id} className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={id} className="font-sans text-lg font-semibold">
           Spent by category
         </h2>
-        <p className="text-sm text-muted-foreground">Highest first</p>
+        <p className="text-sm text-muted-foreground">{note}</p>
       </div>
       {rows.length === 0 && <NoExpenses />}
       {rows.length > 0 && (
@@ -70,9 +80,7 @@ const SpentByCategory = ({ summary }: { summary: Summary }) => {
                 <MoneyText amount={row.amount} className="font-semibold" />
               </div>
               <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
-                <div
-                  className={cn('h-full rounded-full bg-chart-2', BAR_WIDTHS[spendBarStep(row.amount, summary.spent)])}
-                />
+                <div className={cn('h-full rounded-full bg-chart-2', BAR_WIDTHS[spendBarStep(row.amount, spent)])} />
               </div>
             </li>
           ))}

@@ -2,6 +2,7 @@
 
 import { Toaster } from '@/app/_components/ui/sonner'
 import { useCommandPalette } from '@/hooks/use-command-palette'
+import { useInstallSupport } from '@/hooks/use-install-prompt'
 import type { Me } from '@/hooks/use-me'
 import { adminNavFor, isAdminLinkActive } from '@/lib/auth'
 import { usePathname } from 'next/navigation'
@@ -22,13 +23,15 @@ type AdminShellProps = {
 
 /**
  * The admin shell every staff page uses (spec M2-03 AC-3 to AC-6, AC-11; m2-07 layout A): the role's menu in the
- * rail (sheet on phones), the topbar, the page in `<main>` and the Ctrl K command palette. The layout has already
- * checked the role; hiding items is not security, the API decides every request.
+ * rail (sheet on phones), the topbar, the page in `<main>`, the Ctrl K command palette and the installable app
+ * (M6-07). The layout has already checked the role; hiding items is not security, the API decides every request.
  */
 const AdminShell = ({ user, railOpen, title, children }: AdminShellProps) => {
   const currentPath = usePathname() ?? ''
   const items = adminNavFor(user.role)
   const { isOpen, setIsOpen, restoreFocus } = useCommandPalette()
+  // The staff app (spec M6-07): catch the browser's install offer and register the service worker.
+  useInstallSupport()
   const pageTitle = title ?? items.find((item) => isAdminLinkActive(currentPath, item.link))?.name ?? ''
 
   return (

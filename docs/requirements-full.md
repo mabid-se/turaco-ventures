@@ -85,7 +85,7 @@ All customer payments happen offline for now. The app only RECORDS them.
 | Rich text                | Tiptap or a simple markdown textarea                                                                                          | For destination and trip descriptions (decide in M3)                                                                                                                                              |
 | File upload              | Direct upload to storage with a presigned URL from the API                                                                    | Images and receipt photos                                                                                                                                                                         |
 | Hosting                  | Vercel (free plan now, paid when the business earns); API on Render                                                           | Deploys from GitHub; see `docs/reference/deployment.md`                                                                                                                                           |
-| PWA                      | Web manifest + service worker (next-pwa or Serwist)                                                                           | Staff install the app on their phone                                                                                                                                                              |
+| PWA                      | Web manifest + a small hand-written service worker, no package (web M6-07 Q1 A)                                               | Staff install the app on their phone                                                                                                                                                              |
 
 ---
 
@@ -641,7 +641,7 @@ Mock up each batch just before its milestone.
 - **Image/receipt storage:** choose one (Supabase Storage, Cloudflare R2 or similar) and confirm free limits.
 - **WhatsApp automation:** the WhatsApp Cloud API could auto-capture leads later; needs Meta business verification. Not in scope for the milestones above.
 - **Rich text editor:** decide between Tiptap and plain markdown in M3.
-- **Maestro for web:** decided in M0-06 (November 2nd, 2026): Maestro stays. Java 17+, CLI 2.12.0, web selectors and the start-up guard are in `.maestro/README.md`. Still to try: file upload (M3, M6) and the PWA (M6).
+- **Maestro for web:** decided in M0-06 (November 2nd, 2026): Maestro stays. Java 17+, CLI 2.12.0, web selectors and the start-up guard are in `.maestro/README.md`. Still to try: file upload (M3, M6). The PWA (web M6-07, December 11th, 2026): no flow, because an automated Chromium gets no install offer and the install dialog is the browser's; the banner has component tests, the install a check by hand on a phone.
 - **Tool versions:** confirm current setup steps for Husky, lint-staged, commitlint, Vitest with Next.js, `@date-fns/tz` and the Tailwind aria variants before copying the snippets in section 13.
 
 ---

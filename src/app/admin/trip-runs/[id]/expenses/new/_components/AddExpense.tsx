@@ -14,6 +14,7 @@ import { EXPENSES_NOT_FOR_SALES } from '@/lib/expenses'
 import { type TripRun, tripRunDates } from '@/lib/trip-runs'
 
 import ExpenseForm from './ExpenseForm'
+import InstallBanner from './InstallBanner'
 
 /** Why a role that reads the run sees no form (AC-11, roles-and-routes.md section 4). */
 const NOT_ADDING: Partial<Record<Role, string>> = {
@@ -92,7 +93,12 @@ const AddExpense = ({ id, role }: AddExpenseProps) => {
   return (
     <div className="mx-auto w-full max-w-xl">
       <Header run={run.run} />
-      {canSee(role, 'expense-adding') && <ExpenseForm runId={id} />}
+      {canSee(role, 'expense-adding') && (
+        <>
+          <InstallBanner />
+          <ExpenseForm runId={id} />
+        </>
+      )}
       {!canSee(role, 'expense-adding') && <RoleNote role={role} />}
     </div>
   )
