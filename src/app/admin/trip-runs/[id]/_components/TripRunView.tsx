@@ -54,7 +54,7 @@ const Loading = () => (
 /** "December 6th to 11th, 2026 · Farhan Malik · 6 people". */
 const headerLine = (run: TripRun) => `${tripRunDates(run)} · ${run.customerName} · ${run.peopleCount} people`
 
-const OVERVIEW: View = { tab: 'overview', filters: NO_EXPENSE_FILTERS }
+const OVERVIEW: View = { tab: 'overview', filters: NO_EXPENSE_FILTERS, paymentPage: 1 }
 
 type TripRunViewProps = {
   id: string
@@ -69,9 +69,9 @@ type TripRunViewProps = {
 
 /**
  * A trip run's page (spec M6-01 AC-7 to AC-11, mockup `m6-02`): the title, status and facts, the writers' actions,
- * the Overview tab (spec M6-02) and the Details card beside it. Sales reads no summary, so it gets the Details alone
- * (M6-02 AC-10). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses tab is spec M6-04; the Payments
- * tab comes in web M6-05.
+ * the tabs as the role may see them and the Details card beside them. Sales reads no summary or expenses, so it gets
+ * the Payments tab alone (M6-02 AC-10, M6-05 AC-1). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses
+ * tab is spec M6-04, the Payments tab spec M6-05.
  */
 const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanToday() }: TripRunViewProps) => {
   const run = useTripRun(id)
@@ -130,19 +130,12 @@ const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanTod
           {canWrite && <TripRunActions run={run.run} />}
         </div>
       </header>
-      {!showsSummary && (
-        <div className="mt-6 lg:max-w-md">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-end-80">
+        <TripRunTabs run={run.run} role={role} userId={userId} summary={summary} view={view} today={today} />
+        <div className="lg:col-start-2 lg:row-start-1">
           <TripRunDetails run={run.run} />
         </div>
-      )}
-      {showsSummary && (
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-end-80">
-          <TripRunTabs run={run.run} role={role} userId={userId} summary={summary} view={view} today={today} />
-          <div className="lg:col-start-2 lg:row-start-1">
-            <TripRunDetails run={run.run} />
-          </div>
-        </div>
-      )}
+      </div>
     </>
   )
 }

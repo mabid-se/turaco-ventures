@@ -110,7 +110,7 @@ No new logging. The text, names, phones and prices never go to logs or the conso
 ## Implementation notes
 
 - Each language's text is kept only while the dialog is open (no cache after it closes), so reopening, or a new link made meanwhile, gives the API's text afresh (AC-4, AC-8). No extra code in the link hook was needed.
-- The tabs and the text panel live in `WhatsappTextPanel.tsx`, beside the dialog.
+- The tabs and the text panel live in `WhatsappTextPanel.tsx`, beside the dialog (moved to `src/app/admin/_components/WhatsappText/` in web M6-05, shared with the payment dialog).
 
 ## Test evidence
 

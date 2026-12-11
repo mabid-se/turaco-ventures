@@ -1,9 +1,10 @@
 # M6-05 Payments ledger and record payment
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: web M6-08 (mockup `m6-02` Payments tab, Q6 A, Q8 A), web M6-01 and M6-02 (run page, Overview). API: M6-03 and M6-04 (implemented).
 Drafted: December 11th, 2026. Owner's answers the same day: Q1 A, Q2 B. Notes: `M6-05-payments-ledger-and-record-payment-notes.md`.
+Approved: December 11th, 2026 (owner, in chat: "approved - run prompt b").
 
 ## Goal
 
@@ -48,8 +49,8 @@ AC-5 Record payment form
 Given "Record payment"
 When the dialog opens
 Then it reads "Hunza and Skardu family trip · Farhan Malik" and "Balance due now: PKR 186,000. The receipt number is
-given when you save." (no balance part without a quotation); fields Amount (PKR 1 to 10,000,000), Method, Paid on and Time (now, never in the future),
-Reference (up to 100) and Note (up to 500, "For staff only; never on the receipt or the WhatsApp text.").
+given when you save." (balance only while due); fields Amount (PKR 1 to 10,000,000), Method, Paid on and Time (now,
+never future), Reference (up to 100), Note (up to 500, "For staff only; never on the receipt or the WhatsApp text.").
 
 AC-6 Recorded
 Given a valid payment
@@ -85,10 +86,10 @@ English and Urdu tabs, editable text, "Copy text" and "Open in WhatsApp" (no num
 
 ## Affected modules
 
-- `src/app/admin/trip-runs/[id]/_components`: `TripRunTabs` and `TripRunView` (AC-1); new `TripRunPayments/` (totals,
-  list, row menu, record, edit, archive and WhatsApp dialogs); the M4-05 WhatsApp text panel is shared with them.
-- New `src/hooks/use-payments.ts`, MSW handlers and `src/lib/payments.ts`; `src/lib/expenses.ts` (the tab),
-  `src/lib/auth/index.ts` (`payments`, `payment-books`). DESIGN.md Motion. Maestro `11_admin/ad18_payments.yaml`.
+- `src/app/admin/trip-runs/[id]/_components`: `TripRunTabs`, `TripRunView` (AC-1), new `TripRunPayments/`; the
+  M4-05 WhatsApp text body moved to `src/app/admin/_components/WhatsappText/` for both dialogs.
+- New `src/hooks/use-payments.ts`, `use-payment-form.ts`, MSW handlers, `src/lib/payments.ts`, `trip-run-tabs.ts`
+  (the tab URL, from `expenses.ts`); `src/lib/auth` (`payments`, `payment-books`). Maestro `ad18_payments.yaml`.
 
 ## API contract
 
@@ -98,26 +99,22 @@ English and Urdu tabs, editable text, "Copy text" and "Open in WhatsApp" (no num
 | `createPayment` | `id`; amount, method, paidAt, reference, note | 201 `PaymentDto` (`receiptNumber`); 400; 403; 404 |
 | `updatePayment` | `id`; same fields, reference and note cleared with `null` | 200 `PaymentDto`; 400; 403; 404 |
 | `archivePayment` | `id` | 204; 403; 404 |
-| `getPaymentReceipt` | `id` | 200 PDF; 404 |
-| `getPaymentWhatsappText` | `id`, `lang` `en` or `ur` | `{ lang, text }`; 404 |
+| `getPaymentReceipt`, `getPaymentWhatsappText` | `id`; `lang` `en` or `ur` for the text | PDF; `{ lang, text }`; 404 |
 
 ## Data and transaction behavior
 
 - Key `['admin', 'trip-runs', <id>, 'payments', { page }]`. Record, edit and archive refresh it and the run's summary.
-- Balance lines (AC-2, AC-5, AC-6) and counts come from the list's `totals` and `meta`, refreshed after a save; the run's
-  title, customer and quotation number from `getTripRun`, already loaded by the page.
+- Balances and counts come from the list's `totals` and `meta`; title, customer and quotation from `getTripRun`.
 - Paid on is Pakistan time; untouched, it keeps the saved instant (as M6-04b). Saves run once, never optimistically.
 
 ## Authorization behavior
 
-| Role | Payments tab | Record, edit, archive |
+| Role | Payments tab | Record, edit, archive (the API decides: 403) |
 | --- | --- | --- |
 | Super admin, accounts | every run | yes |
 | Admin | every run | no |
 | Sales | runs from its own leads; other runs "Trip run not found" (API 404) | no |
 | Operations | no tab | no |
-
-Hiding a button is not security: the API refuses with 403.
 
 ## Error behavior
 
@@ -139,6 +136,10 @@ No new logging; no amounts, references, notes or customer names in logs or the c
 - Q1 A: after "Payment recorded" the balance due now, or "The run is now fully paid"; no line without a quotation.
 - Q2 B: an overpaid run keeps "Fully paid" and its line names the extra amount; the PDF is unchanged (API M6-04).
 
+## Implementation notes
+
+- `SummaryCard` serves both tabs; the recorded line waits for the new totals. No browser check yet (needs the API).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -146,7 +147,9 @@ No new logging; no amounts, references, notes or customer names in logs or the c
 | AC-1 | Component (MSW) | `[id]/_components/TripRunView.test.tsx` | Payments tab per role; sales opens on it; `?tab=payments` |
 | AC-2 to AC-4, errors | Component (MSW) | `TripRunPayments/index.test.tsx` | totals, rows, pages, empty, failed; menu per role |
 | AC-5, AC-6 | Component (MSW) | `TripRunPayments/RecordPayment.test.tsx` | lines, field rules, saving once, recorded, 400, offline |
-| AC-7, AC-8 | Component (MSW) | `TripRunPayments/EditPayment.test.tsx`, `ArchivePayment.test.tsx` | filled form, toast, cleared fields; confirm, keep, 404 |
-| AC-9, AC-10 | Component (MSW) | `TripRunPayments/PaymentMenu.test.tsx` | PDF name and toasts; text, Urdu, copy, link, failed |
-| AC-5 to AC-7 | Unit | `src/lib/payments.test.ts`, `src/lib/auth/index.test.ts` | form values, body, method words, lines; roles |
+| AC-7 to AC-10 | Component (MSW) | `EditPayment`, `ArchivePayment`, `PaymentMenu` tests | edit, archive, 404; PDF; text, Urdu, copy, link |
+| AC-1 to AC-7 | Unit | `src/lib/payments.test.ts`, `trip-run-tabs.test.ts`, `auth/index.test.ts` | form, body, lines; tab URL; roles |
 | AC-6 | Maestro | `ad18_payments.yaml` | record a payment, "Payment recorded"; written, not run (needs the test API) |
+
+Red (December 11th, 2026): the 6 new test files failed on missing modules, 13 tests on missing behavior (no Payments
+tab or payment areas). Green: 350 test files, 2426 tests passed; lint, typecheck and format check clean.

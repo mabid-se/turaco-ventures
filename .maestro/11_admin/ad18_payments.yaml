@@ -1,0 +1,72 @@
+# AD-18 — a super admin starts a trip run, opens its Payments tab, records a cash payment and sees "Payment recorded"
+# with its receipt number (spec M6-05 AC-1, AC-5, AC-6). Needs a running API with a seeded super admin (ADMIN_EMAIL,
+# ADMIN_PASSWORD). It changes data, and archives the run it made: run it on the test API only. Tagged `full`, so CI
+# (smoke only, no API) skips it. The run starts from scratch, so it has no quotation and no balance line (Q1 A).
+url: ${APP_URL}/login?next=%2Fadmin%2Ftrip-runs%2Fnew
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'How does this trip start\?'
+    timeout: 30000
+- tapOn: 'From scratch'
+- tapOn: 'Title'
+- inputText: 'Maestro payments run'
+- tapOn: 'Start date'
+- tapOn: '1'
+- tapOn: 'End date'
+- tapOn: 'Go to the Next Month'
+- tapOn: '28'
+- tapOn: 'Customer or group name'
+- inputText: 'Maestro test group'
+- tapOn: 'People'
+- inputText: '4'
+- tapOn: 'Create trip run'
+- extendedWaitUntil:
+    visible: 'Trip run created'
+    timeout: 15000
+# AC-1: the Payments tab, empty at first.
+- tapOn: 'Payments'
+- extendedWaitUntil:
+    visible: 'No payments yet'
+    timeout: 15000
+# AC-5, AC-6: record PKR 5,000 in cash, now.
+- tapOn: 'Record payment'
+- extendedWaitUntil:
+    visible: 'The receipt number is given when you save\.'
+    timeout: 15000
+- tapOn: 'Amount'
+- inputText: '5000'
+- tapOn:
+    text: 'Record payment'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Payment recorded'
+    timeout: 15000
+- assertVisible: 'RC-\d{4}-\d{4}'
+- tapOn: 'Done'
+- extendedWaitUntil:
+    visible: 'PKR 5,000'
+    timeout: 15000
+# Clean up: archive the run (its payment stays archived with it).
+- tapOn: 'Archive'
+- tapOn: 'Archive trip run'
+- extendedWaitUntil:
+    visible: 'Trip run archived'
+    timeout: 15000

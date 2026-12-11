@@ -25,8 +25,6 @@ import {
   receiptDetails,
   receiptFileProblem,
   spentAtOf,
-  tripRunSearch,
-  tripRunTabOf,
   updateExpenseBody,
 } from './expenses'
 
@@ -184,14 +182,8 @@ describe('photoSizeText (spec M6-03 AC-7)', () => {
   })
 })
 
-describe('the Expenses tab in the URL (spec M6-04 AC-1, AC-4, AC-5)', () => {
+describe('the Expenses filters in the URL (spec M6-04 AC-4, AC-5)', () => {
   const params = (search: string) => new URLSearchParams(search)
-
-  it('opens the Expenses tab only from ?tab=expenses', () => {
-    expect(tripRunTabOf(params('tab=expenses'))).toBe('expenses')
-    expect(tripRunTabOf(params('tab=payments'))).toBe('overview')
-    expect(tripRunTabOf(params(''))).toBe('overview')
-  })
 
   it('reads one category, one method, the range and the page, and drops bad values', () => {
     expect(parseExpenseFilters(params('category=cat-fuel&method=cash&from=2026-12-06&to=2026-12-11&page=2'))).toEqual({
@@ -202,13 +194,6 @@ describe('the Expenses tab in the URL (spec M6-04 AC-1, AC-4, AC-5)', () => {
       page: 2,
     })
     expect(parseExpenseFilters(params('method=card&from=12-06&page=-1'))).toEqual(NO_EXPENSE_FILTERS)
-  })
-
-  it('writes the tab and the set filters, and nothing for the Overview', () => {
-    const filters = { ...NO_EXPENSE_FILTERS, method: 'transaction' as const, from: '2026-12-10', page: 3 }
-    expect(tripRunSearch('expenses', filters)).toBe('?tab=expenses&method=transaction&from=2026-12-10&page=3')
-    expect(tripRunSearch('expenses', NO_EXPENSE_FILTERS)).toBe('?tab=expenses')
-    expect(tripRunSearch('overview', filters)).toBe('')
   })
 
   it('asks the API for pages of 50 with its own names', () => {

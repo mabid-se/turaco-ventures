@@ -8,8 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/app/_components/ui/sonner'
 import type { Role } from '@/lib/auth'
 import type { components } from '@/lib/api/generated/schema'
-import { NO_EXPENSE_FILTERS, type TripRunTab } from '@/lib/expenses'
+import { NO_EXPENSE_FILTERS } from '@/lib/expenses'
+import type { TripRunTab } from '@/lib/trip-run-tabs'
 import { allCategoriesHandler, expenseListHandler, USMAN_ID } from '@/test/handlers/expenses'
+import { paymentListHandler } from '@/test/handlers/payments'
 import {
   apiFailure,
   archiveTripRunHandler,
@@ -43,15 +45,16 @@ function showRun({ run = tripRun(), role = 'operations', answer, summary: summar
   const get = tripRunHandler(answer ?? (() => HttpResponse.json(run)))
   const summary = tripRunSummaryHandler(summaryAnswer)
   const expenses = expenseListHandler()
-  server.use(get.handler, summary.handler, expenses.handler, allCategoriesHandler().handler)
-  const initial = tab && { tab, filters: NO_EXPENSE_FILTERS }
+  const payments = paymentListHandler()
+  server.use(get.handler, summary.handler, expenses.handler, payments.handler, allCategoriesHandler().handler)
+  const initial = tab && { tab, filters: NO_EXPENSE_FILTERS, paymentPage: 1 }
   renderWithQuery(
     <>
       <TripRunView id={RUN_ID} role={role} userId={USMAN_ID} initial={initial} today="2026-12-10" />
       <Toaster />
     </>,
   )
-  return { get, summary, expenses }
+  return { get, summary, expenses, payments }
 }
 
 const details = () => within(screen.getByRole('region', { name: 'Details' }))
@@ -247,12 +250,16 @@ describe('TripRunView, the Overview tab (spec M6-02 AC-1, AC-9, AC-10)', () => {
     },
   )
 
-  it('shows sales no tab row and asks for no summary', async () => {
-    const { summary } = showRun({ role: 'sales' })
+  it('shows sales only the Payments tab, open at once, and asks for no summary (spec M6-05 AC-1)', async () => {
+    const { summary, expenses } = showRun({ role: 'sales' })
 
     await screen.findByRole('region', { name: 'Details' })
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Payments'])
+    expect(screen.getByRole('tab', { name: 'Payments' })).toHaveAttribute('aria-selected', 'true')
+    const panel = within(screen.getByRole('tabpanel', { name: 'Payments' }))
+    expect(await panel.findByText('RC-2026-0041', { selector: 'th' })).toBeInTheDocument()
     expect(summary.requests).toHaveLength(0)
+    expect(expenses.requests).toHaveLength(0)
   })
 
   it("shows the API's message when operations is not assigned to the run", async () => {
@@ -322,17 +329,43 @@ describe('TripRunView, Add expense (spec M6-03 AC-1)', () => {
 describe('TripRunView, the Expenses tab (spec M6-04 AC-1)', () => {
   beforeEach(() => window.history.replaceState(null, '', `/admin/trip-runs/${RUN_ID}`))
 
-  it.each(['super_admin', 'admin', 'operations', 'accounts'] as const)(
-    'shows %s the Overview and Expenses tabs, and asks for no expenses until Expenses opens',
+  it.each(['super_admin', 'admin', 'accounts'] as const)(
+    'shows %s the Overview, Expenses and Payments tabs, and asks for no list until its tab opens (spec M6-05 AC-1)',
     async (role) => {
-      const { expenses } = showRun({ role })
+      const { expenses, payments } = showRun({ role })
 
       await screen.findByRole('tab', { name: 'Overview' })
       const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent)
-      expect(tabs).toEqual(['Overview', 'Expenses'])
+      expect(tabs).toEqual(['Overview', 'Expenses', 'Payments'])
       expect(expenses.requests).toHaveLength(0)
+      expect(payments.requests).toHaveLength(0)
     },
   )
+
+  it('shows operations no Payments tab, even from ?tab=payments (spec M6-05 AC-1)', async () => {
+    const { payments } = showRun({ role: 'operations', tab: 'payments' })
+
+    await screen.findByRole('tab', { name: 'Overview' })
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Overview', 'Expenses'])
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    expect(payments.requests).toHaveLength(0)
+  })
+
+  it('opens on Payments from ?tab=payments (spec M6-05 AC-1)', async () => {
+    showRun({ role: 'admin', tab: 'payments' })
+
+    expect(await screen.findByRole('tab', { name: 'Payments' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByText('RC-2026-0052', { selector: 'th' })).toBeInTheDocument()
+  })
+
+  it('opens Payments on a tap, with the tab in the URL (spec M6-05 AC-1)', async () => {
+    showRun({ role: 'accounts' })
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Payments' }))
+    const panel = within(screen.getByRole('tabpanel', { name: 'Payments' }))
+    expect(await panel.findByText('RC-2026-0052', { selector: 'th' })).toBeInTheDocument()
+    expect(window.location.search).toBe('?tab=payments')
+  })
 
   it('opens Expenses on a tap, with the tab in the URL, and goes back to the Overview', async () => {
     const { expenses } = showRun({ role: 'accounts' })

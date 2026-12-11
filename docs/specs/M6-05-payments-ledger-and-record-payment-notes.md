@@ -44,3 +44,20 @@ Owner, December 11th, 2026: "keep the suggestions, but stay aligned with docs".
 - The Overview's "Against the quotation" list (web M6-02 AC-4) has no muted line under "Fully paid", so it stays as
   built; the receipt PDF and the WhatsApp text stay as API M6-04 AC-6 ("Fully paid").
 - Q1 A uses the dialog's own "Balance due now" wording (AC-5), so the before and after lines read alike.
+
+## Built (December 11th, 2026)
+
+- The tab URL (`tripRunTabOf`, `tripRunSearch`, new `tripRunViewOf`) moved from `src/lib/expenses.ts` to
+  `src/lib/trip-run-tabs.ts`, as `expenses.ts` passed the 200-line lint limit; `?tab=payments&page=2` gives the page to
+  the open tab. The old test "?tab=payments opens the Overview" changed with AC-1.
+- The quotation's `WhatsappTextPanel.tsx` moved to `src/app/admin/_components/WhatsappText/TextPanel.tsx`, and its
+  dialog body to `WhatsappText/index.tsx`; it takes the text hook (`useWhatsappText` or `usePaymentWhatsappText`), the
+  link and the not-found lines. The M4-05 tests pass unchanged.
+- The record and edit form hooks are in `src/hooks/use-payment-form.ts` (`use-payments.ts` passed the 150-line limit).
+  `SummaryCard` left the Overview for `[id]/_components/SummaryCard.tsx`.
+- New wording, not in the mockup: the form's intro drops the balance part when nothing is due ("The receipt number is
+  given when you save." alone); the recorded line shows its balance part only once the list has the new totals.
+- Two test queries were wrong, not the code: the Time label carries the required mark (`/^Time/`, as M6-03), and a
+  table row's header cell is a `rowheader`.
+- The sales "Trip run not found" on another lead's run shows in the tab when the payments list answers 404.
+

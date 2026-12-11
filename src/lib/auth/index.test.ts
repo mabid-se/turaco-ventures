@@ -258,6 +258,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('expense-books')).toEqual(['super_admin', 'accounts'])
   })
 
+  it('lets every staff role but operations read payments, and only the super admin and accounts write them (spec M6-05)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('payments')).toEqual(['super_admin', 'admin', 'sales', 'accounts'])
+    expect(rolesFor('payment-books')).toEqual(['super_admin', 'accounts'])
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
     expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')
