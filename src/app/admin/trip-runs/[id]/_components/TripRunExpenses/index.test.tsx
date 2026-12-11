@@ -231,13 +231,13 @@ describe('TripRunExpenses, who sees what (spec M6-04 AC-10)', () => {
     expect(screen.queryByRole('button', { name: 'Manage categories' })).not.toBeInTheDocument()
   })
 
-  it('tells operations not on the run that it is not theirs', async () => {
+  it('tells operations not on the run who can add them (spec M6-09 AC-8)', async () => {
     showExpenses({ role: 'operations', answer: () => apiFailure(403, 'You are not assigned to this trip run') })
 
     expect(await screen.findByRole('heading', { name: 'You are not assigned to this trip run' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Operations see and add expenses only on the trip runs they work on. Ask an admin if this one is yours.',
+        'Operations see and add expenses only on the trip runs they work on. Ask the super admin or someone on this run to add you.',
       ),
     ).toBeInTheDocument()
   })

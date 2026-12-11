@@ -10,6 +10,7 @@ import {
   formatCalendarDate,
   formatCalendarRange,
 } from '@/lib/format/formatCalendarDate'
+import { isStaffChipValue } from '@/lib/trip-run-staff'
 import { departureSpan } from '@/lib/trips'
 
 // Trip runs (spec M6-01, mockups `m6-01` and `m6-02`): the row words, the status steps, and the New and Edit form with
@@ -29,8 +30,8 @@ export const TRIP_RUN_STATUS_ITEMS: Record<TripRunStatus, { label: string; tone:
   cancelled: { label: 'Cancelled', tone: 'secondary' },
 }
 
-/** The list's Status chip (AC-3), in the API's words for the URL. */
-export const TRIP_RUN_CHIPS = { status: Object.keys(TRIP_RUN_STATUS_ITEMS) }
+/** The list's Status chip (AC-3) and Staff chip (spec M6-09 AC-7), in the API's words for the URL. */
+export const TRIP_RUN_CHIPS = { status: Object.keys(TRIP_RUN_STATUS_ITEMS), staff: isStaffChipValue }
 
 /** AC-9 (API M6-01 Q4 A): forward only; completed and cancelled are final. */
 export const NEXT_STATUSES: Record<TripRunStatus, TripRunStatus[]> = {

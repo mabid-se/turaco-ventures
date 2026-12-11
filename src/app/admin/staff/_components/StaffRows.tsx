@@ -1,12 +1,13 @@
 'use client'
 
 import DataTable, { type DataTableColumn } from '@/app/_components/shared/DataTable'
+import PersonAvatar from '@/app/_components/shared/PersonAvatar'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import { formatDate } from '@/lib/format/formatDate'
 import type { StaffMember } from '@/lib/staff'
 import { useMemo } from 'react'
 
-import { type MemberAction, NameLine, PersonAvatar, PhoneText, RoleText, RowMenu, StatusText } from './StaffCells'
+import { type MemberAction, NameLine, PhoneText, RoleText, RowMenu, StatusText } from './StaffCells'
 
 type StaffRowsProps = {
   members: StaffMember[]
@@ -37,7 +38,7 @@ const StaffTable = ({ members, isLoading, isRefreshing, meId, onAction }: StaffR
         header: 'Name/Email',
         cell: (member) => (
           <span className="flex items-center gap-3">
-            <PersonAvatar member={member} />
+            <PersonAvatar person={member} />
             <span className="min-w-0">
               <NameLine member={member} isMe={member.id === meId} />
               <span className="block text-xs text-muted-foreground">{member.email}</span>
@@ -88,7 +89,7 @@ const StaffCards = ({ members, isLoading, isRefreshing, meId, onAction }: StaffR
           key={member.id}
           className="flex items-start gap-3 px-4 py-4 transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
         >
-          <PersonAvatar member={member} size="md" />
+          <PersonAvatar person={member} size="md" />
           <span className="min-w-0 flex-1">
             <NameLine member={member} isMe={member.id === meId} />
             <span className="block truncate text-sm text-muted-foreground">{member.email}</span>

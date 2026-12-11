@@ -38,6 +38,7 @@ const run = (overrides: Partial<Run> = {}): Run => ({
   quotation: null,
   customer: null,
   createdBy: { id: 'u1', name: 'Usman Tariq', image: null },
+  staff: [],
   createdAt: '2026-11-28T09:00:00.000Z',
   updatedAt: '2026-11-28T09:00:00.000Z',
   ...overrides,

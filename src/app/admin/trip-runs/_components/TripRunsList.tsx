@@ -4,11 +4,12 @@ import { Compass, Eye, Plus } from 'lucide-react'
 import Link from 'next/link'
 
 import DateRangeChip from '@/app/_components/shared/DateRangeChip'
-import FilterChip, { ClearFilters } from '@/app/_components/shared/FilterChip'
+import FilterChip, { type ChipOptions, ClearFilters } from '@/app/_components/shared/FilterChip'
 import SearchBox from '@/app/_components/shared/SearchBox'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import ContentResults, { type ContentTexts } from '@/app/admin/_components/ContentList/ContentResults'
+import { useTripRunStaffOptions } from '@/hooks/use-trip-run-staff'
 import { useTripRunList } from '@/hooks/use-trip-runs'
 import { canSee, NEW_TRIP_RUN_PAGE_LINK, type Role } from '@/lib/auth'
 import { clearedContentList, type ContentListState, isContentFiltered } from '@/lib/content-list'
@@ -34,12 +35,37 @@ const TEXTS: ContentTexts = {
   noneIcon: <Compass />,
 }
 
-type FiltersProps = { state: State; today: string; onChange: (state: State, how?: 'push' | 'replace') => void }
+/**
+ * The Staff chip (spec M6-09 AC-7, Q2 B): "Me" for operations (only operations can be on a run), "Nobody", and the
+ * active operations people, for every staff role.
+ */
+function useStaffChip(role: Role) {
+  const people = useTripRunStaffOptions().data?.data ?? []
+  const labels: Record<string, string> = {
+    me: 'Me',
+    none: 'Nobody',
+    ...Object.fromEntries(people.map((person) => [person.id, person.name])),
+  }
+  const options: ChipOptions = [
+    ...(role === 'operations' ? [{ value: 'me', label: 'Me' }] : []),
+    { value: 'none', label: 'Nobody' },
+    ...people.map((person) => ({ value: person.id, label: person.name })),
+  ]
+  return { labels, options }
+}
 
-/** The search (title or customer), the Status chip with Include and Exclude, and the start-date range (AC-3). */
-const TripRunFilters = ({ state, today, onChange }: FiltersProps) => {
+type FiltersProps = {
+  state: State
+  role: Role
+  today: string
+  onChange: (state: State, how?: 'push' | 'replace') => void
+}
+
+/** The search (title or customer), the Status and Staff chips with Include and Exclude, and the start-date range (AC-3). */
+const TripRunFilters = ({ state, role, today, onChange }: FiltersProps) => {
   const change = (patch: Partial<State>, how?: 'push' | 'replace') => onChange({ ...state, ...patch, page: 1 }, how)
-  const { status } = state.chips
+  const { status, staff } = state.chips
+  const staffChip = useStaffChip(role)
   return (
     <form
       role="search"
@@ -61,6 +87,15 @@ const TripRunFilters = ({ state, today, onChange }: FiltersProps) => {
         options={STATUS_OPTIONS}
         value={status}
         onChange={(chip) => change({ chips: { ...state.chips, status: chip } })}
+      />
+      <FilterChip
+        name="Staff"
+        label={chipLabel('Staff', staff, staffChip.labels)}
+        searchLabel="Search staff"
+        noMatch="No matches"
+        options={staffChip.options}
+        value={staff}
+        onChange={(chip) => change({ chips: { ...state.chips, staff: chip } })}
       />
       <DateRangeChip
         name="Start date"
@@ -119,7 +154,7 @@ const TripRunsList = ({ initial, role, today }: TripRunsListProps) => {
         {canWrite && <NewTripRunButton />}
       </div>
       <div className="mt-6 rounded-2xl border bg-card text-card-foreground shadow-sm">
-        <TripRunFilters state={state} today={today} onChange={update} />
+        <TripRunFilters state={state} role={role} today={today} onChange={update} />
         <ContentResults
           content={runs}
           texts={TEXTS}

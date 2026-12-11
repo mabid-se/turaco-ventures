@@ -179,7 +179,7 @@ Still open to close M5 (owner): run the `full` Maestro flows `12_account/ac02` t
 
 ### M6, trip operations and finance
 
-The API side of M6 is built (API `M6-01` to `M6-06`; API `M6-01b-trip-run-staff` is still open). The web mockups are done (`M6-08`, below); no web M6 screen is built yet.
+The API side of M6 is built (API `M6-01` to `M6-06`; API `M6-01b-trip-run-staff` merged December 12th, 2026 (pull request #90); API `M6-01c-staff-options-for-every-staff-role` (M6-09 Q2 B) is open; the web picker is `M6-09-trip-run-staff`). The web mockups are done (`M6-08`, below); no web M6 screen is built yet.
 
 Done: `M6-08-m6-mockups` (recorded December 10th, 2026, owner), the batch 6 mockups, built first. Spec `docs/specs/M6-08-m6-mockups.spec.md` drafted December 10th, 2026 (owner's answers the same day: Q1 B, Q2 A to Q8 A; approved the same day: "approved, go ahead"); three rounds, each approved the same day; set to `implemented` December 10th, 2026.
 
@@ -197,6 +197,7 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 - [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments; spec drafted December 11th, 2026, Q1 A and Q2 B (DESIGN.md summary card updated), approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-06-reports-and-csv-export` (`m6-04`; spec drafted December 11th, 2026, Q1 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-07-pwa-install` (`m6-03` install banner; spec drafted December 11th, 2026, Q1 A to Q4 A, Q5 B, Q6 A and Q7 A (tech-stack, requirements-full, SETUP-M0, the pwa-setup skill and mockup `m6-03` aligned), approved the same day; built the same day, all checks green, awaiting the owner's review and commit, the icon approval and the phone check (AC-9))
+- [ ] `M6-09-trip-run-staff` (recorded December 12th, 2026; API `M6-01b-trip-run-staff` merged, waits for API `M6-01c-staff-options-for-every-staff-role`; spec `docs/specs/M6-09-trip-run-staff.spec.md` drafted and approved December 12th, 2026, Q1 A, Q2 B (API M6-01b opens staff options to every staff role), Q3 A, Q4 A; mockups approved December 12th, 2026; built the same day, all checks green, awaiting the owner's review and commit; admin, sales and accounts need API `M6-01c` for the Staff chip's names)
 
 ### M1 owner checks (close M1)
 

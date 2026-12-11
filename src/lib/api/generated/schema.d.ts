@@ -1344,6 +1344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/trip-runs/staff-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** M6-01b: the operations people who can be put on a run */
+        get: operations["listTripRunStaffOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/trip-runs/{id}": {
         parameters: {
             query?: never;
@@ -1361,6 +1378,23 @@ export interface paths {
         head?: never;
         /** Change the fields or the status */
         patch: operations["updateTripRun"];
+        trace?: never;
+    };
+    "/api/v1/admin/trip-runs/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** M6-01b: replace the run's staff list (operations only on runs they are on) */
+        put: operations["replaceTripRunStaff"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/expense-categories": {
@@ -5616,6 +5650,15 @@ export interface components {
             name: string;
             image: string | null;
         };
+        TripRunStaffMemberDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Usman Tariq */
+            name: string;
+            image: string | null;
+            /** @description False when the person was deactivated or moved out of operations after being put on the run */
+            active: boolean;
+        };
         TripRunDto: {
             /** Format: uuid */
             id: string;
@@ -5637,6 +5680,8 @@ export interface components {
             /** @description The customer's account */
             customer: components["schemas"]["TripRunCustomerDto"] | null;
             createdBy: components["schemas"]["TripRunStaffDto"];
+            /** @description M6-01b: the operations people on the run, A to Z; empty when nobody is assigned */
+            staff: components["schemas"]["TripRunStaffMemberDto"][];
             /** @example 2026-12-05T10:05:00.000Z */
             createdAt: string;
             /** @example 2026-12-05T10:05:00.000Z */
@@ -5646,6 +5691,10 @@ export interface components {
             /** @description Latest start date first */
             data: components["schemas"]["TripRunDto"][];
             meta: components["schemas"]["PaginationMetaDto"];
+        };
+        TripRunStaffOptionsDto: {
+            /** @description Active operations users, A to Z by name */
+            data: components["schemas"]["TripRunStaffDto"][];
         };
         CreateTripRunDto: {
             /** @example Hunza Valley (Khan family) */
@@ -5704,6 +5753,10 @@ export interface components {
             notes?: string | null;
             status?: components["schemas"]["TripRunStatus"];
         };
+        ReplaceTripRunStaffDto: {
+            /** @description Every operations person on the run, each once; an empty list removes everyone */
+            userIds: string[];
+        };
         ExpenseCategoryDto: {
             /** Format: uuid */
             id: string;
@@ -5754,9 +5807,29 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ExpenseDayTotalDto: {
+            /**
+             * Format: date
+             * @description The Pakistan day
+             * @example 2026-12-10
+             */
+            date: string;
+            /**
+             * @description Expenses on that day
+             * @example 5
+             */
+            count: number;
+            /**
+             * @description Whole PKR spent that day
+             * @example 39600
+             */
+            amount: number;
+        };
         ExpenseListDto: {
             data: components["schemas"]["ExpenseDto"][];
             meta: components["schemas"]["PaginationMetaDto"];
+            /** @description Every expense the filters match (not only this page), by Pakistan day, newest first */
+            days: components["schemas"]["ExpenseDayTotalDto"][];
         };
         CreateExpenseDto: {
             /** @example 4500 */
@@ -14104,6 +14177,10 @@ export interface operations {
                 from?: string;
                 /** @description Runs starting on or before */
                 to?: string;
+                /** @description M6-01b: one or more of `me`, `none` (nobody on the run) or a user id; any of them matches */
+                staff?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                staffMode?: "include" | "exclude";
             };
             header?: never;
             path?: never;
@@ -14253,6 +14330,67 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listTripRunStaffOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunStaffOptionsDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -14490,6 +14628,91 @@ export interface operations {
             };
             /** @description A trip run that is completed cannot become ongoing */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceTripRunStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceTripRunStaffDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRunDto"];
+                };
+            };
+            /** @description A bad or repeated id, more than 20, or someone who is not active operations */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /**
+             * @description You are not assigned to this trip run
+             *
+             *     You do not have permission to do this
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip run not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

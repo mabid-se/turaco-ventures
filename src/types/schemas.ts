@@ -1968,6 +1968,10 @@ const TripRunStaffDto = z
   .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
   .strict()
   .passthrough()
+const TripRunStaffMemberDto = z
+  .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable(), active: z.boolean() })
+  .strict()
+  .passthrough()
 const TripRunDto = z
   .object({
     id: z.string().uuid(),
@@ -1983,6 +1987,7 @@ const TripRunDto = z
     quotation: TripRunQuotationDto.nullable(),
     customer: TripRunCustomerDto.nullable(),
     createdBy: TripRunStaffDto,
+    staff: z.array(TripRunStaffMemberDto),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -2006,6 +2011,10 @@ const CreateTripRunDto = z
   .partial()
   .strict()
   .passthrough()
+const TripRunStaffOptionsDto = z
+  .object({ data: z.array(TripRunStaffDto) })
+  .strict()
+  .passthrough()
 const UpdateTripRunDto = z
   .object({
     title: z.string().min(3),
@@ -2017,6 +2026,10 @@ const UpdateTripRunDto = z
     status: TripRunStatus,
   })
   .partial()
+  .strict()
+  .passthrough()
+const ReplaceTripRunStaffDto = z
+  .object({ userIds: z.array(z.string().uuid()).max(20) })
   .strict()
   .passthrough()
 const ExpenseCategoryDto = z
@@ -2054,8 +2067,9 @@ const ExpenseDto = z
   })
   .strict()
   .passthrough()
+const ExpenseDayTotalDto = z.object({ date: z.string(), count: z.number(), amount: z.number() }).strict().passthrough()
 const ExpenseListDto = z
-  .object({ data: z.array(ExpenseDto), meta: PaginationMetaDto })
+  .object({ data: z.array(ExpenseDto), meta: PaginationMetaDto, days: z.array(ExpenseDayTotalDto) })
   .strict()
   .passthrough()
 const CreateExpenseDto = z
@@ -2466,16 +2480,20 @@ export const schemas = {
   TripRunQuotationDto,
   TripRunCustomerDto,
   TripRunStaffDto,
+  TripRunStaffMemberDto,
   TripRunDto,
   TripRunListDto,
   CreateTripRunDto,
+  TripRunStaffOptionsDto,
   UpdateTripRunDto,
+  ReplaceTripRunStaffDto,
   ExpenseCategoryDto,
   ExpenseCategoryListDto,
   CreateExpenseCategoryDto,
   UpdateExpenseCategoryDto,
   ExpensePaymentMethod,
   ExpenseDto,
+  ExpenseDayTotalDto,
   ExpenseListDto,
   CreateExpenseDto,
   PresignReceiptDto,
@@ -6318,6 +6336,16 @@ You do not have permission to do this`,
         type: 'Query',
         schema: z.string().optional(),
       },
+      {
+        name: 'staff',
+        type: 'Query',
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'staffMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
     ],
     response: TripRunListDto,
     errors: [
@@ -6818,6 +6846,63 @@ You do not have permission to do this`,
     ],
   },
   {
+    method: 'put',
+    path: '/api/v1/admin/trip-runs/:id/staff',
+    alias: 'replaceTripRunStaff',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReplaceTripRunStaffDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripRunDto,
+    errors: [
+      {
+        status: 400,
+        description: `A bad or repeated id, more than 20, or someone who is not active operations`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You are not assigned to this trip run
+
+You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip run not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
     method: 'get',
     path: '/api/v1/admin/trip-runs/:id/summary',
     alias: 'getTripRunSummary',
@@ -6864,6 +6949,39 @@ You do not have permission to do this`,
         status: 404,
         description: `Trip run not found`,
         schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-runs/staff-options',
+    alias: 'listTripRunStaffOptions',
+    requestFormat: 'json',
+    response: TripRunStaffOptionsDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
       },
     ],
   },
