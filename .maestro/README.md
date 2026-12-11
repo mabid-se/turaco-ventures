@@ -42,6 +42,7 @@ maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` - a seeded super admin on the test API with at least one New lead, for `11_admin` (spec M2-05).
 - `STAFF_SALES_NAME` - a seeded sales person who is not the super admin, for `11_admin/ad02_staff.yaml` (spec M2-06); the flow changes their role and puts it back.
 - `STAFF_SALES_PHONE` - that sales person's main phone as typed (`0333 4445566`), for `11_admin/ad02_staff.yaml` (spec M2-15); the flow finds them by it.
+- `STAFF_OPERATIONS_NAME` - a seeded, active operations person, for `11_admin/ad14_trip_runs.yaml` (spec M6-09); the flow puts them on the run it makes, then archives the run.
 
 ## Conventions
 

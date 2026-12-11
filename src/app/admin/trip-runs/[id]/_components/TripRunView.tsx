@@ -14,10 +14,12 @@ import { useTripRun, useTripRunSummary } from '@/hooks/use-trip-runs'
 import { addExpenseLink, canSee, type Role, TRIP_RUNS_PAGE_LINK } from '@/lib/auth'
 import { NO_EXPENSE_FILTERS } from '@/lib/expenses'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
+import { isOnTripRun } from '@/lib/trip-run-staff'
 import { type TripRun, tripRunDates } from '@/lib/trip-runs'
 
 import TripRunActions from './TripRunActions'
 import TripRunDetails from './TripRunDetails'
+import TripRunStaff from './TripRunStaff'
 import TripRunTabs from './TripRunTabs'
 
 const BackLink = () => (
@@ -70,7 +72,7 @@ type TripRunViewProps = {
 /**
  * A trip run's page (spec M6-01 AC-7 to AC-11, mockup `m6-02`): the title, status and facts, the writers' actions,
  * the tabs as the role may see them and the Details card beside them. Sales reads no summary or expenses, so it gets
- * the Payments tab alone (M6-02 AC-10, M6-05 AC-1). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses
+ * the Payments tab alone (M6-02 AC-10, M6-05 AC-1). The Staff card sits under Details (spec M6-09). "Add expense" opens the add form (spec M6-03 AC-1). The Expenses
  * tab is spec M6-04, the Payments tab spec M6-05.
  */
 const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanToday() }: TripRunViewProps) => {
@@ -99,8 +101,9 @@ const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanTod
   }
 
   const canWrite = canSee(role, 'trip-run-editing')
-  // Spec M6-03 AC-1 (Q2 A): not once the Overview says the run is not theirs.
-  const canAdd = canSee(role, 'expense-adding') && summary.status !== 'forbidden'
+  // Spec M6-03 AC-1 (Q2 A) and M6-09 AC-8: operations only on a run they are on, and not once the Overview says no.
+  const isOutsider = role === 'operations' && !isOnTripRun(run.run, userId)
+  const canAdd = canSee(role, 'expense-adding') && summary.status !== 'forbidden' && !isOutsider
   return (
     <>
       <BackLink />
@@ -132,8 +135,9 @@ const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanTod
       </header>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-end-80">
         <TripRunTabs run={run.run} role={role} userId={userId} summary={summary} view={view} today={today} />
-        <div className="lg:col-start-2 lg:row-start-1">
+        <div className="grid content-start gap-6 lg:col-start-2 lg:row-start-1">
           <TripRunDetails run={run.run} />
+          <TripRunStaff run={run.run} role={role} userId={userId} />
         </div>
       </div>
     </>

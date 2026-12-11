@@ -1,6 +1,7 @@
 # AD-14 — a super admin starts a trip run from scratch, sees its Overview, marks it as ongoing and archives it (spec
-# M6-01 AC-4, AC-5, AC-9, AC-10; spec M6-02 AC-1, AC-2, AC-5, AC-7). Needs a running API with a seeded super admin
-# (ADMIN_EMAIL, ADMIN_PASSWORD). It changes data, and archives what it made: run it on the test API only.
+# M6-01 AC-4, AC-5, AC-9, AC-10; spec M6-02 AC-1, AC-2, AC-5, AC-7), and puts an operations person on it (spec M6-09
+# AC-1, AC-3, AC-4). Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD) and an active
+# operations person (STAFF_OPERATIONS_NAME). It changes data, and archives what it made: run it on the test API only.
 # Tagged `full`, so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
 url: ${APP_URL}/login?next=%2Fadmin%2Ftrip-runs%2Fnew
 tags:
@@ -57,6 +58,18 @@ tags:
 - extendedWaitUntil:
     visible: 'The status is now Ongoing\.'
     timeout: 15000
+# M6-09 AC-1, AC-3, AC-4: a run the super admin starts has nobody on it; tick one operations person and save.
+- assertVisible: 'Nobody is on this run yet'
+- tapOn: 'Change staff'
+- extendedWaitUntil:
+    visible: ${STAFF_OPERATIONS_NAME}
+    timeout: 15000
+- tapOn: ${STAFF_OPERATIONS_NAME}
+- tapOn: 'Save staff'
+- extendedWaitUntil:
+    visible: 'Staff updated'
+    timeout: 15000
+- assertNotVisible: 'Nobody is on this run yet'
 # AC-10: archive behind the confirm, then the list opens.
 - tapOn: 'Archive'
 - tapOn: 'Archive trip run'

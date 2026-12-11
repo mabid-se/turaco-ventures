@@ -7,7 +7,7 @@ import type { Role } from '@/lib/auth'
 import { parseContentList } from '@/lib/content-list'
 import { TRIP_RUN_CHIPS } from '@/lib/trip-runs'
 import { page } from '@/test/handlers/staff'
-import { RUN_ID, tripRunListHandler, tripRunRows } from '@/test/handlers/trip-runs'
+import { KAMRAN, RUN_ID, staffOptionsHandler, tripRunListHandler, tripRunRows } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
@@ -26,7 +26,7 @@ function showList({
   role = 'operations',
 }: { search?: string; answer?: Answer; role?: Role } = {}) {
   const list = tripRunListHandler(answer)
-  server.use(list.handler)
+  server.use(list.handler, staffOptionsHandler().handler)
   const initial = parseContentList(new URLSearchParams(search), TRIP_RUN_CHIPS, { range: true })
   renderWithQuery(<TripRunsList initial={initial} role={role} today="2026-12-10" />)
   return list
@@ -47,7 +47,7 @@ describe('TripRunsList, the list (spec M6-01 AC-2)', () => {
       within(table())
         .getAllByRole('columnheader')
         .map((header) => header.textContent),
-    ).toEqual(['Trip run', 'Customer or group', 'Dates', 'People', 'Status', 'Started from'])
+    ).toEqual(['Trip run', 'Customer or group', 'Dates', 'People', 'Staff', 'Status', 'Started from'])
     expect(lastQuery(list.requests)?.toString()).toBe('page=1&pageSize=20')
   })
 
@@ -170,5 +170,58 @@ describe('TripRunsList, who writes (spec M6-01 AC-11)', () => {
     expect(screen.getByText('Read only')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'No trip runs yet' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'New trip run' })).not.toBeInTheDocument()
+  })
+})
+
+describe('TripRunsList, the staff on each run (spec M6-09 AC-6)', () => {
+  it('shows up to three people and "+N", named for screen readers, or Nobody', async () => {
+    showList()
+
+    await screen.findByRole('row', { name: /Malam Jabba/ })
+    const winter = within(rowOf('Hunza & Attabad'))
+    expect(winter.getByText('Staff: Danish Butt, Kamran Shah, Nadia Hussain, Usman Tariq')).toBeInTheDocument()
+    expect(winter.getByText('+1')).toBeInTheDocument()
+    expect(within(rowOf('Hunza and Skardu')).getByText(/Sara Malik \(inactive\)/)).toBeInTheDocument()
+    expect(within(rowOf('Malam Jabba')).getByText('Nobody')).toBeInTheDocument()
+  })
+
+  it('puts the staff on each card too', async () => {
+    showList()
+
+    const cards = screen.getByRole('list', { name: 'Trip runs' })
+    expect(await within(cards).findByRole('link', { name: /Skardu & Shangrila/ })).toHaveTextContent(
+      'Staff: Kamran Shah',
+    )
+    expect(within(cards).getByRole('link', { name: /Malam Jabba/ })).toHaveTextContent('Nobody')
+  })
+})
+
+describe('TripRunsList, the Staff chip (spec M6-09 AC-7)', () => {
+  it('offers operations Me and Nobody, and keeps them in the URL', async () => {
+    const list = showList()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Staff/ }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Me' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Nobody' }))
+
+    await waitFor(() => expect(lastQuery(list.requests)?.getAll('staff')).toEqual(['me', 'none']))
+    expect(window.location.search).toBe('?staff=me&staff=none')
+  })
+
+  it.each(['super_admin', 'admin', 'accounts'] as const)('offers %s the people, without Me (Q2 B)', async (role) => {
+    const list = showList({ role })
+
+    await userEvent.click(screen.getByRole('button', { name: /^Staff/ }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Kamran Shah' }))
+
+    expect(screen.queryByRole('option', { name: 'Me' })).not.toBeInTheDocument()
+    await waitFor(() => expect(lastQuery(list.requests)?.getAll('staff')).toEqual([KAMRAN.id]))
+  })
+
+  it('reads the staff filter from the URL', async () => {
+    const list = showList({ search: 'staff=none&staffMode=exclude' })
+
+    await waitFor(() => expect(lastQuery(list.requests)?.get('staffMode')).toBe('exclude'))
+    expect(lastQuery(list.requests)?.getAll('staff')).toEqual(['none'])
   })
 })

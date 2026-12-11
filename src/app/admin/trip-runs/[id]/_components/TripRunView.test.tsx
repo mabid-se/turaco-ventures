@@ -39,9 +39,16 @@ beforeEach(() => {
 })
 afterEach(() => toast.dismiss())
 
-type ShowRun = { run?: Run; role?: Role; answer?: Answer; summary?: Answer; tab?: TripRunTab }
+type ShowRun = { run?: Run; role?: Role; userId?: string; answer?: Answer; summary?: Answer; tab?: TripRunTab }
 
-function showRun({ run = tripRun(), role = 'operations', answer, summary: summaryAnswer, tab }: ShowRun = {}) {
+function showRun({
+  run = tripRun(),
+  role = 'operations',
+  userId = USMAN_ID,
+  answer,
+  summary: summaryAnswer,
+  tab,
+}: ShowRun = {}) {
   const get = tripRunHandler(answer ?? (() => HttpResponse.json(run)))
   const summary = tripRunSummaryHandler(summaryAnswer)
   const expenses = expenseListHandler()
@@ -50,7 +57,7 @@ function showRun({ run = tripRun(), role = 'operations', answer, summary: summar
   const initial = tab && { tab, filters: NO_EXPENSE_FILTERS, paymentPage: 1 }
   renderWithQuery(
     <>
-      <TripRunView id={RUN_ID} role={role} userId={USMAN_ID} initial={initial} today="2026-12-10" />
+      <TripRunView id={RUN_ID} role={role} userId={userId} initial={initial} today="2026-12-10" />
       <Toaster />
     </>,
   )
@@ -401,5 +408,51 @@ describe('TripRunView, the Expenses tab (spec M6-04 AC-1)', () => {
 
     expect(screen.getByRole('tab', { name: 'Expenses' })).toHaveFocus()
     expect(screen.getByRole('tab', { name: 'Expenses' })).toHaveAttribute('aria-selected', 'true')
+  })
+})
+
+describe('TripRunView, the staff on the run (spec M6-09)', () => {
+  /** Usman (operations) is not on this run: Nadia and Sara are. */
+  const notHis = () => tripRun({ staff: tripRun().staff.filter((person) => person.id !== USMAN_ID) })
+
+  it('shows the Staff card beside Details (AC-1)', async () => {
+    showRun()
+
+    const staff = await screen.findByRole('region', { name: 'Staff' })
+    expect(within(staff).getByText('Nadia Hussain')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Details' })).toBeInTheDocument()
+  })
+
+  it('offers Change staff to the super admin on any run (AC-2)', async () => {
+    showRun({ role: 'super_admin', userId: 'ayesha', run: tripRun({ staff: [] }) })
+
+    expect(await screen.findByRole('button', { name: 'Change staff' })).toBeInTheDocument()
+  })
+
+  it('offers Change staff to operations on the run (AC-2)', async () => {
+    showRun()
+
+    expect(await screen.findByRole('button', { name: 'Change staff' })).toBeInTheDocument()
+  })
+
+  it.each(['admin', 'sales', 'accounts'] as const)('offers %s no Change staff (AC-2)', async (role) => {
+    showRun({ role })
+
+    await screen.findByRole('region', { name: 'Staff' })
+    expect(screen.queryByRole('button', { name: 'Change staff' })).not.toBeInTheDocument()
+  })
+
+  it('gives operations not on the run no Change staff and no Add expense (AC-2, AC-8)', async () => {
+    showRun({ run: notHis() })
+
+    await screen.findByRole('region', { name: 'Staff' })
+    expect(screen.queryByRole('button', { name: 'Change staff' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add expense' })).not.toBeInTheDocument()
+  })
+
+  it('still offers the super admin Add expense on a run nobody is on (AC-8)', async () => {
+    showRun({ role: 'super_admin', userId: 'ayesha', run: tripRun({ staff: [] }) })
+
+    expect(await screen.findByRole('link', { name: 'Add expense' })).toBeInTheDocument()
   })
 })

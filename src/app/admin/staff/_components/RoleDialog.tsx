@@ -1,6 +1,7 @@
 'use client'
 
 import FormAlert from '@/app/_components/shared/FormAlert'
+import PersonAvatar from '@/app/_components/shared/PersonAvatar'
 import ChoiceField from '@/app/_components/shared/form/ChoiceField'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/app/_components/ui/dialog'
@@ -13,8 +14,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { SHEET_DIALOG } from '@/lib/utils'
-
-import { PersonAvatar } from './StaffCells'
 
 const roleSchema = z.object({ role: z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts']) })
 type RoleValues = z.infer<typeof roleSchema>
@@ -60,7 +59,7 @@ const RoleDialog = ({ open, member, onOpenChange }: RoleDialogProps) => {
           </DialogDescription>
         </div>
         <p className="flex items-center gap-3 rounded-xl bg-muted p-3">
-          <PersonAvatar member={member} />
+          <PersonAvatar person={member} />
           <span>
             <span className="block font-semibold">{member.name}</span>
             <span className="block text-sm text-muted-foreground">Now {ROLE_LABELS[member.role]}</span>

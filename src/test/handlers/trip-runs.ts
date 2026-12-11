@@ -16,6 +16,16 @@ export const ACCEPTED_QUOTATION_ID = '7f3e4d5c-6b7a-4c8d-8e9f-1a2b3c4d5e6f'
 const USMAN = { id: '0b9d4c1e-5f3a-4a2b-9c7d-1e2f3a4b5c6d', name: 'Usman Tariq', image: null }
 const CREATED = '2026-11-28T09:00:00.000Z'
 
+/** The operations people of mockup `m6-02` (spec M6-09): Sara Malik was deactivated after she was put on the run. */
+export const DANISH = { id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', name: 'Danish Butt', image: null }
+export const KAMRAN = { id: '2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a', name: 'Kamran Shah', image: null }
+export const NADIA = { id: '3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a7b', name: 'Nadia Hussain', image: null }
+export const SARA = { id: '4f5a6b7c-8d9e-4f0a-9b2c-3d4e5f6a7b8c', name: 'Sara Malik', image: null }
+const onRun = (person: typeof USMAN, active = true) => ({ ...person, active })
+/** Everyone the staff options list (active operations, A to Z) and the replace answer know. */
+const STAFF_OPTIONS = [DANISH, KAMRAN, NADIA, USMAN]
+const PEOPLE = [...STAFF_OPTIONS, SARA]
+
 export const tripRun = (overrides: Partial<Run> = {}): Run => ({
   id: RUN_ID,
   title: 'Hunza and Skardu family trip',
@@ -30,6 +40,7 @@ export const tripRun = (overrides: Partial<Run> = {}): Run => ({
   quotation: { id: 'q-31', number: 'QT-2026-0031' },
   customer: { id: 'c-farhan', name: 'Farhan Malik' },
   createdBy: USMAN,
+  staff: [onRun(NADIA), onRun(SARA, false), onRun(USMAN)],
   createdAt: CREATED,
   updatedAt: CREATED,
   ...overrides,
@@ -46,6 +57,7 @@ export const tripRunRows: Run[] = [
     customerName: 'Usman Tariq',
     peopleCount: 5,
     quotation: { id: 'q-10', number: 'QT-2026-0010' },
+    staff: [onRun(KAMRAN)],
   }),
   tripRun({
     id: 'run-malam',
@@ -57,6 +69,7 @@ export const tripRunRows: Run[] = [
     peopleCount: 22,
     quotation: null,
     customer: null,
+    staff: [],
   }),
   tripRun({
     id: 'run-hunza-winter',
@@ -69,6 +82,7 @@ export const tripRunRows: Run[] = [
     quotation: null,
     customer: null,
     departure: { id: 'd-dec-24', startDate: '2026-12-24' },
+    staff: [onRun(DANISH), onRun(KAMRAN), onRun(NADIA), onRun(USMAN)],
   }),
   tripRun(),
 ]
@@ -91,6 +105,21 @@ export const createTripRunHandler = (
 export const updateTripRunHandler = (
   answer: Answer = async (request) => HttpResponse.json(tripRun((await request.json()) as Partial<Run>)),
 ) => recorded('patch', '/api/v1/admin/trip-runs/:id', answer)
+
+/** `GET /admin/trip-runs/staff-options` (API M6-01b AC-7): the active operations people, A to Z. */
+export const staffOptionsHandler = (answer: Answer = () => HttpResponse.json({ data: STAFF_OPTIONS })) =>
+  recorded('get', '/api/v1/admin/trip-runs/staff-options', answer)
+
+/** `PUT /admin/trip-runs/:id/staff` (API M6-01b AC-1, AC-2): the run with the sent people, A to Z; Sara stays inactive. */
+export const replaceStaffHandler = (
+  answer: Answer = async (request) => {
+    const { userIds } = (await request.json()) as { userIds: string[] }
+    const staff = PEOPLE.filter((person) => userIds.includes(person.id))
+      .map((person) => onRun(person, person !== SARA))
+      .sort((a, b) => a.name.localeCompare(b.name))
+    return HttpResponse.json(tripRun({ staff }))
+  },
+) => recorded('put', '/api/v1/admin/trip-runs/:id/staff', answer)
 
 export const archiveTripRunHandler = (answer: Answer = () => new HttpResponse(null, { status: 204 })) =>
   recorded('delete', '/api/v1/admin/trip-runs/:id', answer)
