@@ -195,7 +195,7 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 - [ ] `M6-04-expense-list-and-receipt-viewer` (`m6-02` Expenses, Manage categories; spec drafted December 11th, 2026, Q1 A and Q2 A, approved the same day; built December 11th, 2026, all checks green, awaiting the owner's review and commit). The day count and amount (AC-2) still wait for API `M6-02b-expense-day-totals` (built December 11th, 2026 on API branch `M6-02b-ExpenseDayTotals`, not merged yet; then `npm run generate:type` and AC-2's figures)
 - [ ] `M6-04b-expense-edit-and-read-view` (`m6-03` edit and read views, the row menu's Edit; recorded December 11th, 2026, M6-04 Q2 A; spec drafted December 11th, 2026, Q1 A to Q3 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments; spec drafted December 11th, 2026, Q1 A and Q2 B (DESIGN.md summary card updated), approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
-- [ ] `M6-06-reports-and-csv-export` (`m6-04`; spec drafted December 11th, 2026, Q1 A, approved the same day)
+- [ ] `M6-06-reports-and-csv-export` (`m6-04`; spec drafted December 11th, 2026, Q1 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-07-pwa-install` (`m6-03` install banner)
 
 ### M1 owner checks (close M1)

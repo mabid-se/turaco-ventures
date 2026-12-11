@@ -5,13 +5,12 @@ import EmptyState from '@/app/_components/shared/EmptyState'
 import ErrorState from '@/app/_components/shared/ErrorState'
 import MoneyText from '@/app/_components/shared/MoneyText'
 import { Skeleton } from '@/app/_components/ui/skeleton'
+import SpentByCategory from '@/app/admin/_components/SpentByCategory'
+import SummaryCard from '@/app/admin/_components/SummaryCard'
 import type { TripRunSummaryState } from '@/hooks/use-trip-runs'
 import type { components } from '@/lib/api/generated/schema'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { countLabel } from '@/lib/utils'
-
-import SummaryCard from '../SummaryCard'
-import SpentByCategory from './SpentByCategory'
 
 type Summary = components['schemas']['TripRunSummaryDto']
 
@@ -158,7 +157,7 @@ const TripRunOverview = ({ summary: state, quotationNumber }: TripRunOverviewPro
         <OutcomeCard summary={summary} />
       </div>
       <AgainstQuotation summary={summary} quotationNumber={quotationNumber} />
-      <SpentByCategory summary={summary} />
+      <SpentByCategory rows={summary.spentByCategory} spent={summary.spent} />
       {summary.received === null && (
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

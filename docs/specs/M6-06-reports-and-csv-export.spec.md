@@ -87,7 +87,6 @@ trip-runs-2026-12-01-to-2026-12-31.csv", "One line per run and a Total line; it 
 - New `src/hooks/use-reports.ts` and MSW handlers; `src/lib/reports.ts` (range presets and URL).
 - Reused: `DateRangeChip`, `SummaryCard` and `SpentByCategory` (moved to `src/app/admin/_components` for both pages),
   `StatusBadge`, `MoneyText`. Motion as DESIGN.md "Motion". Maestro `ad19_reports.yaml`.
-- Mockup: `docs/design/mockups/m6-04-reports.html`.
 
 ## API contract
 
@@ -118,7 +117,7 @@ The API is the real gatekeeper; the menu only hides the item.
 | --- | --- |
 | Loading | skeleton cards and table, "Loading the report" |
 | No runs | AC-8 |
-| Range too long, or a bad day in the URL (400) | AC-9, with the API's message |
+| Range too long (400) | AC-9, with the API's message; a missing or bad day in the URL opens this month |
 | Load failed, offline or 5xx | "We could not load the report", "We could not reach the server. Please try again in a minute." with "Try again" |
 | CSV failed | AC-10 toast |
 | 401 | `/login?next=` with the page, as M2-03; 403 as AC-1 |
@@ -137,6 +136,12 @@ No new logging; no names or amounts in logs or the console; no console errors.
 
 - Q1 A: the page counts the runs with a quotation for display only; with none, "Against the quotations" is hidden.
 
+## Implementation notes
+
+- The menu item links `/admin/reports` directly: a link constant would push `src/lib/auth/index.ts` past 200 lines.
+- The range picker is the shared `DateRangeChip` ("Dates: December 1st to 31st, 2026"), not the mockup's input-style
+  field. No browser check yet (needs the API).
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -147,3 +152,7 @@ No new logging; no names or amounts in logs or the console; no console errors.
 | AC-2 to AC-9 | Component (MSW) | `reports/_components/TripRunsReport.test.tsx` | cards, quotation part, rows, total, categories, empty, 400, failed, retry |
 | AC-10 | Component (MSW) | `reports/_components/DownloadCsv.test.tsx` | file name and toast; failure toast |
 | AC-2, AC-10 | Maestro | `ad19_reports.yaml` | open Reports, pick last month, download CSV; written, not run (needs the test API) |
+
+Red (December 11th, 2026): 4 new test files failed on missing modules (`./reports`, `./page`, `./TripRunsReport`,
+`./DownloadCsv`); 3 auth tests failed on missing behavior (no `reports` area, no Reports menu item). Green: 354 test
+files, 2459 tests passed (the AdminShell menu test now lists Reports for accounts); lint, typecheck and format clean.

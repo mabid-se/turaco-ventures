@@ -1,10 +1,9 @@
 import { Banknote, CircleCheck, Clock, FileText } from 'lucide-react'
 
 import MoneyText from '@/app/_components/shared/MoneyText'
+import SummaryCard from '@/app/admin/_components/SummaryCard'
 import { balanceCard, type PaymentTotals as Totals } from '@/lib/payments'
 import { countLabel } from '@/lib/utils'
-
-import SummaryCard from '../SummaryCard'
 
 const ICON = 'size-4 shrink-0'
 const MISSING = 'text-muted-foreground'

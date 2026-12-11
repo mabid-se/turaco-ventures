@@ -3,8 +3,8 @@ import { type ReactNode, useId } from 'react'
 type SummaryCardProps = { icon: ReactNode; label: string; note: string; children: ReactNode }
 
 /**
- * DESIGN.md "Summary card": a label with an icon, the figure, one muted line. The Overview (spec M6-02) and the
- * Payments totals (spec M6-05 AC-2) use it.
+ * DESIGN.md "Summary card": a label with an icon, the figure, one muted line. The Overview (spec M6-02), the
+ * Payments totals (spec M6-05 AC-2) and the report (spec M6-06 AC-3) use it.
  */
 const SummaryCard = ({ icon, label, note, children }: SummaryCardProps) => {
   const id = useId()
