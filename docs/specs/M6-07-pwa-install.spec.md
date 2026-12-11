@@ -1,12 +1,13 @@
 # M6-07 PWA install
 
-Status: draft
+Status: approved
 Repo: web
 Related spec: web M6-08 (mockup `m6-03-add-expense.html`, install banner, Q5 A), web M6-03 (add-expense screen).
 API: none.
 Drafted: December 11th, 2026. Owner's answers the same day: Q1 A to Q4 A, Q5 B, Q6 A, Q7 A ("keep the suggestions, but
 stay aligned with docs").
 Notes: `M6-07-pwa-install-notes.md`.
+Approved: December 11th, 2026 (owner, in chat: "specs approved, run prompt b").
 
 ## Goal
 
@@ -73,11 +74,11 @@ Then `/admin/trip-runs` opens without the browser's address bar; a signed-out pe
 
 ## Affected modules
 
-- New: the web manifest, the app icons made from `public/brand/logo.png` (Q2 A), a hand-written service worker file
-  (Q1 A, no package) and its registration in the admin layout.
+- New: the manifest route `src/app/staff.webmanifest`, linked by the admin layout; icons in `public/icons` (Q2 A);
+  `public/sw.js` (Q1 A, no package), registered by the admin shell.
 - New `src/hooks/use-install-prompt.ts` (the browser's install offer, installed check, Not now memory).
 - New `InstallBanner` in `src/app/admin/trip-runs/[id]/expenses/new/_components`; shown by the add form (web M6-03).
-- `src/lib/constants.ts` (banner text, short name). Docs already aligned while drafting (Q6 A, Q7 A). Motion: the banner fades in, as the mockup and DESIGN.md "Motion".
+- `src/lib/constants.ts` (short name). Docs already aligned while drafting (Q6 A, Q7 A). Motion: the banner fades in, as the mockup and DESIGN.md "Motion".
 
 ## API contract
 
@@ -87,7 +88,7 @@ Not applicable: no endpoint is called; the service worker never stores API answe
 
 - "Not now" is one flag in this browser's local storage; no account or server data is kept (Q4 A).
 - The install offer is used once; a second tap cannot open a second dialog.
-- A new deploy replaces the service worker and clears its old static files.
+- The service worker keeps at most 100 static files, dropping the oldest first, so an old deploy's files fall out.
 
 ## Authorization behavior
 
@@ -116,11 +117,8 @@ No new logging; no console errors from the service worker or the banner.
 
 - The manifest needs real color values: sand `#faf6ee` from DESIGN.md (light theme) for theme and background.
 - "App shell" (pwa-setup skill) means the static files only: staff pages carry personal data, so they are never kept.
-- Installability is checked by hand: Chrome DevTools (Application, Manifest) and one Android phone. Lighthouse
-  dropped its PWA check in version 12, so there is no score to record.
-- `docs/reference/open-items.md` still lists "the PWA" for Maestro: the build tries one banner flow and records the
-  result there; the install dialog itself is the browser's and is checked by hand (AC-9).
-- The icons are shown to the owner for approval before the slice is done (Q2 A).
+- Installability is checked by hand in Chrome DevTools and on an Android phone (Lighthouse 12 has no PWA check).
+- No Maestro flow: an automated Chromium gets no install offer, and the dialog is the browser's (`open-items.md`).
 
 ## Decisions (owner, December 11th, 2026)
 
@@ -132,13 +130,29 @@ No new logging; no console errors from the service worker or the banner.
 - Q6 A: `tech-stack.md`, `requirements-full.md` and `SETUP-M0.md` now name the hand-written service worker.
 - Q7 A: the pwa-setup skill and mockup `m6-03` (new second line, an iPhone state) now match Q3 A and Q5 B.
 
+## Implementation notes
+
+- The manifest is a route (`/staff.webmanifest`), not `app/manifest.ts`, which Next links on every page (AC-2).
+- The admin shell catches the browser's install offer on every staff page: it comes once per page load, often before
+  Add expense opens. The banner text stays in the component; only the short name is a constant.
+- Production build (December 11th, 2026): the manifest, `/sw.js` and the icons load; `/` and `/login` link no
+  manifest. Still open: AC-9 on an Android phone and the owner's look at the icons in `public/icons` (Q2 A).
+
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 | Unit | `src/app/manifest.test.ts` | names, start page, display, colors, three icons |
-| AC-2 | Component | `src/app/admin/layout.test.tsx`, `src/app/layout.test.tsx` | manifest on admin only |
-| AC-3 | Unit | service worker test | static files kept; pages and `/api` not; old cache cleared |
+| AC-1 | Unit | `src/app/staff.webmanifest/route.test.ts` | names, start page, display, colors, three icons |
+| AC-2 | Unit | `src/app/admin/layout.test.tsx`, `src/app/layout.test.tsx` | manifest on admin only |
+| AC-3 | Unit | `src/app/service-worker.test.ts` | static files kept; pages and `/api` not; 100 files at most |
+| AC-3 | Component | `AdminShell/index.test.tsx` | registers for `/admin/` in production only; no support, no error |
 | AC-4 to AC-8 | Unit | `src/hooks/use-install-prompt.test.ts` | offer, installed, Not now memory, iPhone |
 | AC-4 to AC-8 | Component | `InstallBanner.test.tsx`, `AddExpense.test.tsx` | text, Install, Not now, hidden cases, roles |
 | AC-9 | Manual | Android phone, Chrome DevTools | installs, opens full-screen at the start page |
+
+Red (December 11th, 2026): 5 files failed on missing modules (`public/sw.js`, `use-install-prompt`, the manifest
+route, `InstallBanner`); 3 tests on missing behavior (no manifest link on `/admin`, no worker registration). The root
+layout's "no manifest" test passed from the start; it guards AC-2.
+
+Green (December 11th, 2026): the 8 files, 70 tests; then the full run, 358 test files and 2495 tests. `npm run lint`,
+`npm run typecheck`, `npm run format:check` and `npm run build` clean.

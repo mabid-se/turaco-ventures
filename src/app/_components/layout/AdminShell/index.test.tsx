@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { staffUser } from '@/test/handlers/me'
 import { renderWithQuery } from '@/test/render'
@@ -64,5 +64,49 @@ describe('AdminShell (spec M2-03 AC-3, AC-4, AC-11)', () => {
 
     expect(screen.queryByRole('dialog', { name: 'Search and go to' })).not.toBeInTheDocument()
     expect(search).toHaveFocus()
+  })
+})
+
+describe('AdminShell, the staff app service worker (spec M6-07 AC-3)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    Reflect.deleteProperty(navigator, 'serviceWorker')
+  })
+
+  const browserWorkers = (register = vi.fn(async () => ({}))) => {
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { register } })
+    return register
+  }
+
+  it('registers the worker for /admin/ in a production build', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const register = browserWorkers()
+
+    show()
+
+    await waitFor(() =>
+      expect(register).toHaveBeenCalledExactlyOnceWith('/sw.js', { scope: '/admin/', updateViaCache: 'none' }),
+    )
+  })
+
+  it('registers nothing while developing, so changed files are never served stale', () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const register = browserWorkers()
+
+    show()
+
+    expect(register).not.toHaveBeenCalled()
+  })
+
+  it('keeps the page working when the browser refuses the worker or has none', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const register = browserWorkers(vi.fn(async () => Promise.reject(new Error('Blocked by the browser'))))
+    show()
+    await waitFor(() => expect(register).toHaveBeenCalled())
+    expect(within(screen.getByRole('main')).getByText('Page body')).toBeInTheDocument()
+
+    Reflect.deleteProperty(navigator, 'serviceWorker')
+    show()
+    expect(within(screen.getAllByRole('main')[1]!).getByText('Page body')).toBeInTheDocument()
   })
 })

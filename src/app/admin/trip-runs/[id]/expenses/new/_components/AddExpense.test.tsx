@@ -19,6 +19,7 @@ import {
 import { storageHandlers } from '@/test/handlers/photos'
 import { apiFailure, RUN_ID, tripRunHandler } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
+import { CatchInstallOffer, offerInstall } from '@/test/install-offer'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import AddExpense from './AddExpense'
@@ -54,6 +55,7 @@ function showForm({ role = 'operations', run, categories, save }: ShowForm = {})
   server.use(get.handler, list.handler, create.handler)
   const view = renderWithQuery(
     <>
+      <CatchInstallOffer />
       <AddExpense id={RUN_ID} role={role} />
       <Toaster />
     </>,
@@ -331,5 +333,41 @@ describe('AddExpense, who may add (spec M6-03 AC-11)', () => {
     expect(await screen.findByText(text)).toBeInTheDocument()
     expect(screen.queryByRole('form', { name: 'Add expense' })).not.toBeInTheDocument()
     expect(list.requests).toHaveLength(0)
+  })
+})
+
+describe('AddExpense, the install banner (spec M6-07 AC-4, AC-7)', () => {
+  afterEach(() => localStorage.clear())
+
+  const banner = () => screen.queryByRole('region', { name: 'Install the app' })
+
+  it.each(['super_admin', 'accounts', 'operations'] as const)(
+    'offers the install above the form for %s',
+    async (role) => {
+      showForm({ role })
+      offerInstall()
+
+      await loadedForm()
+      expect(banner()).toBeInTheDocument()
+      expect(banner()!.compareDocumentPosition(form().getByRole('textbox', { name: 'Amount' }))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+    },
+  )
+
+  it.each(['admin', 'sales'] as const)('never offers it to %s, who add no expenses', async (role) => {
+    showForm({ role })
+    offerInstall()
+
+    expect(await screen.findByRole('heading', { name: 'Add expense' })).toBeInTheDocument()
+    expect(banner()).not.toBeInTheDocument()
+  })
+
+  it('does not offer it while the trip run loads', () => {
+    showForm()
+    offerInstall()
+
+    expect(screen.getByRole('region', { name: 'Loading the trip run' })).toBeInTheDocument()
+    expect(banner()).not.toBeInTheDocument()
   })
 })

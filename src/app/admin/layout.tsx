@@ -5,8 +5,9 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 
-// Staff pages stay out of search (spec M2-03 AC-9).
-export const metadata: Metadata = { robots: { index: false, follow: false } }
+// Staff pages stay out of search (spec M2-03 AC-9) and link the installable staff app (spec M6-07 AC-2): no other
+// page links it, so customers are never offered it.
+export const metadata: Metadata = { robots: { index: false, follow: false }, manifest: '/staff.webmanifest' }
 
 /**
  * Every `/admin` page (spec M2-03 AC-1 to AC-3): signed out goes to `/login`, a customer to `/403`, and staff get the

@@ -196,7 +196,7 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 - [ ] `M6-04b-expense-edit-and-read-view` (`m6-03` edit and read views, the row menu's Edit; recorded December 11th, 2026, M6-04 Q2 A; spec drafted December 11th, 2026, Q1 A to Q3 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-05-payments-ledger-and-record-payment` (`m6-02` Payments; spec drafted December 11th, 2026, Q1 A and Q2 B (DESIGN.md summary card updated), approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
 - [ ] `M6-06-reports-and-csv-export` (`m6-04`; spec drafted December 11th, 2026, Q1 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit)
-- [ ] `M6-07-pwa-install` (`m6-03` install banner; spec drafted December 11th, 2026, Q1 A to Q4 A, Q5 B, Q6 A and Q7 A (tech-stack, requirements-full, SETUP-M0, the pwa-setup skill and mockup `m6-03` aligned); waiting for approval)
+- [ ] `M6-07-pwa-install` (`m6-03` install banner; spec drafted December 11th, 2026, Q1 A to Q4 A, Q5 B, Q6 A and Q7 A (tech-stack, requirements-full, SETUP-M0, the pwa-setup skill and mockup `m6-03` aligned), approved the same day; built the same day, all checks green, awaiting the owner's review and commit, the icon approval and the phone check (AC-9))
 
 ### M1 owner checks (close M1)
 
