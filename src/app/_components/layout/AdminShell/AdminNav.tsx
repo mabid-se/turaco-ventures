@@ -2,6 +2,7 @@ import { type AdminArea, type AdminNavItem, isAdminLinkActive } from '@/lib/auth
 import {
   Briefcase,
   CalendarCheck,
+  Compass,
   FileText,
   Inbox,
   LayoutDashboard,
@@ -30,6 +31,12 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   'vendor-editing': Briefcase,
   'vendor-bank-accounts': Briefcase,
   'vendor-bank-editing': Briefcase,
+  'trip-runs': Compass,
+  'trip-run-editing': Compass,
+  'trip-run-summary': Compass,
+  'expense-adding': Compass,
+  expenses: Compass,
+  'expense-books': Compass,
 }
 
 type AdminNavProps = {

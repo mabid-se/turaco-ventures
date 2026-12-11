@@ -26,7 +26,7 @@ describe('DashboardLeads (spec M2-04)', () => {
     const leads = leadsHandler()
     server.use(dashboard.handler, leads.handler)
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'New leads' })).toBeInTheDocument()
@@ -42,7 +42,7 @@ describe('DashboardLeads (spec M2-04)', () => {
       leadsHandler(() => HttpResponse.json(leadList([]))).handler,
     )
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     expect(await screen.findByText('Nothing waiting for a reply')).toBeInTheDocument()
     expect(screen.getByText('0')).toBeInTheDocument()
@@ -58,7 +58,7 @@ describe('DashboardLeads (spec M2-04)', () => {
       leadsHandler().handler,
     )
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     expect(screen.getByRole('region', { name: 'Loading the newest leads' })).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByText('Hamza Iqbal')).not.toBeInTheDocument()
@@ -71,7 +71,7 @@ describe('DashboardLeads (spec M2-04)', () => {
     )
     const leads = leadsHandler()
     server.use(dashboard.handler, leads.handler)
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('We could not load the dashboard')
@@ -92,19 +92,19 @@ describe('DashboardLeads (spec M2-04)', () => {
 
   it('shows the alert when the list cannot be reached or is refused (AC-7)', async () => {
     server.use(dashboardHandler().handler, leadsHandler(() => HttpResponse.error()).handler)
-    const { unmount } = renderWithQuery(<DashboardLeads copy={copy} />)
+    const { unmount } = renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not load the dashboard')
     unmount()
 
     server.use(leadsHandler(() => apiError(403, 'You do not have permission to do this')).handler)
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not load the dashboard')
   })
 
   it('sends a person whose session ended to sign in again, back to the dashboard (Error behavior)', async () => {
     server.use(dashboardHandler(() => apiError(401, 'Please sign in to continue')).handler, leadsHandler().handler)
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?next=%2Fadmin'))
   })
@@ -112,7 +112,7 @@ describe('DashboardLeads (spec M2-04)', () => {
   it('opens the inbox filtered to New from the count card (spec M2-05 AC-8)', async () => {
     server.use(dashboardHandler().handler, leadsHandler().handler)
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     expect(await screen.findByRole('link', { name: /New leads/ })).toHaveAttribute('href', '/admin/leads?status=new')
   })
@@ -123,7 +123,7 @@ describe('DashboardLeads, the Open quotations card (spec M4-08 AC-10)', () => {
     const dashboard = dashboardHandler(() => HttpResponse.json(dashboardCounts(7, 4)))
     server.use(dashboard.handler, leadsHandler().handler)
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     const card = await screen.findByRole('link', { name: /Open quotations/ })
     expect(card).toHaveAttribute('href', '/admin/quotations?status=sent')
@@ -140,7 +140,7 @@ describe('DashboardLeads, the Open quotations card (spec M4-08 AC-10)', () => {
     )
     server.use(dashboard.handler, leadsHandler().handler)
 
-    renderWithQuery(<DashboardLeads copy={copy} />)
+    renderWithQuery(<DashboardLeads copy={copy} today="2026-11-17" />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Try again' }, { timeout: 5000 }))
     expect(screen.queryByRole('link', { name: /Open quotations/ })).not.toBeInTheDocument()

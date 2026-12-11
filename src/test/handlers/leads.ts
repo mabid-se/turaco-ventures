@@ -77,10 +77,10 @@ export function dashboardHandler(answer: Answer = () => HttpResponse.json(dashbo
   return { handler, requests }
 }
 
-export const dashboardCounts = (newLeads = 7, openQuotations = 3) => ({
+export const dashboardCounts = (newLeads = 7, openQuotations = 3, upcomingTripRuns = 4) => ({
   newLeads,
   openQuotations,
-  upcomingTripRuns: 0,
+  upcomingTripRuns,
 })
 
 /** Answers `GET /api/v1/admin/leads` on the page's origin and records each request. */

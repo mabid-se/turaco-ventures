@@ -83,3 +83,28 @@ describe('the content list state in the URL (spec M3-03 AC-2, M3-08 Q1 C)', () =
     expect(clearedContentList(state)).toEqual({ ...defaultContentList(CHIPS), tab: 'archived' })
   })
 })
+
+describe('a start-date range on the list (spec M6-01 AC-3)', () => {
+  const STATUS = { status: ['planned', 'ongoing'] }
+
+  it('reads from and to only for a list that asks for them, dropping dates that are not real', () => {
+    expect(parseContentList(params('from=2026-12-01&to=2026-12-31'), STATUS, { range: true }).range).toEqual({
+      from: '2026-12-01',
+      to: '2026-12-31',
+    })
+    expect(parseContentList(params('from=2026-02-30&to=soon'), STATUS, { range: true }).range).toEqual({
+      from: '',
+      to: '',
+    })
+    expect(parseContentList(params('from=2026-12-01'), STATUS)).not.toHaveProperty('range')
+  })
+
+  it('writes the dates to the URL and the request, counts them as a filter and clears them', () => {
+    const state = parseContentList(params('status=planned&from=2026-12-10'), STATUS, { range: true })
+
+    expect(contentListSearch(state)).toBe('?status=planned&from=2026-12-10')
+    expect(contentListQuery(state)).toEqual({ page: 1, pageSize: 20, status: ['planned'], from: '2026-12-10' })
+    expect(isContentFiltered({ ...state, chips: { status: { values: [], mode: 'include' } } })).toBe(true)
+    expect(clearedContentList(state).range).toEqual({ from: '', to: '' })
+  })
+})

@@ -1,0 +1,84 @@
+# AD-17 — a super admin starts a trip run, adds a fuel expense, opens Edit from the expense's row menu, changes the
+# note and sees "Expense updated" (spec M6-04b AC-1, AC-8). Needs a running API with a seeded super admin
+# (ADMIN_EMAIL, ADMIN_PASSWORD) and the ten default expense categories (API M6-02 AC-1). It changes data, and archives
+# the run it made: run it on the test API only. Tagged `full`, so CI (smoke only, no API) skips it. Operations' edit
+# window (AC-6) depends on the clock, so it stays in the component tests.
+url: ${APP_URL}/login?next=%2Fadmin%2Ftrip-runs%2Fnew
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'How does this trip start\?'
+    timeout: 30000
+# A run from scratch that started earlier this month, so today's expense fits it (as AD-15).
+- tapOn: 'From scratch'
+- tapOn: 'Title'
+- inputText: 'Maestro expense edit run'
+- tapOn: 'Start date'
+- tapOn: '1'
+- tapOn: 'End date'
+- tapOn: 'Go to the Next Month'
+- tapOn: '28'
+- tapOn: 'Customer or group name'
+- inputText: 'Maestro test group'
+- tapOn: 'People'
+- inputText: '4'
+- tapOn: 'Create trip run'
+- extendedWaitUntil:
+    visible: 'Trip run created'
+    timeout: 15000
+- tapOn: 'Add expense'
+- extendedWaitUntil:
+    visible: 'Save expense'
+    timeout: 15000
+- tapOn: 'Amount'
+- inputText: '4500'
+- tapOn: 'Fuel'
+- tapOn: 'Save expense'
+- extendedWaitUntil:
+    visible: 'Expense saved'
+    timeout: 15000
+# AC-1: Edit in the row menu opens the form filled in.
+- tapOn: 'Back to the trip run'
+- tapOn: 'Expenses'
+- extendedWaitUntil:
+    visible: 'Diesel'
+    timeout: 15000
+- tapOn: 'Actions for Fuel, PKR 4,500'
+- tapOn: 'Edit'
+- extendedWaitUntil:
+    visible: 'Save changes'
+    timeout: 15000
+# AC-8: change the note, save once, then the toast.
+- tapOn: 'Note \(optional\)'
+- inputText: ', full tank'
+- tapOn: 'Save changes'
+- extendedWaitUntil:
+    visible: 'Expense updated'
+    timeout: 15000
+- tapOn: 'Back to the trip run'
+- extendedWaitUntil:
+    visible: 'Diesel, full tank'
+    timeout: 15000
+# Clean up: archive the run.
+- tapOn: 'Archive'
+- tapOn: 'Archive trip run'
+- extendedWaitUntil:
+    visible: 'Trip run archived'
+    timeout: 15000

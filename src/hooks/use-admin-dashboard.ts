@@ -42,6 +42,24 @@ export function useAdminDashboard() {
 
   if (counts.isError || leads.isError) return { status: 'error' as const, retry }
   if (!counts.data || !leads.data) return { status: 'loading' as const, retry }
-  const { newLeads, openQuotations } = counts.data
-  return { status: 'ready' as const, newLeads, openQuotations, leads: leads.data.data, retry }
+  const { newLeads, openQuotations, upcomingTripRuns } = counts.data
+  return { status: 'ready' as const, newLeads, openQuotations, upcomingTripRuns, leads: leads.data.data, retry }
+}
+
+/**
+ * The "Upcoming trip runs" count alone (spec M6-01 AC-12), for the roles without leads: the same request and cache as
+ * the counts above; a 401 sends the person to sign in again.
+ */
+export function useUpcomingTripRuns() {
+  const router = useRouter()
+  const counts = useQuery({
+    queryKey: ADMIN_DASHBOARD_QUERY_KEY,
+    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/dashboard')),
+    select: (answer) => answer.upcomingTripRuns,
+  })
+  const signedOut = counts.error instanceof ApiError && counts.error.isUnauthorized
+  useEffect(() => {
+    if (signedOut) router.replace(withNext(LOGIN_PAGE_LINK, ADMIN_PAGE_LINK))
+  }, [signedOut, router])
+  return counts
 }

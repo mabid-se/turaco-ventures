@@ -68,8 +68,8 @@ export const DASHBOARD_COPY: Record<StaffRole, { line: string; leads: DashboardL
     line: 'Here are the leads assigned to you.',
     leads: { countTitle: 'Your new leads', listTitle: 'Your newest leads', showAssignee: false },
   },
-  operations: { line: 'Quotations and trip runs show here once they are part of the system.', leads: null },
-  accounts: { line: 'Quotations and trip runs show here once they are part of the system.', leads: null },
+  operations: { line: 'Here are the trip runs coming up.', leads: null },
+  accounts: { line: 'Here are the trip runs coming up.', leads: null },
 }
 
 type RequestedLead = Pick<LeadListItem, 'requestType' | 'trip' | 'destination' | 'destinationText'>

@@ -10,12 +10,13 @@ import { ArrowRight, FileText, Inbox } from 'lucide-react'
 import Link from 'next/link'
 
 import NewestLeads, { NewestLeadsSkeleton } from './NewestLeads'
+import { UpcomingTripRunsCard } from './UpcomingTripRuns'
 
 /**
- * The lead cards of the dashboard (spec M2-04, mockup `m2-07` layout A): the "New leads" count beside the newest
- * leads, with the loading (AC-6) and error (AC-7) states. The API scopes both to the person (M2-10).
+ * The lead cards of the dashboard (spec M2-04, mockup `m2-07` layout A): the "New leads", "Open quotations" and
+ * "Upcoming trip runs" (spec M6-01 AC-12) counts beside the newest leads, with the loading (AC-6) and error (AC-7) states. The API scopes both to the person (M2-10).
  */
-const DashboardLeads = ({ copy }: { copy: DashboardLeadCopy }) => {
+const DashboardLeads = ({ copy, today }: { copy: DashboardLeadCopy; today: string }) => {
   const dashboard = useAdminDashboard()
 
   if (dashboard.status === 'error') {
@@ -36,6 +37,7 @@ const DashboardLeads = ({ copy }: { copy: DashboardLeadCopy }) => {
         <div className="grid content-start gap-4">
           <CountCardSkeleton />
           <CountCardSkeleton />
+          <CountCardSkeleton />
         </div>
         <NewestLeadsSkeleton />
       </>
@@ -47,6 +49,7 @@ const DashboardLeads = ({ copy }: { copy: DashboardLeadCopy }) => {
       <div className="grid content-start gap-4">
         <NewLeadsCard title={copy.countTitle} count={dashboard.newLeads} />
         <OpenQuotationsCard count={dashboard.openQuotations} />
+        <UpcomingTripRunsCard count={dashboard.upcomingTripRuns} today={today} />
       </div>
       <NewestLeads title={copy.listTitle} leads={dashboard.leads} showAssignee={copy.showAssignee} />
     </>

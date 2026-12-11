@@ -1,0 +1,174 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { Role } from '@/lib/auth'
+import { parseContentList } from '@/lib/content-list'
+import { TRIP_RUN_CHIPS } from '@/lib/trip-runs'
+import { page } from '@/test/handlers/staff'
+import { RUN_ID, tripRunListHandler, tripRunRows } from '@/test/handlers/trip-runs'
+import { server } from '@/test/msw/server'
+import { renderWithQuery } from '@/test/render'
+
+import TripRunsList from './TripRunsList'
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }))
+
+beforeEach(() => window.history.replaceState(null, '', '/admin/trip-runs'))
+afterEach(() => window.history.replaceState(null, '', '/'))
+
+type Answer = (request: Request) => Response | Promise<Response>
+
+function showList({
+  search = '',
+  answer,
+  role = 'operations',
+}: { search?: string; answer?: Answer; role?: Role } = {}) {
+  const list = tripRunListHandler(answer)
+  server.use(list.handler)
+  const initial = parseContentList(new URLSearchParams(search), TRIP_RUN_CHIPS, { range: true })
+  renderWithQuery(<TripRunsList initial={initial} role={role} today="2026-12-10" />)
+  return list
+}
+
+const lastQuery = (requests: Request[]) => requests.map((request) => new URL(request.url).searchParams).at(-1)
+const table = () => screen.getByRole('table', { name: 'Trip runs' })
+const rowOf = (name: string) => within(table()).getByRole('row', { name: new RegExp(name) })
+
+describe('TripRunsList, the list (spec M6-01 AC-2)', () => {
+  it('shows the heading, the count and the columns, latest start first as the API sends them', async () => {
+    const list = showList()
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Trip runs' })).toBeInTheDocument()
+    expect(await screen.findByText('4 trip runs')).toBeInTheDocument()
+    await screen.findByRole('row', { name: /Malam Jabba/ })
+    expect(
+      within(table())
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Trip run', 'Customer or group', 'Dates', 'People', 'Status', 'Started from'])
+    expect(lastQuery(list.requests)?.toString()).toBe('page=1&pageSize=20')
+  })
+
+  it('shows each row with where it started, and opens the run from its title', async () => {
+    showList()
+
+    await screen.findByRole('row', { name: /Hunza and Skardu/ })
+    const ongoing = within(rowOf('Hunza and Skardu family trip'))
+    expect(ongoing.getByRole('link', { name: 'Hunza and Skardu family trip' })).toHaveAttribute(
+      'href',
+      `/admin/trip-runs/${RUN_ID}`,
+    )
+    expect(ongoing.getByText('December 6th to 11th, 2026')).toBeInTheDocument()
+    expect(ongoing.getByText('Ongoing')).toHaveAttribute('data-tone', 'warning')
+    expect(ongoing.getByText('QT-2026-0031')).toBeInTheDocument()
+    expect(within(rowOf('Hunza & Attabad')).getByText('Departure, December 24th, 2026')).toBeInTheDocument()
+    expect(within(rowOf('Malam Jabba')).getByText('From scratch')).toBeInTheDocument()
+    expect(within(rowOf('Malam Jabba')).getByText('22')).toBeInTheDocument()
+  })
+
+  it('shows cards below 1024 px, each one link to its run', async () => {
+    showList()
+
+    const cards = screen.getByRole('list', { name: 'Trip runs' })
+    const card = await within(cards).findByRole('link', { name: /Malam Jabba team retreat/ })
+    expect(card).toHaveAttribute('href', '/admin/trip-runs/run-malam')
+    expect(card).toHaveTextContent('Systems Ltd, HR team · 22 people')
+    expect(card).toHaveTextContent('January 15th to 17th, 2027 · from scratch')
+  })
+})
+
+describe('TripRunsList, search and filters (spec M6-01 AC-3)', () => {
+  it('sends the search, back to page 1, and keeps it in the URL', async () => {
+    const list = showList({ search: 'page=2' })
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search trip runs' }), 'Hunza')
+
+    await waitFor(() => expect(lastQuery(list.requests)?.get('q')).toBe('Hunza'))
+    expect(lastQuery(list.requests)?.get('page')).toBe('1')
+    expect(window.location.search).toBe('?q=Hunza')
+  })
+
+  it('excludes the picked statuses', async () => {
+    const list = showList()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Status/ }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Cancelled' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Exclude' }))
+
+    await waitFor(() => expect(lastQuery(list.requests)?.get('statusMode')).toBe('exclude'))
+    expect(lastQuery(list.requests)?.getAll('status')).toEqual(['cancelled'])
+    expect(window.location.search).toBe('?status=cancelled&statusMode=exclude')
+  })
+
+  it('filters by the start date, from a preset or the URL', async () => {
+    const list = showList({ search: 'status=planned&from=2026-12-10' })
+
+    expect(screen.getByRole('button', { name: /^Start date/ })).toHaveTextContent(
+      'Start date: from December 10th, 2026',
+    )
+    await waitFor(() => expect(lastQuery(list.requests)?.get('from')).toBe('2026-12-10'))
+
+    await userEvent.click(screen.getByRole('button', { name: /^Start date/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'This month' }))
+
+    await waitFor(() => expect(lastQuery(list.requests)?.get('to')).toBe('2026-12-31'))
+    expect(lastQuery(list.requests)?.get('from')).toBe('2026-12-01')
+    expect(window.location.search).toBe('?status=planned&from=2026-12-01&to=2026-12-31')
+  })
+
+  it('clears every filter', async () => {
+    const list = showList({ search: 'q=Swat&status=planned&from=2026-12-10' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear filters' }))
+
+    await waitFor(() => expect(lastQuery(list.requests)?.toString()).toBe('page=1&pageSize=20'))
+    expect(window.location.search).toBe('')
+  })
+})
+
+describe('TripRunsList, states (spec M6-01 Error behavior)', () => {
+  it('says no run matches the filters', async () => {
+    showList({ search: 'q=Swat', answer: () => HttpResponse.json(page([])) })
+
+    expect(await screen.findByRole('heading', { name: 'No trip runs match' })).toBeInTheDocument()
+  })
+
+  it('offers New trip run when there are none yet, to a writer', async () => {
+    showList({ answer: () => HttpResponse.json(page([])) })
+
+    expect(await screen.findByRole('heading', { name: 'No trip runs yet' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'New trip run' })).toHaveLength(2)
+  })
+
+  it('shows the error with Try again', async () => {
+    let failing = true
+    showList({
+      answer: () => (failing ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(page(tripRunRows))),
+    })
+
+    expect(await screen.findByText('We could not load the trip runs')).toBeInTheDocument()
+    expect(screen.getByText('We could not reach the server. Please try again in a minute.')).toBeInTheDocument()
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('row', { name: /Malam Jabba/ })).toBeInTheDocument()
+  })
+})
+
+describe('TripRunsList, who writes (spec M6-01 AC-11)', () => {
+  it.each(['super_admin', 'operations'] as const)('offers New trip run to %s', async (role) => {
+    showList({ role })
+
+    expect(screen.getByRole('link', { name: 'New trip run' })).toHaveAttribute('href', '/admin/trip-runs/new')
+    expect(screen.queryByText('Read only')).not.toBeInTheDocument()
+  })
+
+  it.each(['admin', 'sales', 'accounts'] as const)('shows %s a read-only list', async (role) => {
+    showList({ role, answer: () => HttpResponse.json(page([])) })
+
+    expect(screen.getByText('Read only')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'No trip runs yet' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'New trip run' })).not.toBeInTheDocument()
+  })
+})

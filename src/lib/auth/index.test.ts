@@ -18,6 +18,10 @@ import {
   ROLE_LABELS,
   safeNextPath,
   socialFailureOf,
+  addExpenseLink,
+  editExpenseLink,
+  expensePageLink,
+  tripRunPageLink,
   withNext,
 } from '.'
 
@@ -220,6 +224,40 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(canSee('customer', 'reviews')).toBe(false)
   })
 
+  it('lets every staff role read trip runs, and only the super admin and operations change them (spec M6-01 AC-1, AC-11)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('trip-runs')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
+    expect(rolesFor('trip-run-editing')).toEqual(['super_admin', 'operations'])
+    expect(tripRunPageLink('run 1')).toBe('/admin/trip-runs/run%201')
+  })
+
+  it('lets all but sales read a trip run summary (spec M6-02 Authorization behavior, API M6-05 AC-9)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('trip-run-summary')).toEqual(['super_admin', 'admin', 'operations', 'accounts'])
+    expect(canSee('customer', 'trip-run-summary')).toBe(false)
+  })
+
+  it('lets the super admin, accounts and operations add expenses (spec M6-03 AC-11, API M6-02)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('expense-adding')).toEqual(['super_admin', 'operations', 'accounts'])
+    expect(addExpenseLink('run 1')).toBe('/admin/trip-runs/run%201/expenses/new')
+  })
+
+  it("links one expense's read and edit pages (spec M6-04b Q1 A)", () => {
+    expect(expensePageLink('run 1', 'ex 2')).toBe('/admin/trip-runs/run%201/expenses/ex%202')
+    expect(editExpenseLink('run 1', 'ex 2')).toBe('/admin/trip-runs/run%201/expenses/ex%202/edit')
+  })
+
+  it('lets every staff role but sales read expenses, and only the super admin and accounts keep the books (spec M6-04)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('expenses')).toEqual(['super_admin', 'admin', 'operations', 'accounts'])
+    expect(rolesFor('expense-books')).toEqual(['super_admin', 'accounts'])
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
     expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')
@@ -236,6 +274,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Hotels', '/admin/hotels', 'Content'],
       ['Transport', '/admin/transport', 'Content'],
       ['Vendors', '/admin/vendors', 'Content'],
+      ['Trip runs', '/admin/trip-runs', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Staff', '/admin/staff', 'Admin'],
     ])
@@ -253,6 +292,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
         ['Hotels', '/admin/hotels', 'Content'],
         ['Transport', '/admin/transport', 'Content'],
         ['Vendors', '/admin/vendors', 'Content'],
+        ['Trip runs', '/admin/trip-runs', 'Operations'],
         ['Reviews', '/admin/reviews', 'Admin'],
       ])
     }
@@ -261,9 +301,15 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ...contentAndSales,
       'Transport',
       'Vendors',
+      'Trip runs',
       'Reviews',
     ])
-    expect(adminNavFor('accounts').map((item) => item.name)).toEqual([...contentAndSales, 'Transport', 'Vendors'])
+    expect(adminNavFor('accounts').map((item) => item.name)).toEqual([
+      ...contentAndSales,
+      'Transport',
+      'Vendors',
+      'Trip runs',
+    ])
     expect(adminNavFor('customer')).toEqual([])
   })
 

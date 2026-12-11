@@ -23,6 +23,8 @@ type ContentListOptions<Chips extends ContentChips, Row> = {
   fetchPage: (query: ContentQuery) => Promise<ContentPage<Row>>
   /** A list without the Active and Archived tabs (the quotations, spec M4-11) asks for no tab counts. */
   withTabs?: boolean
+  /** A list with a date range in the URL (the trip runs, spec M6-01 AC-3). */
+  range?: boolean
 }
 
 /**
@@ -31,14 +33,14 @@ type ContentListOptions<Chips extends ContentChips, Row> = {
  * search replaces it, and Back restores the earlier state.
  */
 export function useContentList<Chips extends ContentChips, Row>(options: ContentListOptions<Chips, Row>) {
-  const { queryKey, chips, initial, fetchPage, withTabs = true } = options
+  const { queryKey, chips, initial, fetchPage, withTabs = true, range = false } = options
   const [state, setState] = useState(initial)
 
   useEffect(() => {
-    const restore = () => setState(parseContentList(new URLSearchParams(window.location.search), chips))
+    const restore = () => setState(parseContentList(new URLSearchParams(window.location.search), chips, { range }))
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
-  }, [chips])
+  }, [chips, range])
 
   const update = (next: ContentListState<Chips>, how: 'push' | 'replace' = 'push') => {
     setState(next)
