@@ -202,6 +202,8 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 ### M7, hardening and launch
 
 - [ ] `M7-03-error-tracking-and-analytics` (spec drafted December 12th, 2026, Q1 A, Q2 B, Q3 A, approved the same day; built the same day, all checks green, awaiting the owner's review and commit). Sentry error reports with the API's `x-request-id`, no personal data; no outside analytics, `quote_request_sent` dropped. New dependency `@sentry/nextjs`. Owner after the merge: the Sentry setup and preview checks (AC-7, AC-8) in `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`. The request id on public browser calls waits for API `M7-04-monitoring-and-error-tracking` (`exposedHeaders`).
+- [ ] `M7-04-error-pages` (spec drafted December 12th, 2026, Q1 A (`MAINTENANCE_MODE` in Vercel, owner guide `docs/specs/M7-04-error-pages-maintenance-guide.md`), Q2 A (staff see it too); waiting for approval). 404 (public and admin), "Something went wrong", the root fallback and a maintenance page; mockup `m7-01-error-pages.html` first. No API change.
+- [ ] `M7-05-maestro-critical-flows` (spec drafted December 12th, 2026, Q1 A (nightly and on-demand workflow, not on pull requests), Q2 A; waiting for approval). The five critical journeys tagged `critical`; new quote-sent and staff-role sign-in flows. Waits for API `M7-10-e2e-test-seed` (logged December 12th, 2026); locally the owner adds the four test staff on the dev database.
 
 ### M1 owner checks (close M1)
 
