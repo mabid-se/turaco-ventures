@@ -6,20 +6,24 @@
 turaco-web/
   src/
     app/                          # routes only; each page is thin (see UI/logic split)
-      (public)/                   # landing, about, contact, destinations, trips, ...
-      (auth)/                     # login, register
-      account/                    # customer area
+      (public)/                   # home, about, contact, destinations, trips, hotels, transport, privacy, terms
+        account/                  # customer area (signed in)
+        q/[token]/                # public shareable quote page
+        request-quote/
+      (auth)/                     # login, register, forgot and reset password, verify email, accept invite
       admin/                      # staff area (layout enforces login + role)
-      q/[token]/                  # public shareable quote page
-      admin/hotels/               # example route
-        page.tsx
-        _components/              # components only this route uses
-          HotelsList.tsx          # may call hooks directly
-          HotelsList.test.tsx
+        hotels/                   # example route
+          page.tsx
+          _components/            # components only this route uses
+            HotelsList.tsx        # may call hooks directly
+            HotelsList.test.tsx
+      403/  maintenance/  status/ # error, maintenance and API status pages (M7-04, M0-03)
+      api/trpc/                   # tRPC endpoint for web-local procedures
       _components/
-        layout/                   # SiteHeader/, SiteFooter, WhatsAppButton, later the admin sidebar
-        shared/                   # presentational: PageHeader, DataTable/, MoneyText, form/ ...
+        layout/                   # SiteHeader/, SiteFooter, SkipLink, WhatsAppButton, AdminShell/
+        shared/                   # presentational: PageHeader, DataTable/, MoneyText, EmptyState ...
         ui/                       # shadcn primitives (exempt from line limit)
+      not-found.tsx  error.tsx  global-error.tsx  sitemap.ts  robots.ts
     hooks/                        # use-api-status.ts, use-scrolled.ts, use-hotels.ts ...
     lib/
       api/                        # wrapper + generated/ client (never edit generated/)
@@ -27,14 +31,23 @@ turaco-web/
       format/                     # formatDate, formatPKR, ... (pure, fully tested)
       constants.ts                # app name, contact details, page links, nav lists
       utils.ts                    # cn() and small helpers
-    test/                         # test setup, MSW handlers, factories
-    styles/
-  .maestro/                       # Maestro flows: 01_home/, 02_.../, utils/, env/, config.yaml
-  public/
+      *.ts                        # one logic file per feature (leads.ts, quotation-builder.ts ...), tested
+    server/api/                   # tRPC routers (server only)
+    trpc/                         # tRPC client, query client and provider
+    types/schemas.ts              # generated zod schemas (never edit)
+    test/                         # test setup, MSW handlers, render helpers, axe
+    env.js                        # checked environment variables (list in .env.example)
+    proxy.ts                      # sends /admin and /account without a session to /login
+    instrumentation.ts            # Sentry on the server; instrumentation-client.ts in the browser (M7-03)
+  .maestro/                       # Maestro flows: 01_home/ to 13_errors/, utils/, env/, config.yaml
+  openapi/openapi.json            # copy of the API's contract (npm run generate:type)
+  scripts/                        # api-sync.mjs, check-bundles.ts, the zod template
+  public/                         # brand, icons, images, sw.js
 docs/
-  milestones/                     # one file per milestone (M0..M7)
-  specs/                          # one spec per task (section 14), plus _TEMPLATE.spec.md
+  milestones/                     # one file per milestone (M0..M8)
+  specs/                          # one spec per task (section 14), plus _TEMPLATE.spec.md and owner guides
   design/                         # DESIGN.md + HTML mockups (reference only, never deployed)
+  reference/                      # deployment, structure, decisions, open items
   STANDARDS.md                    # copy of section 13 of this document
   PROGRESS.md
 AGENTS.md
@@ -53,4 +66,4 @@ Conventions (details and lint rules in section 13):
 - All forms use react-hook-form + zod; show field errors inline and a toast on success or failure.
 - Every list page has loading skeletons, an empty state and an error state.
 - Status values (lead, quotation, booking, trip run) use one shared `<StatusBadge>`.
-- Environment variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (public; the secret stays in the API), Better Auth client settings. The full list with comments is `.env.example`.
+- Environment variables: the full list with comments is `.env.example`, checked in `src/env.js`. Nothing in it is secret; sign-in and its secret live in the API.

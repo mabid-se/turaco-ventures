@@ -52,17 +52,18 @@ contact detail, social link and legal text on the site is correct and comes from
 
 | Item | Value on the site today | Shown on |
 |---|---|---|
-| WhatsApp | +92 305 3554532 (WhatsApp only) | header button, contact, footer |
-| Call or WhatsApp | +92 330 5978097 | contact, footer |
-| Email | turacoventures@gmail.com (Q3) | contact, footer, privacy, terms |
-| Office | D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad | contact, structured data |
-| Facebook, Instagram | facebook.com/turacoventures.pk, instagram.com/turacoventures.pk | footer, contact |
+| WhatsApp | +92 305 3554532 (WhatsApp only) | floating button, home contact strip, contact, footer, trip page |
+| Call or WhatsApp | +92 330 5978097 | home contact strip, contact, footer, quote page |
+| Email | turacoventures@gmail.com (Q3) | privacy, terms, company structured data |
+| Office | D17, Sir Syed Street, Iqbal Boulevard, Sector D, DHA Phase II, Islamabad | contact, footer, structured data |
+| Facebook, Instagram | facebook.com/turacoventures.pk, instagram.com/turacoventures.pk | footer icons, home contact strip, contact |
 
 ## Affected modules
 
 - New: owner guide `docs/specs/M7-06-device-testing-checklist.md` (journeys, devices, results); notes file.
-- New: the single-source guard test (AC-5), next to `src/app/tailwind-conventions.test.ts`.
-- Changed only where a finding needs it: `src/lib/constants.ts`, public route `_components`, privacy and terms sections.
+- New: the single-source guard test `src/app/contact-single-source.test.ts` (AC-5).
+- Changed: `src/lib/constants.ts` (social handles), `src/lib/seo.ts`, `ContactDetails`, `ContactStrip`.
+- Later, only for the text findings the owner approves (AC-9): the public route `_components` named in the notes.
 - Look changes update the mockup and `docs/design/DESIGN.md` in the same slice (as M7-01 Q4 A).
 
 ## API contract
@@ -113,3 +114,16 @@ Plan:
 | AC-8 | Component | existing privacy and terms page tests | "Last updated" date shows |
 | AC-9 | Manual | notes file | findings list, owner's yes or no per item |
 | AC-10 | Unit or component | next to each fixed file | reproduces the bug first |
+
+Red (December 12th, 2026): `contact-single-source.test.ts`, 1 of 3 tests failed with the three real places:
+`seo.ts` (call number), `ContactDetails.tsx` and `ContactStrip.tsx` (social handles).
+
+Green: the guard and the contact, footer, SEO and structured-data tests, 9 files and 46 tests. Full run 380 files,
+2,693 passed. Lint and typecheck clean. AC-3 on `next start` (Chromium): 16 public and sign-in pages at 375 and 1280 px, no console errors, no
+sideways scroll; only `/trps` logs its own 404. AC-9: findings T1 to T8 in the notes, waiting for the owner.
+Waiting for the owner: AC-1, AC-2, AC-4, AC-6 to AC-8 (the checklist).
+
+## Implementation notes
+
+- The guard skips comments, tests, `src/test` and the generated client; `name@example.com` hints are allowed.
+- `constants.ts` was over 200 lines after the handles, so `REGION_LABELS` now builds on `REGION_NAMES` (same labels).

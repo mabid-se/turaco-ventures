@@ -14,6 +14,22 @@ tests and build on pull requests and `main`, and the Maestro smoke flows on pull
 requests (spec M2-16). Docs-only changes skip CI. Vercel builds independently;
 keep `main` merges behind a green `ci` run.
 
+## First production deploy (checklist)
+
+Tick these in order before launch; each step points to its section below.
+
+1. The API is live on Render and its `/api/v1/health` answers (API repo: `docs/reference/deployment-runbook.md`).
+2. Vercel variables, Production (One-time setup): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`,
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the real key), `NEXT_PUBLIC_SENTRY_DSN`, and the build-only `SENTRY_AUTH_TOKEN`,
+   `SENTRY_ORG` and `SENTRY_PROJECT`.
+   `NEXT_PUBLIC_VERCEL_ENV` is set by Vercel itself; never add it. Leave `MAINTENANCE_MODE` unset.
+3. API settings that must match (Render): `BETTER_AUTH_URL` and `CORS_ORIGINS` name this site's address
+   (Sign-in through the website's domain).
+4. Turnstile: the widget's hostname list has the site's address; the Render secret is from the same widget.
+5. Sentry: the project exists and the preview checks passed (Error reporting).
+6. Deploy `main`, then open `/status`: "API: ok" and "Database: up". Sign in once as staff, send one quote request, then close that lead.
+7. Know the way back: Rollback (instant), and Maintenance mode for a longer fix.
+
 ## One-time setup
 
 1. Sign in at vercel.com with GitHub → **Add New → Project** → import

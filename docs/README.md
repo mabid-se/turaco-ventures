@@ -1,8 +1,29 @@
 # Start here (turaco-web)
 
-1. `docs/SETUP-M0.md`: create the project and install everything by hand (checked commands and config files).
-2. `docs/prompts/README.md`: the prompts to give the agent, in the right order, for M0 and the start of M1.
-3. `docs/milestones/`: one file per milestone. `docs/milestones/README.md` also says which repo goes first.
-4. `docs/STANDARDS.md`, `docs/specs/`: engineering rules and the spec template.
-5. `AGENTS.md` and `.claude/skills/`: what the agent reads on its own. Keep them short; add one line when the same mistake happens twice.
-6. `docs/PROGRESS.md`: update it at the end of every slice.
+To run the project, read the root `README.md` first. This page lists the rest of the docs.
+
+## Reading order for a newcomer
+
+1. `README.md`: setup, scripts, regenerating the API client, tests.
+2. `AGENTS.md`: the code rules (structure, styling, tests). AI agents read it on their own; `.claude/skills/` holds
+   their step-by-step guides. Add one line there when the same mistake happens twice.
+3. `docs/reference/project-structure.md`: what lives in which folder.
+4. `docs/STANDARDS.md`: the full engineering rules; `docs/specs/README.md` and `docs/specs/_TEMPLATE.spec.md`: how
+   a task is specified before any code.
+5. `docs/milestones/`: one file per milestone; `docs/milestones/README.md` says which repo goes first.
+6. `docs/PROGRESS.md`: what is built and what is next. Update it at the end of every slice.
+7. `docs/prompts/README.md`: the prompts the owner gives the agent.
+8. `docs/design/DESIGN.md` and `docs/design/mockups/`: the design system and the approved screens.
+
+`docs/SETUP-M0.md` is history: how the project was first created.
+
+## Owner guides
+
+| Guide | When |
+| --- | --- |
+| `docs/reference/deployment.md` | Vercel, variables, the first production deploy, rollback |
+| `docs/reference/deployment.md` (Cloudflare Turnstile) | Creating the form widget and pairing its keys |
+| `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md` | Setting up Sentry and checking it on a preview |
+| `docs/specs/M7-04-error-pages-maintenance-guide.md` | Switching maintenance mode on and off |
+| `docs/specs/M7-06-device-testing-checklist.md` | Checking the site on phones and desktop browsers before launch |
+| `.maestro/README.md` | Installing Maestro and running the end-to-end flows |

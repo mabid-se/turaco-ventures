@@ -1,5 +1,8 @@
 # Milestone 0 setup guide (turaco-web)
 
+> **M0 history.** This is how the project was first created (October 2026). Some scripts and paths here no longer
+> exist (the database scripts, `e2e/maestro`). To set up the project today, use the root `README.md` (spec M7-07).
+
 You do the project creation and dependency install by hand. This saves agent credits and takes about 45 to 60 minutes. Every command and config file below was run and checked on a clean machine before it was written here, except the parts marked **not verified** (the shadcn CLI could not be reached from the test machine).
 
 ## What this covers (and what it does not)
