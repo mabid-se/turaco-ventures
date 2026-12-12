@@ -47,7 +47,9 @@ export const OFFICE_ADDRESS = `${OFFICE_STREET_ADDRESS}, Islamabad, Pakistan`
 /** The company email for now (spec M1-07 Decision Q3); the domain email replaces it here only. */
 export const CONTACT_EMAIL = 'turacoventures@gmail.com'
 export const FACEBOOK_LINK = 'https://www.facebook.com/turacoventures.pk'
+export const FACEBOOK_HANDLE = 'turacoventures.pk'
 export const INSTAGRAM_LINK = 'https://www.instagram.com/turacoventures.pk'
+export const INSTAGRAM_HANDLE = '@turacoventures.pk'
 
 /** Logo files (DESIGN.md "Logo"): a new logo replaces these files under the same names. */
 export const LOGO_LIGHT = '/brand/logo.png'
@@ -113,14 +115,6 @@ export const CUSTOM_TRIP_ITEM: TripCategoryItem = {
 
 export type Region = z.infer<typeof schemas.PublicDestinationListItemDto>['region']
 
-/** Region names on cards (spec M1-01); the mockups use the short "KPK". */
-export const REGION_LABELS: Record<Region, string> = {
-  gilgit_baltistan: 'Gilgit-Baltistan',
-  khyber_pakhtunkhwa: 'KPK',
-  azad_kashmir: 'Azad Kashmir',
-  punjab: 'Punjab',
-}
-
 /** Full region names for the destinations list, its filter and the destination page (spec M1-03 AC-2). */
 export const REGION_NAMES: Record<Region, string> = {
   gilgit_baltistan: 'Gilgit-Baltistan',
@@ -128,6 +122,9 @@ export const REGION_NAMES: Record<Region, string> = {
   azad_kashmir: 'Azad Kashmir',
   punjab: 'Punjab',
 }
+
+/** Region names on cards (spec M1-01); the mockups use the short "KPK". */
+export const REGION_LABELS: Record<Region, string> = { ...REGION_NAMES, khyber_pakhtunkhwa: 'KPK' }
 
 export type VehicleType = z.infer<typeof schemas.PublicVehicleListItemDto>['type']
 

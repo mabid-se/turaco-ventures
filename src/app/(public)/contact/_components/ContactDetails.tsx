@@ -1,7 +1,14 @@
 import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { CONTACT_NUMBERS, FACEBOOK_LINK, INSTAGRAM_LINK, OFFICE_ADDRESS } from '@/lib/constants'
+import {
+  CONTACT_NUMBERS,
+  FACEBOOK_HANDLE,
+  FACEBOOK_LINK,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_LINK,
+  OFFICE_ADDRESS,
+} from '@/lib/constants'
 import { ArrowRight, MapPin, Phone } from 'lucide-react'
 
 const CARD = 'rounded-xl border bg-card p-5 text-card-foreground shadow-sm'
@@ -10,13 +17,13 @@ const SOCIAL_ICON = 'size-5 shrink-0 text-primary'
 const SOCIALS = [
   {
     label: 'Facebook',
-    value: 'turacoventures.pk',
+    value: FACEBOOK_HANDLE,
     link: FACEBOOK_LINK,
     icon: <FacebookIcon className={SOCIAL_ICON} />,
   },
   {
     label: 'Instagram',
-    value: '@turacoventures.pk',
+    value: INSTAGRAM_HANDLE,
     link: INSTAGRAM_LINK,
     icon: <InstagramIcon className={SOCIAL_ICON} />,
   },

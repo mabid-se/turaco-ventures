@@ -1,7 +1,7 @@
 import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
-import { CONTACT_NUMBERS, FACEBOOK_LINK, INSTAGRAM_LINK } from '@/lib/constants'
+import { CONTACT_NUMBERS, FACEBOOK_HANDLE, FACEBOOK_LINK, INSTAGRAM_HANDLE, INSTAGRAM_LINK } from '@/lib/constants'
 import { ArrowRight, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -20,8 +20,8 @@ const CHANNELS: { label: string; value: string; link: string; icon: ReactNode }[
     link: contact.link,
     icon: CONTACT_ICONS[contact.kind],
   })),
-  { label: 'Facebook', value: 'turacoventures.pk', link: FACEBOOK_LINK, icon: <FacebookIcon className={ICON} /> },
-  { label: 'Instagram', value: '@turacoventures.pk', link: INSTAGRAM_LINK, icon: <InstagramIcon className={ICON} /> },
+  { label: 'Facebook', value: FACEBOOK_HANDLE, link: FACEBOOK_LINK, icon: <FacebookIcon className={ICON} /> },
+  { label: 'Instagram', value: INSTAGRAM_HANDLE, link: INSTAGRAM_LINK, icon: <InstagramIcon className={ICON} /> },
 ]
 
 /** "Plan your trip with a real person" on amber (spec M1-01 AC-9, AC-10). */
