@@ -1,11 +1,11 @@
 # M7-09 Refused requests and IP blocks
 
-Status: approved
-Approved: December 13th, 2026 (owner, in chat: "approved").
+Status: implemented
+Approved: December 13th, 2026 (owner, in chat: "approved"; drafted the same day, Q1 A, Q2 A, Q3 A).
+Implemented: December 13th, 2026 (branch `M7-09-RefusedRequests-IPBlocks`).
 Repo: web
-Related spec: API `M7-09-refused-requests-and-ip-blocks` (implemented December 13th, 2026); web `M7-08-visitor-log`
-(list frame, location display); web `M7-11-client-ip-header` (real addresses). Same release as M7-08, M7-10, M7-11.
-Drafted: December 13th, 2026. Owner's answers the same day: Q1 A, Q2 A, Q3 A.
+Related spec: API `M7-09-refused-requests-and-ip-blocks` (implemented December 13th, 2026); web `M7-08` (list frame),
+`M7-11-client-ip-header` (real addresses). Same release as M7-08, M7-10 and M7-11.
 
 ## Goal
 
@@ -129,12 +129,20 @@ No new logging or analytics. IPs and reasons never reach the console or Sentry b
 
 ## Assumptions
 
-- Until web `M7-11-client-ip-header` ships, refusals carry Render's internal address, which the API never blocks.
+Until web `M7-11-client-ip-header` ships, refusals carry Render's internal address, which the API never blocks.
+
+## Implementation notes
+
+- The URL holds only the open tab's filters; opening a tab, or blocking, starts that tab with no filters.
+- Both tabs share one route-local results part (`ListResults`) for the empty, no-match, error and page states.
+- The DB-IP credit sits under the Refused requests tab only; the Blocked tab shows no locations.
+- Not run: the Maestro flow `ad21_ip_blocks.yaml` (needs the test API) and `npm run build`.
 
 ## Test evidence
 
 | AC          | Level           | File                                                | Test                                          |
 | ----------- | --------------- | --------------------------------------------------- | --------------------------------------------- |
+| AC-2, AC-6  | Unit            | `src/lib/ip-blocks.test.ts`                         | URL read and write; requests; 1, 7, 30 days    |
 | AC-1        | Unit, page      | `src/lib/auth/index.test.ts`, `admin/ip-blocks/page.test.tsx` | area and menu item; other roles get 403 |
 | AC-2        | Component (MSW) | `admin/ip-blocks/_components/IpBlocksView.test.tsx` | title, tabs, tab and filters in the URL       |
 | AC-3        | Component (MSW) | `BlockedList.test.tsx`                              | columns, cards, ended details, filters        |
@@ -144,3 +152,10 @@ No new logging or analytics. IPs and reasons never reach the console or Sentry b
 | AC-8        | Component (MSW) | `BlockedList.test.tsx`, `RefusedList.test.tsx`      | empty, no match and clear, Try again          |
 | AC-9        | Component       | `src/app/(public)/privacy/page.test.tsx`            | refused-requests lines, new date              |
 | AC-3, AC-6  | Maestro         | `.maestro/11_admin/ad21_ip_blocks.yaml`             | open page, block, unblock (needs the test API) |
+
+Red (December 13th, 2026): six new files failed on their missing modules (`ip-blocks`, `page`, `IpBlocksView`,
+`BlockedList`, `RefusedList`, `BlockDialog`); `auth/index.test.ts` failed 3 (no `ip-blocks` area or menu item) and the
+privacy test 3 (no refused-requests lines, old "Who sees" and "How long" text).
+
+Green (December 13th, 2026): 6 new files, 53 tests (`ip-blocks` 10, page 6, view 6, Blocked 12, Refused 10, dialog
+9). Full run 392 test files, 2,797 tests passed; `npm run lint`, `npm run typecheck` and `npm run format:check` clean.

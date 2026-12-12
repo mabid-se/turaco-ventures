@@ -44,6 +44,8 @@ export const BOOKINGS_PAGE_LINK = '/admin/bookings'
 /** The staff reviews list; one review opens in its side sheet with `?id=` (spec M5-08 AC-1, AC-4). */
 export const REVIEWS_PAGE_LINK = '/admin/reviews'
 export const VISITORS_PAGE_LINK = '/admin/visitors'
+/** Refused requests and IP blocks, two tabs on one page (spec M7-09 AC-1, Q1 A). */
+export const IP_BLOCKS_PAGE_LINK = '/admin/ip-blocks'
 /** The trip runs list, "New trip run" and a run's page (spec M6-01 AC-1, AC-4, AC-7). */
 export const TRIP_RUNS_PAGE_LINK = '/admin/trip-runs'
 export const NEW_TRIP_RUN_PAGE_LINK = `${TRIP_RUNS_PAGE_LINK}/new`
@@ -110,7 +112,8 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * Expenses tab; `expense-books` archives expenses and manages the categories (spec M6-04 AC-10, API M6-02).
  * `payments` reads a run's Payments tab, sales only on runs from its own leads; `payment-books` records, edits and
  * archives payments (spec M6-05 AC-1, AC-4; API M6-03). `reports` reads the trip runs report and its CSV (spec M6-06
- * AC-1; API M6-06 AC-10). `visitors` reads the visitor log (spec M7-08 AC-1; API M7-08 `visits:read`).
+ * AC-1; API M6-06 AC-10). `visitors` reads the visitor log (spec M7-08 AC-1; API M7-08 `visits:read`). `ip-blocks` reads
+ * refused requests and blocks, and blocks and unblocks addresses (spec M7-09 AC-1; API M7-09 `ip-blocks:read`, `:update`).
  */
 const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -139,6 +142,7 @@ const AREA_ROLES = {
   'payment-books': ['super_admin', 'accounts'],
   reports: ['super_admin', 'admin', 'accounts'],
   visitors: ['super_admin', 'admin'],
+  'ip-blocks': ['super_admin', 'admin'],
 } satisfies Record<string, readonly Role[]>
 
 export type AdminArea = keyof typeof AREA_ROLES
@@ -172,6 +176,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Reports', link: '/admin/reports', area: 'reports', section: 'Operations' },
   { name: 'Reviews', link: REVIEWS_PAGE_LINK, area: 'reviews', section: 'Admin' },
   { name: 'Visitors', link: VISITORS_PAGE_LINK, area: 'visitors', section: 'Admin' },
+  { name: 'Blocked addresses', link: IP_BLOCKS_PAGE_LINK, area: 'ip-blocks', section: 'Admin' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]
 

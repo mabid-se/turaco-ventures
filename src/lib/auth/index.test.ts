@@ -273,6 +273,13 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(canSee('customer', 'visitors')).toBe(false)
   })
 
+  it('lets only the super admin and admins see refused requests and block addresses (spec M7-09 AC-1)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('ip-blocks')).toEqual(['super_admin', 'admin'])
+    expect(canSee('customer', 'ip-blocks')).toBe(false)
+  })
+
   it('lets the super admin, admin and accounts read the reports (spec M6-06 AC-1)', () => {
     const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
 
@@ -299,6 +306,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Reports', '/admin/reports', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Visitors', '/admin/visitors', 'Admin'],
+      ['Blocked addresses', '/admin/ip-blocks', 'Admin'],
       ['Staff', '/admin/staff', 'Admin'],
     ])
   })
@@ -324,6 +332,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Reports', '/admin/reports', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Visitors', '/admin/visitors', 'Admin'],
+      ['Blocked addresses', '/admin/ip-blocks', 'Admin'],
     ])
     const contentAndSales = ['Dashboard', 'Quotations', 'Booking requests', 'Destinations', 'Trips', 'Hotels']
     expect(adminNavFor('operations').map((item) => item.name)).toEqual([

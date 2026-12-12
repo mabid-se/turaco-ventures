@@ -8,7 +8,8 @@ export const PRIVACY_UPDATED_ON = '2026-12-13'
 /**
  * The privacy policy text (spec M1-07 AC-9, privacy outline; Decisions Q1 and Q3), drafted in plain English for the
  * owner to approve; accounts, account emails and social sign-in added by spec M2-10-11; the visitor log by spec M7-08
- * (`docs/reference/privacy-policy-drafts.md` section 2). Change PRIVACY_UPDATED_ON whenever this text changes.
+ * and refused requests by spec M7-09 (`docs/reference/privacy-policy-drafts.md` section 2). Change PRIVACY_UPDATED_ON
+ * whenever this text changes.
  */
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
@@ -53,6 +54,11 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
             opened, the website or ad that sent you, and your type of browser and device. If you are signed in, we link
             the visit to your account;
           </li>
+          <li>
+            requests we refuse: when our server refuses a request (for example too many requests in a short time, or a
+            failed spam check), we record the time, your internet address and its estimated location, and the page. An
+            address that keeps being refused may be blocked for a while;
+          </li>
         </ul>
         <p>We never ask for and do not keep any payment information on this website: no card or bank details.</p>
         <p>
@@ -95,8 +101,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         <ul className={LEGAL_LIST}>
           <li>our own team, to answer you and run your trip;</li>
           <li>
-            visit records: only our admins. We look up the location on our own server, so your internet address is not
-            sent to anyone for this;
+            visit records and blocked addresses: only our admins. We look up the location on our own server, so your
+            internet address is not sent to anyone for this;
           </li>
           <li>
             the hotel or transport company of a booking you confirm, and only what they need, for example the names of
@@ -151,7 +157,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
           need them;
         </li>
         <li>your account and its sign-in records: until you ask us to delete it;</li>
-        <li>records of visits: kept permanently, for long-term visitor numbers and security;</li>
+        <li>
+          records of visits and of refused requests: kept permanently, for long-term visitor numbers and security;
+        </li>
         <li>sooner if you ask us, where the law allows.</li>
       </ul>
     ),

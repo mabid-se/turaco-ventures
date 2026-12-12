@@ -74,7 +74,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     ).toBeInTheDocument()
     expect(
       region('Who sees your details').getByText(
-        'visit records: only our admins. We look up the location on our own server, so your internet address is not sent to anyone for this;',
+        'visit records and blocked addresses: only our admins. We look up the location on our own server, so your internet address is not sent to anyone for this;',
       ),
     ).toBeInTheDocument()
     const cookies = screen.getByRole('region', { name: 'Cookies and spam protection' })
@@ -86,10 +86,19 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     expect(within(cookies).queryByText(/We will update this page before we add any/)).toBeNull()
     expect(
       region('How long we keep your details').getByText(
-        'records of visits: kept permanently, for long-term visitor numbers and security;',
+        'records of visits and of refused requests: kept permanently, for long-term visitor numbers and security;',
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/requests we refuse/)).toBeNull()
+  })
+
+  it('explains refused requests and blocked addresses (spec M7-09 AC-9)', () => {
+    render(<PrivacyPage />)
+
+    expect(
+      within(screen.getByRole('region', { name: 'What we collect' })).getByText(
+        'requests we refuse: when our server refuses a request (for example too many requests in a short time, or a failed spam check), we record the time, your internet address and its estimated location, and the page. An address that keeps being refused may be blocked for a while;',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('names Gmail for account emails (spec M2-10-11 AC-1)', () => {
@@ -172,7 +181,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
       'a request that does not become a booking: up to 2 years, then we delete it;',
       'a booking, its payments and the signed undertaking form with the ID copy: as long as our accounts and the law need them;',
       'your account and its sign-in records: until you ask us to delete it;',
-      'records of visits: kept permanently, for long-term visitor numbers and security;',
+      'records of visits and of refused requests: kept permanently, for long-term visitor numbers and security;',
       'sooner if you ask us, where the law allows.',
     ])
   })
