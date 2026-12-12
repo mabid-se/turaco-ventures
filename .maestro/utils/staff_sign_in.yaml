@@ -1,0 +1,18 @@
+# Shared step (spec M7-05 AC-2): a staff member signs in on the open /login page and lands on /admin.
+# The calling flow passes EMAIL and PASSWORD (runFlow env). The inputs carry React's generated id, which Maestro reads
+# before `name`, so the step taps the field's label instead. Enter submits; a tap on 'Sign in' can hit the heading.
+url: ${APP_URL}
+---
+- extendedWaitUntil:
+    visible: 'Welcome back to Turaco Ventures\.'
+    timeout: 15000
+- tapOn: 'Email'
+- inputText: ${EMAIL}
+- tapOn: 'Password'
+- inputText: ${PASSWORD}
+- pressKey: Enter
+# Every staff role has Dashboard in the sidebar; the links carry the page name as their title, matched with `id:`.
+- extendedWaitUntil:
+    visible:
+      id: 'Dashboard'
+    timeout: 30000

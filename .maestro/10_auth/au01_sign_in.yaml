@@ -5,6 +5,7 @@
 url: ${APP_URL}/login
 tags:
   - full
+  - critical
   - auth
 ---
 # Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.

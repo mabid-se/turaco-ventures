@@ -1,0 +1,63 @@
+# RQ-02 — a visitor sends the quick quote with a unique name, sees the thank-you message, and a super admin finds that
+# lead in the Leads inbox (spec M7-05 AC-1). Unlike RQ-01 it needs the API and fails on the failure toast.
+# Needs a running API with a seeded super admin: ADMIN_EMAIL and ADMIN_PASSWORD in .maestro/env/env. It makes one
+# website lead each run (a new name and phone, so never a duplicate): run it on the dev or CI database, never Production.
+# Tagged `full` and `critical`: the nightly critical run, not CI smoke.
+url: ${APP_URL}/request-quote?need=trip
+tags:
+  - full
+  - critical
+  - request-quote
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+# A unique name of letters only ("Maestro qkzjw..."), and the inbox address that searches for it.
+- evalScript: ${output.leadName = 'Maestro ' + Math.random().toString(36).replace(/[^a-z]/g, '').slice(0, 8)}
+- evalScript: ${output.leadsLink = encodeURIComponent('/admin/leads?q=' + output.leadName)}
+# Steps 1 to 4 as RQ-01: "My own trip", the default dates and people, then name, phone, city and WhatsApp.
+- scrollUntilVisible:
+    element:
+      id: 'quote-trip'
+- tapOn:
+    id: 'quote-trip'
+- inputText: 'My own'
+- pressKey: Enter
+- tapOn: 'Next.*'
+- assertVisible: 'When and who'
+- tapOn: 'Next.*'
+- assertVisible: 'About you'
+- tapOn: 'Your name'
+- inputText: ${output.leadName}
+- tapOn: 'Phone \(WhatsApp\)'
+- inputRandomNumber:
+    length: 10
+- tapOn: 'Next.*'
+- assertVisible: 'How we reach you'
+- tapOn: 'Your city'
+- inputText: 'Lahore'
+- tapOn: 'WhatsApp'
+- scrollUntilVisible:
+    element:
+      text: 'Send request.*'
+- tapOn: 'Send request.*'
+- extendedWaitUntil:
+    visible: 'Thank you, we have your request'
+    timeout: 20000
+# The super admin opens the inbox searched for that name; the lead is New, so it is on the Open tab.
+- openLink: ${APP_URL}/login?next=${output.leadsLink}
+- runFlow:
+    file: ../utils/staff_sign_in.yaml
+    env:
+      EMAIL: ${ADMIN_EMAIL}
+      PASSWORD: ${ADMIN_PASSWORD}
+- extendedWaitUntil:
+    visible: ${output.leadName}
+    timeout: 30000

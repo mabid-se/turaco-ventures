@@ -1,0 +1,80 @@
+# AU-04 — each staff role signs in, lands on /admin, sees only its own sidebar items and signs out (spec M7-05 AC-2).
+# Needs a running API with one account per role: ADMIN_EMAIL (super admin) and ROLE_ADMIN_*, ROLE_SALES_*,
+# ROLE_OPERATIONS_*, ROLE_ACCOUNTS_* in .maestro/env/env (the owner adds them on the dev database; in CI the API test
+# seed makes them, API M7-10). It changes no data. Tagged `full` and `critical`: the nightly critical run, not CI smoke.
+# The sidebar links carry the page name as their title (shown as a tooltip on the icon rail), matched with `id:`.
+url: ${APP_URL}/login?next=%2Fadmin
+tags:
+  - full
+  - critical
+  - auth
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Welcome back to Turaco Ventures\.'
+          timeout: 15000
+
+# Super admin: the only role with Staff.
+- runFlow:
+    file: ../utils/staff_sign_in.yaml
+    env:
+      EMAIL: ${ADMIN_EMAIL}
+      PASSWORD: ${ADMIN_PASSWORD}
+- assertVisible:
+    id: 'Staff'
+- assertVisible:
+    id: 'Reports'
+- runFlow: ../utils/staff_sign_out.yaml
+
+# Admin: Reports, but not Staff.
+- runFlow:
+    file: ../utils/staff_sign_in.yaml
+    env:
+      EMAIL: ${ROLE_ADMIN_EMAIL}
+      PASSWORD: ${ROLE_ADMIN_PASSWORD}
+- assertVisible:
+    id: 'Reports'
+- assertNotVisible:
+    id: 'Staff'
+- runFlow: ../utils/staff_sign_out.yaml
+
+# Sales: Leads, but not Reports.
+- runFlow:
+    file: ../utils/staff_sign_in.yaml
+    env:
+      EMAIL: ${ROLE_SALES_EMAIL}
+      PASSWORD: ${ROLE_SALES_PASSWORD}
+- assertVisible:
+    id: 'Leads'
+- assertNotVisible:
+    id: 'Reports'
+- runFlow: ../utils/staff_sign_out.yaml
+
+# Operations: Trip runs, but not Leads.
+- runFlow:
+    file: ../utils/staff_sign_in.yaml
+    env:
+      EMAIL: ${ROLE_OPERATIONS_EMAIL}
+      PASSWORD: ${ROLE_OPERATIONS_PASSWORD}
+- assertVisible:
+    id: 'Trip runs'
+- assertNotVisible:
+    id: 'Leads'
+- runFlow: ../utils/staff_sign_out.yaml
+
+# Accounts: Reports, but not Leads.
+- runFlow:
+    file: ../utils/staff_sign_in.yaml
+    env:
+      EMAIL: ${ROLE_ACCOUNTS_EMAIL}
+      PASSWORD: ${ROLE_ACCOUNTS_PASSWORD}
+- assertVisible:
+    id: 'Reports'
+- assertNotVisible:
+    id: 'Leads'
+- runFlow: ../utils/staff_sign_out.yaml

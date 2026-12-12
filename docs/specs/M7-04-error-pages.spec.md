@@ -1,6 +1,7 @@
 # M7-04 Error pages
 
-Status: draft
+Status: approved
+Approved: December 12th, 2026 (owner, in chat: "Approved"). Notes: `M7-04-error-pages-notes.md`.
 Repo: web
 Related spec: none (no API change); web `M7-03` (error reports), `M2-03` and `M2-08` (the 403 page)
 Drafted: December 12th, 2026, together with `M7-05-maestro-critical-flows`. Owner's answers the same day: Q1 A, Q2 A.
@@ -78,6 +79,9 @@ Not applicable: no data is read, cached or saved. "Try again" only renders the p
 ## Assumptions
 
 - AC-4 replaces "We could not reach the server" in `src/app/error.tsx`; the M2-03 test for it changes with it.
+
+Mockup `m7-01-error-pages.html` drafted and approved December 12th, 2026 (owner: "mockup approved"). Checked at 375 and
+1280 px, light and dark: no sideways scroll, no console errors; Tailwind rule tests pass on it.
 
 ## Decisions (owner, December 12th, 2026)
 

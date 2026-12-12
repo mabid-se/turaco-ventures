@@ -1,0 +1,9 @@
+# Shared step (spec M7-05 AC-2): a signed-in staff member signs out from the admin account menu and is back on /login.
+url: ${APP_URL}
+---
+- tapOn:
+    id: 'Account menu'
+- tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Welcome back to Turaco Ventures\.'
+    timeout: 15000

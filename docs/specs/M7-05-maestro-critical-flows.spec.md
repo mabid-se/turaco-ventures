@@ -1,6 +1,7 @@
 # M7-05 Maestro critical flows
 
-Status: draft
+Status: approved
+Approved: December 12th, 2026 (owner, in chat: "Approved"). Notes: `M7-05-maestro-critical-flows-notes.md`.
 Repo: web
 Related spec: API `M7-10-e2e-test-seed` (not drafted yet; built first); web `M0-06` (Maestro), `M2-16` (CI smoke run)
 Drafted: December 12th, 2026, together with `M7-04-error-pages`. Owner's answers the same day: Q1 A, Q2 A.
@@ -105,3 +106,13 @@ Tests: the Maestro flows are the tests. Plan:
 | AC-6 | E2E | the critical run, twice | second run passes |
 | AC-7 | CI | `e2e-critical.yml`, run by hand | green, report kept on failure |
 | AC-8 | Review | README and env example | lists accounts and commands |
+
+Progress (December 12th, 2026; the flows are the tests, so red and green are Maestro runs):
+
+- Built: `rq02`, `au04`, the shared staff sign-in and sign-out steps, the `critical` tag on six flows,
+  `npm run test:e2e:critical`, README and env example (AC-5, AC-8 done).
+- `rq02` ran locally up to the send: every step passed; the local API answered 400 at its Turnstile check
+  (web test site key, API secret not the matching test secret). No lead was saved. The sign-in half is not run yet.
+- Waiting: the owner's role accounts and `ADMIN_*` in `.maestro/env/env` (AC-1 to AC-4, AC-6), and API
+  `M7-10-e2e-test-seed` before `e2e-critical.yml` (AC-7). The CI run needs Cloudflare's always-pass test secret
+  in the API, as the smoke run uses the always-pass site key.
