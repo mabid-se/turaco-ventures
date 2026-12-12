@@ -22,9 +22,10 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M7-05-maestro-critical-flows`: quote request, login per role, create quotation, add expense, record payment (nightly workflow against a throwaway database; waits for API `M7-10-e2e-test-seed`, logged December 12th, 2026)
 - `M7-06-device-testing-and-content-review`
 - `M7-07-docs-and-readme`
-- `M7-08-visitor-log` (logged November 21st, 2026, owner; not built yet; API `M7-08-visitor-log` built December 13th, 2026; waits for the web's part of API `M2-12-client-ip-behind-proxies`; details in `docs/reference/open-items.md` and `docs/specs/M7-08-visitor-log-notes.md`, privacy text in `docs/reference/privacy-policy-drafts.md`)
+- `M7-08-visitor-log` (logged November 21st, 2026, owner; not built yet; API `M7-08-visitor-log` built December 13th, 2026; its real IPs need web `M7-11-client-ip-header`; details in `docs/reference/open-items.md` and `docs/specs/M7-08-visitor-log-notes.md`, privacy text in `docs/reference/privacy-policy-drafts.md`)
 - `M7-09-refused-requests-and-ip-blocks` (logged November 21st, 2026, owner; not built yet; waits for the API slice of the same name, approved December 12th, 2026: 20 refusals in 10 minutes block an address for 1 hour, wrong-password limits on sign-in count, internal addresses are never blocked automatically)
 - `M7-10-region-consent-banner` (logged November 21st, 2026, owner; not built yet; web only, the API needs no change; the visitor log does not go live without it, see `docs/reference/privacy-policy-drafts.md` section 3)
+- `M7-11-client-ip-header` (logged December 13th, 2026, M7-08 Q5 B; not built yet): the web's part of API `M2-12-client-ip-behind-proxies`; `proxy.ts` sends `x-turaco-client-ip` and `x-turaco-proxy-secret` on `/api/auth/*` and `/api/v1/*`, so visits, sign-ins and rate limits see the visitor's real address. Same release as M7-08
 
 ---
 

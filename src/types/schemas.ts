@@ -426,7 +426,7 @@ const AcceptStaffInviteResponseDto = z
   .passthrough()
 const UserRole = z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'])
 const AuditActorDto = z.object({ id: z.string().uuid(), name: z.string(), role: UserRole }).strict().passthrough()
-const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation'])
+const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block'])
 const AuditAction = z.enum([
   'created',
   'updated',
@@ -435,6 +435,7 @@ const AuditAction = z.enum([
   'role_changed',
   'deactivated',
   'reactivated',
+  'ended',
 ])
 const AuditEntryDto = z
   .object({
@@ -2238,6 +2239,101 @@ const TripRunsReportDto = z
   })
   .strict()
   .passthrough()
+const ReportVisitDto = z
+  .object({
+    visitId: z.string().uuid(),
+    path: z.string().max(500),
+    referrer: z.string().max(200).optional(),
+    utmSource: z.string().max(200).optional(),
+    utmMedium: z.string().max(200).optional(),
+    utmCampaign: z.string().max(200).optional(),
+  })
+  .strict()
+  .passthrough()
+const VisitLocationDto = z
+  .object({
+    countryCode: z.string(),
+    country: z.string().nullable(),
+    province: z.string().nullable(),
+    city: z.string().nullable(),
+    latitude: z.number().nullable(),
+    longitude: z.number().nullable(),
+  })
+  .strict()
+  .passthrough()
+const VisitUserDto = z
+  .object({ id: z.string().uuid(), name: z.string(), email: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const VisitDto = z
+  .object({
+    id: z.string().uuid(),
+    startedAt: z.string().datetime({ offset: true }),
+    ip: z.string().nullable(),
+    location: VisitLocationDto.nullable(),
+    path: z.string(),
+    referrer: z.string().nullable(),
+    utmSource: z.string().nullable(),
+    utmMedium: z.string().nullable(),
+    utmCampaign: z.string().nullable(),
+    isBot: z.boolean(),
+    user: VisitUserDto.nullable(),
+  })
+  .strict()
+  .passthrough()
+const VisitListDto = z
+  .object({ data: z.array(VisitDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const IpBlockKind = z.enum(['automatic', 'manual'])
+const IpBlockStatus = z.enum(['active', 'ended'])
+const IpBlockPersonDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const IpBlockDto = z
+  .object({
+    id: z.string().uuid(),
+    ip: z.string(),
+    kind: IpBlockKind,
+    status: IpBlockStatus,
+    reason: z.string(),
+    startsAt: z.string().datetime({ offset: true }),
+    endsAt: z.string().datetime({ offset: true }).nullable(),
+    endedAt: z.string().datetime({ offset: true }).nullable(),
+    createdBy: IpBlockPersonDto.nullable(),
+    endedBy: IpBlockPersonDto.nullable(),
+    stoppedCount: z.number(),
+  })
+  .strict()
+  .passthrough()
+const IpBlockListDto = z
+  .object({ data: z.array(IpBlockDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const CreateIpBlockDto = z
+  .object({
+    ip: z.string(),
+    reason: z.string().min(3).max(200),
+    endsAt: z.string().datetime({ offset: true }).optional(),
+  })
+  .strict()
+  .passthrough()
+const RefusalReason = z.enum(['rate_limit', 'auth_rate_limit', 'turnstile'])
+const RefusedRequestDto = z
+  .object({
+    id: z.string().uuid(),
+    createdAt: z.string().datetime({ offset: true }),
+    ip: z.string().nullable(),
+    location: VisitLocationDto.nullable(),
+    method: z.string(),
+    path: z.string(),
+    reason: RefusalReason,
+  })
+  .strict()
+  .passthrough()
+const RefusedRequestListDto = z
+  .object({ data: z.array(RefusedRequestDto), meta: PaginationMetaDto })
+  .strict()
+  .passthrough()
+const VisitorKind = z.enum(['guest', 'registered'])
 
 export const schemas = {
   HealthResponseDto,
@@ -2514,6 +2610,21 @@ export const schemas = {
   TripRunsReportRowDto,
   TripRunsReportTotalsDto,
   TripRunsReportDto,
+  ReportVisitDto,
+  VisitLocationDto,
+  VisitUserDto,
+  VisitDto,
+  VisitListDto,
+  IpBlockKind,
+  IpBlockStatus,
+  IpBlockPersonDto,
+  IpBlockDto,
+  IpBlockListDto,
+  CreateIpBlockDto,
+  RefusalReason,
+  RefusedRequestDto,
+  RefusedRequestListDto,
+  VisitorKind,
 }
 
 // Same endpoint list as the default template, without the Zodios client:
@@ -2539,7 +2650,7 @@ export const endpoints = [
       {
         name: 'entity',
         type: 'Query',
-        schema: z.enum(['user', 'payment', 'expense', 'quotation']).optional(),
+        schema: z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block']).optional(),
       },
       {
         name: 'entityId',
@@ -4202,6 +4313,171 @@ export const endpoints = [
     ],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/ip-blocks',
+    alias: 'listIpBlocks',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'status',
+        type: 'Query',
+        schema: z.enum(['active', 'ended']).optional(),
+      },
+      {
+        name: 'kind',
+        type: 'Query',
+        schema: z.enum(['automatic', 'manual']).optional(),
+      },
+      {
+        name: 'ip',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+    ],
+    response: IpBlockListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Unknown status or kind, a bad IP, or bad paging`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/ip-blocks',
+    alias: 'createIpBlock',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateIpBlockDto,
+      },
+    ],
+    response: IpBlockDto,
+    errors: [
+      {
+        status: 400,
+        description: `Not an IP, a reason under 3 characters, or a past end`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 409,
+        description: `A private address, or one already blocked`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/ip-blocks/:id',
+    alias: 'endIpBlock',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Block not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This block has already ended`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
     method: 'post',
     path: '/api/v1/admin/leads',
     alias: 'createLead',
@@ -5564,6 +5840,76 @@ You do not have permission to do this`,
         status: 404,
         description: `Lead not found`,
         schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/refused-requests',
+    alias: 'listRefusedRequests',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'ip',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'reason',
+        type: 'Query',
+        schema: z.enum(['rate_limit', 'auth_rate_limit', 'turnstile']).optional(),
+      },
+    ],
+    response: RefusedRequestListDto,
+    errors: [
+      {
+        status: 400,
+        description: `A bad day, to before from, a bad IP, an unknown reason, or bad paging`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
       },
     ],
   },
@@ -8480,6 +8826,101 @@ You do not have permission to do this`,
   },
   {
     method: 'get',
+    path: '/api/v1/admin/visits',
+    alias: 'listVisits',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'from',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'to',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'visitor',
+        type: 'Query',
+        schema: z.enum(['guest', 'registered']).optional(),
+      },
+      {
+        name: 'country',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'city',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'campaign',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'ip',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'q',
+        type: 'Query',
+        schema: z.string().optional(),
+      },
+      {
+        name: 'includeBots',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: VisitListDto,
+    errors: [
+      {
+        status: 400,
+        description: `A bad day, to before from, an unknown visitor kind, a bad IP, or bad paging`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
     path: '/api/v1/health',
     alias: 'HealthController_check',
     requestFormat: 'json',
@@ -9713,6 +10154,32 @@ You do not have permission to do this`,
       {
         status: 400,
         description: `Invalid query parameters (standard error shape)`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/public/visits',
+    alias: 'reportVisit',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReportVisitDto,
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 400,
+        description: `A bad visit id, a missing first page, a field too long, or a userId`,
+        schema: z.void(),
+      },
+      {
+        status: 429,
+        description: `More than 30 reports in a minute`,
         schema: z.void(),
       },
     ],

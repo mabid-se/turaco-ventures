@@ -1,6 +1,8 @@
 # M7-08 Visitor log
 
-Status: draft
+Status: implemented
+Approved: December 13th, 2026 (owner, in chat: "approved - run propmt b"; Q5 taken as the recommended B).
+Implemented: December 13th, 2026 (branch `M7-08-VisitorLog`).
 Repo: web
 Related spec: API `M7-08-visitor-log` (implemented December 13th, 2026); web `M7-10-region-consent-banner` (same
 release); web `M5-08` (list frame). Notes: `M7-08-visitor-log-notes.md`.
@@ -108,9 +110,9 @@ Noindex. The API checks every request; hiding the item is not security. The repo
 | Case | Shows |
 | --- | --- |
 | List fails or network down | AC-5 error state |
-| 400 on the list (To before From, bad IP) | "Check the filters: <the API's message>" above the list |
+| 400 on the list (To before From, bad IP) | "Check the filters" with the API's message |
 | 401 on the list | `/login?next=` with the page's URL |
-| 403 on the list | `/403` |
+| 403 | `/403` from the page's server check |
 | Report fails, 429 or offline | nothing (AC-9) |
 
 ## Observability behavior
@@ -123,28 +125,38 @@ No new logging. Report failures are not sent to Sentry; IPs, names and emails ne
 - Q2 B: every page reports except `/admin` and `/status`, so staff at work are not counted (AC-6).
 - Q3: no on/off setting; M7-10 is finished the same day and both ship in one release.
 - Q4 A: no mockup; the page reuses the M5-08 list frame.
-
-## Open questions
-
-Q5 The web's part of API M2-12 is not built, so today every visit would show Render's own address and no city.
-A: add it to this slice (`proxy.ts` sets the two headers; `WEB_PROXY_SECRET` in Vercel). B: its own small slice,
-`M7-11-client-ip-header`, in the same release. Recommended: B (keeps this spec on the visitor log).
+- Q5 B: the web's part of API M2-12 (the client-IP header in `proxy.ts`) is its own slice, `M7-11-client-ip-header`,
+  in the same release; until it ships, visits show Render's own address and no city.
 
 ## Assumptions
 
-- Real IPs need the web's part of API `M2-12-client-ip-behind-proxies` (`proxy.ts` sends `x-turaco-client-ip` and
-  `x-turaco-proxy-secret`); not built yet, see Open questions. The API marks bots from the browser's own user agent.
-- Dates and times through `formatDate`; the IP filter is added for spotting floods (milestone purpose).
+- Real IPs need web `M7-11-client-ip-header` (Q5). The API marks bots from the browser's own user agent. The IP
+  filter is added for spotting floods (milestone purpose).
+
+## Implementation notes
+
+- The reporter sits in the root layout. A visit that starts later in the same tab (after 30 minutes idle) sends no
+  referring site, because `document.referrer` still names the site that opened the tab.
+- The list keeps its own filter state (`src/lib/visits.ts`); "Show bots" alone is not a filter, and Clear keeps it.
+- `src/lib/auth/index.ts` passed 200 lines; the sign-in failure mapping moved to `src/lib/auth/failures.ts`, re-exported.
+- Not run: the Maestro flow `ad20_visitors.yaml` (needs the test API) and `npm run build`.
 
 ## Test evidence
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 | Unit | `src/lib/auth/index.test.ts`, `AdminShell/index.test.tsx` | menu item and area per role |
-| AC-2, AC-3, AC-5 | Component (MSW) | `admin/visitors/_components/VisitorsList.test.tsx` | rows, cards, filters in URL, bots, states |
-| AC-1, AC-4 | Page | `admin/visitors/page.test.tsx` | sales 403; DB-IP link |
-| AC-6, AC-7 | Unit | `src/hooks/use-visit-report.test.ts` | new, idle 30 min, same visit, other tab |
-| AC-8 | Unit | `use-visit-report.test.ts` | body fields; query and token stripped; referrer origin |
-| AC-9 | Component (MSW) | `VisitReporter.test.tsx` | 500, 429, offline: no change, no console error |
-| AC-10 | Component | `PrivacySections.test.tsx` | visitor text and date |
-| AC-2, AC-3 | Maestro | `.maestro/11_admin/` visitors flow | filter by campaign (needs the test API) |
+| AC-1 | Unit | `src/lib/auth/index.test.ts` | visitors area for super admin and admin; menu item under Admin |
+| AC-1 | Page | `admin/visitors/page.test.tsx` | admin sees the list; sales, operations, accounts get 403 |
+| AC-2, AC-4 | Component (MSW) | `admin/visitors/_components/VisitorsList.test.tsx` | title, intro, columns, rows, cards, DB-IP link |
+| AC-3 | Unit, component | `src/lib/visits.test.ts`, `VisitorsList.test.tsx` | URL read and write; kind, five text filters, bots, pages |
+| AC-5, errors | Component (MSW) | `VisitorsList.test.tsx` | no visits, no match and clear, Try again, 400 message |
+| AC-6 to AC-8 | Unit | `src/lib/visits.test.ts`, `src/hooks/use-visit-report.test.ts` | new, same, other tab, idle, no /admin; body |
+| AC-9 | Unit (MSW) | `use-visit-report.test.ts`, `VisitReporter.test.tsx` | 500, 429, offline: silent, no retry |
+| AC-10 | Component | `src/app/(public)/privacy/page.test.tsx` | visitor text in five sections, new date |
+| AC-2, AC-3 | Maestro | `.maestro/11_admin/ad20_visitors.yaml` | list, credit, Guests (needs the test API) |
+
+Red (December 13th, 2026): five new files failed on their missing modules; `auth/index.test.ts` failed 3 (no
+`visitors` area or menu item) and the privacy test 3 (no visitor text, old date, four keep items).
+
+Green (December 13th, 2026): full run 386 test files, 2,742 tests passed; `npm run lint`, `npm run typecheck` and
+`npm run format:check` clean.

@@ -2,6 +2,7 @@ import { env } from '@/env'
 import { barlow, fraunces } from '@/lib/fonts'
 import { LOGO_ICON, SITE_DESCRIPTION, SITE_NAME } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+import VisitReporter from '@/app/_components/layout/VisitReporter'
 import QueryProvider from '@/trpc/query-provider'
 import type { Metadata } from 'next'
 import { ThemeProvider } from 'next-themes'
@@ -22,6 +23,8 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
     <body>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <QueryProvider>{children}</QueryProvider>
+        {/* One report per visit, from every page but /admin and /status (spec M7-08 AC-6). */}
+        <VisitReporter />
       </ThemeProvider>
     </body>
   </html>

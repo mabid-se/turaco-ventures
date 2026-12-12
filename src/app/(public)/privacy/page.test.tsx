@@ -51,10 +51,45 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     )
   })
 
-  it('shows the new last updated date (spec M2-10-11 AC-7)', () => {
+  it('shows the last updated date of the visitor log release (spec M7-08 AC-10)', () => {
     render(<PrivacyPage />)
 
-    expect(screen.getByText('Last updated: November 28th, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: December 13th, 2026')).toBeInTheDocument()
+  })
+
+  it('explains the visitor log in each section it touches (spec M7-08 AC-10)', () => {
+    render(<PrivacyPage />)
+
+    const region = (name: string) => within(screen.getByRole('region', { name }))
+    expect(
+      region('What we collect').getByText(
+        'each visit to this website: the date and time, your internet address (IP address), the country, province and city it points to (an estimate we look up on our own server, using data from DB-IP), the first page you opened, the website or ad that sent you, and your type of browser and device. If you are signed in, we link the visit to your account;',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      region('How we use your details').getByText('to see which pages and ads bring visitors to us;'),
+    ).toBeInTheDocument()
+    expect(
+      region('How we use your details').getByText('to protect this website from anyone who floods it with requests;'),
+    ).toBeInTheDocument()
+    expect(
+      region('Who sees your details').getByText(
+        'visit records: only our admins. We look up the location on our own server, so your internet address is not sent to anyone for this;',
+      ),
+    ).toBeInTheDocument()
+    const cookies = screen.getByRole('region', { name: 'Cookies and spam protection' })
+    expect(
+      within(cookies).getByText(
+        'We count visits ourselves. When you open this website, your browser keeps a random visit number until you close the browser or have not opened a page for 30 minutes, so one visit is counted once. We use no outside analytics or advertising trackers.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(cookies).queryByText(/We will update this page before we add any/)).toBeNull()
+    expect(
+      region('How long we keep your details').getByText(
+        'records of visits: kept permanently, for long-term visitor numbers and security;',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/requests we refuse/)).toBeNull()
   })
 
   it('names Gmail for account emails (spec M2-10-11 AC-1)', () => {
@@ -122,7 +157,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
         'When you sign in, we keep a sign-in cookie in your browser so you stay signed in. Your account needs it to work, and it is removed when you sign out.',
       ),
     ).toBeInTheDocument()
-    expect(within(cookies).getByText(/no analytics or advertising trackers/)).toBeInTheDocument()
+    expect(within(cookies).getByText(/no outside analytics or advertising trackers/)).toBeInTheDocument()
   })
 
   it('says how long the account is kept (spec M2-10-11 AC-5)', () => {
@@ -137,6 +172,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
       'a request that does not become a booking: up to 2 years, then we delete it;',
       'a booking, its payments and the signed undertaking form with the ID copy: as long as our accounts and the law need them;',
       'your account and its sign-in records: until you ask us to delete it;',
+      'records of visits: kept permanently, for long-term visitor numbers and security;',
       'sooner if you ask us, where the law allows.',
     ])
   })

@@ -5,6 +5,7 @@ import {
   ChartColumn,
   Compass,
   FileText,
+  Globe,
   Inbox,
   LayoutDashboard,
   Mountain,
@@ -41,6 +42,7 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   payments: Compass,
   'payment-books': Compass,
   reports: ChartColumn,
+  visitors: Globe,
 }
 
 type AdminNavProps = {
