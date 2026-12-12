@@ -41,8 +41,10 @@ with a way forward (home, trips, WhatsApp), never the bare Next.js page.
 
 ## Affected modules
 
-- New: root `not-found` and `global-error` pages; an `/admin` not-found page; the maintenance page.
-- Changed: `src/app/error.tsx` (AC-4), `src/proxy.ts` (AC-6, AC-7), `src/env.js` and `.env.example` (the switch).
+- New: the root not-found page (drawn inside the public layout, the only 404 Next titles) and an `/admin` one
+  reached by a catch-all route; `global-error`; `/maintenance`.
+- Changed: `src/app/error.tsx` (AC-4), `src/proxy.ts` (AC-6, AC-7), `.env.example` (the switch, read when a
+  request comes in, not at boot, so a typo cannot stop the site).
 - Reused: `(public)/_components/MessageBand`, the admin shell, contact links from `src/lib/constants.ts`.
 - Mockup `docs/design/mockups/m7-01-error-pages.html` (new); `docs/design/DESIGN.md` lists it.
 - `docs/reference/deployment.md` points to the owner guide. Maestro: `.maestro/13_errors/`.
@@ -95,11 +97,30 @@ Plan:
 
 | AC | Level | File | Test |
 |---|---|---|---|
-| AC-1, AC-2 | Component | `src/app/not-found.test.tsx` | shows title, links; metadata noindex |
-| AC-3 | Component | `src/app/admin/not-found.test.tsx` | admin 404 with "Back to dashboard" |
+| AC-1, AC-2 | Component | `src/app/not-found.test.tsx`, `(public)/_components/PageNotFound.test.tsx` | title, links; metadata noindex |
+| AC-3 | Component | `src/app/admin/not-found.test.tsx`, `admin/[...missing]/page.test.tsx` | "Back to dashboard"; calls notFound |
 | AC-4 | Component | `src/app/error.test.tsx` | shows text; Try again re-renders; reports once |
 | AC-5 | Component | `src/app/global-error.test.tsx` | plain page with Try again; reports once |
-| AC-6, AC-7, AC-8 | Unit | `src/proxy.test.ts` | on: 503, Retry-After, maintenance page; off: unchanged |
-| AC-6 | Component | maintenance page test | shows text, WhatsApp and phone |
-| AC-9 | Manual | skill `visual-check`, `accessibility-audit` | 375 and 1280 px, light and dark |
+| AC-6, AC-7, AC-8 | Unit | `src/proxy.test.ts`, `src/lib/utils.test.ts` | on: 503, Retry-After, maintenance page; off: unchanged |
+| AC-6 to AC-8 | Component | `src/app/maintenance/page.test.tsx` | text, WhatsApp and phone; noindex; 404 when off |
+| AC-9 | Manual | Playwright, production build | 375 and 1280 px, light and dark |
 | AC-10 | E2E | `.maestro/13_errors/er01_not_found_smoke.yaml` | `/trps` shows 404 and goes Home |
+
+Red (December 12th, 2026): 9 files; 7 tests failed (proxy matcher and maintenance, `isMaintenanceOn`, the new error
+text) and 6 files could not load their page (not built yet). Later red: the root not-found test (no root page).
+
+Green: the M7-04 files, 11 files and 86 tests. Full run 371 files, 2583 passed. Lint, typecheck, format check and
+`npm run build` clean. On `next start`: `/trps` 404, "Page not found | Turaco Ventures", noindex, site frame;
+`/maintenance` 404 when off; with `MAINTENANCE_MODE=on` `/`, `/trips`, `/login`, `/admin/leads`, `/api/v1/health`
+answer 503 with `Retry-After: 3600` and "Back soon". `er01` passed. Screenshots match `m7-01` (404 and maintenance;
+375 px dark, 1280 px light); no sideways scroll; console errors only the page's own 404/503 and the API being down.
+Not seen live: the admin 404 (needs a signed-in staff member) and the error pages (need a failing page); both are
+covered by their component tests.
+
+## Implementation notes
+
+- Next 16 titles a 404 only from the root `not-found.tsx`, so it draws the public layout itself; a public catch-all
+  was tried first and dropped (its metadata is ignored). `/admin` keeps a catch-all to reach its shell.
+- The proxy now runs on every request except `/_next/` and paths with a dot (public files such as `/sw.js`).
+- `MAINTENANCE_MODE` is read per request (`isMaintenanceOn`), not in `env.js`, so a typo cannot stop the site.
+- The fonts moved to `src/lib/fonts.ts`, shared by the root layout and `global-error.tsx`.

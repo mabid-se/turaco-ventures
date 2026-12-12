@@ -1,0 +1,27 @@
+# ER-01 — an unknown address shows the site's own 404 inside the header and footer, and Home goes back to the home page
+# (spec M7-04 AC-1, AC-10). No API call, so the flow is the same in CI and locally.
+# On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
+url: ${APP_URL}/trps
+tags:
+  - smoke
+  - errors
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'Turaco Ventures, home'
+          timeout: 15000
+- assertVisible: 'Error 404'
+- assertVisible: 'We could not find this page'
+- assertVisible: 'See our trips.*'
+- assertVisible: 'Ask on WhatsApp'
+# The link's own text is "Home" (the header logo is "Turaco Ventures, home", matched only by `id:`).
+- tapOn: 'Home'
+- extendedWaitUntil:
+    notVisible: 'We could not find this page'
+    timeout: 15000

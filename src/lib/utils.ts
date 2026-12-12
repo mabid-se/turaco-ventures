@@ -8,6 +8,12 @@ import type { schemas } from '@/types/schemas'
 
 export { cn } from 'cn'
 
+/**
+ * Maintenance mode (spec M7-04 Q1 A): `MAINTENANCE_MODE=on` in Vercel. Read on each request, not validated at boot,
+ * so a typo in the setting never stops the site; anything but "on" means off (AC-8).
+ */
+export const isMaintenanceOn = () => process.env.MAINTENANCE_MODE?.trim().toLowerCase() === 'on'
+
 /** "Good morning" before noon, "Good afternoon" until 5 PM, then "Good evening", in Pakistan time (spec M2-03 AC-3). */
 export function greetingAt(now: Date): string {
   const hour = new TZDate(now, 'Asia/Karachi').getHours()

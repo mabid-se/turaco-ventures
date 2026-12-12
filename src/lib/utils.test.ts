@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   countLabel,
@@ -9,6 +9,7 @@ import {
   initialsOf,
   isActiveLink,
   isAllowedImageUrl,
+  isMaintenanceOn,
   isOverlayRoute,
   matchesDestination,
   parseDestinationSort,
@@ -321,5 +322,25 @@ describe('tripBadge (spec M5-03 AC-2)', () => {
 
   it('has no badge without a start date', () => {
     expect(tripBadge(null, null, today)).toBeNull()
+  })
+})
+
+describe('isMaintenanceOn (spec M7-04 AC-6, AC-8)', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('is on only for MAINTENANCE_MODE=on, read when called', () => {
+    vi.stubEnv('MAINTENANCE_MODE', 'on')
+    expect(isMaintenanceOn()).toBe(true)
+    vi.stubEnv('MAINTENANCE_MODE', ' ON ')
+    expect(isMaintenanceOn()).toBe(true)
+  })
+
+  it('is off when the setting is off, unset or anything else', () => {
+    for (const value of ['off', '', 'yes', 'true']) {
+      vi.stubEnv('MAINTENANCE_MODE', value)
+      expect(isMaintenanceOn(), value).toBe(false)
+    }
+    vi.stubEnv('MAINTENANCE_MODE', undefined)
+    expect(isMaintenanceOn()).toBe(false)
   })
 })

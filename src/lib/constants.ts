@@ -57,6 +57,9 @@ export const LOGO_ICON = '/brand/logo.ico'
 export const HOME_PAGE_LINK = '/'
 export const DESTINATIONS_PAGE_LINK = '/destinations'
 export const TRIPS_PAGE_LINK = '/trips'
+// The maintenance page (spec M7-04 AC-6, AC-7): the proxy shows it for every page with 503 and this Retry-After.
+export const MAINTENANCE_PAGE_LINK = '/maintenance'
+export const MAINTENANCE_RETRY_AFTER_SECONDS = 3600
 export const HOTELS_PAGE_LINK = '/hotels'
 export const TRANSPORT_PAGE_LINK = '/transport'
 export const ABOUT_PAGE_LINK = '/about'

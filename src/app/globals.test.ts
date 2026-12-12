@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest'
 
 const APP_CSS = readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8')
 const MOCKUP_CSS = readFileSync(path.join(process.cwd(), 'docs/design/mockups/mockup.css'), 'utf8')
-const LAYOUT = readFileSync(path.join(process.cwd(), 'src/app/layout.tsx'), 'utf8')
+// The fonts live in src/lib/fonts.ts, shared by the root layout and global-error (spec M7-04 AC-5).
+const LAYOUT = readFileSync(path.join(process.cwd(), 'src/lib/fonts.ts'), 'utf8')
 
 const FONT_TOKEN_EXCEPTIONS = new Set(['--font-body', '--font-display'])
 
@@ -268,7 +269,7 @@ describe('design tokens', () => {
     )
   })
 
-  it('layout.tsx loads Barlow and Fraunces through next/font', () => {
+  it('lib/fonts.ts loads Barlow and Fraunces through next/font', () => {
     expect(LAYOUT).toContain("from 'next/font/google'")
     expect(LAYOUT).toContain('Barlow(')
     expect(LAYOUT).toContain('Fraunces(')

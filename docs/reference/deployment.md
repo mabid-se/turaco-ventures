@@ -159,6 +159,12 @@ The website sends crashes and API 5xx errors to Sentry (spec M7-03), on the free
 `NEXT_PUBLIC_SENTRY_DSN` nothing is sent, so local runs, tests and CI need nothing. Setup, Vercel variables and the
 preview checks: `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`.
 
+## Maintenance mode (M7)
+
+`MAINTENANCE_MODE=on` (Production only, then a redeploy) shows "We are making a few improvements" on every page,
+staff included, with `503` and a one-hour `Retry-After`. Anything else, or no value, means off. Steps to switch it on
+and off, and how to check the site on a preview meanwhile: `docs/specs/M7-04-error-pages-maintenance-guide.md`.
+
 ## Custom domain (later)
 
 Vercel project → **Settings → Domains** → add `www.<your-domain>` and follow the
