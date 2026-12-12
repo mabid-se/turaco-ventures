@@ -27,8 +27,12 @@ const NARAN: BookingItem = {
 }
 const amna = { ...customerUser, phone: '+923001234567' }
 
-const renderDialog = (item: BookingItem = NARAN, user: Pick<Me, 'name' | 'phone' | 'email'> = amna) =>
-  renderWithQuery(<BookingRequestDialog item={item} user={user} open onOpenChange={vi.fn()} />)
+const renderDialog = async (item: BookingItem = NARAN, user: Pick<Me, 'name' | 'phone' | 'email'> = amna) => {
+  const view = renderWithQuery(<BookingRequestDialog item={item} user={user} open onOpenChange={vi.fn()} />)
+  // The form's code loads when the dialog opens (spec M7-02 AC-6), so it appears a moment later.
+  await screen.findByRole('button', { name: 'Send request' }, { timeout: 5000 })
+  return view
+}
 
 const pickStart = async (day = /December 24th, 2026/) => {
   const field = screen.getByRole('button', { name: /^(Departure date|Check-in|From)$/ })
@@ -39,8 +43,8 @@ const pickStart = async (day = /December 24th, 2026/) => {
 }
 
 describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
-  it('shows the item, the trip date labels, who we reply to and "No payment now" (AC-2)', () => {
-    renderDialog()
+  it('shows the item, the trip date labels, who we reply to and "No payment now" (AC-2)', async () => {
+    await renderDialog()
 
     const dialog = within(screen.getByRole('dialog', { name: 'Request a booking' }))
     expect(
@@ -63,15 +67,15 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
   it.each([
     ['hotel', 'Check-in', 'Check-out (optional)'],
     ['vehicle', 'From', 'To (optional)'],
-  ] as const)('names the dates for a %s (UI states)', (kind, start, end) => {
-    renderDialog({ ...NARAN, kind })
+  ] as const)('names the dates for a %s (UI states)', async (kind, start, end) => {
+    await renderDialog({ ...NARAN, kind })
 
     expect(screen.getByRole('button', { name: start })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: end })).toBeInTheDocument()
   })
 
-  it('says we reply by email when there is no phone, and still sends (Q1 A)', () => {
-    renderDialog(NARAN, { ...customerUser, phone: null })
+  it('says we reply by email when there is no phone, and still sends (Q1 A)', async () => {
+    await renderDialog(NARAN, { ...customerUser, phone: null })
 
     expect(screen.getByRole('dialog', { name: 'Request a booking' })).toHaveTextContent(
       'We reply by email to amna.siddiqui@example.com. Add a phone in your profile for a faster answer.',
@@ -82,7 +86,7 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
   it('shows the field errors and sends nothing (AC-3)', async () => {
     const create = createBookingRequestHandler()
     server.use(create.handler)
-    renderDialog()
+    await renderDialog()
 
     await userEvent.clear(screen.getByLabelText('People'))
     await userEvent.type(screen.getByLabelText('People'), '60')
@@ -101,7 +105,7 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
       return HttpResponse.json({}, { status: 201 })
     })
     server.use(create.handler)
-    renderDialog()
+    await renderDialog()
 
     await pickStart()
     await userEvent.clear(screen.getByLabelText('People'))
@@ -126,7 +130,7 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
 
   it('says a request is already pending on 409 (AC-5)', async () => {
     server.use(createBookingRequestHandler(() => apiError(409, 'You already have a pending request')).handler)
-    renderDialog()
+    await renderDialog()
 
     await pickStart()
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }))
@@ -144,7 +148,7 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
     [404, 'This trip is no longer available. Message us on WhatsApp.'],
   ])('keeps the form and explains a %i (AC-5, error behavior)', async (status, line) => {
     server.use(createBookingRequestHandler(() => apiError(status)).handler)
-    renderDialog()
+    await renderDialog()
 
     await pickStart()
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }))
@@ -166,7 +170,7 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
         ),
       ).handler,
     )
-    renderDialog()
+    await renderDialog()
 
     await pickStart()
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }))

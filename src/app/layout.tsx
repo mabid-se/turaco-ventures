@@ -2,7 +2,7 @@ import { env } from '@/env'
 import { barlow, fraunces } from '@/lib/fonts'
 import { LOGO_ICON, SITE_DESCRIPTION, SITE_NAME } from '@/lib/constants'
 import { cn } from '@/lib/utils'
-import { TRPCReactProvider } from '@/trpc/react'
+import QueryProvider from '@/trpc/query-provider'
 import type { Metadata } from 'next'
 import { ThemeProvider } from 'next-themes'
 import type { ReactNode } from 'react'
@@ -21,7 +21,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="en" className={cn(barlow.variable, fraunces.variable)} suppressHydrationWarning>
     <body>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-        <TRPCReactProvider>{children}</TRPCReactProvider>
+        <QueryProvider>{children}</QueryProvider>
       </ThemeProvider>
     </body>
   </html>

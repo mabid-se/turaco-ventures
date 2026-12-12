@@ -45,6 +45,9 @@ describe('Public layout quote dialog (spec M4-07 AC-8)', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
     expect(dialog).toHaveAccessibleDescription('Four short steps, no account.')
-    expect(within(dialog).getByRole('combobox', { name: 'Which trip' })).toHaveTextContent('Choose a trip')
+    // The form's code loads when the dialog opens (spec M7-02 AC-6).
+    expect(await within(dialog).findByRole('combobox', { name: 'Which trip' }, { timeout: 5000 })).toHaveTextContent(
+      'Choose a trip',
+    )
   })
 })

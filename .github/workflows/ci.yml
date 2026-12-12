@@ -76,6 +76,8 @@ jobs:
           # Cloudflare's always-pass test site key (public, not a secret), so the contact form shows a working widget in
           # the Maestro flows (spec M1-02 Decision 3; planned by M0-15 for the first form flow).
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      # Spec M7-02 AC-4, AC-5: every public page stays within its JavaScript limit and is served from cache.
+      - run: npm run check:bundles
 
       # Spec M0-06: Maestro smoke flows against the production build above.
       - name: Restore Maestro

@@ -42,8 +42,10 @@ and pages served from cache, with a build check so they stay that way.
 
 ## Affected modules
 
-- `src/app/(public)/layout.tsx` and `(public)/_components/quick-quote/` (AC-6, AC-7).
-- `next.config.ts` (image cache and formats, AC-10). `public/images/web/` (AC-9).
+- The quote, booking and review dialogs load their form on open (AC-6, AC-7): `src/hooks/use-lazy-component.ts`,
+  shared `FormLoadStatus`; the quote dialog's opening helpers move to `src/lib/quick-quote-opening.ts`.
+- Root layout: only the query provider (`src/trpc/query-provider.tsx`); no screen calls tRPC from the browser yet.
+- `next.config.ts`: image cache and formats (AC-10), Sentry without tracing and debug code. `public/images/web/` (AC-9).
 - New build check under `scripts/` with its test, an npm script, and one CI step after `npm run build` (AC-4, AC-5).
 - Photos whose `sizes` or loading order is wrong (AC-8), found by the AC-1 run.
 - `docs/reference/deployment.md` (how to read the check), `docs/specs/M7-02-performance-pass-notes.md` (numbers).
@@ -96,7 +98,28 @@ Plan:
 | AC-4, AC-5 | Unit | `scripts/check-bundles.test.ts` | over budget fails; per-request public page fails; admin ignored |
 | AC-5 | CI | `.github/workflows/ci.yml` | build check runs after the build |
 | AC-6 | Manual | `next analyze` | public routes hold no map, editor or board code |
-| AC-7 | Component | `quick-quote/QuoteDialog.test.tsx` | loading state; form appears; load error with Try again |
+| AC-7 | Hook, component | `use-lazy-component.test.ts`, `shared/FormLoadStatus.test.tsx`, the 3 dialogs' tests | loads on open; fails, retries, reports once; loading and error views |
 | AC-8 | Manual | Playwright 375 px, network list | photo widths and loading order |
 | AC-9 | Unit | `src/app/public-images.test.ts` | every photo at most 500 KB and 2560 px |
 | AC-10 | Unit | `next.config.test.ts` | image cache time and formats |
+
+Red (December 12th, 2026): the build check failed every public page (1,342 to 1,393 KB); `use-lazy-component`,
+`FormLoadStatus` and `next.config` tests failed (missing module, no cache time); the photo test listed 4 photos.
+
+Green: 376 files, 2,600 tests; lint, typecheck, format check and `npm run build` clean. Build check now: text pages
+1,066 KB, lists and details 1,090 to 1,113 KB, `/contact` 1,166 KB, `/request-quote` 1,235 KB: still over 1,000
+(see Open after the build). On `next start` at 375 px: photos fetched at 640 px or less, only the hero eager; on
+`/privacy` the quote form's 168 KB loads on click. Lighthouse on a preview (AC-1 to AC-3) is the owner's.
+
+## Implementation notes
+
+- The quick quote form was in every public page: loading it on open saved 163 KB per page; the booking and review
+  forms the same on hotel, transport, destination and trip pages (about 140 KB more there).
+- Sentry's `bundleSizeOptimizations` (no tracing or debug code; M7-03 sends errors only) and the unused tRPC
+  browser client saved 113 KB more per page.
+- The 10 photos no page uses stay: content in the API may link to them (M1-01 Decision 2). Owner to confirm.
+
+## Open after the build
+
+- The 1,000 KB limit (Q1 A) is not reached: Next itself is about 600 KB, zod about 100 KB on every page, and on
+  `/contact` and `/request-quote` the form is the page. Options and numbers are in the reply.

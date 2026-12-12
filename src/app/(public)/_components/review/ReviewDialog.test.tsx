@@ -26,13 +26,17 @@ afterEach(() => {
 const AMNA = { name: 'Amna Siddiqui', city: 'Lahore' }
 const TEXT = 'The guide was patient with our children and the hotel was warm.'
 type Props = Partial<Parameters<typeof ReviewDialog>[0]>
-const renderDialog = (props: Props = {}) =>
-  renderWithQuery(
+const renderDialog = async (props: Props = {}) => {
+  const view = renderWithQuery(
     <>
       <ReviewDialog open onOpenChange={vi.fn()} user={AMNA} {...props} />
       <Toaster />
     </>,
   )
+  // The form's code loads when the dialog opens (spec M7-02 AC-6), so it appears a moment later.
+  await screen.findByRole('button', { name: /^(Send|Save) review$/ }, { timeout: 5000 })
+  return view
+}
 const dialog = () => within(screen.getByRole('dialog'))
 const writeValid = async () => {
   await userEvent.click(dialog().getByRole('radio', { name: 'Excellent' }))
@@ -41,7 +45,7 @@ const writeValid = async () => {
 
 describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
   it('asks for the trip, stars, text and month, and says how the name shows (AC-4)', async () => {
-    renderDialog()
+    await renderDialog()
 
     expect(screen.getByRole('dialog', { name: 'Write a review' })).toBeInTheDocument()
     await userEvent.click(dialog().getByRole('combobox', { name: 'Trip (optional)' }))
@@ -68,8 +72,8 @@ describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
     expect(dialog().getByRole('link', { name: 'Change your city' })).toHaveAttribute('href', '/account/profile')
   })
 
-  it('leaves out the city when the profile has none (UI states)', () => {
-    renderDialog({ user: { name: 'Amna Siddiqui', city: null } })
+  it('leaves out the city when the profile has none (UI states)', async () => {
+    await renderDialog({ user: { name: 'Amna Siddiqui', city: null } })
 
     expect(dialog().getByText(/Shown as Amna S\. We never show your phone or email\./)).toBeInTheDocument()
   })
@@ -77,7 +81,7 @@ describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
   it('shows the field rules and sends nothing (AC-5)', async () => {
     const create = createReviewHandler()
     server.use(create.handler)
-    renderDialog()
+    await renderDialog()
 
     await userEvent.type(dialog().getByLabelText('Your review'), 'Too short')
     await userEvent.click(dialog().getByRole('button', { name: 'Send review' }))
@@ -95,7 +99,7 @@ describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
       return HttpResponse.json(myReview(), { status: 201 })
     })
     server.use(create.handler)
-    renderDialog()
+    await renderDialog()
 
     await userEvent.click(dialog().getByRole('combobox', { name: 'Trip (optional)' }))
     await userEvent.click(await screen.findByRole('option', { name: featuredTrips[0]!.title }))
@@ -121,7 +125,7 @@ describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
   it('fixes the trip when opened from a trip page (AC-7)', async () => {
     const create = createReviewHandler()
     server.use(create.handler)
-    renderDialog({ trip: { id: HUNZA_TRIP.id, title: HUNZA_TRIP.title } })
+    await renderDialog({ trip: { id: HUNZA_TRIP.id, title: HUNZA_TRIP.title } })
 
     expect(dialog().queryByRole('combobox', { name: 'Trip (optional)' })).not.toBeInTheDocument()
     expect(dialog().getByText(HUNZA_TRIP.title)).toBeInTheDocument()
@@ -145,7 +149,7 @@ describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
         ),
       ).handler,
     )
-    renderDialog()
+    await renderDialog()
 
     await writeValid()
     await userEvent.click(dialog().getByRole('button', { name: 'Send review' }))
@@ -163,7 +167,7 @@ describe('ReviewDialog, refused and failed (spec M5-07 AC-10)', () => {
     [500, {}, 'We could not reach the server. Please try again in a minute.'],
   ] as const)('explains a %i and keeps the values', async (status, props, line) => {
     server.use(createReviewHandler(() => apiError(status, 'Refused')).handler)
-    renderDialog(props)
+    await renderDialog(props)
 
     await writeValid()
     await userEvent.click(dialog().getByRole('button', { name: 'Send review' }))
@@ -174,7 +178,7 @@ describe('ReviewDialog, refused and failed (spec M5-07 AC-10)', () => {
 
   it('offers My reviews after a 409', async () => {
     server.use(createReviewHandler(() => apiError(409, 'Already')).handler)
-    renderDialog()
+    await renderDialog()
 
     await writeValid()
     await userEvent.click(dialog().getByRole('button', { name: 'Send review' }))
@@ -188,7 +192,7 @@ describe('ReviewDialog, editing (spec M5-07 AC-8)', () => {
     const update = updateReviewHandler()
     const onOpenChange = vi.fn()
     server.use(update.handler)
-    renderDialog({ review: myReview(), onOpenChange })
+    await renderDialog({ review: myReview(), onOpenChange })
 
     expect(screen.getByRole('dialog', { name: 'Edit your review' })).toBeInTheDocument()
     expect(dialog().getByText('The trip cannot be changed.')).toBeInTheDocument()
@@ -208,7 +212,7 @@ describe('ReviewDialog, editing (spec M5-07 AC-8)', () => {
 
   it('says a published review cannot be changed on 409', async () => {
     server.use(updateReviewHandler(() => apiError(409, 'Published')).handler)
-    renderDialog({ review: myReview() })
+    await renderDialog({ review: myReview() })
 
     await userEvent.click(dialog().getByRole('button', { name: 'Save review' }))
 

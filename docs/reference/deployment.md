@@ -165,6 +165,14 @@ preview checks: `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`.
 staff included, with `503` and a one-hour `Retry-After`. Anything else, or no value, means off. Steps to switch it on
 and off, and how to check the site on a preview meanwhile: `docs/specs/M7-04-error-pages-maintenance-guide.md`.
 
+## Page size check (M7-02)
+
+After `npm run build`, `npm run check:bundles` lists every page's JavaScript (before compression) and fails when a
+public page goes over its limit or stops being served from cache (spec M7-02 AC-4, AC-5). CI runs it after the build.
+`/admin`, `/account` and the sign-in pages are listed but not limited. When it fails, `npx next analyze` shows which
+package grew the page; a form that opens in a dialog should load when the dialog opens (`useLazyComponent`).
+Resized photos are kept 31 days, as WebP only, to stay within Vercel's free image limit.
+
 ## Custom domain (later)
 
 Vercel project → **Settings → Domains** → add `www.<your-domain>` and follow the

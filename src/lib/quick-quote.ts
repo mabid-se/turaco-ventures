@@ -6,14 +6,10 @@ import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { PHONE_COUNTRIES } from '@/lib/phone-countries'
 import { isCount } from '@/lib/quote-form'
 import {
-  findHotel,
-  findTrip,
-  findVehicle,
   type QuoteDeparture,
   type QuoteHotel,
   type QuoteNeed,
   QUOTE_NEEDS,
-  type QuoteOptions,
   type QuoteTrip,
   type QuoteVehicle,
   tripLabel,
@@ -28,8 +24,8 @@ import {
 export const NOT_SURE = 'none'
 export const OWN_DATES = 'own'
 
-/** Where the quick quote opens (AC-8, AC-9): nothing for the header, or the item of the page or the link. */
-export type QuickQuoteOpening = { need?: string; trip?: string; departure?: string; hotel?: string; vehicle?: string }
+// Where it opens lives apart, so the site-wide dialog can name the item without loading the rules (spec M7-02 AC-6).
+export { openingTitle, openingValues, readOpening, type QuickQuoteOpening } from '@/lib/quick-quote-opening'
 
 /** Every field as react-hook-form keeps it; `hasDepartures` is set by the form when the trip has dates to choose. */
 export const quickQuoteDefaults = (turnstileToken: string) => ({
@@ -90,54 +86,6 @@ export const departureChoices = (departures: readonly QuoteDeparture[]): ComboOp
 /** The open departure on a date, or null. */
 export const matchDeparture = (departures: readonly QuoteDeparture[], date: string) =>
   openDepartures(departures).find((departure) => departure.startDate === date)?.id ?? null
-
-const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
-
-/** The opening from a link's query (AC-9). */
-export const readOpening = (params: URLSearchParams): QuickQuoteOpening => {
-  const read = (key: string) => params.get(key) ?? undefined
-  return {
-    need: read('need'),
-    trip: read('trip'),
-    departure: read('departure'),
-    hotel: read('hotel'),
-    vehicle: read('vehicle'),
-  }
-}
-
-const needOf = (opening: QuickQuoteOpening): QuoteNeed => {
-  const asked = QUOTE_NEEDS.find((need) => need === opening.need)
-  if (asked) return asked
-  if (opening.hotel) return 'hotel'
-  if (opening.vehicle) return 'transport'
-  return 'trip'
-}
-
-/**
- * The first values for an opening (AC-8, AC-9): what matches nothing is ignored. A departure date waits for the trip's
- * departures, which load in the browser (`departureDate`).
- */
-export function openingValues(opening: QuickQuoteOpening, options: QuoteOptions) {
-  const need = needOf(opening)
-  const values: Partial<QuickQuoteInput> = { need }
-  const trip = need === 'trip' ? findTrip(options, opening.trip ?? '') : null
-  if (trip) values.trip = trip.slug
-  const hotel = need === 'hotel' ? findHotel(options, opening.hotel ?? '') : null
-  if (hotel) values.hotel = hotel.id
-  const vehicle = need === 'transport' ? findVehicle(options, opening.vehicle ?? '') : null
-  if (vehicle) values.vehicle = vehicle.id
-  const departureDate = trip && CALENDAR_DATE.test(opening.departure ?? '') ? opening.departure! : null
-  return { values, departureDate }
-}
-
-/** The chosen item's name for the dialog's line (AC-8), or null. */
-export function openingTitle(opening: QuickQuoteOpening, options: QuoteOptions) {
-  const { values } = openingValues(opening, options)
-  if (values.trip) return findTrip(options, values.trip)?.title ?? null
-  if (values.hotel) return findHotel(options, values.hotel)?.name ?? null
-  if (values.vehicle) return findVehicle(options, values.vehicle)?.name ?? null
-  return null
-}
 
 /** "Around when?" shows for a hotel, transport, or a trip without dates to choose or with "My own dates" (AC-3). */
 export const showsDate = (values: Pick<QuickQuoteInput, 'need' | 'hasDepartures' | 'departure'>) =>

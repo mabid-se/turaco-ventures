@@ -29,7 +29,10 @@ describe('DestinationHotels (spec M1-03 AC-9, M1-05 AC-6)', () => {
     await userEvent.click(within(section()).getByRole('button', { name: 'Get a quote for Riverside Hotel' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
-    expect(within(dialog).getByRole('combobox', { name: 'Which hotel' })).toHaveTextContent('Riverside Hotel')
+    // The form's code loads when the dialog opens (spec M7-02 AC-6).
+    expect(await within(dialog).findByRole('combobox', { name: 'Which hotel' }, { timeout: 5000 })).toHaveTextContent(
+      'Riverside Hotel',
+    )
   })
 
   it('links all hotels in the destination', () => {
