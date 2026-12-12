@@ -149,8 +149,9 @@
     padding-left: 1.5rem;
   }
   & a {
-    color: var(--color-primary);
+    font-weight: 600;
     text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 /* Contour lines for navy bands (mockup ui-topo, spec M1-01); the mockups keep their own relative path. */

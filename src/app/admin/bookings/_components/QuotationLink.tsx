@@ -34,7 +34,7 @@ const Picker = ({ request, disabled, onPick }: PickerProps) => {
   const rows = quotations.data
 
   const results = () => {
-    if (!rows) return <Skeleton aria-label="Loading quotations" className="h-10 rounded-lg" />
+    if (!rows) return <Skeleton role="status" aria-label="Loading quotations" className="h-10 rounded-lg" />
     if (rows.length === 0 && !q) {
       return (
         <p className="text-sm text-muted-foreground">

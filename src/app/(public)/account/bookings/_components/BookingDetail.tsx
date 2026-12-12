@@ -108,7 +108,7 @@ const BookingDetail = ({ id }: { id: string }) => {
         />
       )
     }
-    if (!data) return <Skeleton aria-label="Loading the request" className="h-80 rounded-2xl" />
+    if (!data) return <Skeleton role="status" aria-label="Loading the request" className="h-80 rounded-2xl" />
     return (
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="grid content-start gap-6 lg:col-span-2">

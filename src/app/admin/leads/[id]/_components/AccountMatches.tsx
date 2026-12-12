@@ -100,7 +100,8 @@ const AccountMatches = ({ lead }: { lead: LeadDetail }) => {
         </div>
       )
     }
-    if (!matches.data) return <Skeleton aria-label="Loading matching accounts" className="mt-4 h-28 rounded-xl" />
+    if (!matches.data)
+      return <Skeleton role="status" aria-label="Loading matching accounts" className="mt-4 h-28 rounded-xl" />
     if (matches.data.length === 0) {
       return (
         <p className="mt-4 text-sm text-muted-foreground">

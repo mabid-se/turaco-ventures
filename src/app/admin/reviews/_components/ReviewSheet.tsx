@@ -77,7 +77,7 @@ const ReviewSheet = ({ review, role, onClose }: ReviewSheetProps) => {
 
   const body = () => {
     if (shown === null) return <p className="font-semibold">Review not found</p>
-    if (!shown) return <Skeleton aria-label="Loading the review" className="h-72 rounded-xl" />
+    if (!shown) return <Skeleton role="status" aria-label="Loading the review" className="h-72 rounded-xl" />
     return <ReviewBody review={shown} canModerate={canSee(role, 'review-moderation')} onSaved={setLatest} />
   }
 

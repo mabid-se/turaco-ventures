@@ -49,7 +49,7 @@ const WriteReview = ({ trip }: { trip: ReviewTrip }) => {
 }
 
 const LoadingCards = ({ label }: { label: string }) => (
-  <div aria-busy="true" aria-label={label} className="grid gap-4">
+  <div role="status" aria-busy="true" aria-label={label} className="grid gap-4">
     <Skeleton className="h-32 rounded-2xl" />
     <Skeleton className="h-40 rounded-2xl" />
   </div>

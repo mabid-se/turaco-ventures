@@ -117,7 +117,7 @@ describe('MyQuotes (spec M5-02)', () => {
 
     renderWithQuery(<MyQuotes page={1} />)
 
-    expect(screen.getByLabelText('Loading your quotes')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your quotes' })).toBeInTheDocument()
     expect(await screen.findByText('We could not load your quotes')).toBeInTheDocument()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

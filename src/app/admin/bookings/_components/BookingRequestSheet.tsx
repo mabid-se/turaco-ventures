@@ -52,7 +52,7 @@ const BookingRequestSheet = ({ id, role, onClose }: BookingRequestSheetProps) =>
         />
       )
     }
-    if (!data) return <Skeleton aria-label="Loading the request" className="h-72 rounded-xl" />
+    if (!data) return <Skeleton role="status" aria-label="Loading the request" className="h-72 rounded-xl" />
     return (
       <>
         {conflict && badge && (

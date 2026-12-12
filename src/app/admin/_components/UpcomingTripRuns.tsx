@@ -27,7 +27,7 @@ export const UpcomingTripRunsCard = ({ count, today }: CardProps) => (
     </div>
     <span className="mt-6 text-5xl font-bold tabular-nums">{count}</span>
     <span className="mt-1 text-sm text-muted-foreground">Planned, from today</span>
-    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold">
       View trip runs
       <ArrowRight className="size-4" aria-hidden="true" />
     </span>

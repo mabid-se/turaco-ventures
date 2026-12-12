@@ -1,4 +1,5 @@
 import ThemeToggle from '@/app/_components/layout/SiteHeader/ThemeToggle'
+import SkipLink from '@/app/_components/layout/SkipLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { HOME_PAGE_LINK, LOGO_LIGHT, LOGO_ON_DARK, SITE_NAME, SITE_TAGLINE, WHATSAPP_LINK } from '@/lib/constants'
 import { MapPin } from 'lucide-react'
@@ -13,7 +14,8 @@ import type { ReactNode } from 'react'
  */
 const AuthFrame = ({ children }: { children: ReactNode }) => (
   <div className="relative flex min-h-dvh flex-col lg:grid lg:grid-cols-2">
-    <div className="absolute inset-0 overflow-hidden lg:relative">
+    <SkipLink />
+    <aside aria-label="Welcome" className="absolute inset-0 overflow-hidden lg:relative">
       <Image
         src="/images/web/hero-hunza.jpg"
         alt=""
@@ -36,15 +38,12 @@ const AuthFrame = ({ children }: { children: ReactNode }) => (
           Hunza Valley, Gilgit-Baltistan
         </p>
       </div>
-    </div>
+    </aside>
 
     <div className="relative flex flex-1 flex-col px-gutter py-4 text-inverse-foreground lg:text-foreground">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href={HOME_PAGE_LINK}
-          aria-label={`${SITE_NAME}, home`}
-          className="flex min-h-11 items-center gap-3 rounded-lg"
-        >
+      <header className="flex items-center justify-between gap-3">
+        {/* Named by its words plus ", home" (WCAG 2.5.3 label in name; the tagline is hidden, spec M7-01). */}
+        <Link href={HOME_PAGE_LINK} className="flex min-h-11 items-center gap-3 rounded-lg">
           {/* The artwork is 1460 x 1257 px; 51 x 44 keeps that ratio at h-11. */}
           <Image
             src={LOGO_LIGHT}
@@ -55,22 +54,32 @@ const AuthFrame = ({ children }: { children: ReactNode }) => (
           />
           <Image src={LOGO_ON_DARK} alt="" width={51} height={44} className="h-11 w-auto lg:hidden dark:lg:block" />
           <span className="flex flex-col leading-none">
-            <span className="font-heading text-lg font-semibold">{SITE_NAME}</span>
-            <span className="mt-1 hidden text-xs font-semibold tracking-tagline uppercase opacity-80 xs:block">
+            <span className="font-heading text-lg font-semibold">
+              {SITE_NAME}
+              <span className="sr-only">, home</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="mt-1 hidden text-xs font-semibold tracking-tagline uppercase opacity-80 xs:block"
+            >
               {SITE_TAGLINE}
             </span>
           </span>
         </Link>
         <ThemeToggle />
-      </div>
+      </header>
 
-      <main id="main" className="flex flex-1 flex-col items-center justify-center py-10 sm:py-14">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex flex-1 flex-col items-center justify-center py-10 focus:outline-none sm:py-14"
+      >
         <div className="w-full max-w-md rounded-2xl border bg-card/85 p-6 text-card-foreground shadow-lg backdrop-blur-xl sm:p-8 lg:border-0 lg:bg-transparent lg:p-0 lg:text-foreground lg:shadow-none lg:backdrop-blur-none">
           {children}
         </div>
       </main>
 
-      <p className="text-center text-sm text-inverse-foreground/85 lg:text-muted-foreground">
+      <footer className="text-center text-sm text-inverse-foreground/85 lg:text-muted-foreground">
         Need help?{' '}
         <a
           href={WHATSAPP_LINK}
@@ -79,7 +88,7 @@ const AuthFrame = ({ children }: { children: ReactNode }) => (
           <WhatsAppIcon className="size-4" />
           WhatsApp us
         </a>
-      </p>
+      </footer>
     </div>
   </div>
 )

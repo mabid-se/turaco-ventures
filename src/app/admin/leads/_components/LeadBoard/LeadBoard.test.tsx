@@ -201,6 +201,21 @@ describe('LeadBoard moves (spec M4-01 AC-8, AC-9, AC-11)', () => {
     expect(statusButton(/In discussion/)).toHaveTextContent('2')
   })
 
+  it('moves a lead with the keyboard only (spec M7-01 AC-6)', async () => {
+    const update = updateLeadHandler(() => HttpResponse.json(leadDetail({ status: 'quoted' })))
+    server.use(update.handler)
+    renderBoard({ columns: { new: { leads: [unassigned] } } })
+
+    ;(await screen.findByRole('button', { name: 'Move Mehwish Siddiqui to another status' })).focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getAllByRole('menuitem')[0]).toHaveFocus())
+    while (document.activeElement?.textContent !== 'Quoted') await userEvent.keyboard('{ArrowDown}')
+    await userEvent.keyboard('{Enter}')
+
+    await waitFor(() => expect(update.requests).toHaveLength(1))
+    expect(await update.requests[0]!.json()).toEqual({ status: 'quoted' })
+  })
+
   it("keeps the lead and shows the API's message when the move is refused", async () => {
     const message = 'Assign the lead to someone before moving it past New'
     server.use(updateLeadHandler(() => apiError(400, message, [{ field: 'assignedToId', message }])).handler)

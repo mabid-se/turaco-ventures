@@ -23,3 +23,15 @@ describe('ContactStrip (spec M1-01 AC-9, AC-10)', () => {
     expect(links[3]).toHaveAccessibleName('Instagram @turacoventures.pk')
   })
 })
+
+describe('ContactStrip accessibility (spec M7-01 AC-7)', () => {
+  it('says the same words it shows, so voice control can open each channel by its text', () => {
+    render(<ContactStrip />)
+
+    const links = within(within(screen.getByRole('region', { name: /real person/ })).getByRole('list')).getAllByRole(
+      'link',
+    )
+    expect(links[2]).toHaveTextContent(/^Facebook turacoventures\.pk$/)
+    expect(links[2]).not.toHaveAttribute('aria-label')
+  })
+})

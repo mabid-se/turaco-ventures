@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 type Props = { initial?: string; min?: string; month?: string; error?: string; onChange?: (value: string) => void }
 
@@ -150,5 +151,13 @@ describe('DateField (spec M1-05 AC-7, Decision Q1)', () => {
     expect(button).toBeDisabled()
     await userEvent.click(button)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('DateField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(<Harness error="Choose a check-in date" />)
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

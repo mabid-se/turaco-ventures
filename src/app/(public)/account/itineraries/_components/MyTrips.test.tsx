@@ -119,7 +119,7 @@ describe('MyTrips (spec M5-03)', () => {
 
     renderTrips()
 
-    expect(screen.getByLabelText('Loading your trips')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your trips' })).toBeInTheDocument()
     expect(await screen.findByText('We could not load your trips')).toBeInTheDocument()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

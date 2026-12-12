@@ -4,7 +4,7 @@ import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/app/_components/ui/dialog'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
+import { type PointerEvent, useEffect, useRef, useState } from 'react'
 
 export type ViewerPhoto = { url: string; alt: string; caption: string | null }
 
@@ -21,6 +21,7 @@ export type PhotoViewerProps = {
 
 /** A horizontal drag of at least this many pixels moves to the next or previous photo. */
 const SWIPE_PX = 40
+const ARROW_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 }
 
 type ViewerBodyProps = Pick<PhotoViewerProps, 'title' | 'photos'> & { startIndex: number }
 
@@ -31,17 +32,22 @@ const ViewerBody = ({ title, photos, startIndex }: ViewerBodyProps) => {
   const photo = photos[index]
   const step = (by: number) => setIndex((current) => (current + by + total) % total)
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowLeft') step(-1)
-    if (event.key === 'ArrowRight') step(1)
-  }
+  // The arrow keys work wherever focus is in the open viewer; it only exists while the dialog is open.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const by = ARROW_STEPS[event.key]
+      if (by) setIndex((current) => (current + by + total) % total)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [total])
   const onPointerUp = (event: PointerEvent) => {
     if (dragStart !== null && Math.abs(event.clientX - dragStart) >= SWIPE_PX) step(event.clientX < dragStart ? 1 : -1)
     setDragStart(null)
   }
 
   return (
-    <div onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="mx-auto flex h-16 w-full max-w-page shrink-0 items-center justify-between gap-4 px-gutter">
         <p aria-hidden="true" className="truncate text-sm font-semibold">
           {title}

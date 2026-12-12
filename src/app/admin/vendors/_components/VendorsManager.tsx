@@ -109,7 +109,6 @@ const VendorTabs = ({ tab, counts, onChange }: VendorTabsProps) => {
     <div
       role="tablist"
       aria-label="Active and archived vendors"
-      onKeyDown={move}
       className="flex scrollbar-none gap-6 overflow-x-auto border-b px-4 sm:px-5"
     >
       {TABS.map((item) => (
@@ -125,6 +124,7 @@ const VendorTabs = ({ tab, counts, onChange }: VendorTabsProps) => {
           aria-controls={`panel-${item.tab}`}
           tabIndex={tab === item.tab ? 0 : -1}
           onClick={() => onChange(item.tab)}
+          onKeyDown={move}
           className="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity hover:text-foreground aria-selected:text-foreground aria-selected:after:opacity-100 motion-reduce:transition-none"
         >
           {item.label}

@@ -24,6 +24,7 @@ import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
 import LeadDetail from './LeadDetail'
+import { axeViolations } from '@/test/axe'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 const replace = vi.fn()
@@ -492,5 +493,14 @@ describe('LeadDetail, the Quick quote tag (spec M4-07 AC-10)', () => {
     renderDetail({ lead: leadDetail({ source: 'call' }) })
     await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
     expect(screen.queryByText('Quick quote')).not.toBeInTheDocument()
+  })
+})
+
+describe('LeadDetail accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
+  it('has no problems axe can find', async () => {
+    const { container } = renderDetail()
+    await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

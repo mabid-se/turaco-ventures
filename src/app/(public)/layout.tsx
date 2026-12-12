@@ -1,11 +1,11 @@
 import QuoteDialog from '@/app/(public)/_components/quick-quote/QuoteDialog'
 import SiteFooter from '@/app/_components/layout/SiteFooter'
 import SiteHeader from '@/app/_components/layout/SiteHeader'
+import SkipLink from '@/app/_components/layout/SkipLink'
 import WhatsAppButton from '@/app/_components/layout/WhatsAppButton'
 import { Toaster } from '@/app/_components/ui/sonner'
 import { env } from '@/env'
 import { getQuoteOptions } from '@/lib/api/public'
-import Link from 'next/link'
 import React from 'react'
 
 /**
@@ -18,14 +18,11 @@ const PublicLayout = async ({ children }: { children: React.ReactNode }) => (
     siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
     isProduction={process.env.NODE_ENV === 'production'}
   >
-    <Link
-      href="#main"
-      className="sr-only z-70 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:px-4 focus:py-3"
-    >
-      Skip to content
-    </Link>
+    <SkipLink />
     <SiteHeader />
-    <main id="main">{children}</main>
+    <main id="main" tabIndex={-1} className="focus:outline-none">
+      {children}
+    </main>
     <SiteFooter />
     <WhatsAppButton />
     {/* Form failures show a toast (spec M1-02 Decision 1). */}

@@ -285,7 +285,7 @@ describe('TripRunExpenses, loading, empty and error (spec M6-04 Error behavior)'
       },
     })
 
-    expect(await screen.findByLabelText('Loading the expenses')).toHaveAttribute('aria-busy', 'true')
+    expect(await screen.findByRole('status', { name: 'Loading the expenses' })).toHaveAttribute('aria-busy', 'true')
     answer.release()
   })
 

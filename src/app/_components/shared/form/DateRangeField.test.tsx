@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 type Props = { initial?: DateRange | null; error?: string; onChange?: (value: DateRange) => void }
 
@@ -52,5 +53,13 @@ describe('DateRangeField (spec M4-08 AC-2, AC-8)', () => {
     expect(button).toHaveAttribute('aria-invalid', 'true')
     expect(button).toHaveAccessibleDescription('Too long')
     expect(button).toHaveTextContent('November 1st, 2024 to November 15th, 2026')
+  })
+})
+
+describe('DateRangeField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(<Harness initial={{ from: '2024-11-01', to: '2026-11-15' }} error="Too long" />)
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

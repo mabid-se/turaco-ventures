@@ -491,3 +491,79 @@ describe('bg-topo utility (spec M1-01)', () => {
     expect(topo?.get('background-repeat')).toBe('no-repeat')
   })
 })
+
+/** A color token's value in one theme block (`:root` or `.dark`) of globals.css. */
+function tokenIn(block: ':root' | '.dark', name: string): string {
+  const body = [...APP_CSS.matchAll(new RegExp(`(?:^|\\n)${block.replace('.', '\\.')} \\{([^}]*)\\}`, 'g'))]
+    .map((match) => match[1]!)
+    .find((text) => text.includes('--background:'))!
+  const value = new RegExp(`--${name}: (oklch\\([^)]*\\))`).exec(body)?.[1]
+  if (!value) throw new Error(`No --${name} in ${block}`)
+  return value
+}
+
+/** Relative luminance of an oklch() color (OKLab to linear sRGB, clipped to the screen's range). */
+function luminance(oklch: string): number {
+  const [l, c, h] = oklch.slice(6, -1).split(/\s+/).map(Number) as [number, number, number]
+  const a = c * Math.cos((h * Math.PI) / 180)
+  const b = c * Math.sin((h * Math.PI) / 180)
+  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const clip = (value: number) => Math.min(1, Math.max(0, value))
+  const red = clip(4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S)
+  const green = clip(-1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S)
+  const blue = clip(-0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S)
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+function contrast(block: ':root' | '.dark', text: string, surface: string): number {
+  const [light, dark] = [luminance(tokenIn(block, text)), luminance(tokenIn(block, surface))].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+/** The pairs in DESIGN.md "Contrast checks", plus the admin rail; text needs 4.5:1, field borders and the ring 3:1. */
+const CONTRAST_PAIRS: [text: string, surface: string, needs: number][] = [
+  ['foreground', 'background', 4.5],
+  ['foreground', 'card', 4.5],
+  ['muted-foreground', 'background', 4.5],
+  ['muted-foreground', 'muted', 4.5],
+  ['muted-foreground', 'card', 4.5],
+  ['primary-foreground', 'primary', 4.5],
+  ['secondary-foreground', 'secondary', 4.5],
+  ['accent-foreground', 'accent', 4.5],
+  ['destructive-foreground', 'destructive', 4.5],
+  ['destructive', 'card', 4.5],
+  ['success-foreground', 'success', 4.5],
+  ['success', 'card', 4.5],
+  ['warning-foreground', 'warning', 4.5],
+  ['info-foreground', 'info', 4.5],
+  ['info', 'card', 4.5],
+  ['inverse-foreground', 'inverse', 4.5],
+  ['inverse-muted', 'inverse', 4.5],
+  ['primary', 'inverse', 4.5],
+  ['whatsapp-foreground', 'whatsapp', 4.5],
+  ['sidebar-foreground', 'sidebar', 4.5],
+  ['sidebar-primary-foreground', 'sidebar-primary', 4.5],
+  ['sidebar-accent-foreground', 'sidebar-accent', 4.5],
+  ['input', 'background', 3],
+  ['input', 'card', 3],
+  ['ring', 'background', 3],
+  ['ring', 'card', 3],
+]
+
+describe('color contrast of the tokens (spec M7-01 AC-9, WCAG 2.1 AA)', () => {
+  it.each(
+    CONTRAST_PAIRS.flatMap(([text, surface, needs]) => [
+      [':root', text, surface, needs] as const,
+      ['.dark', text, surface, needs] as const,
+    ]),
+  )('%s: %s on %s reaches %s:1', (block, text, surface, needs) => {
+    expect(contrast(block, text, surface)).toBeGreaterThanOrEqual(needs)
+  })
+
+  it('matches the DESIGN.md table, so the formula reads the tokens right', () => {
+    expect(contrast(':root', 'foreground', 'background')).toBeCloseTo(15.2, 0)
+    expect(contrast('.dark', 'inverse-muted', 'inverse')).toBeCloseTo(9.1, 0)
+  })
+})

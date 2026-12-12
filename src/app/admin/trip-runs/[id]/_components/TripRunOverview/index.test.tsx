@@ -59,8 +59,9 @@ describe('TripRunOverview, against the quotation (spec M6-02 AC-4, AC-5)', () =>
     for (const term of ['Expected (QT-2026-0031 total)', 'Balance due', 'Expected profit']) {
       expect(quotation().getByText(term)).toBeInTheDocument()
     }
-    expect(figures()).toEqual(['PKR 486,000', 'PKR 186,000', 'PKR 271,650'])
-    expect(quotation().getByText('Expected minus spent')).toBeInTheDocument()
+    // The note belongs to the figure it explains, inside its <dd> (spec M7-01 AC-4: a <dl> holds only dt and dd).
+    expect(figures()).toEqual(['PKR 486,000', 'PKR 186,000', 'PKR 271,650Expected minus spent'])
+    expect(quotation().getAllByRole('definition')[2]).toContainElement(quotation().getByText('Expected minus spent'))
   })
 
   it.each([0, -5000])('reads "Fully paid" when the balance due is %s', (balanceDue) => {

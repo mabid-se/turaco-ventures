@@ -39,11 +39,8 @@ const SiteHeader = () => {
       className="group/header sticky top-0 z-60 border-b bg-background/95 text-foreground shadow-sm backdrop-blur transition-colors duration-200 data-[overlay=true]:fixed data-[overlay=true]:inset-x-0 data-[solid=false]:border-transparent data-[solid=false]:bg-transparent data-[solid=false]:text-inverse-foreground data-[solid=false]:shadow-none data-[solid=false]:backdrop-blur-none"
     >
       <div className="mx-auto flex h-header w-full max-w-page items-center gap-3 px-gutter">
-        <Link
-          href={HOME_PAGE_LINK}
-          aria-label={`${SITE_NAME}, home`}
-          className="flex min-h-11 items-center gap-3 rounded-lg"
-        >
+        {/* Named by its words plus ", home" (WCAG 2.5.3 label in name; the tagline is hidden, spec M7-01). */}
+        <Link href={HOME_PAGE_LINK} className="flex min-h-11 items-center gap-3 rounded-lg">
           {/* The artwork is 1460 x 1257 px; 51 x 44 keeps that ratio at h-11. */}
           <Image
             src={LOGO_LIGHT}
@@ -60,8 +57,14 @@ const SiteHeader = () => {
             className="h-11 w-auto group-data-[solid=true]/header:hidden dark:group-data-[solid=true]/header:block"
           />
           <span className="flex flex-col leading-none">
-            <span className="font-heading text-lg font-semibold">{SITE_NAME}</span>
-            <span className="mt-1 hidden text-xs font-semibold tracking-tagline uppercase opacity-80 xs:block">
+            <span className="font-heading text-lg font-semibold">
+              {SITE_NAME}
+              <span className="sr-only">, home</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="mt-1 hidden text-xs font-semibold tracking-tagline uppercase opacity-80 xs:block"
+            >
               {SITE_TAGLINE}
             </span>
           </span>

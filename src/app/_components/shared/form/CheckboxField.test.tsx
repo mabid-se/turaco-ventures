@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 describe('CheckboxField (spec M2-01 AC-2, AC-10)', () => {
   it('is a labelled checkbox that works with register()', async () => {
@@ -25,5 +26,13 @@ describe('CheckboxField (spec M2-01 AC-2, AC-10)', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(onSubmit).toHaveBeenCalledWith({ rememberMe: false })
+  })
+})
+
+describe('CheckboxField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(<CheckboxField label="Keep me signed in" />)
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

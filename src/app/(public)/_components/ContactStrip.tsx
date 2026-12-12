@@ -47,12 +47,11 @@ const ContactStrip = () => (
           <li key={channel.link}>
             <a
               href={channel.link}
-              aria-label={`${channel.label} ${channel.value}`}
               className="flex min-h-16 items-center gap-3 rounded-xl bg-inverse px-4 py-3 text-inverse-foreground hover:bg-inverse/90"
             >
               {channel.icon}
               <span>
-                <span className="block text-xs text-inverse-muted">{channel.label}</span>
+                <span className="block text-xs text-inverse-muted">{channel.label}</span>{' '}
                 <span className="block font-semibold tabular-nums">{channel.value}</span>
               </span>
             </a>

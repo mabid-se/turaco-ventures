@@ -21,7 +21,12 @@ export const ACCOUNT_ERROR_MESSAGE = 'We could not reach the server. Please try 
 const FADE_IN = 'transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none'
 
 const OverviewSkeleton = () => (
-  <div aria-busy="true" aria-label="Loading your account" className="grid gap-6 lg:grid-cols-end-96 lg:gap-8">
+  <div
+    role="status"
+    aria-busy="true"
+    aria-label="Loading your account"
+    className="grid gap-6 lg:grid-cols-end-96 lg:gap-8"
+  >
     <div className="grid content-start gap-6">
       <Skeleton className="h-72 rounded-2xl" />
       <div className="grid gap-6 md:grid-cols-2">

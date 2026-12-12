@@ -80,7 +80,7 @@ describe('WhatsappTextDialog, the texts (spec M4-05 AC-2, AC-3)', () => {
   it('shows the loading state until the text arrives', () => {
     showDialog()
 
-    expect(inDialog().getByLabelText('Loading the text')).toHaveAttribute('aria-busy', 'true')
+    expect(inDialog().getByRole('status', { name: 'Loading the text' })).toHaveAttribute('aria-busy', 'true')
     expect(inDialog().getByRole('button', { name: 'Copy text' })).toBeDisabled()
   })
 })

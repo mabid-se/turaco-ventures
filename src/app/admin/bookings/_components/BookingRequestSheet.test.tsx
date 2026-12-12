@@ -97,6 +97,7 @@ describe('BookingRequestSheet, the request (spec M5-06 AC-4)', () => {
     openSheet({ request: adminBooking({ status: 'cancelled', cancelledAt: '2026-11-06T07:00:00.000Z', ...overrides }) })
 
     const view = within(await sheet())
+    await waitFor(() => expect(view.queryByRole('status', { name: /^Loading/ })).not.toBeInTheDocument())
     expect(await view.findByRole('status')).toHaveTextContent(banner)
     expect(view.queryByRole('button', { name: /Confirm request|Cancel request/ })).not.toBeInTheDocument()
   })

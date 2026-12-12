@@ -5,7 +5,7 @@ import { quotationPageLink, TRIPS_PAGE_LINK } from '@/lib/auth'
 import { formatDate } from '@/lib/format/formatDate'
 import { startedFrom, type TripRun, tripRunDates } from '@/lib/trip-runs'
 
-const LINK = 'font-semibold text-primary hover:underline hover:underline-offset-4'
+const LINK = 'font-semibold text-foreground underline underline-offset-4 hover:no-underline'
 
 const Row = ({ term, children }: { term: string; children: ReactNode }) => (
   <div className="grid gap-1 px-5 py-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-1 lg:gap-1">

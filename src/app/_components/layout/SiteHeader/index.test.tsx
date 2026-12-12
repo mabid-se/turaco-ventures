@@ -134,3 +134,13 @@ describe('SiteHeader', () => {
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   })
 })
+
+describe('SiteHeader logo name (spec M7-01 AC-7)', () => {
+  it('keeps the tagline out of the home link name, so the name starts with the words shown', () => {
+    renderWithQuery(<SiteHeader />)
+
+    const home = screen.getByRole('link', { name: 'Turaco Ventures, home' })
+    expect(within(home).getByText('Mountains are calling you')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('link', { name: 'Turaco Ventures, home' })).not.toHaveAttribute('aria-label')
+  })
+})

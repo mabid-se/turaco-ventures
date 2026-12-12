@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 // The header reads the signed-in user through TanStack Query (spec M2-01 AC-9); the app's root provider supplies it.
+import { axeViolations } from '@/test/axe'
 import { renderWithQuery } from '@/test/render'
 import PublicLayout from './layout'
 
@@ -49,5 +50,30 @@ describe('Public layout quote dialog (spec M4-07 AC-8)', () => {
     expect(await within(dialog).findByRole('combobox', { name: 'Which trip' }, { timeout: 5000 })).toHaveTextContent(
       'Choose a trip',
     )
+  })
+})
+
+describe('Public layout accessibility (spec M7-01 AC-3, AC-4, AC-11)', () => {
+  it('lets the skip link hand focus to the main content', async () => {
+    renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
+
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('names each navigation differently and has no problems axe can find', async () => {
+    const { container } = renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
+
+    const names = screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label') ?? nav.textContent)
+    expect(new Set(names).size).toBe(names.length)
+    expect(await axeViolations(container, { page: true })).toEqual([])
+  })
+})
+
+describe('Public layout landmarks (spec M7-01 AC-4)', () => {
+  it('keeps the floating WhatsApp button inside a named landmark', async () => {
+    renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
+
+    const chat = screen.getByRole('complementary', { name: 'WhatsApp chat' })
+    expect(within(chat).getByRole('link', { name: /Chat with us on WhatsApp/ })).toBeInTheDocument()
   })
 })

@@ -161,7 +161,7 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | `grid-cols-feature` | 1.1fr and 1fr | Photo and text side by side |
 | `scrollbar-none` | `scrollbar-width: none` | Scrolling tab rows |
 | `min-w-trigger` | at least the Radix popover trigger's width, at most the room available | A popover list at least as wide as its field (the searchable dropdown; spec M2-13) |
-| `rich-text` | spacing between blocks, h2 `text-xl` and h3 `text-lg` semibold, disc and number lists, primary underlined links | Formatted text whose tags come from an editor, not JSX: the Markdown editor's content (spec M3-03) |
+| `rich-text` | spacing between blocks, h2 `text-xl` and h3 `text-lg` semibold, disc and number lists, semibold underlined links in the text colour (amber text fails on sand, spec M7-01) | Formatted text whose tags come from an editor, not JSX: the Markdown editor's content (spec M3-03) |
 | `bg-topo` | `public/patterns/topo.svg`, cover, centred | Contour lines on navy bands in the app (the mockups' `ui-topo`; spec M1-01). Only in `globals.css`: the mockups keep `ui-topo` with their relative path |
 | `details-marker:` | `::-webkit-details-marker` | Hide the native disclosure marker |
 | `scroll-reveal` | fades up from 1.5rem over the first half of entering the view, linked to scrolling (`animation-timeline: view()`); off with reduced motion or without browser support | Page sections (spec M2-12; mockups only until M8-02 adds it to `globals.css`) |

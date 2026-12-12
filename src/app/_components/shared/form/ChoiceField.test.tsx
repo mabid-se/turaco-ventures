@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm, useWatch } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 const OPTIONS = [
   { value: 'whatsapp', label: 'WhatsApp' },
@@ -110,5 +111,24 @@ describe('ChoiceField (spec M1-02 AC-4)', () => {
     const group = screen.getByRole('group', { name: 'Source' })
     expect(group).toHaveTextContent('*')
     expect(group).toHaveAccessibleDescription('Choose where the lead came from')
+  })
+})
+
+describe('ChoiceField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(
+      <ChoiceField
+        legend="Source"
+        required
+        error="Choose where the lead came from"
+        options={[
+          { value: 'call', label: 'Call' },
+          { value: 'walk_in', label: 'Walk-in' },
+        ]}
+        inputProps={{ name: 'source' }}
+      />,
+    )
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

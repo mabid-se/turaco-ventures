@@ -60,17 +60,18 @@ export const LeadHeader = ({ lead }: { lead: LeadDetail }) => {
 
 type FactProps = { term: string; icon?: ReactNode; children: ReactNode }
 
+/** A term and value pair; the icon sits inside the term, so the list holds only dt and dd (spec M7-01 AC-4). */
 const Fact = ({ term, icon, children }: FactProps) => (
-  <div className="flex gap-3 rounded-xl bg-muted/50 p-3">
-    {icon && (
-      <span aria-hidden="true" className="mt-0.5 text-muted-foreground">
-        {icon}
-      </span>
-    )}
-    <div className="min-w-0">
-      <dt className="text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">{term}</dt>
-      <dd className="mt-1 font-semibold">{children}</dd>
-    </div>
+  <div data-icon={Boolean(icon)} className="relative min-w-0 rounded-xl bg-muted/50 p-3 data-[icon=true]:pl-10">
+    <dt className="text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">
+      {icon && (
+        <span aria-hidden="true" className="absolute top-3.5 left-3">
+          {icon}
+        </span>
+      )}
+      {term}
+    </dt>
+    <dd className="mt-1 font-semibold">{children}</dd>
   </div>
 )
 

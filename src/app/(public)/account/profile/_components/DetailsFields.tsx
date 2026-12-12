@@ -126,7 +126,7 @@ const BirthDate = ({ form }: { form: ProfileForm }) => (
             <button
               type="button"
               aria-label="Clear date of birth"
-              className="text-sm font-semibold text-primary underline underline-offset-4 hover:no-underline"
+              className="text-sm font-semibold text-foreground underline underline-offset-4 hover:no-underline"
               onClick={() => field.onChange('')}
             >
               Clear

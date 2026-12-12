@@ -44,7 +44,7 @@
     '@utility grid-cols-feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }' +
     '@utility scrollbar-none { scrollbar-width: none; }' +
     '@utility min-w-trigger { min-width: var(--radix-popover-trigger-width); max-width: var(--radix-popover-content-available-width); }' +
-    '@utility rich-text { & > * + * { margin-top: 0.75rem; } & h2 { font-size: var(--text-xl); font-weight: 600; } & h3 { font-size: var(--text-lg); font-weight: 600; } & ul { list-style: disc; padding-left: 1.5rem; } & ol { list-style: decimal; padding-left: 1.5rem; } & a { color: var(--color-primary); text-decoration: underline; } }' +
+    '@utility rich-text { & > * + * { margin-top: 0.75rem; } & h2 { font-size: var(--text-xl); font-weight: 600; } & h3 { font-size: var(--text-lg); font-weight: 600; } & ul { list-style: disc; padding-left: 1.5rem; } & ol { list-style: decimal; padding-left: 1.5rem; } & a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; } }' +
     // Scroll motion (spec M2-12, DESIGN.md "Motion"): linked to scrolling by the browser itself, no script. Off with
     // reduced motion; browsers without scroll-driven animations show the page still. Parallax only from 1024 px
     // with a mouse. Mirrored into src/app/globals.css by spec M8-02-motion-on-built-screens.

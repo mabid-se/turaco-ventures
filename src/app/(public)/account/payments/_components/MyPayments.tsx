@@ -35,7 +35,7 @@ const MyPayments = ({ page }: { page: number }) => {
   }
   if (!payments.data) {
     return (
-      <div aria-busy="true" aria-label="Loading your payments" className="grid gap-3">
+      <div role="status" aria-busy="true" aria-label="Loading your payments" className="grid gap-3">
         {[1, 2, 3].map((row) => (
           <Skeleton key={row} className="h-12 rounded-xl" />
         ))}

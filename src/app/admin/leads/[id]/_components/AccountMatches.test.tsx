@@ -99,7 +99,7 @@ describe('AccountMatches (spec M5-06b AC-2, AC-3, AC-7)', () => {
       }).handler,
     )
 
-    expect(await screen.findByLabelText('Loading matching accounts')).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Loading matching accounts' })).toBeInTheDocument()
     release()
     expect(await screen.findByText('We could not load matching accounts.')).toBeInTheDocument()
     fail = false
