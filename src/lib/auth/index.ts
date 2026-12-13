@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { z } from 'zod'
 
-import { ApiError, FALLBACK_MESSAGE } from '@/lib/api/errors'
 import type { components } from '@/lib/api/generated/schema'
 import { SITE_NAME } from '@/lib/constants'
 
@@ -44,6 +43,9 @@ export const BOOKINGS_PAGE_LINK = '/admin/bookings'
 
 /** The staff reviews list; one review opens in its side sheet with `?id=` (spec M5-08 AC-1, AC-4). */
 export const REVIEWS_PAGE_LINK = '/admin/reviews'
+export const VISITORS_PAGE_LINK = '/admin/visitors'
+/** Refused requests and IP blocks, two tabs on one page (spec M7-09 AC-1, Q1 A). */
+export const IP_BLOCKS_PAGE_LINK = '/admin/ip-blocks'
 /** The trip runs list, "New trip run" and a run's page (spec M6-01 AC-1, AC-4, AC-7). */
 export const TRIP_RUNS_PAGE_LINK = '/admin/trip-runs'
 export const NEW_TRIP_RUN_PAGE_LINK = `${TRIP_RUNS_PAGE_LINK}/new`
@@ -110,7 +112,8 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * Expenses tab; `expense-books` archives expenses and manages the categories (spec M6-04 AC-10, API M6-02).
  * `payments` reads a run's Payments tab, sales only on runs from its own leads; `payment-books` records, edits and
  * archives payments (spec M6-05 AC-1, AC-4; API M6-03). `reports` reads the trip runs report and its CSV (spec M6-06
- * AC-1; API M6-06 AC-10).
+ * AC-1; API M6-06 AC-10). `visitors` reads the visitor log (spec M7-08 AC-1; API M7-08 `visits:read`). `ip-blocks` reads
+ * refused requests and blocks, and blocks and unblocks addresses (spec M7-09 AC-1; API M7-09 `ip-blocks:read`, `:update`).
  */
 const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -138,6 +141,8 @@ const AREA_ROLES = {
   payments: ['super_admin', 'admin', 'sales', 'accounts'],
   'payment-books': ['super_admin', 'accounts'],
   reports: ['super_admin', 'admin', 'accounts'],
+  visitors: ['super_admin', 'admin'],
+  'ip-blocks': ['super_admin', 'admin'],
 } satisfies Record<string, readonly Role[]>
 
 export type AdminArea = keyof typeof AREA_ROLES
@@ -170,6 +175,8 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Trip runs', link: TRIP_RUNS_PAGE_LINK, area: 'trip-runs', section: 'Operations' },
   { name: 'Reports', link: '/admin/reports', area: 'reports', section: 'Operations' },
   { name: 'Reviews', link: REVIEWS_PAGE_LINK, area: 'reviews', section: 'Admin' },
+  { name: 'Visitors', link: VISITORS_PAGE_LINK, area: 'visitors', section: 'Admin' },
+  { name: 'Blocked addresses', link: IP_BLOCKS_PAGE_LINK, area: 'ip-blocks', section: 'Admin' },
   { name: 'Staff', link: STAFF_PAGE_LINK, area: 'staff', section: 'Admin' },
 ]
 
@@ -198,77 +205,7 @@ const landingNext = (next: string | null) => {
 export const landingPath = (role: Role, next: string | null) =>
   landingNext(next) ?? (isStaff(role) ? ADMIN_PAGE_LINK : '/')
 
-export type AuthFailure =
-  | 'invalid-credentials'
-  | 'unverified'
-  | 'deactivated'
-  | 'rate-limited'
-  | 'invalid-token'
-  | 'duplicate'
-  | 'not-found'
-  | 'invalid-fields'
-  | 'unreachable'
-  | 'social-cancelled'
-  | 'account-not-linked'
-  | 'no-email'
-  | 'social-expired'
-  | 'provider-unavailable'
-  | 'unknown'
-
-const BY_CODE: Record<string, AuthFailure> = {
-  INVALID_EMAIL_OR_PASSWORD: 'invalid-credentials',
-  EMAIL_NOT_VERIFIED: 'unverified',
-  INVALID_TOKEN: 'invalid-token',
-  USER_ALREADY_EXISTS: 'duplicate',
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'duplicate',
-  PROVIDER_NOT_FOUND: 'provider-unavailable',
-}
-
-/** Google and Facebook, the API's social sign-in providers (spec M2-02). */
-export type SocialProvider = 'google' | 'facebook'
-
-const BY_SOCIAL_CODE: Record<string, AuthFailure> = {
-  access_denied: 'social-cancelled',
-  account_not_linked: 'account-not-linked',
-  email_not_found: 'no-email',
-  state_mismatch: 'social-expired',
-  please_restart_the_process: 'social-expired',
-}
-
-/**
- * What went wrong, for the `error` code Better Auth adds to `/login` after Google or Facebook (spec M2-02 AC-5). Any
- * code naming "deactivated" is the deactivated account, whatever the API calls it.
- */
-export function socialFailureOf(code: string | null): AuthFailure | null {
-  if (!code) return null
-  if (code.toLowerCase().includes('deactivated')) return 'deactivated'
-  return BY_SOCIAL_CODE[code] ?? 'unknown'
-}
-
-const betterAuthError = z.object({ status: z.number(), code: z.string().optional(), message: z.string().optional() })
-
-/**
- * What went wrong, for a Better Auth `error`, an `ApiError` from the generated client or a thrown fetch error (spec
- * M2-01 Error behavior). No answer, or a 5xx without an error body (the rewrite's bare 500), is "unreachable".
- */
-export function failureOf(error: unknown): AuthFailure {
-  if (error instanceof ApiError) {
-    if (error.kind === 'network' || (error.status >= 500 && error.message === FALLBACK_MESSAGE)) return 'unreachable'
-    if (error.status === 429) return 'rate-limited'
-    if (error.status === 404) return 'not-found'
-    if (error.status === 400 && Object.keys(error.fieldErrors).length > 0) return 'invalid-fields'
-    return 'unknown'
-  }
-  if (error instanceof TypeError) return 'unreachable'
-  const parsed = betterAuthError.safeParse(error)
-  if (!parsed.success) return 'unknown'
-  const { status, code, message } = parsed.data
-  if (code && BY_CODE[code]) return BY_CODE[code]
-  if (status === 429) return 'rate-limited'
-  if (status === 403 && message?.toLowerCase().includes('deactivated')) return 'deactivated'
-  if (status >= 500 && !code && !message) return 'unreachable'
-  return 'unknown'
-}
+export { type AuthFailure, failureOf, type SocialProvider, socialFailureOf } from './failures'
 
 // The email from sign-up or an invite, kept in this browser only so the next page can show it (spec M2-01 Q1).
 const REMEMBERED_EMAIL_KEY = 'turaco.auth.email'

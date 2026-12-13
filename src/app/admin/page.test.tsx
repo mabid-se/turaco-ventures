@@ -9,6 +9,7 @@ import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { SESSION_COOKIE, setRequestCookie } from '@/test/server-request'
 import AdminPage, { metadata } from './page'
+import { axeViolations } from '@/test/axe'
 
 vi.mock('next/headers', () => import('@/test/server-request'))
 vi.mock('next/navigation', async (original) => ({
@@ -144,5 +145,16 @@ describe('/admin insights (spec M4-08 AC-1, AC-2)', () => {
     ).toBeInTheDocument()
     expect(new URL(insights.requests[0]!.url).searchParams.get('from')).toBe('2026-09-01')
     expect(screen.getByRole('button', { name: 'Last 3 months' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('/admin dashboard accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
+  it('has no problems axe can find', async () => {
+    signInAs('super_admin')
+    server.use(dashboardHandler().handler, leadsHandler().handler)
+    const { container } = renderWithQuery((await openDashboard())!)
+    await screen.findByRole('heading', { level: 2, name: 'New leads' })
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

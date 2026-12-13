@@ -53,7 +53,7 @@ const RequestDetails = ({ request, showQuotation }: RequestDetailsProps) => {
         <p className="text-lg font-semibold">{request.item.name}</p>
         <Link
           href={publicItemLink(request.kind, request.item.slug)}
-          className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-foreground underline underline-offset-4 hover:no-underline"
         >
           Open the public page
           <ExternalLink aria-hidden="true" className="size-3.5" />

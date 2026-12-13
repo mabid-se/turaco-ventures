@@ -96,7 +96,8 @@ describe('TripReviews (spec M5-09 AC-2 to AC-7)', () => {
     await userEvent.click(await section().findByRole('button', { name: 'Write a review' }))
 
     const dialog = within(await screen.findByRole('dialog', { name: 'Write a review' }))
-    expect(dialog.getByText(TRIP.title)).toBeInTheDocument()
+    // The form's code loads when the dialog opens (spec M7-02 AC-6).
+    expect(await dialog.findByText(TRIP.title, undefined, { timeout: 5000 })).toBeInTheDocument()
     expect(dialog.queryByRole('combobox', { name: 'Trip (optional)' })).not.toBeInTheDocument()
   })
 

@@ -130,7 +130,7 @@ describe('MyPayments (spec M5-04)', () => {
 
     renderWithQuery(<MyPayments page={1} />)
 
-    expect(screen.getByLabelText('Loading your payments')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your payments' })).toBeInTheDocument()
     expect(await screen.findByText('We could not load your payments')).toBeInTheDocument()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

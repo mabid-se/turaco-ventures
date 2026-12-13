@@ -67,7 +67,8 @@ const PriceCard = ({ trip }: { trip: Trip }) => {
             className="w-full"
             item={tripBookingItem({ ...trip, duration: formatDuration(trip.durationDays) })}
           />
-          <Button asChild variant="whatsapp" size="lg" className="w-full">
+          {/* Wraps under 360 px rather than push the page sideways (spec M7-01 AC-10, reflow at 320 px). */}
+          <Button asChild variant="whatsapp" size="lg" className="h-auto min-h-13 w-full py-2 whitespace-normal">
             <a href={WHATSAPP_LINK}>
               <WhatsAppIcon />
               {`WhatsApp ${WHATSAPP_NUMBER}`}

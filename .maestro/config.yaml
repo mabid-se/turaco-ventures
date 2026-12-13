@@ -15,6 +15,7 @@ flows:
   - '10_auth/**'
   - '11_admin/**'
   - '12_account/**'
+  - '13_errors/**'
 
 excludeTags:
   - pending

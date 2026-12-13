@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { staffUser } from '@/test/handlers/me'
+import { axeViolations } from '@/test/axe'
 import { renderWithQuery } from '@/test/render'
 import AdminShell from '.'
 
@@ -108,5 +109,24 @@ describe('AdminShell, the staff app service worker (spec M6-07 AC-3)', () => {
     Reflect.deleteProperty(navigator, 'serviceWorker')
     show()
     expect(within(screen.getAllByRole('main')[1]!).getByText('Page body')).toBeInTheDocument()
+  })
+})
+
+describe('AdminShell accessibility (spec M7-01 AC-3, AC-4, AC-11)', () => {
+  it('starts with a skip link to the main content', async () => {
+    show()
+
+    await userEvent.tab()
+    const skip = screen.getByRole('link', { name: 'Skip to content' })
+    expect(skip).toHaveFocus()
+    expect(skip).toHaveAttribute('href', '#main')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('has no problems axe can find', async () => {
+    const { container } = show()
+
+    expect(await axeViolations(container, { page: true })).toEqual([])
   })
 })

@@ -16,7 +16,7 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 - assertVisible: 'On the road'
 - assertVisible: 'Vehicles with drivers'

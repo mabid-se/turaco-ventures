@@ -1,7 +1,9 @@
 'use client'
 
+import FormLoadStatus from '@/app/_components/shared/FormLoadStatus'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { useLazyComponent } from '@/hooks/use-lazy-component'
 import type { MyReview } from '@/hooks/use-my-reviews'
 import { MY_REVIEWS_PAGE_LINK } from '@/lib/account'
 import { Heart } from 'lucide-react'
@@ -9,7 +11,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import ReviewForm, { type FixedTrip, type ReviewUser } from './ReviewForm'
+import type { FixedTrip, ReviewUser } from './ReviewForm'
+
+/** The form's code (form and validation libraries) loads when the dialog first opens (spec M7-02 AC-6). */
+const loadReviewForm = () => import('@/app/(public)/_components/review/ReviewForm')
 
 type ReviewDialogProps = {
   open: boolean
@@ -42,6 +47,7 @@ const ThankYou = ({ firstName }: { firstName: string }) => (
  */
 const ReviewDialog = ({ open, onOpenChange, user, trip, review }: ReviewDialogProps) => {
   const [sent, setSent] = useState(false)
+  const { Component: ReviewForm, failed, retry } = useLazyComponent(loadReviewForm, open)
   const changeOpen = (next: boolean) => {
     if (!next) setSent(false)
     onOpenChange(next)
@@ -64,7 +70,8 @@ const ReviewDialog = ({ open, onOpenChange, user, trip, review }: ReviewDialogPr
           </DialogDescription>
         </div>
         {sent && <ThankYou firstName={firstName} />}
-        {!sent && <ReviewForm user={user} trip={trip} review={review} onDone={done} />}
+        {!sent && ReviewForm && <ReviewForm user={user} trip={trip} review={review} onDone={done} />}
+        {!sent && !ReviewForm && <FormLoadStatus failed={failed} onRetry={retry} />}
       </DialogContent>
     </Dialog>
   )

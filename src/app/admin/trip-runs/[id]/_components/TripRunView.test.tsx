@@ -26,6 +26,7 @@ import { server } from '@/test/msw/server'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import TripRunView from './TripRunView'
+import { axeViolations } from '@/test/axe'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 
@@ -454,5 +455,14 @@ describe('TripRunView, the staff on the run (spec M6-09)', () => {
     showRun({ role: 'super_admin', userId: 'ayesha', run: tripRun({ staff: [] }) })
 
     expect(await screen.findByRole('link', { name: 'Add expense' })).toBeInTheDocument()
+  })
+})
+
+describe('TripRunView accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
+  it('has no problems axe can find', async () => {
+    showRun()
+    await screen.findByRole('heading', { level: 1, name: 'Hunza and Skardu family trip' })
+
+    expect(await axeViolations(document.body)).toEqual([])
   })
 })

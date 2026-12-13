@@ -2,6 +2,7 @@ import PasswordField from '@/app/_components/shared/form/PasswordField'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 describe('PasswordField (spec M2-01 AC-10)', () => {
   it('flips aria-pressed, the label and the input type', async () => {
@@ -34,5 +35,15 @@ describe('PasswordField (spec M2-01 AC-10)', () => {
     render(<PasswordField label="Password" labelAside={<a href="/forgot-password">Forgot password?</a>} />)
 
     expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password')
+  })
+})
+
+describe('PasswordField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(
+      <PasswordField label="Password" description="At least 8 characters." error="Use at least 8 characters" />,
+    )
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

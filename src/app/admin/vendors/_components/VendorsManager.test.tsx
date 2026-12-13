@@ -47,6 +47,17 @@ const table = () => screen.getByRole('table', { name: 'Vendors' })
 const rowOf = (name: string) => within(table()).getByRole('row', { name: new RegExp(name) })
 
 describe('VendorsManager, the list (spec M3-02 AC-1)', () => {
+  it('moves between the tabs with the arrow keys (spec M7-01 AC-5)', async () => {
+    renderVendors()
+    await screen.findByText('42 vendors')
+
+    screen.getByRole('tab', { name: 'Active 42' }).focus()
+    await userEvent.keyboard('{ArrowLeft}')
+
+    expect(screen.getByRole('tab', { name: 'Archived 2' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Archived 2' })).toHaveFocus()
+  })
+
   it('shows the count, both tabs with their counts and the rows A to Z', async () => {
     renderVendors()
 

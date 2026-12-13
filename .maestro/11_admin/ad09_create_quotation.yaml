@@ -7,6 +7,7 @@
 url: ${APP_URL}/login?next=%2Fadmin%2Fleads
 tags:
   - full
+  - critical
   - admin
 ---
 # Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.

@@ -19,7 +19,7 @@ import QuoteRows from './QuoteRows'
 const FADE_IN = 'transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none'
 
 const ListSkeleton = () => (
-  <div aria-busy="true" aria-label="Loading your quotes" className="grid gap-3">
+  <div role="status" aria-busy="true" aria-label="Loading your quotes" className="grid gap-3">
     <Skeleton className="h-5 w-48" />
     {[1, 2, 3, 4].map((row) => (
       <Skeleton key={row} className="h-16 rounded-xl" />

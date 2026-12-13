@@ -6,6 +6,7 @@ import type { QuotationDetail } from '@/lib/quotation-builder'
 import { draftQuotation } from '@/test/handlers/quotations'
 
 import QuotationView from './QuotationView'
+import { axeViolations } from '@/test/axe'
 
 const SENT = draftQuotation({
   status: 'sent',
@@ -141,5 +142,13 @@ describe('QuotationView, read-only roles (spec M4-11 AC-10)', () => {
     show(SENT, 'sales')
 
     expect(screen.queryByText('Read only')).not.toBeInTheDocument()
+  })
+})
+
+describe('QuotationView accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
+  it('has no problems axe can find', async () => {
+    const { container } = show()
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

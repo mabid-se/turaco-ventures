@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import MarkdownField from './MarkdownField'
+import { axeViolations } from '@/test/axe'
 
 const Harness = ({ initial = '', error }: { initial?: string; error?: string }) => {
   const [value, setValue] = useState(initial)
@@ -71,5 +72,14 @@ describe('MarkdownField, the text editor (spec M3-03 AC-7, Q1 C)', () => {
     const box = await editor()
     expect(box).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText('Enter the description')).toBeInTheDocument()
+  })
+})
+
+describe('MarkdownField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(<Harness error="Enter the description" />)
+    await editor()
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

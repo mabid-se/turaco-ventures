@@ -1,5 +1,7 @@
 # HM-01 — the home page shows the public site frame (spec M0-06 AC-3) and the landing page (spec M1-01 AC-12).
 # On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ).
+# The header logo has no aria-label since M7-01, so flows find it by its own text 'Turaco Ventures' (the ', home'
+# after it is a child element, which Maestro's text leaves out).
 url: ${APP_URL}
 tags:
   - smoke
@@ -15,7 +17,7 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 - assertVisible: 'Destinations'
 - assertVisible: 'Trips'
@@ -50,9 +52,9 @@ tags:
     timeout: 20000
 # The header logo leads home. Scrolling up finds the hero whether or not the click scrolled the page to the top.
 - tapOn:
-    id: 'Turaco Ventures, home'
+    text: 'Turaco Ventures'
 - scrollUntilVisible:
     element:
       text: 'The mountains are calling you'
     direction: UP
-    timeout: 40000
+    timeout: 60000

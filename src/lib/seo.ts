@@ -3,6 +3,7 @@ import type { z } from 'zod'
 
 import {
   ABOUT_PAGE_LINK,
+  CALL_NUMBER,
   CONTACT_PAGE_LINK,
   DESTINATIONS_PAGE_LINK,
   HOME_PAGE_LINK,
@@ -54,8 +55,7 @@ export const PAGE_SEO = {
   },
   contact: {
     title: 'Contact Turaco Ventures: WhatsApp, Phone and Islamabad Office',
-    description:
-      'Plan your trip with a real person: message Turaco Ventures on WhatsApp, call +92 330 5978097 or send a message. Office in DHA Phase II, Islamabad.',
+    description: `Plan your trip with a real person: message Turaco Ventures on WhatsApp, call ${CALL_NUMBER} or send a message. Office in DHA Phase II, Islamabad.`,
     path: CONTACT_PAGE_LINK,
   },
   destinations: {

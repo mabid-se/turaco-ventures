@@ -2,6 +2,7 @@ import vitest from '@vitest/eslint-plugin'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
 import prettier from 'eslint-config-prettier/flat'
+import jsxA11y from 'eslint-plugin-jsx-a11y'
 import testingLibrary from 'eslint-plugin-testing-library'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
@@ -49,6 +50,17 @@ const eslintConfig = defineConfig([
     'src/lib/api/generated/**',
     'src/types/schemas.ts',
   ]),
+  {
+    // The full jsx-a11y recommended rules, not only the few in Next's config (spec M7-01 AC-11, Q2 B).
+    // Next already registers the plugin, so only its rules are added here.
+    files: ['src/**/*.tsx'],
+    ignores: GENERATED,
+    rules: {
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // `role` on a component is the staff role (role="sales"), not an ARIA role.
+      'jsx-a11y/aria-role': ['error', { ignoreNonDOM: true }],
+    },
+  },
   {
     // Components are arrow functions, like the sibling project (owner, November 1st, 2026). shadcn primitives keep the CLI's output.
     files: ['src/**/*.tsx'],

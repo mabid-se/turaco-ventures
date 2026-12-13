@@ -95,7 +95,7 @@ const OpenQuotationsCard = ({ count }: { count: number }) => (
     </div>
     <span className="mt-6 text-5xl font-bold tabular-nums">{count}</span>
     <span className="mt-1 text-sm text-muted-foreground">Sent and waiting for the customer</span>
-    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold">
       View quotations
       <ArrowRight className="size-4" aria-hidden="true" />
     </span>

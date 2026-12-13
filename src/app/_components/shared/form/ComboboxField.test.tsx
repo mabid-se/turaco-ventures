@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 const DESTINATIONS = [
   { value: '', label: 'Choose a destination' },
@@ -183,5 +184,23 @@ describe('ComboboxField (spec M2-13)', () => {
     expect(trigger).toBeDisabled()
     await user.click(trigger)
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+})
+
+describe('ComboboxField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(
+      <ComboboxField
+        label="Vehicle"
+        placeholder="Choose a vehicle"
+        options={SORT}
+        value=""
+        onChange={vi.fn()}
+        required
+        error="Choose a vehicle"
+      />,
+    )
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

@@ -1,8 +1,10 @@
 'use client'
 
+import FormLoadStatus from '@/app/_components/shared/FormLoadStatus'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { useLazyComponent } from '@/hooks/use-lazy-component'
 import type { Me } from '@/hooks/use-me'
 import { MY_BOOKINGS_PAGE_LINK } from '@/lib/account'
 import type { BookingItem } from '@/lib/booking-request'
@@ -11,11 +13,12 @@ import { CircleCheck, Clock } from 'lucide-react'
 import Link from 'next/link'
 import { type ReactNode, useState } from 'react'
 
-import BookingRequestForm from './BookingRequestForm'
-
 export type { BookingItem }
 
 type Outcome = 'form' | 'sent' | 'duplicate'
+
+/** The form's code (date picker, form and validation libraries) loads when the dialog first opens (spec M7-02 AC-6). */
+const loadBookingForm = () => import('@/app/(public)/_components/booking-request/BookingRequestForm')
 
 const Done = ({ icon, title, line, actions }: { icon: ReactNode; title: string; line: string; actions: ReactNode }) => (
   <div role="status" className="grid justify-items-center gap-3 px-4 py-8 text-center sm:px-6">
@@ -45,18 +48,21 @@ type BookingRequestDialogProps = {
  */
 const BookingRequestDialog = ({ item, user, open, onOpenChange }: BookingRequestDialogProps) => {
   const [outcome, setOutcome] = useState<Outcome>('form')
+  const { Component: BookingRequestForm, failed, retry } = useLazyComponent(loadBookingForm, open)
   const changeOpen = (next: boolean) => {
     if (!next) setOutcome('form')
     onOpenChange(next)
   }
   const views: Record<Outcome, ReactNode> = {
-    form: (
+    form: BookingRequestForm ? (
       <BookingRequestForm
         item={item}
         user={user}
         onSent={() => setOutcome('sent')}
         onDuplicate={() => setOutcome('duplicate')}
       />
+    ) : (
+      <FormLoadStatus failed={failed} onRetry={retry} />
     ),
     sent: (
       <Done

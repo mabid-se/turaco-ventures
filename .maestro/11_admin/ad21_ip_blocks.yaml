@@ -1,0 +1,63 @@
+# AD-21 — a super admin opens Blocked addresses, blocks a test address by hand and unblocks it (spec M7-09 AC-3,
+# AC-4, AC-6, AC-7). Needs a running API with a seeded super admin (ADMIN_EMAIL, ADMIN_PASSWORD). It blocks
+# 198.51.100.21, an address kept for documentation that no real visitor uses, and ends the block again. Tagged `full`,
+# so CI (smoke only, no API) skips it; run it at the milestone end against the test API.
+url: ${APP_URL}/
+tags:
+  - full
+  - admin
+---
+# Start-up guard (see 01_home/hm01_home_smoke.yaml): only the start is retried.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'Request a quote'
+          timeout: 15000
+- openLink: ${APP_URL}/login?next=%2Fadmin%2Fip-blocks
+- extendedWaitUntil:
+    visible: 'Welcome back to Turaco Ventures\.'
+    timeout: 15000
+# The inputs carry React's generated id, which Maestro reads before `name`, so tap the field's label instead.
+- tapOn: 'Email'
+- inputText: ${ADMIN_EMAIL}
+- tapOn: 'Password'
+- inputText: ${ADMIN_PASSWORD}
+- pressKey: Enter
+# AC-2 and AC-4: the page, then the Refused requests tab with the DB-IP credit.
+- extendedWaitUntil:
+    visible: 'Requests our server refused, and the addresses it blocks\.'
+    timeout: 30000
+- tapOn: 'Refused requests'
+- extendedWaitUntil:
+    visible: 'IP Geolocation by DB-IP'
+    timeout: 15000
+# AC-6: block the test address for 1 day.
+- tapOn: 'Block an address'
+- tapOn: 'IP address'
+- inputText: '198.51.100.21'
+- tapOn: 'Reason'
+- inputText: 'Maestro test block'
+- tapOn: '1 day'
+- tapOn:
+    text: 'Block'
+    index: 1
+- extendedWaitUntil:
+    visible: '198\.51\.100\.21 is blocked'
+    timeout: 15000
+# AC-3 and AC-7: it is first on the Blocked tab; unblock it.
+- assertVisible: 'Maestro test block'
+- tapOn:
+    text: 'Unblock'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Unblock 198\.51\.100\.21\?'
+    timeout: 10000
+- tapOn:
+    text: 'Unblock'
+    index: 1
+- extendedWaitUntil:
+    visible: '198\.51\.100\.21 is unblocked'
+    timeout: 15000

@@ -54,6 +54,17 @@ const table = () => screen.getByRole('table', { name: 'Destinations' })
 const rowOf = (name: string) => within(table()).getByRole('row', { name: new RegExp(name) })
 
 describe('DestinationsManager, the list (spec M3-03 AC-1)', () => {
+  it('moves between the tabs with the arrow keys (spec M7-01 AC-5)', async () => {
+    showDestinations()
+    await screen.findByText('8 destinations')
+
+    screen.getByRole('tab', { name: 'Active 8' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(screen.getByRole('tab', { name: 'Archived 1' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Archived 1' })).toHaveFocus()
+  })
+
   it('shows the count, both tabs with their counts and the rows in sort order', async () => {
     showDestinations()
 

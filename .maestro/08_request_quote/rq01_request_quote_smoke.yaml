@@ -15,7 +15,7 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 - assertVisible: 'Request a quote'
 # Step 1. The searchable dropdown (spec M2-13): tap it, type, Enter. With the API's list (8 or more options) the typing
@@ -28,10 +28,17 @@ tags:
     id: 'quote-trip'
 - inputText: 'My own'
 - pressKey: Enter
-# The buttons' own text ends with a space before their arrow icon, hence the `.*`.
+# The buttons' own text ends with a space before their arrow icon, hence the `.*`. Maestro on the web sees only what is
+# on screen, and a step can be taller than a short window, so each Next is scrolled to first.
+- scrollUntilVisible:
+    element:
+      text: 'Next.*'
 - tapOn: 'Next.*'
 # Step 2: the date is optional for a trip and 2 adults are filled in.
 - assertVisible: 'When and who'
+- scrollUntilVisible:
+    element:
+      text: 'Next.*'
 - tapOn: 'Next.*'
 # Step 3. Tapping a label focuses its input. A random phone keeps local reruns from being duplicates.
 - assertVisible: 'About you'
@@ -40,6 +47,9 @@ tags:
 - tapOn: 'Phone \(WhatsApp\)'
 - inputRandomNumber:
     length: 10
+- scrollUntilVisible:
+    element:
+      text: 'Next.*'
 - tapOn: 'Next.*'
 # Step 4.
 - assertVisible: 'How we reach you'

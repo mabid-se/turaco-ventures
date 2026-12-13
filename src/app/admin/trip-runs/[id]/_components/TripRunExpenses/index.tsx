@@ -31,7 +31,7 @@ import ExpenseDays from './ExpenseDays'
 import ExpenseFilters from './ExpenseFilters'
 
 const Loading = () => (
-  <section aria-label="Loading the expenses" aria-busy="true" className="grid gap-3 p-4">
+  <section role="status" aria-label="Loading the expenses" aria-busy="true" className="grid gap-3 p-4">
     {[1, 2, 3, 4, 5].map((row) => (
       <Skeleton key={row} className="h-12 rounded-lg" />
     ))}

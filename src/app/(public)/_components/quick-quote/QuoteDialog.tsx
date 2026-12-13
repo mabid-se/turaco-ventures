@@ -1,9 +1,10 @@
 'use client'
 
-import QuickQuote from '@/app/(public)/_components/quick-quote/QuickQuote'
+import FormLoadStatus from '@/app/_components/shared/FormLoadStatus'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { useLazyComponent } from '@/hooks/use-lazy-component'
 import { QuoteOpenerContext } from '@/hooks/use-quote-opener'
-import { openingTitle, type QuickQuoteOpening } from '@/lib/quick-quote'
+import { openingTitle, type QuickQuoteOpening } from '@/lib/quick-quote-opening'
 import type { QuoteOptions } from '@/lib/quote-page'
 import { type ReactNode, useState } from 'react'
 
@@ -14,6 +15,9 @@ type QuoteDialogProps = {
   children: ReactNode
 }
 
+/** The form's code (date picker, form and validation libraries) loads when the dialog first opens (spec M7-02 AC-6). */
+const loadQuickQuote = () => import('@/app/(public)/_components/quick-quote/QuickQuote')
+
 /**
  * The site's one quote dialog (spec M4-07 AC-8, mockup m4-07): every QuoteLink inside opens it with its item. Each
  * opening is a new fill (closing clears the answers). Centred from sm, a bottom sheet with its own scroll on phones.
@@ -23,6 +27,7 @@ const QuoteDialog = ({ options, siteKey, isProduction, children }: QuoteDialogPr
   const [fill, setFill] = useState(0)
   const [isOpen, setOpen] = useState(false)
   const title = openingTitle(opening, options)
+  const { Component: QuickQuote, failed, retry } = useLazyComponent(loadQuickQuote, isOpen)
 
   const open = (next: QuickQuoteOpening) => {
     setOpening(next)
@@ -41,14 +46,18 @@ const QuoteDialog = ({ options, siteKey, isProduction, children }: QuoteDialogPr
               {[title, 'Four short steps, no account.'].filter(Boolean).join('. ')}
             </DialogDescription>
           </div>
-          <QuickQuote
-            key={fill}
-            options={options}
-            opening={opening}
-            siteKey={siteKey}
-            isProduction={isProduction}
-            onCancel={() => setOpen(false)}
-          />
+          {QuickQuote ? (
+            <QuickQuote
+              key={fill}
+              options={options}
+              opening={opening}
+              siteKey={siteKey}
+              isProduction={isProduction}
+              onCancel={() => setOpen(false)}
+            />
+          ) : (
+            <FormLoadStatus failed={failed} onRetry={retry} />
+          )}
         </DialogContent>
       </Dialog>
     </QuoteOpenerContext>

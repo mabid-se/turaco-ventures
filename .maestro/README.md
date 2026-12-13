@@ -43,6 +43,24 @@ maestro test .maestro/01_home/hm01_home_smoke.yaml @envArgs
 - `STAFF_SALES_NAME` - a seeded sales person who is not the super admin, for `11_admin/ad02_staff.yaml` (spec M2-06); the flow changes their role and puts it back.
 - `STAFF_SALES_PHONE` - that sales person's main phone as typed (`0333 4445566`), for `11_admin/ad02_staff.yaml` (spec M2-15); the flow finds them by it.
 - `STAFF_OPERATIONS_NAME` - a seeded, active operations person, for `11_admin/ad14_trip_runs.yaml` (spec M6-09); the flow puts them on the run it makes, then archives the run.
+- `ROLE_ADMIN_EMAIL`, `ROLE_ADMIN_PASSWORD`, `ROLE_SALES_*`, `ROLE_OPERATIONS_*`, `ROLE_ACCOUNTS_*` - one test account per staff role, for `10_auth/au04_staff_roles.yaml` (spec M7-05 AC-2). Add them once on the dev database (Staff, Invite); in CI the API test seed makes them.
+
+## Critical flows (spec M7-05)
+
+The five journeys the business depends on carry the tag `critical`: quote sent and found in Leads (`rq02`), sign in as
+the customer (`au01`) and as every staff role (`au04`), create quotation (`ad09`), add expense (`ad15`), record payment
+(`ad18`). They need a running API and the accounts above, and they make data, so run them only on the dev or test
+database, never Production. Each archives what it makes, so a second run passes too.
+
+```powershell
+npm run test:e2e:critical
+```
+
+The local API must accept the website's Turnstile token: with the always-pass test site key in the web `.env`, the API
+needs Cloudflare's always-pass test secret, or the quote send answers 400.
+
+In GitHub they run every night and by "Run workflow", against a throwaway database (not on pull requests, which keep
+the smoke flows). That workflow comes after the API test seed (API `M7-10-e2e-test-seed`).
 
 ## Conventions
 

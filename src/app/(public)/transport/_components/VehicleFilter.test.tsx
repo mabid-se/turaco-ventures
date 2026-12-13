@@ -93,7 +93,8 @@ describe('VehicleFilter quote dialog (spec M4-07 AC-8)', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
     expect(dialog).toHaveAccessibleDescription('Toyota Coaster, 22 seats. Four short steps, no account.')
-    expect(within(dialog).getByRole('combobox', { name: 'Which vehicle' })).toHaveTextContent(
+    // The form's code loads when the dialog opens (spec M7-02 AC-6).
+    expect(await within(dialog).findByRole('combobox', { name: 'Which vehicle' }, { timeout: 5000 })).toHaveTextContent(
       'Toyota Coaster, 22 seats',
     )
   })

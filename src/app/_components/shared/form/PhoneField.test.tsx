@@ -2,6 +2,7 @@ import PhoneField from '@/app/_components/shared/form/PhoneField'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 const pakistan = { value: 'pk', onChange: vi.fn() }
 
@@ -104,5 +105,22 @@ describe('PhoneField (spec M1-02 AC-4, M2-13 AC-10, M3-09)', () => {
     rerender(<PhoneField label="Phone" country={pakistan} error={error} />)
     expect(box).toHaveAttribute('data-invalid', 'true')
     expect(screen.getAllByText(error)).toHaveLength(1)
+  })
+})
+
+describe('PhoneField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(
+      <PhoneField
+        label="Phone"
+        description="Pakistani or international number. We reply on it."
+        error="Enter a phone number, for example 300 1234567"
+        country={pakistan}
+        required
+        numberProps={{ placeholder: '300 1234567' }}
+      />,
+    )
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

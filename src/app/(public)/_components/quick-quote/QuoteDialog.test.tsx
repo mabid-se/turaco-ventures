@@ -24,7 +24,10 @@ const show = (opening: QuickQuoteOpening) => {
 
 const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('link', { name: 'Request a quote' }))
-  return screen.findByRole('dialog', { name: 'Request a quote' })
+  const dialog = await screen.findByRole('dialog', { name: 'Request a quote' })
+  // The form's code loads when the dialog opens (spec M7-02 AC-6), so it appears a moment later.
+  await within(dialog).findByRole('button', { name: 'Cancel' }, { timeout: 5000 })
+  return dialog
 }
 
 beforeEach(() => {

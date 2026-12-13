@@ -21,7 +21,9 @@ const QUESTIONS = { id: 'questions', heading: 'Questions?' }
 const ICON = 'mt-0.5 size-5 shrink-0 text-primary'
 
 /** Classes for links and bullet lists inside the section text (the privacy and terms content use them). */
-export const LEGAL_LINK = 'font-semibold text-primary underline underline-offset-4 hover:no-underline'
+export const LEGAL_LINK = 'font-semibold text-foreground underline underline-offset-4 hover:no-underline'
+/** A contact link on its own row is a 44 px tap target (spec M7-01 AC-10). */
+const CONTACT_LINK = `${LEGAL_LINK} inline-flex min-h-11 items-center`
 export const LEGAL_LIST = 'grid list-disc gap-1.5 pl-5'
 
 /** The contacts that close both legal pages; +92 330 5978097 is the only tel: link (owner, November 9th, 2026). */
@@ -31,26 +33,26 @@ const QuestionsBlock = () => (
       {QUESTIONS.heading}
     </h2>
     <p className="mt-2 text-muted-foreground">Ask us about this page or about your details. A real person replies.</p>
-    <ul className="mt-4 grid gap-3">
-      <li className="flex gap-3">
+    <ul className="mt-3 grid gap-1">
+      <li className="flex items-center gap-3">
         <MessageCircle aria-hidden="true" className={ICON} />
-        <a className={LEGAL_LINK} href={WHATSAPP_LINK}>
+        <a className={CONTACT_LINK} href={WHATSAPP_LINK}>
           WhatsApp {WHATSAPP_NUMBER}
         </a>
       </li>
-      <li className="flex gap-3">
+      <li className="flex items-center gap-3">
         <Phone aria-hidden="true" className={ICON} />
-        <a className={LEGAL_LINK} href={CALL_LINK}>
+        <a className={CONTACT_LINK} href={CALL_LINK}>
           Call {CALL_NUMBER}
         </a>
       </li>
-      <li className="flex gap-3">
+      <li className="flex items-center gap-3">
         <Mail aria-hidden="true" className={ICON} />
-        <a className={LEGAL_LINK} href={`mailto:${CONTACT_EMAIL}`}>
+        <a className={CONTACT_LINK} href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>
       </li>
-      <li className="flex gap-3">
+      <li className="flex gap-3 py-2.5">
         <MapPin aria-hidden="true" className={ICON} />
         <span className="text-muted-foreground">{OFFICE_ADDRESS}</span>
       </li>
@@ -82,7 +84,7 @@ const LegalPage = ({ title, crumb, intro, updatedOn, sections }: LegalPageProps)
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
-                className="-ml-px flex min-h-11 items-center border-l-2 border-transparent pl-4 text-sm hover:border-primary hover:text-primary"
+                className="-ml-px flex min-h-11 items-center border-l-2 border-transparent pl-4 text-sm hover:border-primary hover:text-foreground"
               >
                 {section.heading}
               </a>

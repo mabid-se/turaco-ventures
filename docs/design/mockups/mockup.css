@@ -317,6 +317,12 @@
     padding-inline: 0.875rem;
     font-size: 0.875rem;
   }
+  /* On touch screens a small button is still a 44 px tap target (spec M7-01 AC-10, Q3 B). */
+  @media (pointer: coarse) {
+    .ui-button[data-size='sm'] {
+      height: 2.75rem;
+    }
+  }
   .ui-button[data-size='lg'] {
     height: 3.25rem;
     padding-inline: 1.75rem;

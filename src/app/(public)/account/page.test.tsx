@@ -8,6 +8,7 @@ import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { redirectTarget, SESSION_COOKIE, setRequestCookie } from '@/test/server-request'
 import AccountPage, { metadata } from './page'
+import { axeViolations } from '@/test/axe'
 
 vi.mock('next/headers', () => import('@/test/server-request'))
 vi.mock('next/navigation', async (original) => ({
@@ -49,5 +50,20 @@ describe('/account (spec M5-01)', () => {
     server.use(meHandler(meUnauthorized).handler)
 
     expect(await redirectTarget(AccountPage())).toMatch(/^\/login/)
+  })
+})
+
+describe('/account accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
+  it('has no problems axe can find', async () => {
+    server.use(
+      meHandler(() => HttpResponse.json(customerUser)).handler,
+      myItinerariesHandler().handler,
+      myQuotesHandler().handler,
+      myBookingRequestsHandler().handler,
+    )
+    const { container } = renderWithQuery((await AccountPage())!)
+    await screen.findByRole('heading', { level: 1, name: 'Welcome back, Amna' })
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

@@ -135,7 +135,7 @@ describe('AccountOverview (spec M5-01)', () => {
     server.use(myItinerariesHandler().handler, myQuotesHandler(answer).handler, myBookingRequestsHandler().handler)
     renderWithQuery(<AccountOverview />)
 
-    expect(screen.getByLabelText('Loading your account')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your account' })).toBeInTheDocument()
     expect(await screen.findByText('We could not load your account')).toBeInTheDocument()
     expect(screen.getByText('We could not reach the server. Please try again in a minute.')).toBeInTheDocument()
 

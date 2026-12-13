@@ -111,7 +111,7 @@ describe('MyReviews, the states (spec M5-07 UI states)', () => {
     server.use(myReviewsHandler(() => (fail ? serverError() : HttpResponse.json(page(ALL)))).handler)
     renderWithQuery(<MyReviews user={AMNA} />)
 
-    expect(screen.getByLabelText('Loading your reviews')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your reviews' })).toBeInTheDocument()
     expect(await screen.findByText('We could not load your reviews')).toBeInTheDocument()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

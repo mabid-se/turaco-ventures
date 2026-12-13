@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 /** The field as a form uses it: "Which city?" shows only for "Other city". */
 const Harness = () => {
@@ -76,5 +77,21 @@ describe('CityField (spec M1-06 Decision Q5, M2-13)', () => {
 
     expect(screen.getByRole('combobox', { name: 'Starting from' })).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('textbox', { name: 'Which city?' })).toHaveAccessibleDescription('Enter your city')
+  })
+})
+
+describe('CityField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(
+      <CityField
+        label="Starting from"
+        error="Use at most 120 characters"
+        value="other"
+        onChange={vi.fn()}
+        otherCity={{ error: 'Enter your city', inputProps: { name: 'otherCity' } }}
+      />,
+    )
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

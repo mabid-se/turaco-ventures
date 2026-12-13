@@ -35,7 +35,7 @@ const NewestLeads = ({ title, leads, showAssignee }: NewestLeadsProps) => (
     )}
     <Link
       href={LEADS_PAGE_LINK}
-      className="mt-auto inline-flex min-h-12 items-center justify-center gap-1.5 border-t px-5 text-sm font-semibold text-primary hover:bg-accent/40"
+      className="mt-auto inline-flex min-h-12 items-center justify-center gap-1.5 border-t px-5 text-sm font-semibold text-foreground hover:bg-accent/40"
     >
       View all leads
       <ArrowRight aria-hidden="true" className="size-4" />

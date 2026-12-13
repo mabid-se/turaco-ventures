@@ -1,5 +1,6 @@
 'use client'
 
+import SkipLink from '@/app/_components/layout/SkipLink'
 import { Toaster } from '@/app/_components/ui/sonner'
 import { useCommandPalette } from '@/hooks/use-command-palette'
 import { useInstallSupport } from '@/hooks/use-install-prompt'
@@ -36,6 +37,7 @@ const AdminShell = ({ user, railOpen, title, children }: AdminShellProps) => {
 
   return (
     <div className="flex min-h-dvh bg-background">
+      <SkipLink />
       <AdminSidebar items={items} currentPath={currentPath} railOpen={railOpen} />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <AdminTopbar
@@ -45,7 +47,11 @@ const AdminShell = ({ user, railOpen, title, children }: AdminShellProps) => {
           user={user}
           onSearch={() => setIsOpen(true)}
         />
-        <main id="main" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
+        >
           {children}
         </main>
       </div>

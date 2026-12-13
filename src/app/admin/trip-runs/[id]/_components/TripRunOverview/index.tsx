@@ -54,8 +54,10 @@ const OutcomeCard = ({ summary }: { summary: Summary }) => {
 const Figure = ({ term, note, children }: { term: string; note?: string; children: ReactNode }) => (
   <div>
     <dt className="text-sm text-muted-foreground">{term}</dt>
-    <dd className="mt-1 text-lg font-semibold tabular-nums">{children}</dd>
-    {note && <p className="text-sm text-muted-foreground">{note}</p>}
+    <dd className="mt-1 text-lg font-semibold tabular-nums">
+      {children}
+      {note && <span className="block text-sm font-normal text-muted-foreground">{note}</span>}
+    </dd>
   </div>
 )
 

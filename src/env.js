@@ -36,6 +36,10 @@ export const env = createEnv({
     // check outside production and is unavailable in a production build; the secret
     // pair TURNSTILE_SECRET_KEY lives only in the API. Spec M0-15.
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    // Sentry project address (public by design). Optional: without it no error report is sent (spec M7-03 AC-1).
+    NEXT_PUBLIC_SENTRY_DSN: z.string().url().optional(),
+    // Set by Vercel on every build; tags error reports production or preview (spec M7-03 AC-2).
+    NEXT_PUBLIC_VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
   },
 
   /**
@@ -47,6 +51,8 @@ export const env = createEnv({
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
   },
 
   /**

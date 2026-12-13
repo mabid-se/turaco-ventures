@@ -48,7 +48,9 @@ jobs:
     name: Quality gates
     runs-on: ubuntu-latest
     # 30, not 20: the M4-06 and M4-08 pull request ran out of time in the smoke flows at 20m 15s (December 10th, 2026).
-    timeout-minutes: 30
+    # 45, not 30: the M7 pull request ran out at 30m in the smoke flows (December 13th, 2026); the smoke step has its own
+    # limit below, so a stuck flow ends that step and its report is still uploaded.
+    timeout-minutes: 60
     env:
       MAESTRO_VERSION: 2.12.0
       APP_URL: http://localhost:3000
@@ -76,6 +78,8 @@ jobs:
           # Cloudflare's always-pass test site key (public, not a secret), so the contact form shows a working widget in
           # the Maestro flows (spec M1-02 Decision 3; planned by M0-15 for the first form flow).
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      # Spec M7-02 AC-4, AC-5: every public page stays within its JavaScript limit and is served from cache.
+      - run: npm run check:bundles
 
       # Spec M0-06: Maestro smoke flows against the production build above.
       - name: Restore Maestro
@@ -115,6 +119,9 @@ jobs:
           exit 1
       - name: Run smoke flows
         if: github.event_name == 'pull_request'
+        # The 11 flows take about 5 minutes. A job time-out cancels the upload below, so a stuck Maestro (web beta) must
+        # end here instead: then the report and debug files show where it stopped (December 13th, 2026).
+        timeout-minutes: 15
         run: >
           maestro test .maestro --headless --screen-size 1280x800 --include-tags=smoke -e APP_URL="$APP_URL"
           --format junit --output maestro-report.xml --debug-output maestro-debug

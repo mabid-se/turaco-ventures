@@ -29,6 +29,8 @@ const RenameForm = ({ category, changes, onDone }: RenameProps) => {
         label={`New name for ${category.name}`}
         description="Older expenses show the new name too."
         maxLength={40}
+        // The field replaces the Rename button the person just pressed, so focus moves into it (WCAG 2.4.3).
+        // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
         error={errors.name?.message}
         {...rename.form.register('name')}

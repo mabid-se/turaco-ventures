@@ -1,5 +1,6 @@
 # LG-01 — the privacy and terms pages open from the footer and show their sections (spec M1-07 AC-12).
-# Static pages: no API call, so the flow is the same in CI and locally.
+# Static pages: no API call, so the flow is the same in CI and locally. Scrolls get 40 s: on a short window the
+# long policy takes many scroll steps.
 # On web, `text` is an element's own text; an aria-label is matched with `id:`. Selectors are regex, so escape + . ( ) ?.
 url: ${APP_URL}/privacy
 tags:
@@ -14,7 +15,7 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 - assertVisible: 'Privacy policy'
 - assertVisible: 'On this page'
@@ -22,12 +23,12 @@ tags:
 - scrollUntilVisible:
     element:
       text: 'turacoventures@gmail\.com'
-    timeout: 20000
+    timeout: 40000
 # The footer's legal links sit at the very bottom; `Terms` alone is the footer link.
 - scrollUntilVisible:
     element:
       text: 'Terms'
-    timeout: 20000
+    timeout: 40000
 - tapOn: 'Terms'
 - extendedWaitUntil:
     visible: 'Terms and conditions'
@@ -35,15 +36,15 @@ tags:
 - scrollUntilVisible:
     element:
       text: 'Cancellation by you'
-    timeout: 20000
+    timeout: 40000
 - scrollUntilVisible:
     element:
       text: 'PKR 14,000'
-    timeout: 20000
+    timeout: 40000
 - scrollUntilVisible:
     element:
       text: 'Privacy'
-    timeout: 20000
+    timeout: 40000
 - tapOn: 'Privacy'
 - extendedWaitUntil:
     visible: 'Privacy policy'

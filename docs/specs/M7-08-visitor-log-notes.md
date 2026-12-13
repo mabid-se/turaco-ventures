@@ -38,3 +38,11 @@ acceptance criterion. To confirm in the spec: the header on the Hobby plan (Verc
 The live `/privacy` page has gaps since accounts launched (M2-01): account details, the IP and browser stored with each
 sign-in, the sign-in cookie and account emails through Gmail. Proposed text is in `docs/reference/privacy-policy-drafts.md`
 section 1. Still open for the owner: fix it now with a small spec, and how long sign-in records are kept.
+
+## Spec answers (owner, December 13th, 2026)
+
+- Q1: the API `M7-08-visitor-log` is built (December 13th, 2026); the web spec uses its `openapi.json` names.
+- Q2 B: every page reports except `/admin` and `/status`, so staff working all day are not counted as visits.
+- Q3: no on/off setting. The owner finishes M7 (including M7-10) the same day, so both ship in one release.
+- Q4: the owner asked what the mockup was for. Answer: the `/admin/visitors` screen is new, and earlier admin screens
+  had an approved HTML mockup first. Default A taken: no mockup, it reuses the M5-08 list frame.

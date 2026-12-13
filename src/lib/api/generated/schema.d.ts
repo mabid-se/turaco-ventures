@@ -1351,7 +1351,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** M6-01b: the operations people who can be put on a run */
+        /** M6-01b: the operations people who can be put on a run (every staff role, M6-01c) */
         get: operations["listTripRunStaffOptions"];
         put?: never;
         post?: never;
@@ -1634,6 +1634,92 @@ export interface paths {
         };
         /** The trip runs report as a CSV file for Excel, with a Total line. Runs starting from `from` to `to` (Pakistan days); a run counts with all its money. */
         get: operations["exportTripRunsReportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a new visit. The API reads the IP, location, signed-in user and bot flag itself; a repeated visit id is ignored. */
+        post: operations["reportVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Website visits, newest first, without bots unless `includeBots=true`. `from` and `to` are Pakistan days, both included; filters combine. Locations are approximate. */
+        get: operations["listVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ip-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Automatic and manual IP blocks, newest first; filters combine. */
+        get: operations["listIpBlocks"];
+        put?: never;
+        /** Block one address: every request from it gets 403. Without `endsAt` it lasts until someone unblocks it. Many mobile users can share one address. */
+        post: operations["createIpBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ip-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unblock now. The block stays in the list as ended. */
+        delete: operations["endIpBlock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refused-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests answered 429 or refused by the spam check, newest first. `from` and `to` are Pakistan days, both included; filters combine. */
+        get: operations["listRefusedRequests"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2589,7 +2675,7 @@ export interface components {
             role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
         };
         /** @enum {string} */
-        AuditEntity: "user" | "payment" | "expense" | "quotation";
+        AuditEntity: "user" | "payment" | "expense" | "quotation" | "ip_block";
         /**
          * @description The role today
          * @enum {string}
@@ -2604,7 +2690,7 @@ export interface components {
             role: components["schemas"]["UserRole"];
         };
         /** @enum {string} */
-        AuditAction: "created" | "updated" | "archived" | "status_changed" | "role_changed" | "deactivated" | "reactivated";
+        AuditAction: "created" | "updated" | "archived" | "status_changed" | "role_changed" | "deactivated" | "reactivated" | "ended";
         AuditEntryDto: {
             /** Format: uuid */
             id: string;
@@ -6160,6 +6246,162 @@ export interface components {
             totals: components["schemas"]["TripRunsReportTotalsDto"];
             /** @description Spending of every listed run by category, highest amount first, then by name */
             spentByCategory: components["schemas"]["CategorySpendDto"][];
+        };
+        ReportVisitDto: {
+            /**
+             * Format: uuid
+             * @description The random id the browser keeps for this visit
+             */
+            visitId: string;
+            /**
+             * @description The first page, without its query string
+             * @example /trips/hunza-valley
+             */
+            path: string;
+            /**
+             * @description The referring site's address only
+             * @example https://www.facebook.com
+             */
+            referrer?: string;
+            /** @example facebook */
+            utmSource?: string;
+            /** @example paid */
+            utmMedium?: string;
+            /** @example winter-hunza */
+            utmCampaign?: string;
+        };
+        /** @enum {string} */
+        VisitorKind: "guest" | "registered";
+        VisitLocationDto: {
+            /** @example PK */
+            countryCode: string;
+            /** @example Pakistan */
+            country: string | null;
+            /** @example Punjab */
+            province: string | null;
+            /** @example Lahore */
+            city: string | null;
+            /** @example 31.5497 */
+            latitude: number | null;
+            /** @example 74.3436 */
+            longitude: number | null;
+        };
+        VisitUserDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Amna Siddiqui */
+            name: string;
+            /** @example amna.siddiqui@example.com */
+            email: string;
+            image: string | null;
+        };
+        VisitDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** @example 203.0.113.50 */
+            ip: string | null;
+            /** @description Approximate; null when the address is unknown */
+            location: components["schemas"]["VisitLocationDto"] | null;
+            /** @example /trips/hunza-valley */
+            path: string;
+            /** @example https://www.facebook.com */
+            referrer: string | null;
+            /** @example facebook */
+            utmSource: string | null;
+            /** @example paid */
+            utmMedium: string | null;
+            /** @example winter-hunza */
+            utmCampaign: string | null;
+            isBot: boolean;
+            /** @description null for a guest */
+            user: components["schemas"]["VisitUserDto"] | null;
+        };
+        VisitListDto: {
+            data: components["schemas"]["VisitDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        /** @enum {string} */
+        IpBlockStatus: "active" | "ended";
+        /** @enum {string} */
+        IpBlockKind: "automatic" | "manual";
+        IpBlockPersonDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hina Raza */
+            name: string;
+        };
+        IpBlockDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 203.0.113.50 */
+            ip: string;
+            kind: components["schemas"]["IpBlockKind"];
+            /** @description Ended once unblocked or once its end time passes */
+            status: components["schemas"]["IpBlockStatus"];
+            /** @example 20 refused requests in 10 minutes */
+            reason: string;
+            /** Format: date-time */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description null: until someone unblocks it
+             */
+            endsAt: string | null;
+            /**
+             * Format: date-time
+             * @description When an admin unblocked it
+             */
+            endedAt: string | null;
+            /** @description null for an automatic block */
+            createdBy: components["schemas"]["IpBlockPersonDto"] | null;
+            endedBy: components["schemas"]["IpBlockPersonDto"] | null;
+            /**
+             * @description Requests answered 403 because of this block
+             * @example 14
+             */
+            stoppedCount: number;
+        };
+        IpBlockListDto: {
+            data: components["schemas"]["IpBlockDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
+        };
+        CreateIpBlockDto: {
+            /** @example 203.0.113.50 */
+            ip: string;
+            /** @example Sent 500 quote requests in an hour */
+            reason: string;
+            /**
+             * Format: date-time
+             * @description When the block ends by itself; leave out to block until someone unblocks it
+             */
+            endsAt?: string;
+        };
+        /** @enum {string} */
+        RefusalReason: "rate_limit" | "auth_rate_limit" | "turnstile";
+        RefusedRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 203.0.113.50 */
+            ip: string | null;
+            /** @description Approximate; null when the address is unknown */
+            location: components["schemas"]["VisitLocationDto"] | null;
+            /** @example POST */
+            method: string;
+            /**
+             * @description Without the query string
+             * @example /api/v1/public/quote-requests
+             */
+            path: string;
+            /** @description `rate_limit`: too many requests; `auth_rate_limit`: too many sign-in attempts; `turnstile`: failed spam check */
+            reason: components["schemas"]["RefusalReason"];
+        };
+        RefusedRequestListDto: {
+            data: components["schemas"]["RefusedRequestDto"][];
+            meta: components["schemas"]["PaginationMetaDto"];
         };
     };
     responses: never;
@@ -16319,6 +16561,441 @@ export interface operations {
                 };
             };
             /** @description from or to missing or not a real day, to before from, or more than 366 days apart */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    reportVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportVisitDto"];
+            };
+        };
+        responses: {
+            /** @description Saved, or already saved for this visit id */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A bad visit id, a missing first page, a field too long, or a userId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than 30 reports in a minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listVisits: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description On or after this Pakistan day */
+                from?: string;
+                /** @description On or before this Pakistan day */
+                to?: string;
+                visitor?: components["schemas"]["VisitorKind"];
+                /** @description Country code or name, any case */
+                country?: string;
+                /** @description Exact city, any case */
+                city?: string;
+                /** @description Exact `utm_campaign`, any case */
+                campaign?: string;
+                ip?: string;
+                /** @description Part of the user's name or email */
+                q?: string;
+                /** @description Also list bot visits (default false) */
+                includeBots?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitListDto"];
+                };
+            };
+            /** @description A bad day, to before from, an unknown visitor kind, a bad IP, or bad paging */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listIpBlocks: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                status?: components["schemas"]["IpBlockStatus"];
+                kind?: components["schemas"]["IpBlockKind"];
+                ip?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpBlockListDto"];
+                };
+            };
+            /** @description Unknown status or kind, a bad IP, or bad paging */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createIpBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIpBlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpBlockDto"];
+                };
+            };
+            /** @description Not an IP, a reason under 3 characters, or a past end */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description A private address, or one already blocked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    endIpBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ended */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Block not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This block has already ended */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listRefusedRequests: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description On or after this Pakistan day */
+                from?: string;
+                /** @description On or before this Pakistan day */
+                to?: string;
+                ip?: string;
+                reason?: components["schemas"]["RefusalReason"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefusedRequestListDto"];
+                };
+            };
+            /** @description A bad day, to before from, a bad IP, an unknown reason, or bad paging */
             400: {
                 headers: {
                     [name: string]: unknown;

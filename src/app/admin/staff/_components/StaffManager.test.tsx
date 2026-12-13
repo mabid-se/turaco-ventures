@@ -39,6 +39,17 @@ const table = () => screen.getByRole('table', { name: 'Staff members' })
 const rowOf = (name: string) => within(table()).getByRole('row', { name: new RegExp(name) })
 
 describe('StaffManager, the list (spec M2-06 AC-2)', () => {
+  it('moves between the tabs with the arrow keys (spec M7-01 AC-5)', async () => {
+    renderStaff()
+    const invites = await screen.findByRole('tab', { name: 'Invites 3' })
+
+    screen.getByRole('tab', { name: 'Staff 8' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(invites).toHaveAttribute('aria-selected', 'true')
+    expect(invites).toHaveFocus()
+  })
+
   it('shows the whole team and the pending invites in the header, and both tab counts', async () => {
     renderStaff()
 

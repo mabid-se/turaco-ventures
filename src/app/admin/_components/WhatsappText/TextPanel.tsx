@@ -27,7 +27,7 @@ export const LanguageTabs = ({ lang, onChange }: TabsProps) => {
     tabs.current[next]?.focus()
   }
   return (
-    <div role="tablist" aria-label="Language" onKeyDown={move} className="flex gap-6 border-b">
+    <div role="tablist" aria-label="Language" className="flex gap-6 border-b">
       {LANGUAGES.map((item) => (
         <button
           key={item.lang}
@@ -41,6 +41,7 @@ export const LanguageTabs = ({ lang, onChange }: TabsProps) => {
           aria-controls={`wa-panel-${item.lang}`}
           tabIndex={lang === item.lang ? 0 : -1}
           onClick={() => onChange(item.lang)}
+          onKeyDown={move}
           className="relative inline-flex min-h-11 cursor-pointer items-center px-1 text-sm font-semibold text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 hover:text-foreground aria-selected:text-foreground aria-selected:after:opacity-100 motion-reduce:transition-none"
         >
           {item.tab}
@@ -98,7 +99,7 @@ export const TextPanel = ({ lang, text, error, notFound, onEdit, onRetry }: Pane
     <div role="tabpanel" id={`wa-panel-${lang}`} aria-labelledby={`wa-tab-${lang}`} className="pt-4">
       {error && <LoadFailed error={error} notFound={notFound} onRetry={onRetry} />}
       {!error && text === undefined && (
-        <div aria-busy="true" aria-label="Loading the text" className="grid gap-3">
+        <div role="status" aria-busy="true" aria-label="Loading the text" className="grid gap-3">
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-40" />
         </div>

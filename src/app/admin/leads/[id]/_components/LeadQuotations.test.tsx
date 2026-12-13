@@ -66,7 +66,7 @@ describe('LeadQuotations, the lead page card (spec M4-03 AC-1)', () => {
       }),
     )
 
-    expect(screen.getByLabelText('Loading the quotations')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('status', { name: 'Loading the quotations' })).toHaveAttribute('aria-busy', 'true')
     slow.release()
     expect(await screen.findByRole('link', { name: /^QT-2026-0014/ })).toBeInTheDocument()
   })

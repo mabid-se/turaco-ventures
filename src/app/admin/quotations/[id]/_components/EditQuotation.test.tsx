@@ -213,6 +213,6 @@ describe('EditQuotation, the page states (spec M4-03 UI states, Error behavior)'
   it('shows a loading state first', () => {
     showEdit()
 
-    expect(screen.getByLabelText('Loading the quotation')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('status', { name: 'Loading the quotation' })).toHaveAttribute('aria-busy', 'true')
   })
 })

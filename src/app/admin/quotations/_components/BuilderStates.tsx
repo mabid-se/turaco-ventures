@@ -29,7 +29,7 @@ export const QuotationForbidden = () => (
 )
 
 export const BuilderSkeleton = ({ label }: { label: string }) => (
-  <section aria-label={label} aria-busy="true" className="flex flex-col gap-6">
+  <section role="status" aria-label={label} aria-busy="true" className="flex flex-col gap-6">
     <Skeleton className="h-9 w-64 max-w-full" />
     <div className="grid gap-6 lg:grid-cols-3">
       <Skeleton className="h-96 rounded-2xl lg:col-span-2" />

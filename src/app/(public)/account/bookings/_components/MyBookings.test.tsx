@@ -125,7 +125,7 @@ describe('MyBookings (spec M5-05 AC-6, AC-10)', () => {
 
     renderWithQuery(<MyBookings status={null} page={1} />)
 
-    expect(screen.getByLabelText('Loading your bookings')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your bookings' })).toBeInTheDocument()
     expect(await screen.findByText('We could not load your bookings')).toBeInTheDocument()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

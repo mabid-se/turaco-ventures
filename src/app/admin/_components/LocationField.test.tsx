@@ -44,6 +44,17 @@ describe('LocationField, one location (spec M3-03 AC-8, M3-08 Q9 A)', () => {
     expect(box()).toHaveValue('34.9086, 73.6508')
   })
 
+  it('lets the keyboard reach the map and reads the pin out as it moves (spec M7-01 AC-6)', async () => {
+    render(<Harness initial="34.9086, 73.6508" />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pick on map' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Pick the location' })
+    const map = await within(dialog).findByRole('region', { name: 'Map' })
+
+    expect(map).toHaveAttribute('tabindex', '0')
+    expect(within(dialog).getByText(/^Pin at/)).toHaveAttribute('aria-live', 'polite')
+  })
+
   it('starts the map over the north when nothing is set yet', async () => {
     render(<Harness />)
 

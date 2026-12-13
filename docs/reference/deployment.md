@@ -14,6 +14,22 @@ tests and build on pull requests and `main`, and the Maestro smoke flows on pull
 requests (spec M2-16). Docs-only changes skip CI. Vercel builds independently;
 keep `main` merges behind a green `ci` run.
 
+## First production deploy (checklist)
+
+Tick these in order before launch; each step points to its section below.
+
+1. The API is live on Render and its `/api/v1/health` answers (API repo: `docs/reference/deployment-runbook.md`).
+2. Vercel variables, Production (One-time setup): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`,
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the real key), `NEXT_PUBLIC_SENTRY_DSN`, and the build-only `SENTRY_AUTH_TOKEN`,
+   `SENTRY_ORG` and `SENTRY_PROJECT`.
+   `NEXT_PUBLIC_VERCEL_ENV` is set by Vercel itself; never add it. Leave `MAINTENANCE_MODE` unset.
+3. API settings that must match (Render): `BETTER_AUTH_URL` and `CORS_ORIGINS` name this site's address
+   (Sign-in through the website's domain).
+4. Turnstile: the widget's hostname list has the site's address; the Render secret is from the same widget.
+5. Sentry: the project exists and the preview checks passed (Error reporting).
+6. Deploy `main`, then open `/status`: "API: ok" and "Database: up". Sign in once as staff, send one quote request, then close that lead.
+7. Know the way back: Rollback (instant), and Maintenance mode for a longer fix.
+
 ## One-time setup
 
 1. Sign in at vercel.com with GitHub → **Add New → Project** → import
@@ -152,6 +168,26 @@ looking at screens. Email and password sign-in works on a preview only if that
 preview's URL is added to the API's `CORS_ORIGINS` by hand; Google, Facebook and
 email links always return to the production site. Test sign-in on `localhost`
 and in production.
+
+## Error reporting (Sentry, M7)
+
+The website sends crashes and API 5xx errors to Sentry (spec M7-03), on the free plan. Without
+`NEXT_PUBLIC_SENTRY_DSN` nothing is sent, so local runs, tests and CI need nothing. Setup, Vercel variables and the
+preview checks: `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`.
+
+## Maintenance mode (M7)
+
+`MAINTENANCE_MODE=on` (Production only, then a redeploy) shows "We are making a few improvements" on every page,
+staff included, with `503` and a one-hour `Retry-After`. Anything else, or no value, means off. Steps to switch it on
+and off, and how to check the site on a preview meanwhile: `docs/specs/M7-04-error-pages-maintenance-guide.md`.
+
+## Page size check (M7-02)
+
+After `npm run build`, `npm run check:bundles` lists every page's JavaScript (before compression) and fails when a
+public page goes over its limit or stops being served from cache (spec M7-02 AC-4, AC-5). CI runs it after the build.
+`/admin`, `/account` and the sign-in pages are listed but not limited. When it fails, `npx next analyze` shows which
+package grew the page; a form that opens in a dialog should load when the dialog opens (`useLazyComponent`).
+Resized photos are kept 31 days, as WebP only, to stay within Vercel's free image limit.
 
 ## Custom domain (later)
 

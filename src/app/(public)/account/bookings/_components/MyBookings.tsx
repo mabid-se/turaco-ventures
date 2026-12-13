@@ -52,7 +52,7 @@ const MyBookings = ({ status, page }: { status: BookingStatus | null; page: numb
   }
   if (!list.data || counts.all === undefined) {
     return (
-      <div aria-busy="true" aria-label="Loading your bookings" className="grid gap-3">
+      <div role="status" aria-busy="true" aria-label="Loading your bookings" className="grid gap-3">
         {[1, 2, 3, 4].map((row) => (
           <Skeleton key={row} className="h-24 rounded-2xl" />
         ))}

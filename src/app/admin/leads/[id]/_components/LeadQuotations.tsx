@@ -71,7 +71,7 @@ const QuotationRows = ({ leadId }: { leadId: string }) => {
   if (list.isError) return <LoadFailed onRetry={() => void list.refetch()} />
   if (!list.data) {
     return (
-      <div aria-busy="true" aria-label="Loading the quotations" className="grid gap-3 p-5">
+      <div role="status" aria-busy="true" aria-label="Loading the quotations" className="grid gap-3 p-5">
         <Skeleton className="h-12" />
         <Skeleton className="h-12" />
       </div>

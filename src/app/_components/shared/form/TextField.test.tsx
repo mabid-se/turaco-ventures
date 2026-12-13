@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
+import { axeViolations } from '@/test/axe'
 
 describe('TextField', () => {
   it('links label, description and error and sets aria-invalid', () => {
@@ -47,5 +48,20 @@ describe('TextField', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(onSubmit).toHaveBeenCalledWith({ name: 'Ayesha Khan' })
+  })
+})
+
+describe('TextField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(
+      <TextField
+        label="Phone"
+        description="Pakistani or international number."
+        error="Enter a phone number."
+        required
+      />,
+    )
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

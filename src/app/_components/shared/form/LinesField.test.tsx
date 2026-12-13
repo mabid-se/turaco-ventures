@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 
 import LinesField from './LinesField'
+import { axeViolations } from '@/test/axe'
 
 const Harness = ({ initial, max = 20, count }: { initial: string[]; max?: number; count?: string }) => {
   const [lines, setLines] = useState(initial)
@@ -62,5 +63,13 @@ describe('LinesField, a short list of lines (spec M3-03 AC-5)', () => {
     render(<Harness initial={['One', 'Two']} max={2} />)
 
     expect(screen.getByRole('button', { name: 'Add a tip' })).toBeDisabled()
+  })
+})
+
+describe('LinesField accessibility (spec M7-01 AC-7, AC-8, AC-11)', () => {
+  it('has no problems axe can find, with an error shown', async () => {
+    const { container } = render(<Harness initial={['Carry cash', 'Start early']} />)
+
+    expect(await axeViolations(container)).toEqual([])
   })
 })

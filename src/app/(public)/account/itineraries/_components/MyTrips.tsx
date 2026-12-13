@@ -108,7 +108,12 @@ const TripList = ({ trips }: { trips: ReturnType<typeof useMyTrips> }) => {
   }
   if (!trips.data) {
     return (
-      <div aria-busy="true" aria-label="Loading your trips" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading your trips"
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+      >
         <Skeleton className="h-96 rounded-2xl" />
         <Skeleton className="h-96 rounded-2xl" />
       </div>

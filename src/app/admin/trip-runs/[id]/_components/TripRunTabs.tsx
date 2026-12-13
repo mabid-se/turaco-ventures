@@ -44,7 +44,7 @@ const TripRunTabs = ({ run, role, userId, summary, view, today }: TripRunTabsPro
   // Only the chosen tab is in the Tab order and names its panel; the others are reached with the arrow keys.
   const tabProps = (tab: TripRunTab) =>
     tab === open ? { tabIndex: 0, 'aria-controls': `trip-run-panel-${tab}` } : { tabIndex: -1 }
-  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+  const move = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = ARROW_STEPS[event.key]
     if (!step) return
     const index = tabs.findIndex((item) => item.tab === open)
@@ -58,7 +58,6 @@ const TripRunTabs = ({ run, role, userId, summary, view, today }: TripRunTabsPro
       <div
         role="tablist"
         aria-label="Trip run"
-        onKeyDown={move}
         className="inline-flex max-w-full scrollbar-none gap-1 overflow-x-auto rounded-full bg-muted p-1"
       >
         {tabs.map(({ tab, label }) => (
@@ -70,6 +69,7 @@ const TripRunTabs = ({ run, role, userId, summary, view, today }: TripRunTabsPro
             aria-selected={open === tab}
             {...tabProps(tab)}
             onClick={() => view.openTab(tab)}
+            onKeyDown={move}
             className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-sm motion-reduce:transition-none"
           >
             {label}

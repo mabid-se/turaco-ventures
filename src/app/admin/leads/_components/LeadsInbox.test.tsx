@@ -13,6 +13,7 @@ import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
 import LeadsInbox from './LeadsInbox'
+import { axeViolations } from '@/test/axe'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 const push = vi.fn()
@@ -462,5 +463,14 @@ describe('LeadsInbox, trip and exact city filters (spec M4-08 AC-9, AC-11)', () 
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
 
     expect(screen.queryByRole('button', { name: 'Remove Other cities' })).not.toBeInTheDocument()
+  })
+})
+
+describe('LeadsInbox accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
+  it('has no problems axe can find', async () => {
+    renderInbox()
+    await screen.findByText('134 leads')
+
+    expect(await axeViolations(document.body)).toEqual([])
   })
 })

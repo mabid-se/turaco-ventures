@@ -8,13 +8,25 @@ type ApiClientOptions = {
   baseUrl: string
 }
 
+/** The method and path pattern of each answered call, so an error report names the endpoint (spec M7-03 AC-3). */
+const routes = new WeakMap<Response, string>()
+
+/** `GET /api/v1/admin/trips/{id}` for a response of the generated client, or undefined. */
+export const routeOf = (response: Response) => routes.get(response)
+
 export function createApiClient({ baseUrl }: ApiClientOptions) {
-  return createClient<paths>({
+  const client = createClient<paths>({
     baseUrl,
     // Look up fetch on every call, so test interceptors and polyfills set up
     // after this module loads are still used.
     fetch: (request) => globalThis.fetch(request),
   })
+  client.use({
+    onResponse: ({ request, response, schemaPath }) => {
+      routes.set(response, `${request.method} ${schemaPath}`)
+    },
+  })
+  return client
 }
 
 export const apiClient = createApiClient({ baseUrl: env.NEXT_PUBLIC_API_URL })

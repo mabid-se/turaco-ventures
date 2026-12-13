@@ -14,7 +14,7 @@ const ITEM_LINK_LABELS: Record<BookingKind, string> = {
   vehicle: 'See vehicles',
 }
 
-const LINK = 'font-semibold text-primary underline-offset-4 hover:underline'
+const LINK = 'font-semibold text-foreground underline underline-offset-4 hover:no-underline'
 const CARD = 'rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6'
 
 const Fact = ({ term, children }: { term: string; children: ReactNode }) => (

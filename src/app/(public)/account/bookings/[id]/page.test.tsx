@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { toast } from 'sonner'
@@ -80,6 +80,7 @@ describe('/account/bookings/[id] (spec M5-05 AC-7 to AC-10)', () => {
 
     await renderPage()
 
+    await waitFor(() => expect(screen.queryByRole('status', { name: /^Loading/ })).not.toBeInTheDocument())
     expect(await screen.findByRole('status')).toHaveTextContent(
       'We confirmed this requestYour quotation QT-2026-0031 has the price and the advance payment.',
     )
@@ -103,6 +104,7 @@ describe('/account/bookings/[id] (spec M5-05 AC-7 to AC-10)', () => {
 
     await renderPage()
 
+    await waitFor(() => expect(screen.queryByRole('status', { name: /^Loading/ })).not.toBeInTheDocument())
     expect(await screen.findByRole('status')).toHaveTextContent(
       'We cancelled this request on December 10th, 2026"The huts at Attabad are full on those dates."',
     )
