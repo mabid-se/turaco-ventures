@@ -13,7 +13,7 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 - assertVisible: 'About Turaco Ventures'
 - assertVisible: 'Mountains are calling you\. We plan the way there\.'

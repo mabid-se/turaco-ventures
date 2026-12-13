@@ -17,7 +17,7 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 # A unique name of letters only ("Maestro qkzjw..."), and the inbox address that searches for it.
 - evalScript: ${output.leadName = 'Maestro ' + Math.random().toString(36).replace(/[^a-z]/g, '').slice(0, 8)}

@@ -14,13 +14,13 @@ tags:
           clearState: true
       - extendedWaitUntil:
           visible:
-            id: 'Turaco Ventures, home'
+            text: 'Turaco Ventures'
           timeout: 15000
 - assertVisible: 'Error 404'
 - assertVisible: 'We could not find this page'
 - assertVisible: 'See our trips.*'
 - assertVisible: 'Ask on WhatsApp'
-# The link's own text is "Home" (the header logo is "Turaco Ventures, home", matched only by `id:`).
+# The link's own text is "Home" (the header logo's own text is "Turaco Ventures"; its ", home" is a child span).
 - tapOn: 'Home'
 - extendedWaitUntil:
     notVisible: 'We could not find this page'
