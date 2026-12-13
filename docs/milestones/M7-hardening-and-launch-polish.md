@@ -26,6 +26,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M7-09-refused-requests-and-ip-blocks` (logged November 21st, 2026, owner; web spec drafted December 13th, 2026; the API slice of the same name is implemented December 13th, 2026: 20 refusals in 10 minutes block an address for 1 hour, wrong-password limits on sign-in count, internal addresses are never blocked automatically)
 - `M7-10-region-consent-banner` (logged November 21st, 2026, owner; not built yet; web only, the API needs no change; the visitor log does not go live without it, see `docs/reference/privacy-policy-drafts.md` section 3)
 - `M7-11-client-ip-header` (logged December 13th, 2026, M7-08 Q5 B; not built yet): the web's part of API `M2-12-client-ip-behind-proxies`; `proxy.ts` sends `x-turaco-client-ip` and `x-turaco-proxy-secret` on `/api/auth/*` and `/api/v1/*`, so visits, sign-ins and rate limits see the visitor's real address. Same release as M7-08
+- `M7-12-smaller-public-bundles` (logged December 13th, 2026, owner raised the M7-02 limit to 1,250 KB; spec not drafted yet; web only, no API change): keep zod out of the browser on public pages (about 100 KB) and load Sentry after the page shows (about 100 KB), then lower the M7-02 limit to what the build reaches
 
 ---
 

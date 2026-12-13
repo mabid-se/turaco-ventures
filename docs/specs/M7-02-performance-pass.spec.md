@@ -25,8 +25,8 @@ and pages served from cache, with a build check so they stay that way.
   performance 90+ and the other three 80+ (Q4 A).
 - AC-3 Given AC-2, then on `/` and the trip page the largest photo shows within 2.5 s (LCP), the layout shifts
   less than 0.1 (CLS) and the main thread is blocked under 200 ms (TBT).
-- AC-4 Given a production build, then every public page loads at most 1,000 KB of JavaScript before
-  compression (Q1 A); `/admin` and `/account` pages are listed but not limited.
+- AC-4 Given a production build, then every public page loads at most 1,250 KB of JavaScript before
+  compression (Q1 A, raised); `/admin` and `/account` pages are listed but not limited.
 - AC-5 Given AC-4, when a change pushes a public page over budget or makes it render per request instead of
   from cache, then the CI build check fails and names the page and its size.
 - AC-6 Given any public page, then its code holds no admin-only library (the map, the text editor, the lead board
@@ -77,6 +77,8 @@ Not applicable: no route, menu or button changes who can see it.
 ## Decisions (owner, December 12th, 2026)
 
 - Q1 A: at most 1,000 KB of JavaScript (before compression) per public page; the CI check fails above it.
+  Raised to 1,250 KB (owner, December 13th, 2026, in chat: "raise to limit 1250 kb") because the build measured
+  1,060 to 1,235 KB; `M7-12-smaller-public-bundles` cuts size and lowers it again.
 - Q2 A: a resized photo is kept 31 days. Safe because every upload gets a new random address (API `uploads.service`).
 - Q3 A: WebP only, as today, so each photo is resized once.
 - Q4 A: 80+ on `/trips`, the destination page and `/request-quote`; 90+ stays for `/` and a trip page.
@@ -121,5 +123,5 @@ Green: 376 files, 2,600 tests; lint, typecheck, format check and `npm run build`
 
 ## Open after the build
 
-- The 1,000 KB limit (Q1 A) is not reached: Next itself is about 600 KB, zod about 100 KB on every page, and on
-  `/contact` and `/request-quote` the form is the page. Options and numbers are in the reply.
+- The 1,000 KB limit (Q1 A) was not reached: Next itself is about 600 KB, zod about 100 KB on every page, and on
+  `/contact` and `/request-quote` the form is the page. Settled December 13th, 2026: limit 1,250 KB (Q1).

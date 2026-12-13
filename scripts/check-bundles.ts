@@ -1,10 +1,11 @@
 // Build check (spec M7-02 AC-4, AC-5): run after `npm run build`. Every public page loads at most BUDGET_KB of
-// JavaScript before compression (Q1 A) and is served from cache; admin, account and sign-in pages are listed only.
+// JavaScript before compression (Q1 A; raised from 1,000 to 1,250 KB by the owner, December 13th, 2026, until
+// M7-12-smaller-public-bundles lowers it) and is served from cache; admin, account and sign-in pages are listed only.
 // Node runs this file as it is (type stripping), so it uses no TypeScript-only syntax and no path aliases.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-export const BUDGET_KB = 1000
+export const BUDGET_KB = 1250
 
 /** Pages staff or signed-in customers use: measured, not limited (spec M7-02 Non-goals). */
 const LISTED_ONLY = [
