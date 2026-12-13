@@ -76,6 +76,7 @@ export const ABOUT_PAGE_LINK = '/about'
 export const CONTACT_PAGE_LINK = '/contact'
 export const REQUEST_QUOTE_PAGE_LINK = '/request-quote'
 export const PRIVACY_PAGE_LINK = '/privacy'
+
 export const TERMS_PAGE_LINK = '/terms'
 
 export const tripDetailLink = (slug: string) => `${TRIPS_PAGE_LINK}/${slug}`

@@ -1,4 +1,5 @@
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
+import PrivacyChoicesButton from '@/app/_components/layout/PrivacyChoicesButton'
 import { Button } from '@/app/_components/ui/button'
 import {
   CURRENT_YEAR,
@@ -27,10 +28,13 @@ const CONTACT_ICONS = {
   call: <Phone className="size-4" aria-hidden="true" />,
 }
 
-/** Site footer on navy (spec M0-04 AC-7), from the approved m1-01 landing mockup. */
+/**
+ * Site footer on navy (spec M0-04 AC-7), from the approved m1-01 landing mockup. While the privacy choice card is open
+ * on a phone, the footer makes room so its last links scroll above the card (spec M7-10 AC-8).
+ */
 const SiteFooter = () => {
   return (
-    <footer className="bg-inverse pt-14 pb-24 text-inverse-foreground">
+    <footer className="bg-inverse pt-14 pb-24 text-inverse-foreground max-sm:peer-data-[state=open]/consent:pb-72">
       <div className="mx-auto w-full max-w-page px-gutter">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-footer">
           <div className="col-span-2 lg:col-span-1">
@@ -83,7 +87,7 @@ const SiteFooter = () => {
           <p>
             © {CURRENT_YEAR} {SITE_NAME}. All prices in PKR.
           </p>
-          <ul className="flex gap-4">
+          <ul className="flex flex-wrap gap-x-4">
             {FOOTER_LEGAL_ITEMS.map((item) => (
               <li key={item.link}>
                 <Link className={cn(LINK, 'lg:justify-end')} href={item.link}>
@@ -91,6 +95,9 @@ const SiteFooter = () => {
                 </Link>
               </li>
             ))}
+            <li>
+              <PrivacyChoicesButton className={cn(LINK, 'cursor-pointer')} />
+            </li>
           </ul>
         </div>
       </div>

@@ -3,12 +3,13 @@ import { CONTACT_EMAIL, OFFICE_ADDRESS, TERMS_PAGE_LINK } from '@/lib/constants'
 import Link from 'next/link'
 
 /** The day the owner approved the privacy text, shown as "Last updated" (spec M2-10-11 AC-7). */
-export const PRIVACY_UPDATED_ON = '2026-12-13'
+export const PRIVACY_UPDATED_ON = '2026-12-14'
 
 /**
  * The privacy policy text (spec M1-07 AC-9, privacy outline; Decisions Q1 and Q3), drafted in plain English for the
  * owner to approve; accounts, account emails and social sign-in added by spec M2-10-11; the visitor log by spec M7-08
- * and refused requests by spec M7-09 (`docs/reference/privacy-policy-drafts.md` section 2). Change PRIVACY_UPDATED_ON
+ * and refused requests by spec M7-09 (`docs/reference/privacy-policy-drafts.md` section 2); the privacy choice by spec
+ * M7-10 (section 3). Change PRIVACY_UPDATED_ON
  * whenever this text changes.
  */
 export const PRIVACY_SECTIONS: LegalSection[] = [
@@ -134,6 +135,11 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
           We count visits ourselves. When you open this website, your browser keeps a random visit number until you
           close the browser or have not opened a page for 30 minutes, so one visit is counted once. We use no outside
           analytics or advertising trackers.
+        </p>
+        <p>
+          If you visit from the European Union, the European Economic Area, the United Kingdom or Switzerland, we ask
+          before we count your visit. If you say no, we do not count it. To change your choice, use the &quot;Privacy
+          choices&quot; link at the bottom of any page. Wherever you are, you can say no from that link.
         </p>
         <p>
           Our forms use Cloudflare Turnstile, which checks your browser to tell people from bots. If you choose the

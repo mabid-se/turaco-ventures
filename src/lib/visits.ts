@@ -121,6 +121,40 @@ export function visitCookie(id: string, now: number, secure: boolean) {
   return `${VISIT_COOKIE}=${id}.${now}; Path=/; SameSite=Lax${secure ? '; Secure' : ''}`
 }
 
+/** Removes the visit cookie when the visitor says No thanks after an Allow (spec M7-10 AC-7). */
+export const endVisitCookie = () => `${VISIT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
+
+/** Set by `proxy.ts` for a visitor whose country is on the privacy choice list (spec M7-10 AC-1). */
+export const REGION_COOKIE = 'turaco_region'
+/**
+ * Countries whose visitors are asked before their visit is counted (spec M7-10 UI states), as Vercel's
+ * `x-vercel-ip-country` names them: the 27 EU countries, Iceland, Liechtenstein, Norway, the UK and Switzerland.
+ */
+export const CONSENT_REGION_COUNTRIES =
+  'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ')
+const CONSENT_COOKIE = 'turaco_consent'
+/** The choice is kept 12 months, then the banner asks again (spec M7-10 Q2 A). */
+const CONSENT_MAX_AGE_SECONDS = 365 * 24 * 60 * 60
+
+export type ConsentChoice = 'yes' | 'no'
+/** `ask`: from the region list and not chosen yet; `none`: nobody asks (Pakistan, local development). */
+export type ConsentState = ConsentChoice | 'ask' | 'none'
+
+const cookieValue = (cookies: string, name: string) => cookies.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1]
+
+/** Where this browser stands on the privacy choice (spec M7-10 AC-1, AC-5). A choice counts from any country. */
+export function consentState(cookies: string): ConsentState {
+  const choice = cookieValue(cookies, CONSENT_COOKIE)
+  if (choice === 'yes' || choice === 'no') return choice
+  return cookieValue(cookies, REGION_COOKIE) ? 'ask' : 'none'
+}
+
+/** Visits are reported after Allow, or where nobody is asked; never before a choice or after No thanks (AC-2, AC-4). */
+export const mayReportVisits = (cookies: string) => ['yes', 'none'].includes(consentState(cookies))
+
+export const consentCookie = (choice: ConsentChoice, secure: boolean) =>
+  `${CONSENT_COOKIE}=${choice}; Path=/; Max-Age=${CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${secure ? '; Secure' : ''}`
+
 /** The visit this page belongs to: the cookie's, or a new one without a cookie or after 30 minutes idle. */
 export function visitStart(cookies: string, now: number, newId: () => string) {
   const current = readVisitCookie(cookies)

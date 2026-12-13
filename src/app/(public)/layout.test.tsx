@@ -29,6 +29,18 @@ describe('Public layout', () => {
     }
   })
 
+  it('puts the privacy choice right after the skip link, before the header (spec M7-10 AC-8)', async () => {
+    document.cookie = 'turaco_region=1; Path=/'
+    renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))
+
+    const choice = screen.getByRole('region', { name: 'Privacy choice' })
+    await userEvent.tab()
+    await userEvent.tab()
+    expect(within(choice).getByRole('link', { name: 'Privacy' })).toHaveFocus()
+    expect(choice.compareDocumentPosition(screen.getByRole('banner'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    document.cookie = 'turaco_region=; Max-Age=0; Path=/'
+  })
+
   // Spec M1-02 Decision 1: form failures show a Sonner toast, so every public page has the toast area.
   it('has the notifications area for toasts', async () => {
     renderWithQuery(await PublicLayout({ children: <h1>Page</h1> }))

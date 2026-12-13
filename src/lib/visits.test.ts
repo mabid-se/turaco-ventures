@@ -4,6 +4,10 @@ import { guestVisit, registeredVisit } from '@/test/handlers/visits'
 
 import {
   cameFrom,
+  consentCookie,
+  consentState,
+  endVisitCookie,
+  mayReportVisits,
   isVisitFiltered,
   NO_VISIT_FILTERS,
   parseVisitFilters,
@@ -136,5 +140,41 @@ describe('the visit report (spec M7-08 AC-8)', () => {
     )
 
     expect(report).toEqual({ visitId: ID, path: '/q/[token]' })
+  })
+})
+
+describe('the privacy choice (spec M7-10 AC-1 to AC-5, AC-7)', () => {
+  const REGION = 'turaco_region=1'
+
+  it('asks a visitor from the region list who has not chosen', () => {
+    expect(consentState(REGION)).toBe('ask')
+    expect(consentState(`theme=dark; ${REGION}; turaco_visit=abc.1`)).toBe('ask')
+  })
+
+  it('keeps the choice, from any country', () => {
+    expect(consentState(`${REGION}; turaco_consent=yes`)).toBe('yes')
+    expect(consentState(`${REGION}; turaco_consent=no`)).toBe('no')
+    expect(consentState('turaco_consent=no')).toBe('no')
+  })
+
+  it('does not ask anyone else (Pakistan, or no country in local development)', () => {
+    expect(consentState('')).toBe('none')
+    expect(consentState('turaco_consent=maybe')).toBe('none')
+  })
+
+  it('reports visits only after Allow, or where nobody is asked', () => {
+    expect(mayReportVisits('turaco_region=1')).toBe(false)
+    expect(mayReportVisits('turaco_region=1; turaco_consent=yes')).toBe(true)
+    expect(mayReportVisits('turaco_consent=no')).toBe(false)
+    expect(mayReportVisits('')).toBe(true)
+  })
+
+  it('keeps the choice for 12 months (Q2 A)', () => {
+    expect(consentCookie('yes', true)).toBe('turaco_consent=yes; Path=/; Max-Age=31536000; SameSite=Lax; Secure')
+    expect(consentCookie('no', false)).toBe('turaco_consent=no; Path=/; Max-Age=31536000; SameSite=Lax')
+  })
+
+  it('removes the visit cookie when the visitor changes to No thanks (AC-7)', () => {
+    expect(endVisitCookie()).toBe('turaco_visit=; Path=/; Max-Age=0; SameSite=Lax')
   })
 })

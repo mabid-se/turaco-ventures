@@ -187,3 +187,35 @@ describe('proxy client address for the API (spec M7-11)', () => {
     expect(response.headers.get('x-middleware-next')).toBe('1')
   })
 })
+
+describe('proxy region for the privacy choice (spec M7-10 AC-1)', () => {
+  const page = (path: string, headers: Record<string, string>) =>
+    proxy(new NextRequest(`${ORIGIN}${path}`, { headers }))
+  const regionCookie = (response: Response) =>
+    response.headers.getSetCookie().find((cookie) => cookie.startsWith('turaco_region='))
+
+  it('marks a visitor from the EU, the EEA, the UK or Switzerland, on any page', () => {
+    for (const country of ['DE', 'FR', 'IE', 'NO', 'IS', 'LI', 'GB', 'CH']) {
+      const cookie = regionCookie(page('/trips', { 'x-vercel-ip-country': country }))
+
+      expect(cookie, country).toMatch(/^turaco_region=1; Path=\//)
+      expect(cookie, country).not.toMatch(/HttpOnly/i)
+    }
+    expect(
+      regionCookie(page('/account', { 'x-vercel-ip-country': 'DE', cookie: 'better-auth.session_token=a' })),
+    ).toMatch(/^turaco_region=1/)
+  })
+
+  it('marks nobody else, and clears an old mark (a visitor back home)', () => {
+    expect(regionCookie(page('/trips', { 'x-vercel-ip-country': 'PK' }))).toBeUndefined()
+    expect(regionCookie(page('/trips', {}))).toBeUndefined()
+    expect(regionCookie(page('/trips', { 'x-vercel-ip-country': 'PK', cookie: 'turaco_region=1' }))).toMatch(
+      /^turaco_region=;.*(Max-Age=0|Expires=Thu, 01 Jan 1970)/,
+    )
+  })
+
+  it('sends no new mark when the browser has it, and none on API calls', () => {
+    expect(regionCookie(page('/trips', { 'x-vercel-ip-country': 'DE', cookie: 'turaco_region=1' }))).toBeUndefined()
+    expect(regionCookie(page('/api/v1/me', { 'x-vercel-ip-country': 'DE' }))).toBeUndefined()
+  })
+})

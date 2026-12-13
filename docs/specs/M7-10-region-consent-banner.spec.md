@@ -1,7 +1,8 @@
 # M7-10 Region consent banner
 
-Status: approved
+Status: implemented
 Approved: December 14th, 2026 (owner, in chat: "approved all"; Q1 B, Q2 A, Q3 B).
+Implemented: December 14th, 2026 (uncommitted, for the owner's review); mockup approved the same day.
 Repo: web
 Related spec: web `M7-08-visitor-log` (the reporter this banner gates); no API spec (the API needs no change).
 Drafted: December 13th, 2026. Background: `M7-08-visitor-log-notes.md` ("Consent banner"),
@@ -118,10 +119,30 @@ No new logging or events. The country and the choice never reach Sentry, the con
 
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1 | Unit | `src/proxy.test.ts` | region country passed on; Pakistan, none |
-| AC-1, AC-8 | Component | `layout/ConsentBanner.test.tsx` | shows for region; labels, buttons, keyboard |
-| AC-2, AC-3, AC-4, AC-7 | Unit | `src/hooks/use-visit-report.test.ts` | no cookie or report before a choice; allow; no |
-| AC-5 | Unit | `src/lib/visits.test.ts` | choice read, 12-month cookie, other tab |
-| AC-6 | Component | `layout/SiteFooter.test.tsx` | link opens the banner with the current choice |
+| AC-1 | Unit | `src/proxy.test.ts` | region marked; Pakistan and no country not; old mark cleared |
+| AC-1 to AC-6, AC-8 | Component | `layout/ConsentBanner.test.tsx` | asks, closes and keeps; reopens marked; Escape; axe |
+| AC-2, AC-3, AC-4, AC-7 | Unit | `src/hooks/use-consent.test.ts` | no cookie or report before a choice; Allow; No thanks |
+| AC-5 | Unit | `src/lib/visits.test.ts` | choice read from any country, 12-month cookie |
+| AC-6 | Component | `layout/SiteFooter.test.tsx` | Privacy choices beside the legal links |
+| AC-8 | Component | `src/app/(public)/layout.test.tsx` | right after the skip link, before the header |
 | AC-9 | Component | `src/app/(public)/privacy/page.test.tsx` | region text, link name, new date |
 | AC-1, AC-8 | Manual | Vercel preview with a VPN | banner in Germany; none in Pakistan |
+
+Red (December 14th, 2026): `visits.test.ts` 6 failed (no consent rules); `proxy.test.ts` 2 (no region mark);
+`use-visit-report.test.ts` could not load `./use-consent`; the banner, footer and privacy tests failed on the missing
+banner, button, text and date.
+
+Green (December 14th, 2026): full run 396 test files, 2,846 tests passed; `npm run lint`, `npm run typecheck`,
+`npm run format:check`, `npm run build` and `npm run check:bundles` clean. On the built site (`next start`) with the
+country header set to `DE`: the page answer carries `turaco_region=1`, the card shows at 375 px as in the mockup, no visit
+report goes before a choice, the footer makes room while it is open, Allow sends one report, and at 1280 px the reopened
+card marks Allow and Escape gives focus back to "Privacy choices".
+
+## Implementation notes
+
+- `proxy.ts` marks region visitors with `turaco_region` on page answers and clears the mark elsewhere; the choice is
+  `turaco_consent` (12 months). Both rules and the country list live in `src/lib/visits.ts`.
+- `src/hooks/use-consent.ts` is the small store the banner, the footer button and the visit reporter share; the reporter
+  reads the cookie itself, so the first page never acts on the server's "no banner" view.
+- The footer's room on phones uses `peer/consent`: the card stays in the page while closed (`hidden`).
+- Locally there is no country header, so nobody is asked; the live check with a VPN is the owner's (manual row).

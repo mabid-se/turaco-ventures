@@ -5,6 +5,7 @@ import { PROXY_SECRET_MIN_LENGTH } from '@/env'
 import { CURRENT_PATH_HEADER } from '@/lib/auth'
 import { MAINTENANCE_PAGE_LINK, MAINTENANCE_RETRY_AFTER_SECONDS } from '@/lib/constants'
 import { isMaintenanceOn } from '@/lib/utils'
+import { CONSENT_REGION_COUNTRIES, REGION_COOKIE } from '@/lib/visits'
 
 /** The signed-in areas the cookie check guards; `/administrator` is not one of them. */
 const SIGNED_IN_AREA = /^\/(admin|account)(\/|$)/
@@ -34,6 +35,21 @@ function withClientAddress(request: NextRequest) {
 }
 
 /**
+ * Marks a visitor from the privacy choice countries with a small cookie the banner reads (spec M7-10 AC-1), and clears
+ * the mark when they are elsewhere. Pages stay served from cache (M7-02): only this answer carries the cookie. Vercel
+ * names the country; local development has none, so nobody is asked there.
+ */
+function withRegion(request: NextRequest, response: NextResponse) {
+  const country = request.headers.get('x-vercel-ip-country')?.toUpperCase() ?? ''
+  const inRegion = CONSENT_REGION_COUNTRIES.includes(country)
+  const marked = request.cookies.has(REGION_COOKIE)
+  const secure = request.nextUrl.protocol === 'https:'
+  if (inRegion && !marked) response.cookies.set(REGION_COOKIE, '1', { path: '/', sameSite: 'lax', secure })
+  if (!inRegion && marked) response.cookies.set(REGION_COOKIE, '', { path: '/', maxAge: 0 })
+  return response
+}
+
+/**
  * Runs before every page and API call (Next.js 16 renamed middleware.ts to proxy.ts).
  * 1. Maintenance (spec M7-04 AC-6, AC-7, Q2 A): with `MAINTENANCE_MODE=on`, every request, staff included, gets the
  *    maintenance page with 503 and a one-hour Retry-After, so search engines keep the site listed.
@@ -42,6 +58,7 @@ function withClientAddress(request: NextRequest) {
  *    cookie it passes the page path on, so a layout that finds the session stale can still send the person to
  *    `/login?next=` (spec M2-03 AC-1).
  * 3. API calls carry the visitor's address to the API (spec M7-11).
+ * 4. Pages mark a visitor the privacy choice asks (spec M7-10).
  */
 export function proxy(request: NextRequest) {
   if (isMaintenanceOn()) {
@@ -53,12 +70,12 @@ export function proxy(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl
   if (API_CALL.test(pathname)) return withClientAddress(request)
-  if (!SIGNED_IN_AREA.test(pathname)) return NextResponse.next()
+  if (!SIGNED_IN_AREA.test(pathname)) return withRegion(request, NextResponse.next())
 
   if (getSessionCookie(request)) {
     const headers = new Headers(request.headers)
     headers.set(CURRENT_PATH_HEADER, `${pathname}${search}`)
-    return NextResponse.next({ request: { headers } })
+    return withRegion(request, NextResponse.next({ request: { headers } }))
   }
 
   const login = new URL('/login', request.url)
