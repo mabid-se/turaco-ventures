@@ -72,6 +72,8 @@ describe('RefusedList (spec M7-09 AC-4)', () => {
 
   it('credits DB-IP for the locations', async () => {
     showList()
+    // Wait for the list's request, so it cannot reach the next test's handler on a slow machine.
+    await quoteRow()
 
     expect(screen.getByRole('link', { name: 'IP Geolocation by DB-IP' })).toHaveAttribute('href', 'https://db-ip.com')
   })

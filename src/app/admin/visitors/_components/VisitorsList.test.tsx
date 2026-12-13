@@ -65,6 +65,8 @@ describe('VisitorsList (spec M7-08 AC-2, AC-4)', () => {
 
   it('credits DB-IP for the locations (AC-4)', async () => {
     showList()
+    // Wait for the list's request, so it cannot reach the next test's handler on a slow machine.
+    await screen.findByRole('row', { name: /Amna Siddiqui/ })
 
     expect(screen.getByRole('link', { name: 'IP Geolocation by DB-IP' })).toHaveAttribute('href', 'https://db-ip.com')
   })

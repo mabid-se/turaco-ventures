@@ -62,13 +62,16 @@ describe('IpBlocksView (spec M7-09 AC-2)', () => {
   })
 
   it('moves between the tabs with the arrow keys', async () => {
-    showView()
+    const { blocks, refused } = showView()
+    await waitFor(() => expect(blocks.requests).toHaveLength(1))
 
     tab('Blocked').focus()
     await userEvent.keyboard('{ArrowRight}')
 
     expect(tab('Refused requests')).toHaveAttribute('aria-selected', 'true')
     expect(tab('Refused requests')).toHaveFocus()
+    // Wait for the tab's request, so it cannot reach the next test's handler on a slow machine.
+    await waitFor(() => expect(refused.requests).toHaveLength(1))
   })
 })
 
