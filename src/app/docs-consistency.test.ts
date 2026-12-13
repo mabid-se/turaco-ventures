@@ -21,6 +21,11 @@ const onDisk = (file: string) => {
   return name ? path.posix.join(dir, name).replace(/^\.\//, '') : file
 }
 
+/** Whether a repo path exists in any case, so `AGENTS.md` in a README finds AGENTS.MD on Linux CI too. */
+const existsAnyCase = (file: string) =>
+  existsSync(path.join(ROOT, file)) ||
+  (existsSync(path.join(ROOT, path.dirname(file))) && existsSync(path.join(ROOT, onDisk(file))))
+
 const walk = (dir: string): string[] =>
   readdirSync(path.join(ROOT, dir)).flatMap((name) => {
     const file = path.posix.join(dir, name)
@@ -102,7 +107,7 @@ describe('the docs name only what exists (spec M7-07)', () => {
   it('every backticked path in the two READMEs exists (AC-9)', () => {
     const report = ['README.md', 'docs/README.md'].flatMap((file) =>
       repoPaths(read(file))
-        .filter((token) => !existsSync(path.join(ROOT, token)))
+        .filter((token) => !existsAnyCase(token))
         .map((token) => `${file}: ${token}`),
     )
     expect(report).toEqual([])
