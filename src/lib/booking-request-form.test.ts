@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bookingRequestSchema, toBookingRequestBody } from './booking-request'
+import { bookingRequestSchema, toBookingRequestBody } from './booking-request-form'
 
 const TODAY = '2026-12-10'
 const valid = { travelStartDate: '2026-12-24', travelEndDate: '', people: 2, notes: '' }

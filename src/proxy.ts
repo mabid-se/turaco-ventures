@@ -1,12 +1,37 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { PROXY_SECRET_MIN_LENGTH } from '@/env'
 import { CURRENT_PATH_HEADER } from '@/lib/auth'
 import { MAINTENANCE_PAGE_LINK, MAINTENANCE_RETRY_AFTER_SECONDS } from '@/lib/constants'
 import { isMaintenanceOn } from '@/lib/utils'
 
 /** The signed-in areas the cookie check guards; `/administrator` is not one of them. */
 const SIGNED_IN_AREA = /^\/(admin|account)(\/|$)/
+/** The calls the next.config rewrite passes to the API (`src/lib/api/rewrites.ts`). */
+const API_CALL = /^\/api\/(auth|v1)(\/|$)/
+/** The header contract of API spec M2-12. */
+const CLIENT_IP_HEADER = 'x-turaco-client-ip'
+const PROXY_SECRET_HEADER = 'x-turaco-proxy-secret'
+
+/**
+ * An API call goes on with the visitor's address and the secret shared with the API (spec M7-11), so sign-ins,
+ * visits, rate limits and IP blocks see the visitor, not Render's own address. Vercel sets `x-real-ip` and
+ * `x-forwarded-for` itself. Whatever the visitor sent in the two headers is dropped; without an address or a long
+ * enough secret neither is sent, and the API falls back (AC-3, AC-4).
+ */
+function withClientAddress(request: NextRequest) {
+  const headers = new Headers(request.headers)
+  headers.delete(CLIENT_IP_HEADER)
+  headers.delete(PROXY_SECRET_HEADER)
+  const secret = process.env.WEB_PROXY_SECRET ?? ''
+  const address = (request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0])?.trim()
+  if (address && secret.length >= PROXY_SECRET_MIN_LENGTH) {
+    headers.set(CLIENT_IP_HEADER, address)
+    headers.set(PROXY_SECRET_HEADER, secret)
+  }
+  return NextResponse.next({ request: { headers } })
+}
 
 /**
  * Runs before every page and API call (Next.js 16 renamed middleware.ts to proxy.ts).
@@ -16,6 +41,7 @@ const SIGNED_IN_AREA = /^\/(admin|account)(\/|$)/
  *    cookie; the layouts check the user and role through `getCurrentUser()`, and the API is the real gatekeeper. With a
  *    cookie it passes the page path on, so a layout that finds the session stale can still send the person to
  *    `/login?next=` (spec M2-03 AC-1).
+ * 3. API calls carry the visitor's address to the API (spec M7-11).
  */
 export function proxy(request: NextRequest) {
   if (isMaintenanceOn()) {
@@ -26,6 +52,7 @@ export function proxy(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl
+  if (API_CALL.test(pathname)) return withClientAddress(request)
   if (!SIGNED_IN_AREA.test(pathname)) return NextResponse.next()
 
   if (getSessionCookie(request)) {

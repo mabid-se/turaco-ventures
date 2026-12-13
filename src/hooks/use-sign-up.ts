@@ -1,6 +1,7 @@
 'use client'
 
-import { emailRule, nameRule, newPasswordRule, rememberEmail, VERIFY_EMAIL_PAGE_LINK, withNext } from '@/lib/auth'
+import { rememberEmail, VERIFY_EMAIL_PAGE_LINK, withNext } from '@/lib/auth'
+import { emailRule, nameRule, newPasswordRule } from '@/lib/auth/rules'
 import { authClient } from '@/lib/auth-client'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type BaseSyntheticEvent, useState } from 'react'

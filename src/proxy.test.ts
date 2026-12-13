@@ -92,3 +92,98 @@ describe('proxy maintenance (spec M7-04 AC-6 to AC-8)', () => {
     }
   })
 })
+
+describe('proxy client address for the API (spec M7-11)', () => {
+  const SECRET = 'a-long-random-secret-of-forty-characters'
+  const VISITOR = '203.0.113.7'
+
+  let sent: NextRequest
+
+  function apiCall(path: string, headers: Record<string, string>) {
+    sent = new NextRequest(`${ORIGIN}${path}`, { headers })
+    return proxy(sent)
+  }
+  /**
+   * What the request carries on to the rewrite. Without an override list the visitor's headers go on as sent; with
+   * one, Next.js keeps only the listed headers, with the values proxy.ts set.
+   */
+  function passedOn(response: Response, name: string) {
+    const overridden = response.headers.get('x-middleware-override-headers')
+    if (overridden === null) return sent.headers.get(name)
+    if (!overridden.split(',').includes(name)) return null
+    return response.headers.get(`x-middleware-request-${name}`)
+  }
+
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('AC-1 sends the visitor address and the secret on /api/auth and /api/v1', () => {
+    vi.stubEnv('WEB_PROXY_SECRET', SECRET)
+
+    for (const path of ['/api/auth/sign-in/email', '/api/v1/public/visits', '/api/v1/me']) {
+      const response = apiCall(path, { 'x-real-ip': VISITOR })
+
+      expect(passedOn(response, 'x-turaco-client-ip'), path).toBe(VISITOR)
+      expect(passedOn(response, 'x-turaco-proxy-secret'), path).toBe(SECRET)
+    }
+  })
+
+  it('AC-1 falls back to the first x-forwarded-for entry when x-real-ip is missing', () => {
+    vi.stubEnv('WEB_PROXY_SECRET', SECRET)
+
+    const response = apiCall('/api/v1/me', { 'x-forwarded-for': `${VISITOR}, 10.0.0.1` })
+
+    expect(passedOn(response, 'x-turaco-client-ip')).toBe(VISITOR)
+  })
+
+  it('AC-2 replaces an address and a secret the visitor sent', () => {
+    vi.stubEnv('WEB_PROXY_SECRET', SECRET)
+
+    const response = apiCall('/api/v1/me', {
+      'x-real-ip': VISITOR,
+      'x-turaco-client-ip': '1.2.3.4',
+      'x-turaco-proxy-secret': 'a-guess',
+    })
+
+    expect(passedOn(response, 'x-turaco-client-ip')).toBe(VISITOR)
+    expect(passedOn(response, 'x-turaco-proxy-secret')).toBe(SECRET)
+  })
+
+  it('AC-3 sends neither header when no visitor address is known, and drops the visitor ones', () => {
+    vi.stubEnv('WEB_PROXY_SECRET', SECRET)
+
+    const response = apiCall('/api/v1/me', { 'x-turaco-client-ip': '1.2.3.4', 'x-turaco-proxy-secret': 'a-guess' })
+
+    expect(passedOn(response, 'x-turaco-client-ip')).toBeNull()
+    expect(passedOn(response, 'x-turaco-proxy-secret')).toBeNull()
+    expect(response.headers.get('x-middleware-override-headers')).not.toBeNull()
+  })
+
+  it('AC-4 sends neither header without a secret of 32 characters or more', () => {
+    for (const secret of [undefined, '', 'too-short-secret']) {
+      vi.stubEnv('WEB_PROXY_SECRET', secret)
+
+      const response = apiCall('/api/v1/me', { 'x-real-ip': VISITOR, 'x-turaco-client-ip': '1.2.3.4' })
+
+      expect(passedOn(response, 'x-turaco-client-ip'), String(secret)).toBeNull()
+      expect(passedOn(response, 'x-turaco-proxy-secret'), String(secret)).toBeNull()
+    }
+  })
+
+  it('AC-5 puts the secret only on the request to the API, never on the answer to the browser', () => {
+    vi.stubEnv('WEB_PROXY_SECRET', SECRET)
+
+    const response = apiCall('/api/v1/me', { 'x-real-ip': VISITOR })
+    const toBrowser = [...response.headers].filter(([name]) => !name.startsWith('x-middleware-'))
+
+    expect(toBrowser.some(([, value]) => value.includes(SECRET))).toBe(false)
+  })
+
+  it('AC-6 leaves pages as they were', () => {
+    vi.stubEnv('WEB_PROXY_SECRET', SECRET)
+
+    const response = apiCall('/trips', { 'x-real-ip': VISITOR })
+
+    expect(response.headers.get('x-middleware-override-headers')).toBeNull()
+    expect(response.headers.get('x-middleware-next')).toBe('1')
+  })
+})

@@ -47,6 +47,8 @@ Asked with the draft; answered in chat "1 a, 2 a, 3 a, 4 a, - approved".
 | Quote form on open | 1,179 | 1,356 | 1,346 |
 | Sentry flags, no tRPC client | 1,066 | 1,248 | 1,234 |
 | Booking and review forms on open | 1,066 | 1,106 | 1,235 |
+| M7-12 start (December 14th, 2026 build) | 1,060 | 1,101 | 1,229 |
+| M7-12: zod and Sentry out of the first load | 844 | 884 | 1,118 |
 
 - What is left on every page (`next analyze`, sizes before minifying are a little higher): Next and React about
   600 KB, zod about 100 KB (from `src/lib/api/errors.ts`, `src/lib/auth/index.ts` and `src/env.js` in the

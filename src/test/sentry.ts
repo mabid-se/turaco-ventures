@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 import { http, HttpResponse } from 'msw'
 
-import { errorReportingOptions } from '@/lib/error-reporting'
+import { connectReporter, errorReportingOptions } from '@/lib/error-reporting'
 import { server } from './msw/server'
 
 /** A made-up Sentry address: MSW answers its ingest URL, so no test reaches Sentry (spec M7-03). */
@@ -30,10 +30,11 @@ function eventsIn(envelope: string): SentEvent[] {
 }
 
 /**
- * Starts the real Sentry SDK with the app's options and records every envelope it sends. Call `stop` after each test.
- * `withoutDsn` starts it the way local runs, tests and CI do (spec M7-03 AC-1).
+ * Starts the real Sentry SDK with the app's options and records every envelope it sends, straight to Sentry or through
+ * the site's own tunnel path (`tunnel: true`). Call `stop` after each test. `withoutDsn` starts it the way local runs,
+ * tests and CI do (spec M7-03 AC-1). `startSdk: false` only records, for code that starts the SDK itself (spec M7-12).
  */
-export function startErrorReporting({ withoutDsn = false } = {}) {
+export function startErrorReporting({ withoutDsn = false, startSdk = true } = {}) {
   const dsn = withoutDsn ? undefined : TEST_DSN
   const envelopes: string[] = []
   server.use(
@@ -41,8 +42,16 @@ export function startErrorReporting({ withoutDsn = false } = {}) {
       envelopes.push(await request.text())
       return HttpResponse.json({})
     }),
+    http.post(`${window.location.origin}/*`, async ({ request }) => {
+      if (request.headers.get('content-type') !== 'application/x-sentry-envelope') return undefined
+      envelopes.push(await request.text())
+      return HttpResponse.json({})
+    }),
   )
-  Sentry.init(errorReportingOptions({ dsn, environment: 'preview' }))
+  if (startSdk) {
+    Sentry.init(errorReportingOptions({ dsn, environment: 'preview' }))
+    connectReporter(Sentry)
+  }
 
   return {
     /** Every request the SDK made, events or not. */
@@ -54,6 +63,9 @@ export function startErrorReporting({ withoutDsn = false } = {}) {
       await Sentry.flush(2000)
       return envelopes.flatMap(eventsIn)
     },
-    stop: () => Sentry.close(),
+    stop: async () => {
+      connectReporter(null)
+      await Sentry.close()
+    },
   }
 }

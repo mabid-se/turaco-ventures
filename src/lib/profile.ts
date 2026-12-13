@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
-import { nameRule, newPasswordRule } from '@/lib/auth'
+import { nameRule, newPasswordRule } from '@/lib/auth/rules'
 import { OTHER_CITY, PICKUP_CITIES } from '@/lib/constants'
 import { phoneOf } from '@/lib/contact-details'
 import { countryOfPhone } from '@/lib/phone-countries'

@@ -1,17 +1,9 @@
 'use client'
 
 import { sessionApiClient } from '@/lib/api'
+import { afterPageLoad } from '@/lib/utils'
 import { reportsVisits, visitCookie, visitReport, visitStart } from '@/lib/visits'
 import { useEffect, useRef } from 'react'
-
-/** Runs `send` once the page has loaded, so the report never competes with the page itself (AC-9). */
-function afterLoad(send: () => void) {
-  if (document.readyState === 'complete') {
-    setTimeout(send, 0)
-    return
-  }
-  window.addEventListener('load', send, { once: true })
-}
 
 /**
  * The visit log's browser side (spec M7-08 AC-6 to AC-9): on each page, the visit cookie's time moves on; a new
@@ -31,7 +23,7 @@ export function useVisitReport(pathname: string) {
     isFirstPage.current = false
     if (!visit.isNew) return
     const body = visitReport(visit.id, window.location.href, referrer)
-    afterLoad(() => {
+    afterPageLoad(() => {
       sessionApiClient.POST('/api/v1/public/visits', { body }).catch(() => undefined)
     })
   }, [pathname])

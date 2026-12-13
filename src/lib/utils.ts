@@ -8,6 +8,15 @@ import type { schemas } from '@/types/schemas'
 
 export { cn } from 'cn'
 
+/** Runs `run` once the page has loaded, so it never competes with the page itself (spec M7-08 AC-9, M7-12 AC-4). */
+export function afterPageLoad(run: () => void) {
+  if (document.readyState === 'complete') {
+    setTimeout(run, 0)
+    return
+  }
+  window.addEventListener('load', run, { once: true })
+}
+
 /**
  * Maintenance mode (spec M7-04 Q1 A): `MAINTENANCE_MODE=on` in Vercel. Read on each request, not validated at boot,
  * so a typo in the setting never stops the site; anything but "on" means off (AC-8).

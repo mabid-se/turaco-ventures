@@ -9,6 +9,14 @@ import type { z } from 'zod'
 // Company details are the same in every environment, so they are constants, not environment variables.
 
 export const SITE_NAME = 'Turaco Ventures'
+
+/**
+ * The public settings browser code reads (spec M7-12 AC-3). `src/env.js` checks the same values at build time; reading
+ * them here keeps its zod out of every page. Next.js writes `NEXT_PUBLIC_*` values into the browser code at build.
+ */
+export const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+export const PUBLIC_SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN || undefined
+export const PUBLIC_VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV || undefined
 export const SITE_TAGLINE = 'Mountains are calling you'
 /** The installed staff app's name under its home screen icon (spec M6-07 AC-1). */
 export const APP_SHORT_NAME = 'Turaco'

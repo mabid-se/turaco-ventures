@@ -1,7 +1,8 @@
-import * as Sentry from '@sentry/nextjs'
 import type { Breadcrumb, ErrorEvent, EventHint } from '@sentry/nextjs'
+import type * as SentrySdk from '@sentry/nextjs'
 
 import { ApiError } from '@/lib/api/errors'
+import { afterPageLoad } from '@/lib/utils'
 
 /**
  * What the website sends to Sentry and what it leaves out (spec M7-03). The browser and server setups both use
@@ -93,7 +94,63 @@ export const errorReportingOptions = ({ dsn, environment }: ReportingSetup) => (
   beforeSend: prepareEvent,
 })
 
-/** Sends one error through the rules above. The SDK sends an error object only once, however often it is passed. */
+/** Errors kept while Sentry loads (spec M7-12 AC-5, Q1 A): at most this many, in memory only. */
+export const EARLY_ERROR_LIMIT = 10
+
+type Reporter = Pick<typeof SentrySdk, 'captureException'>
+let reporter: Reporter | null = null
+let earlyErrors: unknown[] = []
+
+/**
+ * Sends one error through the rules above. The SDK sends an error object only once, however often it is passed. Until
+ * the SDK has started, the first 10 errors wait in memory (spec M7-12 AC-5).
+ */
 export const reportError = (error: unknown) => {
-  Sentry.captureException(error)
+  if (reporter) reporter.captureException(error)
+  else if (earlyErrors.length < EARLY_ERROR_LIMIT) earlyErrors.push(error)
+}
+
+/** Called once the SDK has started: the waiting errors go out, then every later one directly. `null` disconnects. */
+export const connectReporter = (sdk: Reporter | null) => {
+  reporter = sdk
+  const waiting = earlyErrors
+  earlyErrors = []
+  if (sdk) waiting.forEach((error) => sdk.captureException(error))
+}
+
+/** Runs `run` when the browser has nothing else to do, or after a short wait where it cannot tell. */
+const whenIdle = (run: () => void) => {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 })
+  else setTimeout(run, 1)
+}
+
+/**
+ * Browser error reporting (spec M7-12 AC-4 to AC-6): the SDK (about 100 KB) loads after the page has loaded and the
+ * browser is idle, so it never slows the first view. Page errors from before are kept (AC-5). Without a DSN nothing
+ * loads; if the SDK cannot load (ad blocker, offline), the page works and the kept errors stay unsent.
+ */
+export function startBrowserReporting(
+  setup: ReportingSetup,
+  load: () => Promise<typeof SentrySdk> = () => import('@sentry/nextjs'),
+) {
+  if (!setup.dsn) return
+  const onError = (event: globalThis.ErrorEvent) => reportError(event.error ?? event.message)
+  const onRejection = (event: PromiseRejectionEvent) => reportError(event.reason)
+  window.addEventListener('error', onError)
+  window.addEventListener('unhandledrejection', onRejection)
+
+  afterPageLoad(() =>
+    whenIdle(async () => {
+      try {
+        const sdk = await load()
+        // `tunnel: true` sends reports to this site, which forwards them to Sentry, so ad blockers do not drop them.
+        sdk.init({ ...errorReportingOptions(setup), tunnel: true })
+        window.removeEventListener('error', onError)
+        window.removeEventListener('unhandledrejection', onRejection)
+        connectReporter(sdk)
+      } catch {
+        // Blocked or offline: nothing to show, and nothing to report it with.
+      }
+    }),
+  )
 }

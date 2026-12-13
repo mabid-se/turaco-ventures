@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { z } from 'zod'
 
 import type { components } from '@/lib/api/generated/schema'
 import { SITE_NAME } from '@/lib/constants'
@@ -213,13 +212,6 @@ const REMEMBERED_EMAIL_KEY = 'turaco.auth.email'
 export const rememberEmail = (email: string) => sessionStorage.setItem(REMEMBERED_EMAIL_KEY, email)
 export const readRememberedEmail = () => sessionStorage.getItem(REMEMBERED_EMAIL_KEY)
 export const forgetRememberedEmail = () => sessionStorage.removeItem(REMEMBERED_EMAIL_KEY)
-
-/** Field rules shared by the auth forms; texts from the approved mockups (spec M2-01 Error behavior). */
-export const emailRule = (message = 'Enter a valid email, for example name@example.com') =>
-  z.string().trim().pipe(z.email(message))
-export const newPasswordRule = (message = 'Use at least 8 characters') =>
-  z.string().min(8, message).max(128, 'Use at most 128 characters')
-export const nameRule = z.string().trim().min(1, 'Enter your name').max(100, 'Use at most 100 characters')
 
 /** An auth page's metadata (spec M2-01 AC-1): "<title> | Turaco Ventures", kept out of search. */
 export const authPageMetadata = (title: string) =>

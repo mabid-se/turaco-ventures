@@ -1,6 +1,7 @@
 'use client'
 
-import { emailRule, failureOf, newPasswordRule, RESET_PASSWORD_PAGE_LINK } from '@/lib/auth'
+import { failureOf, RESET_PASSWORD_PAGE_LINK } from '@/lib/auth'
+import { emailRule, newPasswordRule } from '@/lib/auth/rules'
 import { authClient } from '@/lib/auth-client'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type BaseSyntheticEvent, useState } from 'react'

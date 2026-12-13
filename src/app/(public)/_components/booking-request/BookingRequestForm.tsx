@@ -9,13 +9,8 @@ import { useCreateBookingRequest } from '@/hooks/use-booking-requests'
 import type { Me } from '@/hooks/use-me'
 import { PROFILE_PAGE_LINK } from '@/lib/account'
 import { ApiError } from '@/lib/api'
-import {
-  type BookingItem,
-  bookingRequestSchema,
-  type BookingRequestValues,
-  DATE_LABELS,
-  toBookingRequestBody,
-} from '@/lib/booking-request'
+import { type BookingItem, DATE_LABELS } from '@/lib/booking-request'
+import { bookingRequestSchema, type BookingRequestValues, toBookingRequestBody } from '@/lib/booking-request-form'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import { displayPhone } from '@/lib/leads'
 import { zodResolver } from '@hookform/resolvers/zod'

@@ -25,8 +25,8 @@ and pages served from cache, with a build check so they stay that way.
   performance 90+ and the other three 80+ (Q4 A).
 - AC-3 Given AC-2, then on `/` and the trip page the largest photo shows within 2.5 s (LCP), the layout shifts
   less than 0.1 (CLS) and the main thread is blocked under 200 ms (TBT).
-- AC-4 Given a production build, then every public page loads at most 1,250 KB of JavaScript before
-  compression (Q1 A, raised); `/admin` and `/account` pages are listed but not limited.
+- AC-4 Given a production build, then every public page loads at most 1,150 KB of JavaScript before
+  compression (Q1 A, raised, then lowered by M7-12); `/admin` and `/account` pages are listed but not limited.
 - AC-5 Given AC-4, when a change pushes a public page over budget or makes it render per request instead of
   from cache, then the CI build check fails and names the page and its size.
 - AC-6 Given any public page, then its code holds no admin-only library (the map, the text editor, the lead board
