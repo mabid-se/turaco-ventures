@@ -20,13 +20,23 @@ const ruleIds = async () => {
   return new Set(result!.messages.map((message) => message.ruleId))
 }
 
-describe('ESLint accessibility rules (spec M7-01 AC-11, Q2 B)', () => {
-  it('fails a label with no control, a clickable div and an empty link target', async () => {
-    const ids = await ruleIds()
+/**
+ * Loading the whole ESLint config and its plugins takes about 3 seconds here and over 18 on a cold CI runner, past
+ * the 15-second default in vitest.config.mts, so this one test gets a minute.
+ */
+const LINT_TIMEOUT_MS = 60_000
 
-    expect(ids).toContain('jsx-a11y/label-has-associated-control')
-    expect(ids).toContain('jsx-a11y/click-events-have-key-events')
-    expect(ids).toContain('jsx-a11y/no-static-element-interactions')
-    expect(ids).toContain('jsx-a11y/anchor-is-valid')
-  })
+describe('ESLint accessibility rules (spec M7-01 AC-11, Q2 B)', () => {
+  it(
+    'fails a label with no control, a clickable div and an empty link target',
+    { timeout: LINT_TIMEOUT_MS },
+    async () => {
+      const ids = await ruleIds()
+
+      expect(ids).toContain('jsx-a11y/label-has-associated-control')
+      expect(ids).toContain('jsx-a11y/click-events-have-key-events')
+      expect(ids).toContain('jsx-a11y/no-static-element-interactions')
+      expect(ids).toContain('jsx-a11y/anchor-is-valid')
+    },
+  )
 })
