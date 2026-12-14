@@ -37,16 +37,17 @@ function showNewVehicle() {
 }
 
 describe('NewVehicle, "Add vehicle" (spec M3-05 AC-3)', () => {
-  it('shows Details only, with the mockup line and nothing saved yet', async () => {
+  it('shows Details and Photos (spec M7-14 AC-1), with the intro line and nothing saved yet', async () => {
     showNewVehicle()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Add vehicle' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Save the details first. Photos and day rates open after that. A new vehicle stays unpublished until you publish it.',
+        'Add the details and photos. Day rates open after saving. A new vehicle stays unpublished until you publish it.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Day rates' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Photos' })).getByLabelText('Choose photos')).toBeInTheDocument()
     expect(await screen.findByRole('textbox', { name: 'Description' })).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Published' })).not.toBeChecked()
     expect(screen.getByRole('radio', { name: '4x4 jeep' })).not.toBeChecked()

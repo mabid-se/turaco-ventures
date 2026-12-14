@@ -18,17 +18,17 @@ vi.mocked(useRouter).mockReturnValue({ replace: vi.fn(), push: vi.fn() } as unkn
 beforeAll(() => import('@/app/_components/shared/form/MarkdownEditor'), 30_000)
 
 describe('NewDestination, "Add destination" (spec M3-03 AC-4)', () => {
-  it('shows Details only, with the mockup line and nothing saved yet', async () => {
+  it('shows Details and Photos (spec M7-14 AC-1), with the intro line and nothing saved yet', async () => {
     renderWithQuery(<NewDestination />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Add destination' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Save the details first. Photos and attractions open after that. A new destination stays a draft until you publish it.',
+        'Add the details and photos. Attractions open after saving. A new destination stays a draft until you publish it.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Details' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Photos' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Photos' })).getByLabelText('Choose photos')).toBeInTheDocument()
     expect(await screen.findByRole('textbox', { name: 'Description' })).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Published' })).not.toBeChecked()
   })
