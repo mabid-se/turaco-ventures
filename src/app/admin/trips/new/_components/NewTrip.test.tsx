@@ -47,11 +47,11 @@ const REQUIRED = [
 ]
 
 describe('NewTrip, "Add trip" (spec M3-06 AC-3, AC-4)', () => {
-  it('shows Details only, as an unpublished scheduled trip, with every destination to pick', async () => {
+  it('shows Details and Photos (spec M7-14 AC-1), as an unpublished scheduled trip, with every destination to pick', async () => {
     showNewTrip()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Add trip' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Photos' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Photos' })).getByLabelText('Choose photos')).toBeInTheDocument()
     expect(await screen.findByRole('textbox', { name: 'Description' })).toBeInTheDocument()
     expect(details().getByRole('radio', { name: 'Scheduled' })).toBeChecked()
     expect(details().getByRole('switch', { name: 'Published' })).not.toBeChecked()

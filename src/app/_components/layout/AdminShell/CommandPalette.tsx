@@ -16,7 +16,7 @@ import { HOME_PAGE_LINK } from '@/lib/constants'
 import { ExternalLink, LogOut, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import { AREA_ICONS } from './AdminNav'
+import { navIcon } from './AdminNav'
 
 type CommandPaletteProps = {
   open: boolean
@@ -71,7 +71,7 @@ const CommandPalette = ({ open, onOpenChange, items, onCloseAutoFocus }: Command
           <NoMatchStatus />
           <CommandGroup heading="Go to">
             {items.map((item) => {
-              const Icon = AREA_ICONS[item.area]
+              const Icon = navIcon(item)
               return (
                 <CommandItem key={item.link} value={item.name} onSelect={() => go(item.link)}>
                   <Icon aria-hidden="true" className={ICON} />

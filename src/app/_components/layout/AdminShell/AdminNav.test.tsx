@@ -1,8 +1,26 @@
 import { render, screen, within } from '@testing-library/react'
+import {
+  Bed,
+  Briefcase,
+  Bus,
+  CalendarCheck,
+  ChartColumn,
+  Compass,
+  FileText,
+  Globe,
+  Inbox,
+  LayoutDashboard,
+  type LucideIcon,
+  MapPin,
+  Route,
+  ShieldBan,
+  Star,
+  Users,
+} from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
-import type { AdminNavItem } from '@/lib/auth'
-import AdminNav from './AdminNav'
+import { ADMIN_NAV_ITEMS, type AdminNavItem } from '@/lib/auth'
+import AdminNav, { navIcon } from './AdminNav'
 
 // Leads and Staff are not built yet (M2-05, M2-06); the menu shape is checked with them as plain props.
 const ITEMS: AdminNavItem[] = [
@@ -38,5 +56,38 @@ describe('AdminNav (spec M2-03 AC-4)', () => {
 
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard')
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+/** The icon of each menu item in the approved mockups (`m6-04` menu; spec M7-13 AC-1). */
+const MOCKUP_ICONS: Record<string, LucideIcon> = {
+  Dashboard: LayoutDashboard,
+  Leads: Inbox,
+  Quotations: FileText,
+  'Booking requests': CalendarCheck,
+  Destinations: MapPin,
+  Trips: Route,
+  Hotels: Bed,
+  Transport: Bus,
+  Vendors: Briefcase,
+  'Trip runs': Compass,
+  Reports: ChartColumn,
+  Reviews: Star,
+  Visitors: Globe,
+  'Blocked addresses': ShieldBan,
+  Staff: Users,
+}
+
+// The menu and the command palette (AC-2) both draw the icon `navIcon` picks.
+describe('navIcon (spec M7-13)', () => {
+  it('picks the mockup icon for every menu item (AC-1, AC-2)', () => {
+    for (const item of ADMIN_NAV_ITEMS) expect(navIcon(item), item.name).toBe(MOCKUP_ICONS[item.name])
+  })
+
+  it('gives each content item its own icon, so the collapsed rail tells them apart (AC-3)', () => {
+    const content = ADMIN_NAV_ITEMS.filter((item) => item.area === 'content')
+
+    expect(content.map((item) => item.name)).toEqual(['Destinations', 'Trips', 'Hotels', 'Transport'])
+    expect(new Set(content.map(navIcon)).size).toBe(4)
   })
 })

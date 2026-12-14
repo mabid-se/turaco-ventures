@@ -1,6 +1,16 @@
-import { type AdminArea, type AdminNavItem, isAdminLinkActive } from '@/lib/auth'
 import {
+  type AdminArea,
+  type AdminNavItem,
+  DESTINATIONS_PAGE_LINK,
+  HOTELS_PAGE_LINK,
+  isAdminLinkActive,
+  TRANSPORT_PAGE_LINK,
+  TRIPS_PAGE_LINK,
+} from '@/lib/auth'
+import {
+  Bed,
   Briefcase,
+  Bus,
   CalendarCheck,
   ChartColumn,
   Compass,
@@ -8,7 +18,9 @@ import {
   Globe,
   Inbox,
   LayoutDashboard,
+  MapPin,
   Mountain,
+  Route,
   ShieldBan,
   Star,
   Users,
@@ -47,6 +59,17 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   'ip-blocks': ShieldBan,
 }
 
+/** The four content pages share the `content` area but each has its own icon in the mockups (spec M7-13). */
+const LINK_ICONS: Record<string, LucideIcon> = {
+  [DESTINATIONS_PAGE_LINK]: MapPin,
+  [TRIPS_PAGE_LINK]: Route,
+  [HOTELS_PAGE_LINK]: Bed,
+  [TRANSPORT_PAGE_LINK]: Bus,
+}
+
+/** A menu item's icon, for the sidebar and the command palette. */
+export const navIcon = (item: AdminNavItem): LucideIcon => LINK_ICONS[item.link] ?? AREA_ICONS[item.area]
+
 type AdminNavProps = {
   items: AdminNavItem[]
   currentPath: string
@@ -57,7 +80,7 @@ type AdminNavProps = {
 const ItemList = ({ items, currentPath, onNavigate }: AdminNavProps) => (
   <ul className="grid gap-1">
     {items.map((item) => {
-      const Icon = AREA_ICONS[item.area]
+      const Icon = navIcon(item)
       return (
         <li key={item.link}>
           <Link
