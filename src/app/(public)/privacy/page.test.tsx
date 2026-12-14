@@ -51,10 +51,21 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     )
   })
 
-  it('shows the last updated date of the visitor log release (spec M7-08 AC-10)', () => {
+  it('shows the last updated date of the visitor log and privacy choice release (spec M7-08 AC-10, M7-10 AC-9)', () => {
     render(<PrivacyPage />)
 
-    expect(screen.getByText('Last updated: December 13th, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: December 14th, 2026')).toBeInTheDocument()
+  })
+
+  it('explains the privacy choice and the Privacy choices link (spec M7-10 AC-9, Q1 B)', () => {
+    render(<PrivacyPage />)
+
+    const cookies = within(screen.getByRole('region', { name: 'Cookies and spam protection' }))
+    expect(
+      cookies.getByText(
+        'If you visit from the European Union, the European Economic Area, the United Kingdom or Switzerland, we ask before we count your visit. If you say no, we do not count it. To change your choice, use the "Privacy choices" link at the bottom of any page. Wherever you are, you can say no from that link.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('explains the visitor log in each section it touches (spec M7-08 AC-10)', () => {

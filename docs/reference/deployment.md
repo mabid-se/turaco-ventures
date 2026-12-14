@@ -20,7 +20,8 @@ Tick these in order before launch; each step points to its section below.
 
 1. The API is live on Render and its `/api/v1/health` answers (API repo: `docs/reference/deployment-runbook.md`).
 2. Vercel variables, Production (One-time setup): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`,
-   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the real key), `NEXT_PUBLIC_SENTRY_DSN`, and the build-only `SENTRY_AUTH_TOKEN`,
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the real key), `NEXT_PUBLIC_SENTRY_DSN`, `WEB_PROXY_SECRET` (same value as in
+   Render), and the build-only `SENTRY_AUTH_TOKEN`,
    `SENTRY_ORG` and `SENTRY_PROJECT`.
    `NEXT_PUBLIC_VERCEL_ENV` is set by Vercel itself; never add it. Leave `MAINTENANCE_MODE` unset.
 3. API settings that must match (Render): `BETTER_AUTH_URL` and `CORS_ORIGINS` name this site's address
@@ -41,6 +42,7 @@ Tick these in order before launch; each step points to its section below.
    | `NEXT_PUBLIC_API_URL`         | `https://<api-service>.onrender.com`      | API **origin only**, no `/api/v1`             |
    | `NEXT_PUBLIC_SITE_URL`        | `https://<project>.vercel.app`            | change when the domain is added               |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | real site key from the Turnstile widget | public; see "Cloudflare Turnstile" below      |
+   | `WEB_PROXY_SECRET`            | the same value as in Render               | server only; see "Visitor address" below      |
 
    `NEXT_PUBLIC_SITE_URL` must be the real public address: the canonical links,
    `sitemap.xml`, `robots.txt` and the WhatsApp and Facebook sharing images are
@@ -169,6 +171,22 @@ preview's URL is added to the API's `CORS_ORIGINS` by hand; Google, Facebook and
 email links always return to the production site. Test sign-in on `localhost`
 and in production.
 
+## Visitor address for the API (spec M7-11)
+
+The browser reaches the API through this site's `/api/auth` and `/api/v1` rewrites, so the API alone would see
+Render's own address for everyone. `src/proxy.ts` adds the visitor's address (`x-turaco-client-ip`) and the shared
+`WEB_PROXY_SECRET` (`x-turaco-proxy-secret`) to those calls; the API believes the address only with the right secret
+(API spec `M2-12-client-ip-behind-proxies`).
+
+- `WEB_PROXY_SECRET`: a random value of 32 characters or more, the **same** in Vercel (Production, and Preview if
+  previews use the same API) and in Render. Make one with
+  `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Never prefix it `NEXT_PUBLIC_`.
+- A Vercel Production build stops without it (or with a shorter one); local runs, CI and previews start and send no
+  address. If a deploy stops with the message, copy the value from Render into Vercel and redeploy.
+- Changing it: set the new value in both places, then redeploy the API and the website.
+- Live check after a release: sign in, then the newest session holds your public address and `/admin/visitors` shows
+  your city.
+
 ## Error reporting (Sentry, M7)
 
 The website sends crashes and API 5xx errors to Sentry (spec M7-03), on the free plan. Without
@@ -187,6 +205,9 @@ After `npm run build`, `npm run check:bundles` lists every page's JavaScript (be
 public page goes over its limit or stops being served from cache (spec M7-02 AC-4, AC-5). CI runs it after the build.
 `/admin`, `/account` and the sign-in pages are listed but not limited. When it fails, `npx next analyze` shows which
 package grew the page; a form that opens in a dialog should load when the dialog opens (`useLazyComponent`).
+Keep zod and the Sentry SDK out of the first load (spec M7-12): form rules live in their own `*-form.ts` or
+`rules.ts` modules, browser code reads public settings from `src/lib/constants.ts` (not `src/env.js`), and Sentry loads
+after the page shows. `src/app/browser-bundle.test.ts` guards the modules every page loads.
 Resized photos are kept 31 days, as WebP only, to stay within Vercel's free image limit.
 
 ## Custom domain (later)

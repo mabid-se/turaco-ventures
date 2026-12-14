@@ -16,6 +16,21 @@ export function turnstileKeyProblem({ vercelEnv, siteKey }) {
   return 'NEXT_PUBLIC_TURNSTILE_SITE_KEY must be the real Turnstile site key in Vercel Production (see docs/reference/deployment.md)'
 }
 
+/** The shortest `WEB_PROXY_SECRET` the API accepts (API spec M2-12 AC-7); a shorter one is never sent (spec M7-11). */
+export const PROXY_SECRET_MIN_LENGTH = 32
+
+/**
+ * Why a Vercel Production build must stop (spec M7-11 AC-4, Q1 A), or null: without the secret shared with the API,
+ * every visitor would share Render's address again (visits, sign-ins, rate limits, IP blocks).
+ * @param {{ vercelEnv: string | undefined, secret: string | undefined }} build
+ * @returns {string | null}
+ */
+export function proxySecretProblem({ vercelEnv, secret }) {
+  if (vercelEnv !== 'production') return null
+  if (secret && secret.length >= PROXY_SECRET_MIN_LENGTH) return null
+  return 'WEB_PROXY_SECRET must be set in Vercel Production, at least 32 characters, the same value as in Render (see docs/reference/deployment.md)'
+}
+
 export const env = createEnv({
   /**
    * Server-side environment variables. The whole app fails to boot with an
@@ -24,6 +39,8 @@ export const env = createEnv({
   server: {
     // No auth or database variables: Better Auth and its secret live only in the API (spec M2-00, decision 23).
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    // Shared with the API (spec M7-11): proxy.ts sends it with the visitor's address. Server only, never NEXT_PUBLIC_.
+    WEB_PROXY_SECRET: z.string().optional(),
   },
 
   /**
@@ -48,6 +65,7 @@ export const env = createEnv({
    */
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
+    WEB_PROXY_SECRET: process.env.WEB_PROXY_SECRET,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
@@ -69,3 +87,10 @@ const turnstileProblem = turnstileKeyProblem({
   siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 })
 if (turnstileProblem && !process.env.SKIP_ENV_VALIDATION) throw new Error(turnstileProblem)
+
+// The same for the secret shared with the API (spec M7-11 AC-4).
+const proxySecretMissing = proxySecretProblem({
+  vercelEnv: process.env.VERCEL_ENV,
+  secret: process.env.WEB_PROXY_SECRET,
+})
+if (proxySecretMissing && !process.env.SKIP_ENV_VALIDATION) throw new Error(proxySecretMissing)

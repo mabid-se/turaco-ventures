@@ -1,7 +1,8 @@
 'use client'
 
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
-import { nameRule, rememberEmail } from '@/lib/auth'
+import { rememberEmail } from '@/lib/auth'
+import { nameRule } from '@/lib/auth/rules'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { type BaseSyntheticEvent, useState } from 'react'

@@ -45,12 +45,26 @@ describe('toApiError', () => {
     ['an HTML page from a proxy', '<html><body>502 Bad Gateway</body></html>'],
     ['invalid JSON kept as text', '{"statusCode": 50'],
     ['an object without the standard shape', { error: 'Bad Gateway' }],
+    ['a status code that is not a number', { statusCode: '502', message: 'Bad Gateway', errors: [] }],
+    ['an empty message', { statusCode: 502, message: '', errors: [] }],
+    ['field errors that are not a list', { statusCode: 502, message: 'Bad Gateway', errors: 'phone' }],
+    ['a field error without a message', { statusCode: 502, message: 'Bad Gateway', errors: [{ field: 'phone' }] }],
   ])('falls back for %s', (_case, body) => {
     const error = toApiError(502, body)
 
     expect(error.kind).toBe('http')
     expect(error.status).toBe(502)
     expect(error.message).toBe(FALLBACK_MESSAGE)
+    expect(error.fieldErrors).toEqual({})
+  })
+})
+
+describe('toApiError reads the API shape without zod (spec M7-12 AC-2)', () => {
+  it('treats missing field errors as none and ignores extra keys', () => {
+    const error = toApiError(409, { statusCode: 409, message: 'Already sent', error: 'Conflict' })
+
+    expect(error.message).toBe('Already sent')
+    expect(error.fromApi).toBe(true)
     expect(error.fieldErrors).toEqual({})
   })
 })

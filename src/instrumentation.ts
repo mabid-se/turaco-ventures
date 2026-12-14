@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 
 import { env } from '@/env'
-import { errorReportingOptions } from '@/lib/error-reporting'
+import { connectReporter, errorReportingOptions } from '@/lib/error-reporting'
 
 /**
  * Server error reporting (spec M7-03). Only the Node.js runtime runs this app (the proxy included), so the edge runtime
@@ -14,6 +14,7 @@ export function register() {
     ...options,
     integrations: (defaults) => [...options.integrations(defaults), Sentry.serveTunnelIntegration()],
   })
+  connectReporter(Sentry)
 }
 
 // Errors from server components, route handlers and the proxy go through the same rules (AC-2).

@@ -63,4 +63,11 @@ describe('SiteFooter', () => {
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
   })
+
+  it('offers Privacy choices beside the legal links, for every visitor (spec M7-10 AC-6, Q1 B)', () => {
+    render(<SiteFooter />)
+
+    const legal = screen.getAllByRole('list').find((list) => within(list).queryByRole('link', { name: 'Terms' }))
+    expect(within(legal!).getByRole('button', { name: 'Privacy choices' })).toBeInTheDocument()
+  })
 })

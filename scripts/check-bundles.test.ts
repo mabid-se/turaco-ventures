@@ -10,18 +10,18 @@ const cached = (...routes: string[]) => ({
 })
 
 describe('build check (spec M7-02 AC-4, AC-5)', () => {
-  it('limits a public page to 1,250 KB of JavaScript (Q1 A, raised December 13th, 2026)', () => {
-    expect(BUDGET_KB).toBe(1250)
+  it('limits a public page to 1,150 KB of JavaScript (spec M7-12 AC-7: the largest page, 1,118 KB, rounded up)', () => {
+    expect(BUDGET_KB).toBe(1150)
   })
 
   it('passes public pages at or under the limit that are served from cache', () => {
-    const result = checkBundles([stat('/', 900), stat('/trips/[slug]', 1250)], cached('/', '/trips/[slug]'))
+    const result = checkBundles([stat('/', 900), stat('/trips/[slug]', 1150)], cached('/', '/trips/[slug]'))
     expect(result.failures).toEqual([])
   })
 
   it('fails a public page over the limit, naming the page and its size', () => {
     const result = checkBundles([stat('/privacy', 1342)], cached('/privacy'))
-    expect(result.failures).toEqual(['/privacy loads 1,342 KB of JavaScript; the limit is 1,250 KB'])
+    expect(result.failures).toEqual(['/privacy loads 1,342 KB of JavaScript; the limit is 1,150 KB'])
   })
 
   it('fails a public page that renders on each request instead of from cache', () => {

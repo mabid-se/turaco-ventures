@@ -1,6 +1,7 @@
 'use client'
 
-import { emailRule, forgetRememberedEmail, landingPath, readRememberedEmail, safeNextPath } from '@/lib/auth'
+import { forgetRememberedEmail, landingPath, readRememberedEmail, safeNextPath } from '@/lib/auth'
+import { emailRule } from '@/lib/auth/rules'
 import { authClient } from '@/lib/auth-client'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'

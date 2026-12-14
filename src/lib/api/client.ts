@@ -1,6 +1,6 @@
 import createClient from 'openapi-fetch'
 
-import { env } from '@/env'
+import { PUBLIC_API_URL } from '@/lib/constants'
 import type { paths } from './generated/schema'
 
 type ApiClientOptions = {
@@ -29,7 +29,7 @@ export function createApiClient({ baseUrl }: ApiClientOptions) {
   return client
 }
 
-export const apiClient = createApiClient({ baseUrl: env.NEXT_PUBLIC_API_URL })
+export const apiClient = createApiClient({ baseUrl: PUBLIC_API_URL })
 
 /**
  * Logged-in browser calls (spec M2-00 AC-3): `/api/v1/*` on the page's own origin, which Next.js rewrites to the API,

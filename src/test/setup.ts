@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
+import { connectReporter } from '@/lib/error-reporting'
 import { server } from './msw/server'
 
 // jsdom has no layout observers and no matchMedia; Embla (the Carousel primitive) needs them (spec M1-01).
@@ -36,5 +37,9 @@ if (typeof window !== 'undefined') {
 
 // Any request without a handler fails the test, so no test reaches a real API.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  // Errors waiting for Sentry (spec M7-12 AC-5) belong to the test that reported them; none carries into the next.
+  connectReporter(null)
+})
 afterAll(() => server.close())

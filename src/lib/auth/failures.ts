@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 import { ApiError, FALLBACK_MESSAGE } from '@/lib/api/errors'
 
 // What went wrong in a sign-in, sign-up or reset, for the auth pages' messages (spec M2-01, M2-02 Error behavior).
@@ -51,7 +49,17 @@ export function socialFailureOf(code: string | null): AuthFailure | null {
   return BY_SOCIAL_CODE[code] ?? 'unknown'
 }
 
-const betterAuthError = z.object({ status: z.number(), code: z.string().optional(), message: z.string().optional() })
+type BetterAuthError = { status: number; code?: string; message?: string }
+
+const isOptionalText = (value: unknown): value is string | undefined => value === undefined || typeof value === 'string'
+
+/** A Better Auth `error` object, or null; read without zod, which `@/lib/auth` would bring to every page (spec M7-12). */
+function readBetterAuthError(error: unknown): BetterAuthError | null {
+  if (typeof error !== 'object' || error === null) return null
+  const { status, code, message } = error as Record<string, unknown>
+  if (typeof status !== 'number' || !isOptionalText(code) || !isOptionalText(message)) return null
+  return { status, code, message }
+}
 
 /**
  * What went wrong, for a Better Auth `error`, an `ApiError` from the generated client or a thrown fetch error (spec
@@ -66,9 +74,9 @@ export function failureOf(error: unknown): AuthFailure {
     return 'unknown'
   }
   if (error instanceof TypeError) return 'unreachable'
-  const parsed = betterAuthError.safeParse(error)
-  if (!parsed.success) return 'unknown'
-  const { status, code, message } = parsed.data
+  const parsed = readBetterAuthError(error)
+  if (!parsed) return 'unknown'
+  const { status, code, message } = parsed
   if (code && BY_CODE[code]) return BY_CODE[code]
   if (status === 429) return 'rate-limited'
   if (status === 403 && message?.toLowerCase().includes('deactivated')) return 'deactivated'
