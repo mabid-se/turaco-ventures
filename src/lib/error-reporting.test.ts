@@ -145,7 +145,9 @@ describe('errors before Sentry loads (spec M7-12 AC-5, Q1 A)', () => {
     reporting = startErrorReporting()
 
     expect(EARLY_ERROR_LIMIT).toBe(10)
-    expect(valuesOf(await reporting.sentEvents())).toEqual(Array.from({ length: 10 }, (_, n) => `Early ${n + 1}`))
+    // Each error is its own request, so they can arrive in any order (seen in CI); which ones arrive is what counts.
+    const sent = valuesOf(await reporting.sentEvents())
+    expect(sent.sort()).toEqual(Array.from({ length: 10 }, (_, n) => `Early ${n + 1}`).sort())
   })
 })
 
