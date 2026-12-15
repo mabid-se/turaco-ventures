@@ -9,6 +9,7 @@ import ReceiptViewer from '@/app/admin/trip-runs/[id]/_components/ReceiptViewer'
 import type { ReceiptStatus, ReceiptUpload } from '@/hooks/use-receipt-upload'
 import { photoSizeText } from '@/lib/expenses'
 import { cn } from '@/lib/utils'
+import LabelText from '@/app/_components/shared/form/LabelText'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp'
 const PICKER = cn(
@@ -164,7 +165,7 @@ const ReceiptPhoto = ({ error, ...part }: ReceiptPhotoProps) => {
   return (
     <div role="group" aria-labelledby={labelId} className="grid gap-2">
       <p id={labelId} className="text-sm font-medium">
-        Receipt photo (optional)
+        <LabelText text="Receipt photo (optional)" />
       </p>
       <Part {...part} />
       {error && (

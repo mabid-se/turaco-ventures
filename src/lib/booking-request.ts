@@ -2,6 +2,7 @@ import type { components } from '@/lib/api/generated/schema'
 import { HOTELS_PAGE_LINK, TRANSPORT_PAGE_LINK, tripDetailLink, TRIPS_PAGE_LINK } from '@/lib/constants'
 import { formatCalendarDate, formatCalendarRange } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
+import { joinCities } from '@/lib/trips'
 
 export type BookingRequestBody = components['schemas']['CreateBookingRequestDto']
 export type BookingKind = 'trip' | 'hotel' | 'vehicle'
@@ -46,13 +47,17 @@ export const tripBookingItem = (trip: {
   id: string
   title: string
   duration: string
-  startCity: string
+  departureCities: readonly string[]
   startingPrice: number | null
 }): BookingItem => ({
   kind: 'trip',
   id: trip.id,
   name: trip.title,
-  line: [trip.duration, `from ${trip.startCity}`, ...priceText(trip.startingPrice, 'per person')].join(' · '),
+  line: [
+    trip.duration,
+    `from ${joinCities(trip.departureCities)}`,
+    ...priceText(trip.startingPrice, 'per person'),
+  ].join(' · '),
 })
 
 /** A hotel card's item: "Naran · PKR 9,500 a night". */

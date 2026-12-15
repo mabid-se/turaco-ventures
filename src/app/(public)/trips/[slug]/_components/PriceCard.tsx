@@ -7,6 +7,7 @@ import { Button } from '@/app/_components/ui/button'
 import { WHATSAPP_LINK, WHATSAPP_NUMBER, destinationDetailLink } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { tripBookingItem } from '@/lib/booking-request'
+import { joinCities } from '@/lib/trips'
 import { formatDuration } from '@/lib/utils'
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
 import Link from 'next/link'
@@ -31,7 +32,7 @@ const Price = ({ trip }: { trip: Trip }) => {
   }
   return (
     <div>
-      <p className="text-sm text-muted-foreground">{`Per person, from ${trip.startCity}`}</p>
+      <p className="text-sm text-muted-foreground">{`Per person, from ${joinCities(trip.departureCities)}`}</p>
       <MoneyText amount={trip.startingPrice} className="mt-1 block font-heading text-4xl font-bold" />
     </div>
   )
@@ -53,7 +54,7 @@ const PriceCard = ({ trip }: { trip: Trip }) => {
         <Price trip={trip} />
         <dl className="mt-5 grid grid-cols-2 gap-3 border-y py-4 text-sm">
           <Fact term="Duration" value={formatDuration(trip.durationDays)} />
-          <Fact term="Departs" value={trip.startCity} />
+          {trip.departureCities.length > 0 && <Fact term="Departs" value={joinCities(trip.departureCities)} />}
           {nextDeparture && <Fact term="Next departure" value={formatCalendarDate(nextDeparture.startDate)} wide />}
         </dl>
         <div className="mt-5 grid gap-2">

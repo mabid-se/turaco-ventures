@@ -84,6 +84,13 @@ describe('tripChoice (spec M1-06 AC-3)', () => {
     })
   })
 
+  it('fills the first of several departure cities (spec M1-08 AC-7)', () => {
+    expect(tripChoice({ ...naranListTrip, departureCities: ['Lahore', 'Islamabad'] }, null)).toMatchObject({
+      startCity: 'Lahore',
+      tripOtherCity: '',
+    })
+  })
+
   it('leaves the destination out when it is not in the list', () => {
     expect(tripChoice(naranListTrip, null)).not.toHaveProperty('destination')
   })

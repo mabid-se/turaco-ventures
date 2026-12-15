@@ -98,6 +98,12 @@ describe('search titles and descriptions (spec M1-07 AC-11)', () => {
     expect(tripTitle(naranTrip)).toBe('Naran, Kaghan & Babusar Top Tour, 3 Days from Lahore | Turaco Ventures')
   })
 
+  it('names only the first departure city in the trip title (spec M1-08 AC-7)', () => {
+    expect(tripTitle({ ...naranTrip, departureCities: ['Lahore', 'Islamabad'] })).toBe(
+      'Naran, Kaghan & Babusar Top Tour, 3 Days from Lahore | Turaco Ventures',
+    )
+  })
+
   it('builds the trip title without a second Tour', () => {
     expect(tripTitle({ ...naranTrip, title: 'Skardu Family Tour', durationDays: 1 })).toBe(
       'Skardu Family Tour, 1 Day from Lahore | Turaco Ventures',

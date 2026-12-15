@@ -37,6 +37,12 @@ describe('TripHero (spec M1-04 AC-5)', () => {
     expect(chips()[0]).toBe('Friends and solo')
   })
 
+  it('departs from every departure city (spec M1-08 AC-4)', () => {
+    render(<TripHero trip={{ ...naranTrip, departureCities: ['Lahore', 'Islamabad', 'Karachi'] }} />)
+
+    expect(screen.getByText('Departs from Lahore, Islamabad or Karachi')).toBeInTheDocument()
+  })
+
   it('leaves out the destination fact when the trip has none', () => {
     render(<TripHero trip={{ ...naranTrip, destinations: [] }} />)
 

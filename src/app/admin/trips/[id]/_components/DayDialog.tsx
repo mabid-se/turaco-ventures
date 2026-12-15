@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_co
 import { Input } from '@/app/_components/ui/input'
 import TicksField from '@/app/admin/trips/_components/TicksField'
 import { type DayDraft, daySchema, type DayValues, MAX_STOPS, MEAL_OPTIONS } from '@/lib/trip-content'
+import LabelText from '@/app/_components/shared/form/LabelText'
 
 type DayDialogProps = {
   /** The day being edited, an empty one for "Add day", or nothing when closed. */
@@ -49,7 +50,9 @@ const Stops = ({ form, errors }: StopsProps) => {
   const stops = useFieldArray({ control: form.control, name: 'stops' })
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm leading-tight font-semibold">Timed stops (optional)</legend>
+      <legend className="mb-2 text-sm leading-tight font-semibold">
+        <LabelText text="Timed stops (optional)" />
+      </legend>
       <ol className="grid gap-2 empty:hidden">
         {stops.fields.map((field, index) => {
           const number = index + 1

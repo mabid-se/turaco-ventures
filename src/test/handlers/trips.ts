@@ -98,7 +98,7 @@ export const naranTrip: TripDetail = {
   ...listTrip(1, {}),
   title: 'Naran, Kaghan & Babusar Top',
   slug: 'naran-kaghan-babusar',
-  startCity: 'Lahore',
+  departureCities: ['Lahore'],
   categories: ['friends_and_solo', 'families', 'visitors_from_abroad'],
   description: 'Our weekly group trip.\n\nGuides, hotels and transport are arranged.',
   highlights: ['Jeep ride to Saif-ul-Malook Lake', 'Babusar Top at 4,173 m'],

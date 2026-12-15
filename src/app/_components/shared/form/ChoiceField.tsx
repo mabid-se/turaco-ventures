@@ -2,6 +2,8 @@ import { CircleAlert } from 'lucide-react'
 import { cva } from 'class-variance-authority'
 import type { ComponentProps, ReactNode } from 'react'
 
+import LabelText from '@/app/_components/shared/form/LabelText'
+
 export type ChoiceOption = { value: string; label: string; icon?: ReactNode; line?: string }
 
 type ChoiceFieldProps = {
@@ -87,7 +89,7 @@ const ChoiceField = ({ legend, options, inputProps, variant = 'chip', required, 
       className="group/choice"
     >
       <legend className="text-sm leading-tight font-semibold group-data-[legend-shown=false]/choice:sr-only">
-        {legend}
+        <LabelText text={legend} />
         {required && (
           <span aria-hidden="true" className="text-destructive">
             {' '}

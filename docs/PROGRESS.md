@@ -57,6 +57,8 @@
 
 ## Next
 
+The owner's own steps to close the milestones (both repos) are in one list in the API repo: `../turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
+
 Current milestone: **M5, customer account and booking requests**: every web M5 slice is built and merged (`M5-01` to `M5-09`, `M5-06b` and `M5-10`; pull request #83 on December 10th, 2026); what still closes M5 is listed under M5 below. Next milestone: M6, trip operations and finance: the batch 6 mockups (`M6-08`) are approved and done (December 10th, 2026); next slice `M6-01-trip-runs-list-and-create` (see M6 below). M4 is built and merged (the last two slices, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 to M4 sections below are kept as the record of those milestones.
 
 ### M2, authentication and admin shell
@@ -222,10 +224,12 @@ Next slice: `M6-01-trip-runs-list-and-create` (spec drafted December 10th, 2026,
 
 Owner checks to close M1:
 
-1. M1-01 (AC-12): the visual check is complete (November 15th, 2026, results in the spec), with trips after the dev database reset. For the owner to judge: the featured trip cards wrap "September to November" onto three lines (the mockup uses "May-Sep"), and the hero card's "View trip" is 36 px tall. Then set the spec to `implemented`.
-2. M1-02 (AC-10): the visual check ran on November 15th, 2026 (results in the spec) and found two differences to fix: the muted band behind "Trips for every kind of traveller" on `/about`, and the muted regular "(optional)" in the contact form labels. Still open: one manual send to the local API (needs the Turnstile test site key in the local `.env`; the real key gives no token on localhost), the lead check (`requestType = general`), and the flows in the pull request's `e2e` job.
+- `M1-08-m1-close-out` (owner, December 16th, 2026; spec approved the same day, Q1 A): the M1-02 visual fixes and the trip departure cities (`departureCities` instead of `startCity`; a card shows "Lahore +1"). Built December 16th, 2026 on branch `M1-08-M1CloseOut`, awaiting the owner's review and commit. Its types come from API `M1-10-remove-public-start-city`: release this web slice first, then the API.
+
+1. M1-01: done December 16th, 2026; spec `implemented`. The owner types trip seasons short in the admin (for example "Sep–Nov"), which fit on phone and laptop; "View trip" is 44 px on touch screens since M7-01.
+2. M1-02 (AC-10): the manual send ran December 16th, 2026 (local web and API with the Turnstile test keys: `201`, `requestType = general`); the flows pass in CI. The two differences of the visual check (the sand band behind "Trips for every kind of traveller" on `/about`, the muted regular "(optional)" in form labels) are fixed by `M1-08-m1-close-out` (built December 16th, 2026, awaiting the owner's review and commit). Set the spec to `implemented` after that merge.
 3. M1-03 (AC-11): the visual check ran on November 15th, 2026 (results in the spec): both pages match the mockups with the local data. For the owner to judge: the filter card's layout (an empty block left of "Region"; the mockup has search and region in one row) and the two-photo gallery that leaves a third of the row empty. Not compared without data: photos, trip cards, prices and counts. Still open: the flow in the pull request's `e2e` job.
-4. M1-04 (AC-10): the visual check ran on November 15th, 2026 with seven seeded trips and passed (results in the spec); only real photos were not compared. Still open: the flow in the pull request's `e2e` job (and the local scroll fix for `05_trips/tr01_trips_smoke.yaml`, see Decisions and known issues).
+4. M1-04: done December 16th, 2026; spec `implemented` (the visual check passed November 15th, 2026; the `tr01` scroll fix landed in `eb9a71e`; the flows pass in CI).
 5. M1-05 (AC-11): the vehicles against real data (the local API has none published), and the flows in the pull request's `e2e` job.
 6. M1-06 (AC-12): the 375 and 1280 px visual check in light and dark with the local API, the flow in the pull request's `e2e` job, and the two-minute phone run.
 7. M1-07 (AC-12): the owner reads the privacy and terms text (a lawyer check of the two "not responsible" lines is recommended, `docs/reference/open-items.md`), the 375 and 1280 px check in light and dark, the flow in the pull request's `e2e` job, the Schema Markup Validator on one trip, a WhatsApp or Facebook link preview after deploy, and Lighthouse mobile SEO 90+ on `/` and one trip (performance recorded; a follow-up slice if under 90).
@@ -249,7 +253,7 @@ Also added to M8 (owner, December 2nd, 2026): web `M8-09-admin-forms-phone-table
 - Better Auth secret: resolved in M2-00 (November 15th, 2026). The web's Better Auth server is gone, `BETTER_AUTH_SECRET` and the "default secret" build log with it; the secret lives only in the API.
 - Owner inputs still open: final trip photos (replace `assets/images/web/` file for file); the about page's real figures (founded, trips run, travellers, destinations; the section returns from the `m1-11` mockup once they arrive), final story and "Why travel with us" text and the about photos (M1-02 Decision 4).
 - API follow-up (M1-01 Decision 2), still open on November 12th, 2026: the API starter seed still uses `picsum.photos`; its photo URLs should point at `https://turacoventures.vercel.app/images/web/...` (deployed with M1-01). Until then API photos show the neutral block.
-- Local Maestro note (November 14th, 2026): `05_trips/tr01_trips_smoke.yaml` fails locally because its list state sits below Maestro's headless viewport (about 650 px tall) and the flow waits without scrolling; the trips page renders correctly. The M1-05 flows scroll to the state (`scrollUntilVisible`); the trips flow can take the same fix in an M1-04 follow-up.
+- Local Maestro note (November 14th, 2026): `05_trips/tr01_trips_smoke.yaml` fails locally because its list state sits below Maestro's headless viewport (about 650 px tall) and the flow waits without scrolling; the trips page renders correctly. The M1-05 flows scroll to the state (`scrollUntilVisible`); the trips flow took the same fix in `eb9a71e` (M7-01).
 - Local Maestro note (November 12th, 2026): `01_home/hm01_home_smoke.yaml` times out on this laptop at "Plan your trip with a real person" (the 40 s section-by-section scroll), with or without the M1-02 changes; CI ran it green. If it also fails in the M1-02 pull request, raise that step's timeout.
 - Node baseline is 24 (`.nvmrc`), `engines.node` is `>=22`.
 - npm only: `package-lock.json` is the single lockfile; no Bun or Yarn lockfiles.

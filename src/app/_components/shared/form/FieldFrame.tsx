@@ -1,6 +1,7 @@
 import { CircleAlert } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
 
+import LabelText from '@/app/_components/shared/form/LabelText'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/app/_components/ui/field'
 
 export type FieldFrameProps = {
@@ -42,7 +43,7 @@ const FieldFrame = ({ label, description, error, required, id, labelAside, hideL
     <Field data-invalid={Boolean(error)}>
       <div className="flex items-center justify-between gap-3">
         <FieldLabel htmlFor={controlId} data-hidden={hideLabel} className="data-[hidden=true]:sr-only">
-          {label}
+          <LabelText text={label} />
           {required && (
             <span aria-hidden="true" className="text-destructive">
               *

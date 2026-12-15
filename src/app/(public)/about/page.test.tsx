@@ -18,17 +18,26 @@ describe('About page (spec M1-02 AC-1, AC-2)', () => {
     expect(metadata.robots).toBeUndefined()
   })
 
-  it('renders the sections in order, without the placeholder figures', () => {
+  it('puts "Trips for every kind of traveller" on the sand band (spec M1-08 AC-1)', () => {
+    render(<AboutPage />)
+
+    expect(screen.getByRole('region', { name: 'Trips for every kind of traveller' })).toHaveAttribute(
+      'data-tone',
+      'muted',
+    )
+  })
+
+  it('renders the sections in order, with the figures after the story (spec M1-08 AC-9)', () => {
     render(<AboutPage />)
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
       'Started by travellers, for travellers',
+      'Turaco Ventures in numbers',
       'Everything for a trip in Pakistan, in one place',
       'Trips for every kind of traveller',
       'A small team that knows the north',
       'Tell us where you want to go',
     ])
-    expect(screen.queryByText('Turaco Ventures in numbers')).not.toBeInTheDocument()
     expect(screen.queryByText('Placeholder numbers')).not.toBeInTheDocument()
   })
 })

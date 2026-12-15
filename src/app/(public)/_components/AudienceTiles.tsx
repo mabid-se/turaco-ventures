@@ -19,14 +19,18 @@ const TILE = 'group relative flex items-end overflow-hidden rounded-2xl bg-inver
 const PHOTO = 'object-cover transition-transform duration-500 group-hover:scale-105'
 const ICON = 'absolute top-3 left-3 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground'
 
-/** "Who we travel with" (spec M1-01 AC-5): six category tiles and the wide custom trip tile. */
-const AudienceTiles = () => {
+/**
+ * "Who we travel with" (spec M1-01 AC-5): six category tiles and the wide custom trip tile. On the page background on
+ * the home page, on the sand band on /about (spec M1-08 AC-1, mockups m1-01 and m1-11).
+ */
+const AudienceTiles = ({ tone = 'plain' }: { tone?: 'plain' | 'muted' }) => {
   const custom = TILE_ART.custom
   const CustomIcon = custom.icon
 
   return (
     <LandingSection
       id="audience"
+      tone={tone}
       eyebrow="Who we travel with"
       title="Trips for every kind of traveller"
       aside={

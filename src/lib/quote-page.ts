@@ -96,7 +96,7 @@ export function tripChoice(trip: QuoteTrip, destinations: readonly QuoteDestinat
   return {
     ...(destination && { destination: destination.slug }),
     tripDays: String(trip.durationDays),
-    ...cityValues(trip.startCity),
+    ...cityValues(trip.departureCities[0] ?? ''),
   }
 }
 
