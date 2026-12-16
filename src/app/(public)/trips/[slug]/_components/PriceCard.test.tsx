@@ -23,6 +23,13 @@ describe('PriceCard (spec M1-04 AC-8)', () => {
     expect(facts()).toEqual(['Duration: 3 days, 2 nights', 'Departs: Lahore', 'Next departure: October 29th, 2026'])
   })
 
+  it('names every departure city (spec M1-08 AC-4)', () => {
+    renderWithQuery(<PriceCard trip={{ ...naranTrip, departureCities: ['Lahore', 'Islamabad'] }} />)
+
+    expect(within(aside()).getByText('Per person, from Lahore or Islamabad')).toBeInTheDocument()
+    expect(facts()).toContain('Departs: Lahore or Islamabad')
+  })
+
   it('shows Price on request without a price and hides Next departure without departures', () => {
     renderWithQuery(<PriceCard trip={{ ...naranTrip, startingPrice: null, departures: [] }} />)
 

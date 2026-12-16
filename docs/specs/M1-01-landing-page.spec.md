@@ -1,10 +1,11 @@
 # M1-01 Landing page
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M1-01-public-destinations`, `M1-02-public-trips`, `M1-07-public-card-fields-and-types` (all done). Builds on web M0-03, M0-04, M0-05 and the approved mockup of M0-07. Revises M0-04 AC-7 (footer phone links).
 Drafted: November 9th, 2026. Owner answers: November 9th, 2026 (see Decisions; questions and answers in `docs/specs/M1-01-landing-page-notes.md`).
 Approved: November 9th, 2026 (owner in chat; the approval accepts Decision 2).
+Implemented: December 16th, 2026 (owner's checks: trip seasons are typed short in the admin, for example "Sep–Nov", and fit on phone and laptop; "View trip" is 44 px on touch screens since M7-01; the flow passes in CI).
 
 ## Goal
 

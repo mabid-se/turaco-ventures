@@ -3,7 +3,7 @@ import { Badge } from '@/app/_components/ui/badge'
 import { HOME_PAGE_LINK, REGION_NAMES, TRIPS_PAGE_LINK, destinationDetailLink } from '@/lib/constants'
 import type { components } from '@/lib/api/generated/schema'
 import { formatAverage, reviewCount } from '@/lib/review'
-import { tripCategoryName } from '@/lib/trips'
+import { joinCities, tripCategoryName } from '@/lib/trips'
 import { formatDuration } from '@/lib/utils'
 import type { schemas } from '@/types/schemas'
 import { Bus, CalendarDays, Clock, MapPin, Star } from 'lucide-react'
@@ -85,10 +85,12 @@ const TripHero = ({ trip, rating }: { trip: Trip; rating?: Rating | null }) => {
             <Clock className="size-4 text-primary" aria-hidden="true" />
             {formatDuration(trip.durationDays)}
           </li>
-          <li className={FACT}>
-            <Bus className="size-4 text-primary" aria-hidden="true" />
-            {`Departs from ${trip.startCity}`}
-          </li>
+          {trip.departureCities.length > 0 && (
+            <li className={FACT}>
+              <Bus className="size-4 text-primary" aria-hidden="true" />
+              {`Departs from ${joinCities(trip.departureCities)}`}
+            </li>
+          )}
           <HeroRating rating={rating} />
         </ul>
       </div>

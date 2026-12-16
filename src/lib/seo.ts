@@ -136,9 +136,9 @@ export function shareImage(images: readonly { url: string; caption?: string | nu
 }
 
 /** "Naran Tour, 3 Days from Lahore | Turaco Ventures" (spec M1-07 AC-11). */
-export function tripTitle(trip: Pick<TripDetail, 'title' | 'durationDays' | 'startCity'>): string {
+export function tripTitle(trip: Pick<TripDetail, 'title' | 'durationDays' | 'departureCities'>): string {
   const days = trip.durationDays === 1 ? '1 Day' : `${trip.durationDays} Days`
-  return `${tourName(trip.title, 'Tour')}, ${days} from ${trip.startCity} | ${SITE_NAME}`
+  return `${tourName(trip.title, 'Tour')}, ${days} from ${trip.departureCities[0]} | ${SITE_NAME}`
 }
 
 export function destinationTitle(destination: Pick<DestinationDetail, 'name'>): string {

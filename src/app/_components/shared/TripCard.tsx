@@ -4,7 +4,7 @@ import { Badge } from '@/app/_components/ui/badge'
 import { REGION_LABELS, tripDetailLink } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
-import { tripCategoryName } from '@/lib/trips'
+import { cardCities, tripCategoryName } from '@/lib/trips'
 import type { schemas } from '@/types/schemas'
 import { CalendarDays, Clock } from 'lucide-react'
 import Link from 'next/link'
@@ -73,7 +73,7 @@ const TripCard = ({ trip, showCategories = false }: TripCardProps) => {
         )}
         <dl className="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
           <TripFact term="Days" value={String(trip.durationDays)} />
-          <TripFact term="From" value={trip.startCity} />
+          {trip.departureCities.length > 0 && <TripFact term="From" value={cardCities(trip.departureCities)} />}
           {trip.bestSeason && <TripFact term="Best" value={trip.bestSeason} />}
         </dl>
         <TripNote trip={trip} />

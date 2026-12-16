@@ -22,6 +22,13 @@ const Harness = () => {
 }
 
 describe('ChoiceField (spec M1-02 AC-4)', () => {
+  it('shows "(optional)" in the legend in a muted regular span (spec M1-08 AC-2)', () => {
+    render(<ChoiceField legend="Star rating (optional)" options={OPTIONS} inputProps={{ name: 'stars' }} />)
+
+    expect(screen.getByRole('group', { name: 'Star rating (optional)' })).toBeInTheDocument()
+    expect(screen.getByText('(optional)')).toHaveClass('font-normal', 'text-muted-foreground')
+  })
+
   it('groups the radios under the legend', () => {
     render(<ChoiceField legend="How should we contact you?" options={OPTIONS} inputProps={{ name: 'contact' }} />)
 

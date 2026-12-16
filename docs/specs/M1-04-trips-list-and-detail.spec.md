@@ -1,10 +1,11 @@
 # M1-04 Trips list and detail
 
-Status: approved
+Status: implemented
 Repo: web
 Related spec: API `M1-02-public-trips` and `M1-08-public-listing-and-quote-parity` (both done; `GET /api/v1/public/trips`, `GET /api/v1/public/trips/{slug}`). Builds on web M0-02 (format helpers), M0-03 (API client), M0-04 (layout shells), M0-05 (shared components), M0-16 (requirements alignment), M1-01 (server loaders, `TripCard`, `RemotePhoto`, `RetryErrorState`), M1-02 (`Breadcrumb`) and M1-03 (`PhotoViewer`, the photo gallery, `loadAllPages`, the list filter pattern, the not-found and error bands), and on the approved mockups `m1-04-trips-list.html` and `m1-05-trip-detail.html` (M0-11).
 Drafted: November 13th, 2026. Owner answers: November 13th, 2026 (Q1 to Q6, Day 0 and the departure cities; see Decisions).
 Approved: November 13th, 2026 (owner in chat). Questions and answers: `docs/specs/M1-04-trips-list-and-detail-notes.md`.
+Implemented: December 16th, 2026 (owner in chat; the visual check passed November 15th, 2026, the `tr01` scroll fix landed in `eb9a71e`, and the flows pass in CI).
 
 ## Goal
 

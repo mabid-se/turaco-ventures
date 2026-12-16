@@ -127,11 +127,23 @@ export function tourName(title: string, word: 'Tour' | 'tour'): string {
  * From PKR 16,500 per person. Day-by-day plan, ...", without the schedule or price when the trip has none.
  */
 export function buildTripDescription(
-  trip: Pick<TripDetail, 'title' | 'durationDays' | 'startCity' | 'scheduleLabel' | 'startingPrice'>,
+  trip: Pick<TripDetail, 'title' | 'durationDays' | 'departureCities' | 'scheduleLabel' | 'startingPrice'>,
 ): string {
   const schedule = trip.scheduleLabel && `, ${trip.scheduleLabel.charAt(0).toLowerCase()}${trip.scheduleLabel.slice(1)}`
   const price = trip.startingPrice === null ? '' : ` From ${formatPKR(trip.startingPrice)} per person.`
   return clampDescription(
-    `${trip.durationDays}-day ${tourName(trip.title, 'tour')} from ${trip.startCity}${schedule || ''}.${price} Day-by-day plan, inclusions and next departures.`,
+    `${trip.durationDays}-day ${tourName(trip.title, 'tour')} from ${trip.departureCities[0]}${schedule || ''}.${price} Day-by-day plan, inclusions and next departures.`,
   )
+}
+
+/** A trip page's departure cities (spec M1-08 AC-5): "Lahore", "Lahore or Islamabad", "Lahore, Islamabad or Karachi". */
+export function joinCities(cities: readonly string[]): string {
+  if (cities.length < 2) return cities[0] ?? ''
+  return `${cities.slice(0, -1).join(', ')} or ${cities.at(-1)}`
+}
+
+/** A trip card's departure cities (spec M1-08 AC-3, Q1 A): the first city and how many more, "Lahore +1". */
+export function cardCities(cities: readonly string[]): string {
+  if (cities.length < 2) return cities[0] ?? ''
+  return `${cities[0]} +${cities.length - 1}`
 }

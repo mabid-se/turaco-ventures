@@ -36,6 +36,14 @@ describe('TripCard (spec M1-01 AC-6)', () => {
     expect(facts()).toEqual(['3', 'Islamabad', 'May–Sep'])
   })
 
+  it('shows the first departure city and how many more (spec M1-08 AC-3, Q1 A)', () => {
+    const { rerender } = render(<TripCard trip={{ ...naran, departureCities: ['Lahore', 'Islamabad'] }} />)
+    expect(facts()).toEqual(['3', 'Lahore +1', 'May–Sep'])
+
+    rerender(<TripCard trip={{ ...naran, departureCities: [] }} />)
+    expect(facts()).toEqual(['3', 'May–Sep'])
+  })
+
   it('shows Flexible dates and Price on request, and leaves out a missing best season', () => {
     render(<TripCard trip={skardu} />)
 

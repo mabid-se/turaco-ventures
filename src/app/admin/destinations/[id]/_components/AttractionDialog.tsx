@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_co
 import { usePhotoUploads } from '@/hooks/use-photo-uploads'
 import { type AttractionDraft, attractionSchema } from '@/lib/destination-form'
 import { PHOTO_TYPES } from '@/lib/photos'
+import LabelText from '@/app/_components/shared/form/LabelText'
 
 type AttractionDialogProps = {
   /** The row being edited, an empty one for "Add attraction", or nothing when closed. */
@@ -67,7 +68,9 @@ const AttractionForm = ({ draft, destinationName, onDone, onClose }: AttractionF
         {...form.register('name')}
       />
       <div className="grid gap-2">
-        <p className="text-sm font-semibold">Photo (optional)</p>
+        <p className="text-sm font-semibold">
+          <LabelText text="Photo (optional)" />
+        </p>
         {photo && (
           <div className="flex items-center gap-3">
             <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">

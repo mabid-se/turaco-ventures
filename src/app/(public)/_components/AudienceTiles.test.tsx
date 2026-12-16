@@ -25,6 +25,15 @@ describe('AudienceTiles (spec M1-01 AC-5)', () => {
     expect(within(section).getByRole('link', { name: /Visitors from abroad/ })).toBeVisible()
   })
 
+  it('stays on the page background unless asked for the sand band (spec M1-08 AC-1)', () => {
+    const { rerender } = render(<AudienceTiles />)
+    const section = () => screen.getByRole('region', { name: 'Trips for every kind of traveller' })
+    expect(section()).toHaveAttribute('data-tone', 'plain')
+
+    rerender(<AudienceTiles tone="muted" />)
+    expect(section()).toHaveAttribute('data-tone', 'muted')
+  })
+
   it('links the custom trip tile to the quote form', () => {
     render(<AudienceTiles />)
 

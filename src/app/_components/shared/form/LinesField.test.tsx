@@ -28,6 +28,25 @@ const Harness = ({ initial, max = 20, count }: { initial: string[]; max?: number
 
 const saved = () => screen.getByRole('status', { name: 'Lines' })
 
+describe('LinesField legend (spec M1-08 AC-2)', () => {
+  it('shows "(optional)" in a muted regular span', () => {
+    render(
+      <LinesField
+        legend="Travel tips (optional)"
+        hint="Up to 20 tips."
+        addLabel="Add a tip"
+        placeholder="One short tip"
+        max={20}
+        value={['Carry cash']}
+        onChange={() => undefined}
+      />,
+    )
+
+    expect(screen.getByRole('group', { name: 'Travel tips (optional)' })).toBeInTheDocument()
+    expect(screen.getByText('(optional)')).toHaveClass('font-normal', 'text-muted-foreground')
+  })
+})
+
 describe('LinesField, a short list of lines (spec M3-03 AC-5)', () => {
   it('shows each line with its count and a message under a bad line', () => {
     render(<Harness initial={['Carry cash', 'Start early']} />)

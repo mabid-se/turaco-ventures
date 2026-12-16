@@ -1982,12 +1982,6 @@ export interface components {
              *     ]
              */
             departureCities: string[];
-            /**
-             * @deprecated
-             * @description The first of departureCities; use departureCities instead
-             * @example Lahore
-             */
-            startCity: string;
             /** @example Every Thursday */
             scheduleLabel: string | null;
             /**
@@ -2173,12 +2167,6 @@ export interface components {
              *     ]
              */
             departureCities: string[];
-            /**
-             * @deprecated
-             * @description The first of departureCities; use departureCities instead
-             * @example Lahore
-             */
-            startCity: string;
             /** @example Every Thursday */
             scheduleLabel: string | null;
             /**
@@ -4674,7 +4662,10 @@ export interface components {
             region: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
             /** @example Apricot orchards, Rakaposhi views and Attabad Lake. */
             summary: string;
-            /** @example Long destination page description. */
+            /**
+             * @description HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos
+             * @example <p>Long destination page description.</p>
+             */
             description: string;
             seasonMonths?: ("best" | "possible" | "closed")[];
             /**
@@ -4711,6 +4702,7 @@ export interface components {
             /** @enum {string} */
             region?: "gilgit_baltistan" | "khyber_pakhtunkhwa" | "azad_kashmir" | "punjab";
             summary?: string;
+            /** @description HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos */
             description?: string;
             seasonMonths?: ("best" | "possible" | "closed")[];
             travelTips?: string[];
@@ -5264,7 +5256,10 @@ export interface components {
              *     ]
              */
             departureCities: string[];
-            /** @example Four days by the lakes of Naran. */
+            /**
+             * @description HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos
+             * @example <p>Four days by the lakes of Naran.</p>
+             */
             description: string;
             /**
              * @description Default sell price, whole PKR
@@ -5324,7 +5319,10 @@ export interface components {
              *     ]
              */
             departureCities?: string[];
-            /** @example Four days by the lakes. */
+            /**
+             * @description HTML from the editor, cleaned on save (spec M7-11): at most 10,000 readable characters and 10 photos
+             * @example <p>Four days by the lakes.</p>
+             */
             description?: string;
             /** @example 45000 */
             basePrice?: number;
@@ -5361,7 +5359,10 @@ export interface components {
         TripDayInputDto: {
             /** @example Islamabad to Naran */
             title: string;
-            /** @example Drive through Balakot and Kaghan. */
+            /**
+             * @description HTML from the editor, cleaned on save (spec M7-11): at most 5,000 readable characters and 10 photos
+             * @example <p>Drive through Balakot and Kaghan.</p>
+             */
             details: string;
             meals?: components["schemas"]["TripMeal"][];
             /** @example Naran */
@@ -5570,7 +5571,10 @@ export interface components {
              * @example 6
              */
             capacity: number;
-            /** @example Four by four for the northern areas */
+            /**
+             * @description HTML from the editor, cleaned on save (spec M7-11): at most 1,000 readable characters and 10 photos
+             * @example <p>Four by four for the northern areas</p>
+             */
             description: string;
             /**
              * @example [
@@ -5603,7 +5607,10 @@ export interface components {
             type?: components["schemas"]["VehicleType"];
             /** @example 6 */
             capacity?: number;
-            /** @example Four by four */
+            /**
+             * @description HTML from the editor, cleaned on save (spec M7-11): at most 1,000 readable characters and 10 photos
+             * @example <p>Four by four</p>
+             */
             description?: string;
             /**
              * @example [

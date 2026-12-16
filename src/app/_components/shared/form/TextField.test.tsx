@@ -23,6 +23,13 @@ describe('TextField', () => {
     expect(screen.getByText('Enter a phone number.')).toBeInTheDocument()
   })
 
+  it('shows "(optional)" in a muted regular span and keeps the label name (spec M1-08 AC-2)', () => {
+    render(<TextField label="Email (optional)" />)
+
+    expect(screen.getByRole('textbox', { name: 'Email (optional)' })).toBeInTheDocument()
+    expect(screen.getByText('(optional)')).toHaveClass('font-normal', 'text-muted-foreground')
+  })
+
   it('has no error state without an error', () => {
     render(<TextField label="City" />)
 

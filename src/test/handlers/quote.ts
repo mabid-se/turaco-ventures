@@ -21,13 +21,13 @@ const place = (slug: string) => {
  */
 export const naranListTrip: ListTrip = {
   ...tripList[0]!,
-  startCity: 'Lahore',
+  departureCities: ['Lahore'],
   primaryDestination: place('naran-kaghan-valley'),
 }
 export const swatListTrip: ListTrip = { ...tripList[2]!, durationDays: 2, primaryDestination: place('swat-valley') }
 export const hunzaListTrip: ListTrip = {
   ...tripList[3]!,
-  startCity: 'Gilgit',
+  departureCities: ['Gilgit'],
   primaryDestination: place('hunza-valley'),
 }
 

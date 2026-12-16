@@ -4,10 +4,12 @@ import { naranTrip, tripList } from '@/test/handlers/trips'
 
 import {
   buildTripDescription,
+  cardCities,
   countTripCategories,
   dayWeekdays,
   departureSpan,
   formatMeals,
+  joinCities,
   matchesTripFilter,
   parseTripFilter,
   sortTrips,
@@ -171,5 +173,21 @@ describe('buildTripDescription (spec M1-04 AC-9, M1-07 AC-11)', () => {
 
     expect(description).toMatch(/^3-day Skardu, Shigar, .* Family Tour from Lahore, every second Friday night\./)
     expect(description.length).toBeLessThanOrEqual(160)
+  })
+})
+
+describe('joinCities and cardCities (spec M1-08 AC-3, AC-5, Q1 A)', () => {
+  it('joins the departure cities for the trip page', () => {
+    expect(joinCities(['Lahore'])).toBe('Lahore')
+    expect(joinCities(['Lahore', 'Islamabad'])).toBe('Lahore or Islamabad')
+    expect(joinCities(['Lahore', 'Islamabad', 'Karachi'])).toBe('Lahore, Islamabad or Karachi')
+    expect(joinCities([])).toBe('')
+  })
+
+  it('shows the first city and how many more on a card', () => {
+    expect(cardCities(['Lahore'])).toBe('Lahore')
+    expect(cardCities(['Lahore', 'Islamabad'])).toBe('Lahore +1')
+    expect(cardCities(['Lahore', 'Islamabad', 'Karachi'])).toBe('Lahore +2')
+    expect(cardCities([])).toBe('')
   })
 })

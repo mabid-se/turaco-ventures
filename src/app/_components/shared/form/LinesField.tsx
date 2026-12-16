@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, CircleAlert, Plus, X } from 'lucide-react'
 import { useId } from 'react'
 
+import LabelText from '@/app/_components/shared/form/LabelText'
 import { Button } from '@/app/_components/ui/button'
 import { Input } from '@/app/_components/ui/input'
 
@@ -45,7 +46,9 @@ const LinesField = ({
 
   return (
     <fieldset className="grid content-start gap-2">
-      <legend className="mb-2 text-sm leading-tight font-semibold">{legend}</legend>
+      <legend className="mb-2 text-sm leading-tight font-semibold">
+        <LabelText text={legend} />
+      </legend>
       <ol className="grid gap-2 empty:hidden">
         {value.map((line, index) => {
           const number = index + 1

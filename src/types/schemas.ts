@@ -105,7 +105,6 @@ const PublicTripListItemDto = z
     type: z.enum(['scheduled', 'flexible', 'both']),
     durationDays: z.number(),
     departureCities: z.array(z.string()),
-    startCity: z.string(),
     scheduleLabel: z.string().nullable(),
     highlights: z.array(z.string()),
     isFeatured: z.boolean(),
@@ -182,7 +181,6 @@ const PublicTripDetailDto = z
     type: z.enum(['scheduled', 'flexible', 'both']),
     durationDays: z.number(),
     departureCities: z.array(z.string()),
-    startCity: z.string(),
     scheduleLabel: z.string().nullable(),
     highlights: z.array(z.string()),
     bestSeason: z.string().nullable(),
@@ -1368,7 +1366,7 @@ const CreateDestinationDto = z
     slug: z.string().max(80).optional(),
     region: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']),
     summary: z.string().max(300),
-    description: z.string().max(10000),
+    description: z.string().max(60000),
     seasonMonths: z
       .array(z.enum(['best', 'possible', 'closed']))
       .min(12)
@@ -1427,7 +1425,7 @@ const UpdateDestinationDto = z
     slug: z.string().max(80),
     region: z.enum(['gilgit_baltistan', 'khyber_pakhtunkhwa', 'azad_kashmir', 'punjab']),
     summary: z.string().max(300),
-    description: z.string().max(10000),
+    description: z.string().max(60000),
     seasonMonths: z
       .array(z.enum(['best', 'possible', 'closed']))
       .min(12)
@@ -1654,7 +1652,7 @@ const CreateTripDto = z
     type: TripType,
     durationDays: z.number().gte(1).lte(30),
     departureCities: z.array(z.string()).min(1).max(5),
-    description: z.string().min(1).max(10000),
+    description: z.string().min(1).max(60000),
     basePrice: z.number().gte(1),
     destinationIds: z.array(z.string().uuid()).min(1).max(10),
     scheduleLabel: z.string().max(80).nullish(),
@@ -1752,7 +1750,7 @@ const UpdateTripDto = z
     type: TripType,
     durationDays: z.number().gte(1).lte(30),
     departureCities: z.array(z.string()).min(1).max(5),
-    description: z.string().min(1).max(10000),
+    description: z.string().min(1).max(60000),
     basePrice: z.number().gte(1),
     destinationIds: z.array(z.string().uuid()).min(1).max(10),
     scheduleLabel: z.string().max(80).nullable(),
@@ -1782,7 +1780,7 @@ const TripDayStopInputDto = z
 const TripDayInputDto = z
   .object({
     title: z.string().min(1).max(120),
-    details: z.string().min(1).max(5000),
+    details: z.string().min(1).max(30000),
     meals: z.array(TripMeal).optional(),
     overnightPlace: z.string().max(80).nullish(),
     travelTime: z.string().max(80).nullish(),
@@ -1857,7 +1855,7 @@ const CreateVehicleDto = z
     name: z.string().min(1).max(120),
     type: VehicleType,
     capacity: z.number().gte(1).lte(60),
-    description: z.string().min(1).max(1000),
+    description: z.string().min(1).max(6000),
     features: z.array(z.string()).max(20).optional(),
     vendorId: z.string().uuid().nullish(),
     isPublished: z.boolean().optional().default(false),
@@ -1910,7 +1908,7 @@ const UpdateVehicleDto = z
     name: z.string().min(1).max(120),
     type: VehicleType,
     capacity: z.number().gte(1).lte(60),
-    description: z.string().min(1).max(1000),
+    description: z.string().min(1).max(6000),
     features: z.array(z.string()).max(20),
     vendorId: z.string().uuid().nullable(),
     isPublished: z.boolean(),
