@@ -57,7 +57,7 @@
 
 ## Next
 
-The owner's own steps to close the milestones (both repos) are in one list in the API repo: `../turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
+The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 
 Current milestone: **M5, customer account and booking requests**: every web M5 slice is built and merged (`M5-01` to `M5-09`, `M5-06b` and `M5-10`; pull request #83 on December 10th, 2026); what still closes M5 is listed under M5 below. Next milestone: M6, trip operations and finance: the batch 6 mockups (`M6-08`) are approved and done (December 10th, 2026); next slice `M6-01-trip-runs-list-and-create` (see M6 below). M4 is built and merged (the last two slices, `M4-06` and `M4-08`, in pull request #80 on December 10th, 2026); what still closes M4 is listed under M4 below. M2 and M3 are built and merged; the M1 owner checks (below) still close M1. The M2 to M4 sections below are kept as the record of those milestones.
 

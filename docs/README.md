@@ -3,7 +3,7 @@
 To run the project, read the root `README.md` first. This page lists the rest of the docs.
 
 **Owner:** what is left for you to do by hand, in both repos, is in one list in the API repo:
-`../turaco-ventures-api/docs/OWNER-CHECKLIST.md`.
+`turaco-ventures-api/docs/OWNER-CHECKLIST.md`.
 
 ## Reading order for a newcomer
 
