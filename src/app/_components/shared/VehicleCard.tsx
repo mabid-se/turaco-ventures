@@ -5,6 +5,7 @@ import MoneyText from '@/app/_components/shared/MoneyText'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import { vehicleTypeName } from '@/lib/constants'
+import { plainText } from '@/lib/rich-text'
 import type { schemas } from '@/types/schemas'
 import { Car, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -38,7 +39,7 @@ const VehicleCard = ({ vehicle, onQuote, bookingAction }: VehicleCardProps) => (
     />
     <div className="flex flex-1 flex-col p-5">
       <h3 className="text-h3">{vehicle.name}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{vehicle.description}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{plainText(vehicle.description)}</p>
       <p className="mt-3 flex items-center gap-2 text-sm font-semibold">
         <Users className="size-4 text-muted-foreground" aria-hidden="true" />
         {`Up to ${vehicle.capacity} passengers`}

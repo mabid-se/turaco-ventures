@@ -90,8 +90,8 @@ export function usePhotoUploads(kind: PhotoKind, onUploaded: (url: string) => vo
     request.send(file)
   }
 
-  const add = (files: File[], room: number) => {
-    const { accepted, rejected: refused } = checkPhotoFiles(files, room)
+  const add = (files: File[], room: number, limit?: number) => {
+    const { accepted, rejected: refused } = checkPhotoFiles(files, room, limit)
     setRejected(refused)
     const rows = accepted.map((file) => {
       counter.current += 1

@@ -60,6 +60,7 @@ All values are `oklch()`. Hex is approximate, for reference only. Light primary 
 | Navy night | `--inverse`, `--inverse-foreground`, `--inverse-muted` | `oklch(0.26 0.05 232)` | `oklch(0.13 0.02 232)` | Photo scrims, "How it works" band, footer |
 | Lines | `--border` | `oklch(0.885 0.022 85)` | `oklch(0.32 0.03 232)` | Decorative dividers and card edges |
 | Field edge | `--input` | `oklch(0.62 0.03 232)` | `oklch(0.52 0.03 232)` | Input and outline-button borders (3:1) |
+| Scrollbar | `--scrollbar-thumb`, `--scrollbar-thumb-hover` | field edge, then Ocean | field edge, then Ocean | The scrollbar handle (3:1 on page, card and popover) and its hover or drag (spec M7-16) |
 | Pine | `--success` | `oklch(0.52 0.12 155)` | `oklch(0.72 0.14 155)` | Savings, won, paid |
 | Ember | `--warning` | `oklch(0.74 0.16 55)` | `oklch(0.78 0.15 60)` | Needs review, pending |
 | Chilli | `--destructive` | `oklch(0.55 0.2 27)` | `oklch(0.68 0.19 25)` | Errors, lost, delete |
@@ -159,9 +160,9 @@ come from `src/app/globals.css` (mirrored for the mockups in `mockup.js`); arbit
 | `grid-cols-end-{n}` | the rest, then a last column of n (`-80` is 20rem, `-88` is 22rem, `-96` is 24rem) | Detail pages, forms with a help column, hero with a card |
 | `grid-cols-footer` | 1.4fr 1fr 1fr 1.2fr | Footer columns |
 | `grid-cols-feature` | 1.1fr and 1fr | Photo and text side by side |
-| `scrollbar-none` | `scrollbar-width: none` | Scrolling tab rows |
+| `scrollbar-none` | `scrollbar-width: none` | Scrolling tab rows. Every other scrolling area gets the thin brand scrollbar from the base layer: a 6 px pill in a 10 px bar, no arrows, kept clear of rounded corners; Firefox gets the thin width and colours (spec M7-16) |
 | `min-w-trigger` | at least the Radix popover trigger's width, at most the room available | A popover list at least as wide as its field (the searchable dropdown; spec M2-13) |
-| `rich-text` | spacing between blocks, h2 `text-xl` and h3 `text-lg` semibold, disc and number lists, semibold underlined links in the text colour (amber text fails on sand, spec M7-01) | Formatted text whose tags come from an editor, not JSX: the Markdown editor's content (spec M3-03) |
+| `rich-text` | spacing between blocks, h2 `text-xl` and h3 `text-lg` semibold, disc and number lists, semibold underlined links in the text colour (amber text fails on sand, spec M7-01), amber-edged quote, rounded highlight, full-width rounded photos, tables in a bordered frame that scrolls sideways | Formatted text whose tags come from an editor, not JSX: the rich text editor and the saved descriptions on pages (spec M3-03, M7-15) |
 | `bg-topo` | `public/patterns/topo.svg`, cover, centred | Contour lines on navy bands in the app (the mockups' `ui-topo`; spec M1-01). Only in `globals.css`: the mockups keep `ui-topo` with their relative path |
 | `details-marker:` | `::-webkit-details-marker` | Hide the native disclosure marker |
 | `scroll-reveal` | fades up from 1.5rem over the first half of entering the view, linked to scrolling (`animation-timeline: view()`); off with reduced motion or without browser support | Page sections (spec M2-12; mockups only until M8-02 adds it to `globals.css`) |

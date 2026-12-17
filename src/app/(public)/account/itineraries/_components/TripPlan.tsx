@@ -1,5 +1,5 @@
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import { Button } from '@/app/_components/ui/button'
 import type { MyItinerary } from '@/hooks/use-account-overview'
 import { myQuoteLink } from '@/lib/account'
@@ -50,7 +50,7 @@ const PlanDay = ({ day }: { day: Day }) => {
         <h3 id={titleId} className="mt-1 text-h3">
           {day.title}
         </h3>
-        <MarkdownText text={day.details} className="mt-2 max-w-2xl gap-2" />
+        <RichText html={day.details} className="mt-2 max-w-2xl" />
         {day.stops.length > 0 && (
           <ol className="mt-4 grid gap-3 rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
             {day.stops.map((stop) => (

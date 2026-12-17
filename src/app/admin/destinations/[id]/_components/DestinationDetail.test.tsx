@@ -41,7 +41,7 @@ const section = (name: string) => screen.getByRole('region', { name })
 
 // The text editor is a large package. Loading it once here, with room for a busy machine, keeps that first load out
 // of each test's 5 second limit.
-beforeAll(() => import('@/app/_components/shared/form/MarkdownEditor'), 30_000)
+beforeAll(() => import('@/app/admin/_components/RichTextField/Editor'), 30_000)
 
 describe('DestinationDetail, the page (spec M3-03 AC-11)', () => {
   it('shows the header with "View on website", At a glance and the ready checks', async () => {

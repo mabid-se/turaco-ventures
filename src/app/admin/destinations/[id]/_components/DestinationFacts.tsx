@@ -1,4 +1,4 @@
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Badge } from '@/app/_components/ui/badge'
 import { GlanceFact, ReadyChecks } from '@/app/admin/_components/FormPage/AtAGlance'
@@ -53,7 +53,7 @@ export const GlanceFacts = ({ destination }: FactsProps) => (
 export const DetailsView = ({ destination }: FactsProps) => (
   <div className="grid gap-4">
     <p className="text-lg">{destination.summary}</p>
-    <MarkdownText text={destination.description} className="text-muted-foreground" />
+    <RichText html={destination.description} className="text-muted-foreground" />
     {destination.travelTips.length > 0 && (
       <ul aria-label="Travel tips" className="grid list-disc gap-1 pl-6 text-sm">
         {destination.travelTips.map((tip) => (

@@ -6,10 +6,10 @@ import { Controller } from 'react-hook-form'
 import ChoiceField from '@/app/_components/shared/form/ChoiceField'
 import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import LinesField from '@/app/_components/shared/form/LinesField'
-import MarkdownField from '@/app/_components/shared/form/MarkdownField'
 import TextField from '@/app/_components/shared/form/TextField'
 import { FieldError } from '@/app/_components/ui/field'
 import SwitchCard, { SectionTitle } from '@/app/admin/_components/FormPage/SwitchCard'
+import RichTextField from '@/app/admin/_components/RichTextField'
 import type { VehicleForm } from '@/hooks/use-vehicle-form'
 import { useVehicleVendors } from '@/hooks/use-vehicles'
 import { VEHICLE_TYPE_LABELS } from '@/lib/vehicles'
@@ -67,7 +67,8 @@ const VehicleFields = ({ form }: { form: VehicleForm }) => {
           control={control}
           name="description"
           render={({ field }) => (
-            <MarkdownField
+            <RichTextField
+              photoKind="vehicle"
               label="Description"
               required
               description="Shown on the vehicle card on the website."

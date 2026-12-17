@@ -1,5 +1,5 @@
 import type { Trip } from '@/app/(public)/trips/[slug]/_components/TripHero'
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import { Check } from 'lucide-react'
 
 export const EYEBROW = 'text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase'
@@ -11,7 +11,7 @@ const TripOverview = ({ trip }: { trip: Trip }) => (
     <h2 id="overview-title" className="mt-2 text-h2">
       About this trip
     </h2>
-    <MarkdownText text={trip.description} className="mt-5 max-w-2xl text-lg" />
+    <RichText html={trip.description} className="mt-5 max-w-2xl text-lg" />
     {trip.highlights.length > 0 && (
       <ul aria-label="Highlights" className="mt-6 grid gap-3 sm:grid-cols-2">
         {trip.highlights.map((highlight) => (

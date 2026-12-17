@@ -4,11 +4,11 @@ import { Controller, useWatch } from 'react-hook-form'
 
 import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import LinesField from '@/app/_components/shared/form/LinesField'
-import MarkdownField from '@/app/_components/shared/form/MarkdownField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
 import { SectionTitle } from '@/app/admin/_components/FormPage/SwitchCard'
 import SeasonGrid from '@/app/admin/_components/SeasonGrid'
+import RichTextField from '@/app/admin/_components/RichTextField'
 import type { DestinationForm } from '@/hooks/use-destination-form'
 import { REGION_NAMES } from '@/lib/constants'
 
@@ -82,10 +82,11 @@ const DestinationFields = ({ form }: { form: DestinationForm }) => {
           control={control}
           name="description"
           render={({ field }) => (
-            <MarkdownField
+            <RichTextField
+              photoKind="destination"
               label="Description"
               required
-              description="Headings, bold, italic, lists and links. Shown on the destination page."
+              description="Shown on the destination page. Pasting from Word or Google Docs keeps headings, lists and tables."
               maxLength={10000}
               value={field.value}
               onChange={field.onChange}

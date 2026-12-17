@@ -31,6 +31,13 @@ describe('VehicleCard (spec M1-05 AC-4)', () => {
     ).toEqual(['Air-conditioned', 'Reclining seats', 'Two drivers on long routes'])
   })
 
+  it('shows a formatted description as plain text, without its tags (spec M7-15)', () => {
+    showCard({ ...corolla, description: '<p>A <strong>comfortable</strong> sedan.</p><ul><li>AC</li></ul>' })
+
+    expect(screen.getByText('A comfortable sedan. AC')).toBeInTheDocument()
+    expect(screen.queryByText(/<p>/)).not.toBeInTheDocument()
+  })
+
   it('names a van Hiace and a jeep 4x4 (Decision Q3)', () => {
     const { unmount } = render(<VehicleCard vehicle={vehicle('Toyota Hiace Grand Cabin')} onQuote={vi.fn()} />)
     expect(screen.getByText('Hiace')).toBeInTheDocument()

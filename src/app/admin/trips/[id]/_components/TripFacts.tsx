@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Badge } from '@/app/_components/ui/badge'
 import { GlanceFact, ReadyChecks } from '@/app/admin/_components/FormPage/AtAGlance'
@@ -131,7 +131,7 @@ export const DetailsView = ({ trip }: FactsProps) => (
       <Highlights highlights={trip.highlights} />
     </Fact>
     <Fact term="Description">
-      <MarkdownText text={trip.description} />
+      <RichText html={trip.description} />
     </Fact>
     <Fact term="On the website">
       <StatusBadges trip={trip} />

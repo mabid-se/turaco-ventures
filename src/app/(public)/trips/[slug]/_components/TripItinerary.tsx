@@ -2,7 +2,7 @@ import type { Trip } from '@/app/(public)/trips/[slug]/_components/TripHero'
 import { EYEBROW } from '@/app/(public)/trips/[slug]/_components/TripOverview'
 import { formatClockTime } from '@/lib/format/formatClockTime'
 import { formatMeals } from '@/lib/trips'
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import { BedDouble, Clock, type LucideIcon, Utensils } from 'lucide-react'
 
 type Day = Trip['itineraryDays'][number]
@@ -38,7 +38,7 @@ const ItineraryDay = ({ day, weekday }: { day: Day; weekday: string | undefined 
         <h3 id={`day-${day.dayNumber}-title`} className="mt-1 text-h3">
           {day.title}
         </h3>
-        <MarkdownText text={day.details} className="mt-2 max-w-2xl gap-2" />
+        <RichText html={day.details} className="mt-2 max-w-2xl" />
         {day.stops.length > 0 && (
           <ol
             aria-label={`Stops on day ${day.dayNumber}`}

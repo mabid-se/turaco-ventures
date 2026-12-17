@@ -38,9 +38,12 @@ describe('TripItinerary (spec M1-04 AC-6, Decision Q4)', () => {
     ])
   })
 
-  it('shows day details written in the text editor formatted (spec M3-03 AC-7)', () => {
+  it('shows day details written in the text editor formatted (spec M3-03 AC-7, M7-15 AC-8)', () => {
     const [night, first, ...rest] = naranTrip.itineraryDays
-    const marked = { ...first!, details: 'Pack **warm clothes**.\n\n1. Pickup\n2. Lunch at Balakot' }
+    const marked = {
+      ...first!,
+      details: '<p>Pack <strong>warm clothes</strong>.</p><ol><li>Pickup</li><li>Lunch at Balakot</li></ol>',
+    }
     render(<TripItinerary days={[night!, marked, ...rest]} weekdays={WEEKDAYS} />)
 
     const day = within(days()[1]!)

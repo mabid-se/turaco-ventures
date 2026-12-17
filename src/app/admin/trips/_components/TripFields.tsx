@@ -5,10 +5,10 @@ import { Controller } from 'react-hook-form'
 
 import ChoiceField from '@/app/_components/shared/form/ChoiceField'
 import LinesField from '@/app/_components/shared/form/LinesField'
-import MarkdownField from '@/app/_components/shared/form/MarkdownField'
 import TextField from '@/app/_components/shared/form/TextField'
 import { FieldError } from '@/app/_components/ui/field'
 import { SectionTitle } from '@/app/admin/_components/FormPage/SwitchCard'
+import RichTextField from '@/app/admin/_components/RichTextField'
 import { useTripDestinations } from '@/hooks/use-admin-trips'
 import type { TripForm } from '@/hooks/use-trip-form'
 import { TRIP_CATEGORY_LABELS, TRIP_TYPE_LABELS, TRIP_TYPE_LINES, type TripType } from '@/lib/trips-admin'
@@ -161,10 +161,11 @@ const TripFields = ({ form }: { form: TripForm }) => {
           control={control}
           name="description"
           render={({ field }) => (
-            <MarkdownField
+            <RichTextField
+              photoKind="trip"
               label="Description"
               required
-              description="Headings, bold, italic, lists and links. Shown on the trip page."
+              description="Shown on the trip page. Pasting from Word or Google Docs keeps headings, lists and tables."
               maxLength={10000}
               value={field.value}
               onChange={field.onChange}

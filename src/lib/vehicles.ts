@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { richTextSchema } from '@/lib/rich-text'
+
 import type { components } from '@/lib/api/generated/schema'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { rateValidity } from '@/lib/rates'
@@ -125,7 +127,11 @@ export const vehicleSchema = z.object({
     .trim()
     .refine((seats) => /^\d{1,2}$/.test(seats) && Number(seats) >= 1 && Number(seats) <= 60, 'Enter 1 to 60 seats')
     .transform(Number),
-  description: z.string().trim().min(1, 'Enter the description').max(1000, 'Use 1,000 characters or fewer'),
+  description: richTextSchema({
+    max: 1000,
+    required: 'Enter the description',
+    tooLong: 'Use 1,000 characters or fewer',
+  }),
   features: z.array(z.string().trim().max(60, 'Use 60 characters or fewer')).max(20, 'Use 20 features or fewer'),
   vendorId: z.string(),
   isPublished: z.boolean(),

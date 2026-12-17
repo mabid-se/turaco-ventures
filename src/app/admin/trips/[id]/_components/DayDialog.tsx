@@ -5,7 +5,6 @@ import { CircleAlert, Plus, X } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { Controller, type FieldErrors, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 
-import MarkdownField from '@/app/_components/shared/form/MarkdownField'
 import TextField from '@/app/_components/shared/form/TextField'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
@@ -13,6 +12,7 @@ import { Input } from '@/app/_components/ui/input'
 import TicksField from '@/app/admin/trips/_components/TicksField'
 import { type DayDraft, daySchema, type DayValues, MAX_STOPS, MEAL_OPTIONS } from '@/lib/trip-content'
 import LabelText from '@/app/_components/shared/form/LabelText'
+import RichTextField from '@/app/admin/_components/RichTextField'
 
 type DayDialogProps = {
   /** The day being edited, an empty one for "Add day", or nothing when closed. */
@@ -141,7 +141,8 @@ const DayForm = ({ draft, dayNumber, tripTitle, onDone, onClose }: DayDialogProp
         control={form.control}
         name="details"
         render={({ field }) => (
-          <MarkdownField
+          <RichTextField
+            photoKind="trip"
             label="Details"
             required
             maxLength={5000}

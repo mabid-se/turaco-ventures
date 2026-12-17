@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { richTextSchema } from '@/lib/rich-text'
+
 import type { components } from '@/lib/api/generated/schema'
 import {
   isListCategory,
@@ -60,7 +62,11 @@ export const tripSchema = z.object({
       'Add each city once',
     ),
   destinationIds: z.array(z.string()).min(1, 'Pick at least one destination').max(10, 'Pick 10 destinations or fewer'),
-  description: z.string().trim().min(1, 'Enter the description').max(10000, 'Use 10,000 characters or fewer'),
+  description: richTextSchema({
+    max: 10000,
+    required: 'Enter the description',
+    tooLong: 'Use 10,000 characters or fewer',
+  }),
   scheduleLabel: optionalText(80),
   bestSeason: optionalText(40),
   cardNote: optionalText(120),
