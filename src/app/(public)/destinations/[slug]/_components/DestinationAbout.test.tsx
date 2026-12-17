@@ -17,12 +17,14 @@ describe('DestinationAbout (spec M1-03 AC-6)', () => {
     expect(within(about).getByText('Families come for the lakes.')).toBeInTheDocument()
   })
 
-  it('shows a description written in the text editor formatted (spec M3-03 AC-7)', () => {
-    const description = '## Getting there\n\n**Best for:** families\n\n- Saif-ul-Malook Lake\n- Lulusar Lake'
+  it('shows a description written in the text editor formatted (spec M3-03 AC-7, M7-15 AC-8)', () => {
+    const description =
+      '<h2>Getting there</h2><p><strong>Best for:</strong> families</p>' +
+      '<ul><li><p>Saif-ul-Malook Lake</p></li><li><p>Lulusar Lake</p></li></ul>'
     render(<DestinationAbout destination={{ ...naranDetail, description }} />)
 
     const about = within(screen.getByRole('region', { name: 'About Naran & Kaghan Valley' }))
-    expect(about.getByRole('heading', { level: 3, name: 'Getting there' })).toBeInTheDocument()
+    expect(about.getByRole('heading', { level: 2, name: 'Getting there' })).toBeInTheDocument()
     expect(about.getByText('Best for:').tagName).toBe('STRONG')
     expect(about.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Saif-ul-Malook Lake',

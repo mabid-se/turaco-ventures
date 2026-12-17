@@ -21,8 +21,8 @@ import TripDetail from './TripDetail'
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 
-// The text editor is a large package: load it once, with room for a busy machine (as MarkdownField.test does).
-beforeAll(() => import('@/app/_components/shared/form/MarkdownEditor'), 30_000)
+// The text editor is a large package: load it once, with room for a busy machine (as RichTextField's test does).
+beforeAll(() => import('@/app/admin/_components/RichTextField/Editor'), 30_000)
 
 const push = vi.fn()
 beforeEach(() => {

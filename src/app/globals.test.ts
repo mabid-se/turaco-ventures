@@ -550,6 +550,12 @@ const CONTRAST_PAIRS: [text: string, surface: string, needs: number][] = [
   ['input', 'card', 3],
   ['ring', 'background', 3],
   ['ring', 'card', 3],
+  // The scrollbar handle is part of a control (spec M7-16 AC-6): 3:1 on the page, cards, dialogs and menus.
+  ['scrollbar-thumb', 'background', 3],
+  ['scrollbar-thumb', 'card', 3],
+  ['scrollbar-thumb', 'popover', 3],
+  ['scrollbar-thumb-hover', 'background', 3],
+  ['scrollbar-thumb-hover', 'card', 3],
 ]
 
 describe('color contrast of the tokens (spec M7-01 AC-9, WCAG 2.1 AA)', () => {
@@ -565,5 +571,53 @@ describe('color contrast of the tokens (spec M7-01 AC-9, WCAG 2.1 AA)', () => {
   it('matches the DESIGN.md table, so the formula reads the tokens right', () => {
     expect(contrast(':root', 'foreground', 'background')).toBeCloseTo(15.2, 0)
     expect(contrast('.dark', 'inverse-muted', 'inverse')).toBeCloseTo(9.1, 0)
+  })
+})
+
+describe('thin brand scrollbars (spec M7-16)', () => {
+  const baseRules = collectRules(APP_CSS, (rule) => layerOf(rule) === 'base')
+  const rule = (selector: string) => baseRules.find((block) => block.selector === selector)?.declarations
+
+  it('draws a thin bar with no arrow buttons and a pill handle in Chrome, Edge and Safari (AC-1, AC-5)', () => {
+    expect(rule('::-webkit-scrollbar')?.get('width')).toBe('0.625rem')
+    expect(rule('::-webkit-scrollbar')?.get('height')).toBe('0.625rem')
+    expect(rule('::-webkit-scrollbar-button')?.get('display')).toBe('none')
+    const thumb = rule('::-webkit-scrollbar-thumb')
+    expect(thumb?.get('border-radius')).toBe('9999px')
+    expect(thumb?.get('border')).toBe('2px solid transparent')
+    expect(thumb?.get('background-clip')).toBe('padding-box')
+    expect(rule('::-webkit-scrollbar-corner,::-webkit-scrollbar-track')?.get('background-color')).toBe('transparent')
+  })
+
+  it('colors the handle from the two tokens, Ocean on hover or drag (AC-2, AC-6)', () => {
+    expect(rule('::-webkit-scrollbar-thumb')?.get('background-color')).toBe('var(--scrollbar-thumb)')
+    expect(rule('::-webkit-scrollbar-thumb:active,::-webkit-scrollbar-thumb:hover')?.get('background-color')).toBe(
+      'var(--scrollbar-thumb-hover)',
+    )
+    for (const block of [':root', '.dark'] as const) {
+      expect(tokenIn(block, 'scrollbar-thumb-hover'), block).toBe(tokenIn(block, 'ring'))
+    }
+  })
+
+  it('keeps the bar inside rounded corners of dialogs, sheets and lists, but not on the page (AC-3)', () => {
+    expect(rule(':not(html)::-webkit-scrollbar-track:vertical')?.get('margin-block')).toBe('calc(var(--radius) * 1.8)')
+  })
+
+  it('gives Firefox the thin width and the same colors (AC-4)', () => {
+    const firefox = collectRules(APP_CSS, (node) => {
+      const parent = node.parent
+      return (
+        parent?.type === 'atrule' && (parent as { params: string }).params.includes('not selector(::-webkit-scrollbar)')
+      )
+    })
+    expect(firefox[0]?.selector).toBe('*')
+    expect(firefox[0]?.declarations.get('scrollbar-width')).toBe('thin')
+    expect(firefox[0]?.declarations.get('scrollbar-color')).toBe('var(--scrollbar-thumb) transparent')
+  })
+
+  it('the mockups draw the same scrollbar (AC-7)', () => {
+    const mockup = normalize(MOCKUP_CSS)
+    expect(mockup).toContain('::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb);')
+    expect(mockup).toContain('scrollbar-color: var(--scrollbar-thumb) transparent;')
   })
 })

@@ -30,7 +30,7 @@ Suggestions only; split or merge as the work shows. Each line becomes one spec.
 - `M7-13-admin-menu-icons` (logged December 15th, 2026, owner: Destinations, Trips, Hotels and Transport share one menu icon; spec drafted the same day; web only, no API change): each admin menu and command palette item gets its mockup icon (map-pin, route, bed, bus).
 - `M7-14-photos-on-add-pages` (logged December 15th, 2026, owner: no photos field when adding; owner chose photos on the Add page the same day; spec drafted the same day; web only, no API change): Photos section on Add destination, trip, hotel and transport; the item is created, then its photos saved.
 - `M7-15-rich-text-editor` (logged December 15th, 2026, owner: Heading and Subheading cannot be picked in edit mode, and the editor needs more options; spec drafted the same day, open Q1 (mockup first); needs API `M7-11-rich-text-html` first; new packages Tiptap 3, removes `@mdxeditor/editor` and `react-markdown`, owner's OK needed): underline, strike, quote, divider, tables, photos in the text, alignment and brand colors, saved as clean HTML.
-- Vendor photos (logged December 15th, 2026, owner; no spec yet, waits for the owner's choice): show each linked hotel's and vehicle's cover photo on the vendor page (needs a small API change: the vendor's linked list returns only id and name), or links only (no API change).
+- Vendor photos (logged December 15th, 2026, owner; owner's choice December 17th, 2026: B, links only for now, no API change; photos can come after launch): show each linked hotel's and vehicle's cover photo on the vendor page (needs a small API change: the vendor's linked list returns only id and name), or links only (no API change).
 
 ---
 

@@ -1,6 +1,6 @@
 import type { Destination } from '@/app/(public)/destinations/[slug]/_components/DestinationHero'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import { isAllowedImageUrl } from '@/lib/utils'
 import { Lightbulb, Mountain } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -40,7 +40,7 @@ const AttractionMark = ({ attraction }: { attraction: Attraction }) => {
 const DestinationAbout = ({ destination }: { destination: Destination }) => (
   <div className="grid content-start gap-14">
     <Section id="about-title" eyebrow="About" title={`About ${destination.name}`}>
-      <MarkdownText text={destination.description} className="mt-5 max-w-2xl text-lg" />
+      <RichText html={destination.description} className="mt-5 max-w-2xl text-lg" />
     </Section>
     {destination.attractions.length > 0 && (
       <Section id="attractions-title" eyebrow="What to see" title="Attractions">

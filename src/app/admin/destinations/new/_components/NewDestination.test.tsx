@@ -15,7 +15,7 @@ vi.mocked(useRouter).mockReturnValue({ replace: vi.fn(), push: vi.fn() } as unkn
 // Sending a filled form is covered by use-destination-form.test.ts: jsdom cannot type into the text editor.
 // The text editor is a large package. Loading it once here, with room for a busy machine, keeps that first load out
 // of each test's 5 second limit.
-beforeAll(() => import('@/app/_components/shared/form/MarkdownEditor'), 30_000)
+beforeAll(() => import('@/app/admin/_components/RichTextField/Editor'), 30_000)
 
 describe('NewDestination, "Add destination" (spec M3-03 AC-4)', () => {
   it('shows Details and Photos (spec M7-14 AC-1), with the intro line and nothing saved yet', async () => {

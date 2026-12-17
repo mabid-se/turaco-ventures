@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { richTextSchema } from '@/lib/rich-text'
+
 import type { components } from '@/lib/api/generated/schema'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import type { DepartureStatus, TripDeparture, TripDetail } from '@/lib/trips-admin'
@@ -27,7 +29,11 @@ const optionalText = (max: number) => z.string().trim().max(max, `Use ${max} cha
 /** One day in the day dialog (AC-3): title and details are required; up to 15 timed stops. */
 export const daySchema = z.object({
   title: z.string().trim().min(1, "Enter the day's title").max(120, 'Use 120 characters or fewer'),
-  details: z.string().trim().min(1, 'Write what happens on this day').max(5000, 'Use 5,000 characters or fewer'),
+  details: richTextSchema({
+    max: 5000,
+    required: 'Write what happens on this day',
+    tooLong: 'Use 5,000 characters or fewer',
+  }),
   meals: z.array(z.enum(['breakfast', 'lunch', 'dinner'])),
   overnightPlace: optionalText(80),
   travelTime: optionalText(80),

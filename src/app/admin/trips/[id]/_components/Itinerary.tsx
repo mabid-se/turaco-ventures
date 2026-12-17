@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import FormSection from '@/app/admin/_components/FormPage/FormSection'
 import { formatClockTime } from '@/lib/format/formatClockTime'
 import { dayFactsLine, dayHeading, itineraryLine, noDaysLine, type TripDay, type TripDetail } from '@/lib/trips-admin'
@@ -20,7 +20,7 @@ const DayView = ({ day }: { day: TripDay }) => {
   return (
     <li className="grid gap-2 px-6 py-4">
       <p className="font-semibold">{dayHeading(day.dayNumber, day.title)}</p>
-      <MarkdownText text={day.details} className="text-sm text-muted-foreground" />
+      <RichText html={day.details} className="text-sm text-muted-foreground" />
       {day.stops.length > 0 && (
         <ul aria-label={`Day ${day.dayNumber} stops`} className="grid gap-1 text-sm">
           {day.stops.map((stop) => (

@@ -2,6 +2,8 @@ import type { components } from '@/lib/api/generated/schema'
 import type { DestinationDetail, DestinationRegion, SeasonMonth } from '@/lib/destinations'
 import { z } from 'zod'
 
+import { richTextSchema } from '@/lib/rich-text'
+
 // The destination's Details and attractions forms (spec M3-03 AC-4 to AC-8, AC-10): the rules with the mockup's words
 // and the request bodies.
 
@@ -50,7 +52,11 @@ export const destinationSchema = z.object({
     .max(80, 'Use 80 characters or fewer')
     .refine((slug) => slug === '' || SLUG.test(slug), 'Use small letters, numbers and dashes, such as naran-kaghan'),
   summary: z.string().trim().min(1, 'Enter a short summary').max(300, 'Use 300 characters or fewer'),
-  description: z.string().trim().min(1, 'Enter the description').max(10000, 'Use 10,000 characters or fewer'),
+  description: richTextSchema({
+    max: 10000,
+    required: 'Enter the description',
+    tooLong: 'Use 10,000 characters or fewer',
+  }),
   seasonMonths: z
     .array(z.enum(['best', 'possible', 'closed']))
     .length(12)

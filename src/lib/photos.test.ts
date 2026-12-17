@@ -34,3 +34,11 @@ describe('checkPhotoFiles (spec M3-01 AC-3)', () => {
     })
   })
 })
+
+describe('checkPhotoFiles with another limit (spec M7-15 AC-5)', () => {
+  it('names the limit it was given, for the 10 photos inside a text', () => {
+    expect(checkPhotoFiles([photoFile('lake.jpg')], 0, 10).rejected).toEqual([
+      { name: 'lake.jpg', reason: 'Only 10 photos fit' },
+    ])
+  })
+})

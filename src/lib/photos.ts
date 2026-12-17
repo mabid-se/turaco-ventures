@@ -18,22 +18,22 @@ export const PHOTO_LIMIT = 20
 
 export type RejectedFile = { name: string; reason: string }
 
-function reasonAgainst(file: File, room: number) {
+function reasonAgainst(file: File, room: number, limit: number) {
   if (!(PHOTO_TYPES as readonly string[]).includes(file.type)) return 'Only JPG, PNG or WebP'
   if (file.size > PHOTO_MAX_BYTES) return 'Each photo must be 5 MB or less'
-  if (room < 1) return `Only ${PHOTO_LIMIT} photos fit`
+  if (room < 1) return `Only ${limit} photos fit`
   return null
 }
 
 /**
  * Splits a pick into files to upload and files that break a rule, each with its reason (spec M3-01 AC-3). `room` is
- * how many photos still fit in the list.
+ * how many photos still fit in the list; `limit` names the list's size in the message (10 inside a text, M7-15).
  */
-export function checkPhotoFiles(files: File[], room: number) {
+export function checkPhotoFiles(files: File[], room: number, limit: number = PHOTO_LIMIT) {
   const accepted: File[] = []
   const rejected: RejectedFile[] = []
   for (const file of files) {
-    const reason = reasonAgainst(file, room - accepted.length)
+    const reason = reasonAgainst(file, room - accepted.length, limit)
     if (reason) rejected.push({ name: file.name, reason })
     else accepted.push(file)
   }

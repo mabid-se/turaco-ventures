@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import MarkdownText from '@/app/_components/shared/MarkdownText'
+import RichText from '@/app/_components/shared/RichText'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Badge } from '@/app/_components/ui/badge'
 import { GlanceFact, ReadyChecks } from '@/app/admin/_components/FormPage/AtAGlance'
@@ -78,7 +78,7 @@ export const DetailsView = ({ vehicle }: FactsProps) => (
     <Fact term="Name">{vehicle.name}</Fact>
     <Fact term="Type and seats">{typeAndSeats(vehicle)}</Fact>
     <Fact term="Description">
-      <MarkdownText text={vehicle.description} />
+      <RichText html={vehicle.description} />
     </Fact>
     <Fact term="Features">
       <Features features={vehicle.features} />

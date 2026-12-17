@@ -17,9 +17,11 @@ if (typeof window !== 'undefined') {
   }
   // cmdk (the Command primitive, spec M2-03) scrolls the selected option into view; jsdom has no scrolling.
   Element.prototype.scrollIntoView ??= () => {}
-  // The Markdown editor (Lexical, spec M3-03) measures the selection to keep the caret in view; jsdom has no layout.
+  // The text editor (Tiptap, spec M7-15) measures the selection to keep the caret in view, and finds the place under
+  // a click; jsdom has no layout.
   Range.prototype.getBoundingClientRect ??= () => new DOMRect()
   Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
+  document.elementFromPoint ??= () => null
   globalThis.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver
   globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver
   window.matchMedia ??= (query: string) =>

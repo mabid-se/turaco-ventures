@@ -1,7 +1,8 @@
 # M7-15 Rich text editor
 
-Status: approved
+Status: implemented
 Approved: December 15th, 2026 (owner, in chat: "approved").
+Implemented: December 18th, 2026 (uncommitted, for the owner's review).
 Repo: web
 Related spec: API `M7-11-rich-text-html` (built first); M3-03-destinations-panel (replaces AC-7's editor)
 Drafted: December 15th, 2026. Owner's report: Heading and Subheading cannot be picked in edit mode, and the editor
@@ -46,7 +47,7 @@ see the same formatting on the public pages.
 - `src/app/_components/shared/form/` (the editor field) and `src/app/_components/shared/` (the text view).
 - The four forms using it: destination, trip, vehicle fields and the itinerary day dialog.
 - Public: destination about, trip overview and itinerary, account trip plan; admin detail "facts" views.
-- Mockup `m7-15-rich-text-editor.html` (Q1 A, needs review); after approval the toolbars in `m3-03`, `m3-05`
+- Mockup `m7-15-rich-text-editor.html` (Q1 A, approved December 17th, 2026); the toolbars in `m3-03`, `m3-05`
   and `m3-06` take its look.
 
 ## API contract
@@ -76,7 +77,7 @@ No change: only `content-editing` roles see the forms; the API checks every save
 
 No new events; no text content in logs or Sentry.
 
-## New packages (need the owner's OK)
+## New packages (owner's OK, December 17th, 2026)
 
 - Add (all MIT, Tiptap 3): `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-text-align`,
   `@tiptap/extension-text-style`, `@tiptap/extension-highlight`, `@tiptap/extension-table`, `@tiptap/extension-image`.
@@ -86,16 +87,36 @@ No new events; no text content in logs or Sentry.
 
 - Q1 A: one mockup round (toolbar, color list, a table, the public text) before the build; the owner approved
   the spec without picking, so the recommended answer was taken.
+- December 17th, 2026 (owner, in chat): the mockup is approved ("approved") and Tiptap 3 is OK ("ok").
 
 ## Test evidence
 
-Plan:
-
 | AC | Level | File | Test |
 | --- | --- | --- | --- |
-| AC-1, AC-10 | component | `shared/form/RichTextField.test.tsx` | every tool named, keyboard, pressed state |
-| AC-2 | component | `destinations/[id]/_components/DestinationDetail.test.tsx` | Heading picked inside the Edit dialog |
-| AC-3, AC-4 | component | `RichTextField.test.tsx` | brand colors only; table insert and edit |
-| AC-5 | component (MSW) | `RichTextField.test.tsx` | photo upload, alt text, error |
-| AC-6, AC-7 | component | `RichTextField.test.tsx` | paste keeps structure; counter counts text |
-| AC-8, AC-9 | component | `shared/RichText.test.tsx` | headings, table, photo, link, old text |
+| AC-1, AC-10 | component | `admin/_components/RichTextField/index.test.tsx` | every tool named with a tooltip; Bold pressed; Ctrl+I; alignment class |
+| AC-2 | component | `RichTextField/index.test.tsx` | Heading picked from Text style inside a dialog |
+| AC-3 | component | `RichTextField/index.test.tsx` | brand colors and highlights by name; the API's classes saved |
+| AC-4 | component | `RichTextField/index.test.tsx` | 3 by 3 table with header row; add row; delete table; tools off outside a table |
+| AC-5 | component (MSW) | `RichTextField/index.test.tsx` | upload, description, photo placed; wrong type refused; 11th photo refused |
+| AC-6 | component | `RichTextField/index.test.tsx` | paste keeps heading, bold, list, table; drops fonts, sizes, colors |
+| AC-7 | unit, component | `lib/rich-text.test.ts`, `RichTextField/index.test.tsx` | readable count; the four form rules count text, not tags |
+| AC-8, AC-9 | unit, component | `lib/rich-text.test.ts`, `shared/RichText.test.tsx` | formatting, table frame, lazy photos, new-tab links, old plain text |
+
+Red (December 18th, 2026): `rich-text.test.ts`, `RichText.test.tsx` and `RichTextField/index.test.tsx` failed to
+load (no modules); the form-rule test failed on markup counted as text; the vehicle card test showed raw tags.
+
+Green (December 18th, 2026): full run 399 test files, 2,912 tests passed; lint, typecheck and format check clean;
+the build passes and every public page stays under the 1,150 KB limit (`check:bundles`).
+
+## Build changes (for the owner to confirm)
+
+- The editor lives in `src/app/admin/_components/RichTextField/`, not `shared/form/`: it uploads photos through the
+  API, which shared components may not do. The page view is `shared/RichText.tsx`.
+- Only five Tiptap packages: colors, highlights and alignment are small extensions that write the API's class names
+  (Tiptap's own ones write inline styles, which the API removes). Text style, text align and highlight packages unused.
+- Headings keep the editor's levels (h2, h3) on the pages, as the approved mockup shows.
+- The public vehicle card shows the description as plain text (it would otherwise show tags).
+- Before the conversion runs, an old plain-text value shows as paragraphs (Markdown signs stay visible until then).
+- One photo uploads at a time, so each keeps its own description.
+- Found in testing: the "Describe this photo" step closed when focus came back from the file picker; it now stays
+  open until Add photo, Cancel or Escape.
