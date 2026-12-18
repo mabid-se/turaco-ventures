@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, OFFICE_ADDRESS, TERMS_PAGE_LINK } from '@/lib/constants'
 import Link from 'next/link'
 
 /** The day the owner approved the privacy text, shown as "Last updated" (spec M2-10-11 AC-7). */
-export const PRIVACY_UPDATED_ON = '2026-12-14'
+export const PRIVACY_UPDATED_ON = '2026-12-18'
 
 /**
  * The privacy policy text (spec M1-07 AC-9, privacy outline; Decisions Q1 and Q3), drafted in plain English for the

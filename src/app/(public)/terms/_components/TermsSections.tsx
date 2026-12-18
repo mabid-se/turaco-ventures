@@ -4,7 +4,7 @@ import { PRIVACY_PAGE_LINK, REQUEST_QUOTE_PAGE_LINK } from '@/lib/constants'
 import Link from 'next/link'
 
 /** The day the owner approved the terms text, shown as "Last updated" (spec M1-07 Decision Q1, M2-10-11 AC-8). */
-export const TERMS_UPDATED_ON = '2026-11-15'
+export const TERMS_UPDATED_ON = '2026-12-18'
 
 /**
  * The terms and conditions (spec M1-07 AC-10, terms outline; Decisions Q1, Q2 and Q6): the owner's printed terms

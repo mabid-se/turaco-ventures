@@ -66,9 +66,9 @@ describe('Terms page (spec M1-07 AC-10)', () => {
     expect(screen.getByRole('link', { name: 'request a quote' })).toHaveAttribute('href', '/request-quote')
   })
 
-  it('keeps the terms last updated date (spec M2-10-11 AC-8)', () => {
+  it('shows the day the owner approved the terms (spec M1-07, December 18th, 2026)', () => {
     render(<TermsPage />)
 
-    expect(screen.getByText('Last updated: November 15th, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: December 18th, 2026')).toBeInTheDocument()
   })
 })
