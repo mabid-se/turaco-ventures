@@ -153,6 +153,27 @@ describe('RichTextField, text style inside a dialog (spec M7-15 AC-2)', () => {
     expect(saved()).toHaveTextContent('<h2>Getting there</h2>')
     expect(screen.getByRole('button', { name: 'Text style' })).toHaveTextContent('Heading')
   })
+
+  it('opens every toolbar menu above the dialog, not behind it', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(
+      <Dialog open>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Edit details</DialogTitle>
+          <RichTextField label="Description" maxLength={10000} photoKind="destination" value="" onChange={vi.fn()} />
+        </DialogContent>
+      </Dialog>,
+    )
+    await editor()
+    const layer = (element: HTMLElement) => Number(/\bz-(\d+)\b/.exec(element.className)?.[1] ?? 0)
+    const dialogLayer = layer(screen.getByRole('dialog', { name: 'Edit details' }))
+
+    for (const name of ['Text style', 'Text color', 'Highlight', 'Table']) {
+      await user.click(screen.getByRole('button', { name }))
+      expect(layer(await screen.findByRole('menu', { name })), name).toBeGreaterThan(dialogLayer)
+      await user.keyboard('{Escape}')
+    }
+  })
 })
 
 describe('RichTextField, brand colors (spec M7-15 AC-3)', () => {

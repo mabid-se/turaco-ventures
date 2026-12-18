@@ -120,3 +120,12 @@ the build passes and every public page stays under the 1,150 KB limit (`check:bu
 - One photo uploads at a time, so each keeps its own description.
 - Found in testing: the "Describe this photo" step closed when focus came back from the file picker; it now stays
   open until Add photo, Cancel or Escape.
+
+## Fix: menus behind the dialog (December 18th, 2026)
+
+- Found by the owner after the merge: inside Edit details, the Text style, Text color, Highlight and Table menus
+  opened behind the dialog, so AC-2 still failed in the browser. jsdom has no stacking, so the first test passed.
+- Cause: menus sat at z-50 and dialogs at z-70. Menus now sit at z-80, like the Popover, in the shared
+  `ui/dropdown-menu.tsx`, so every menu opened inside a dialog shows in front of it.
+- Test: `RichTextField/index.test.tsx` opens each of the four menus inside a dialog and checks it stacks above
+  (red: 50 not above 70; green after the change).
