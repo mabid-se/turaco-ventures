@@ -50,6 +50,43 @@ describe('PhotoGallery (spec M1-03 AC-5, M1-04 AC-5)', () => {
     expect(within(viewer).getByRole('img', { name: 'Babusar Top' })).toBeInTheDocument()
   })
 
+  describe('fills its row when there are few photos (spec M1-11 AC-4, AC-5)', () => {
+    const tiles = (count: number) => {
+      render(<PhotoGallery name={NAME} images={naranDetail.images.slice(0, count)} />)
+      return within(screen.getByRole('region', { name: 'Photos' })).getAllByRole('listitem')
+    }
+
+    it('gives one photo the full width', () => {
+      const [only] = tiles(1)
+
+      expect(only).toHaveClass('col-span-2', 'row-span-2', 'sm:col-span-4')
+    })
+
+    it('gives two photos half the width each, the second full width under the first on phones', () => {
+      const [first, second] = tiles(2)
+
+      expect(first).toHaveClass('col-span-2', 'row-span-2')
+      expect(second).toHaveClass('col-span-2', 'sm:row-span-2')
+    })
+
+    it('stacks the second and third of three photos on the right half', () => {
+      const [first, second, third] = tiles(3)
+
+      expect(first).toHaveClass('col-span-2', 'row-span-2')
+      expect(second).toHaveClass('sm:col-span-2')
+      expect(third).toHaveClass('sm:col-span-2')
+    })
+
+    it('keeps the layout for four or more photos', () => {
+      const [first, second, third, fourth] = tiles(5)
+
+      expect(first).toHaveClass('col-span-2', 'row-span-2')
+      expect(second).not.toHaveClass('sm:col-span-2')
+      expect(third).not.toHaveClass('sm:col-span-2')
+      expect(fourth).toHaveClass('hidden', 'sm:col-span-2', 'sm:block')
+    })
+  })
+
   it('hides the gallery without photos', () => {
     render(<PhotoGallery name={NAME} images={[]} />)
 
