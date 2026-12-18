@@ -6,9 +6,10 @@ import DestinationCard, {
 import DestinationFilterCard, { type RegionChip } from '@/app/(public)/destinations/_components/DestinationFilterCard'
 import { DESTINATION_GRID, DestinationsSection } from '@/app/(public)/destinations/_components/DestinationsSkeleton'
 import EmptyState from '@/app/_components/shared/EmptyState'
+import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import { Button } from '@/app/_components/ui/button'
 import { useDestinationFilter } from '@/hooks/use-destination-filter'
-import { CUSTOM_TRIP_ITEM, REGION_NAMES, type Region } from '@/lib/constants'
+import { CUSTOM_TRIP_ITEM, DESTINATION_SORT_OPTIONS, REGION_NAMES, type Region } from '@/lib/constants'
 import { countLabel, matchesDestination, parseDestinationSort, sortDestinations, type TripSummary } from '@/lib/utils'
 import { ArrowRight, SearchX } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
@@ -53,7 +54,10 @@ const NoMatch = ({ onClear }: { onClear: () => void }) => (
   />
 )
 
-/** Search, region chips, sort and the matching cards, all on the page (spec M1-03 AC-3, Decisions 2 and 3). */
+/**
+ * Search, region chips, sort and the matching cards, all on the page (spec M1-03 AC-3, Decisions 2 and 3). "Sort by"
+ * sits above the cards, outside the filter card (spec M1-11 AC-3).
+ */
 const DestinationFilter = ({ destinations, summaries, initial }: DestinationFilterProps) => {
   const { filter, setQuery, setRegion, setSort, clear } = useDestinationFilter({
     query: initial?.q ?? '',
@@ -78,13 +82,22 @@ const DestinationFilter = ({ destinations, summaries, initial }: DestinationFilt
         searchId={SEARCH_INPUT_ID}
         query={filter.query}
         region={region}
-        sort={filter.sort}
         chips={chips}
         onQueryChange={setQuery}
         onRegionChange={setRegion}
-        onSortChange={setSort}
       />
       <DestinationsSection>
+        <div className="mb-6 flex justify-end">
+          <div className="w-full sm:w-56">
+            <ComboboxField
+              id="destination-sort"
+              label="Sort by"
+              options={DESTINATION_SORT_OPTIONS}
+              value={filter.sort}
+              onChange={(value) => setSort(parseDestinationSort(value))}
+            />
+          </div>
+        </div>
         <p role="status" className="sr-only">
           {countLabel(visible.length, 'destination')}
         </p>

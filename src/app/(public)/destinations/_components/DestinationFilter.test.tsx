@@ -40,6 +40,26 @@ describe('DestinationFilter (spec M1-03 AC-3, AC-4)', () => {
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Popularity')
   })
 
+  it('keeps only search and region in the card, as the mockup (spec M1-11 AC-1, AC-2)', () => {
+    showFilter()
+
+    const card = screen.getByRole('search')
+    expect(card).toHaveClass('lg:grid-cols-start-80', 'lg:items-start')
+    expect(card).not.toHaveClass('lg:items-end')
+    expect(card).toContainElement(search())
+    expect(within(card).getByRole('group', { name: 'Region' })).toBeInTheDocument()
+    expect(within(card).queryByRole('combobox')).not.toBeInTheDocument()
+  })
+
+  it('puts Sort by above the cards, on the right (spec M1-11 AC-3)', () => {
+    showFilter()
+
+    const results = screen.getByRole('region', { name: 'Destinations' })
+    const sort = within(results).getByRole('combobox', { name: 'Sort by' })
+    const cards = within(results).getByRole('list')
+    expect(sort.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('sorts with the shared dropdown: a check on the current sort and no search box (spec M2-13 AC-1, AC-7)', async () => {
     const user = showFilter()
 

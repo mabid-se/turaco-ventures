@@ -13,6 +13,12 @@ type PhotoGalleryProps = { name: string; images: readonly GalleryImage[] }
 const PHONE_TILES = 3
 const WIDE_TILES = 4
 const TILE_LAYOUT = ['col-span-2 row-span-2', '', '', 'hidden sm:col-span-2 sm:block']
+/** With one to three photos the tiles stretch, so the row has no empty space (spec M1-11 AC-4, AC-5). */
+const FEW_TILE_LAYOUTS: Record<number, string[]> = {
+  1: ['col-span-2 row-span-2 sm:col-span-4'],
+  2: ['col-span-2 row-span-2', 'col-span-2 sm:row-span-2'],
+  3: ['col-span-2 row-span-2', 'sm:col-span-2', 'sm:col-span-2'],
+}
 const OVERLAY = 'absolute inset-0 grid place-items-center bg-inverse/65 text-inverse-foreground'
 
 const RestCount = ({ rest, className }: { rest: number; className?: string }) => (
@@ -35,6 +41,8 @@ const PhotoGallery = ({ name, images }: PhotoGalleryProps) => {
     alt: image.caption ?? `${name}, photo ${index + 1} of ${images.length}`,
   }))
 
+  const layout = FEW_TILE_LAYOUTS[photos.length] ?? TILE_LAYOUT
+
   return (
     <section aria-labelledby="photos-title" className="mx-auto w-full max-w-page px-gutter pt-10 sm:pt-12">
       <h2 id="photos-title" className="sr-only">
@@ -42,7 +50,7 @@ const PhotoGallery = ({ name, images }: PhotoGalleryProps) => {
       </h2>
       <ul className="grid auto-rows-34 grid-cols-2 gap-3 sm:auto-rows-44 sm:grid-cols-4 sm:gap-4">
         {photos.slice(0, WIDE_TILES).map((photo, index) => (
-          <li key={photo.url} className={TILE_LAYOUT[index]}>
+          <li key={photo.url} className={layout[index]}>
             <button
               type="button"
               aria-label={`Open photo ${index + 1} of ${photos.length}: ${photo.alt}`}

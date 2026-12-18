@@ -51,10 +51,10 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     )
   })
 
-  it('shows the last updated date of the visitor log and privacy choice release (spec M7-08 AC-10, M7-10 AC-9)', () => {
+  it('shows the day the owner approved the privacy text (spec M1-07, December 18th, 2026)', () => {
     render(<PrivacyPage />)
 
-    expect(screen.getByText('Last updated: December 14th, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: December 18th, 2026')).toBeInTheDocument()
   })
 
   it('explains the privacy choice and the Privacy choices link (spec M7-10 AC-9, Q1 B)', () => {
