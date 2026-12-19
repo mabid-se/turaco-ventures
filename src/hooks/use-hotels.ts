@@ -1,6 +1,6 @@
 'use client'
 
-import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
+import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -23,6 +23,10 @@ const fetchPage = (query: ContentQuery) =>
 /** The hotels list (spec M3-04 AC-1, AC-2). */
 export const useHotelList = (initial: ContentListState<typeof HOTEL_CHIPS>) =>
   useContentList({ queryKey: HOTELS_QUERY_KEY, chips: HOTEL_CHIPS, initial, fetchPage })
+
+/** Who added a hotel, for the list's "Added by" chip (spec M3-10). */
+export const useHotelCreators = () =>
+  useContentCreators(HOTELS_QUERY_KEY, () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/hotels/creators')))
 
 /** The active destinations, published or not, for the Destination chip and picker (50 at most, the API's page). */
 export function useHotelDestinations() {
@@ -58,6 +62,7 @@ const refreshLists = (client: QueryClient) =>
   Promise.all([
     client.invalidateQueries({ queryKey: [...HOTELS_QUERY_KEY, 'list'] }),
     client.invalidateQueries({ queryKey: [...HOTELS_QUERY_KEY, 'count'] }),
+    client.invalidateQueries({ queryKey: [...HOTELS_QUERY_KEY, 'creators'] }),
   ])
 
 /** One hotel with its photos, room types and rates (spec M3-04 AC-10). */

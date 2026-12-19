@@ -2,7 +2,7 @@
 
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
+import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -24,6 +24,12 @@ const fetchPage = (query: ContentQuery) =>
 export const useVehicleList = (initial: ContentListState<typeof VEHICLE_CHIPS>) =>
   useContentList({ queryKey: VEHICLES_QUERY_KEY, chips: VEHICLE_CHIPS, initial, fetchPage })
 
+/** Who added a vehicle, for the list's "Added by" chip (spec M3-10). */
+export const useVehicleCreators = () =>
+  useContentCreators(VEHICLES_QUERY_KEY, () =>
+    apiRequest(() => sessionApiClient.GET('/api/v1/admin/vehicles/creators')),
+  )
+
 /** The active vendors with the Transport type, for the Vendor picker (spec M3-05 AC-4). */
 export function useVehicleVendors() {
   const vendors = useQuery({
@@ -44,6 +50,7 @@ const refreshLists = (client: QueryClient) =>
   Promise.all([
     client.invalidateQueries({ queryKey: [...VEHICLES_QUERY_KEY, 'list'] }),
     client.invalidateQueries({ queryKey: [...VEHICLES_QUERY_KEY, 'count'] }),
+    client.invalidateQueries({ queryKey: [...VEHICLES_QUERY_KEY, 'creators'] }),
   ])
 
 /** One vehicle with its photos and day rates (spec M3-05 AC-8). */

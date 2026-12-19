@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
+import { HINA } from './content-creators'
 import { pageUrl } from './me'
 import { page } from './staff'
 
@@ -54,6 +55,7 @@ export const NARAN: DestinationDetail = {
     },
   ],
   archivedAt: null,
+  createdBy: HINA,
   createdAt: '2026-11-15T09:30:00.000Z',
   updatedAt: '2026-11-28T09:30:00.000Z',
 }
@@ -70,6 +72,7 @@ export const destinationRow = (detail: DestinationDetail, overrides: Partial<Des
   bestSeason: detail.bestSeason,
   coverImageUrl: null,
   archivedAt: detail.archivedAt,
+  createdBy: detail.createdBy,
   updatedAt: detail.updatedAt,
   ...overrides,
 })

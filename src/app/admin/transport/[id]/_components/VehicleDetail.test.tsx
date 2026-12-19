@@ -95,6 +95,13 @@ describe('VehicleDetail, the page (spec M3-05 AC-8)', () => {
   })
 })
 
+describe('VehicleDetail, who added it (spec M3-10 AC-7)', () => {
+  it('shows who added it under the title', async () => {
+    showVehicle()
+    expect(await screen.findByText('Added by Hina Raza')).toBeInTheDocument()
+  })
+})
+
 describe('VehicleDetail, Details (spec M3-05 AC-4)', () => {
   it('shows the saved values, saves only the changed fields and toasts', async () => {
     const update = updateVehicleHandler()

@@ -11,6 +11,7 @@ import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import type { ContentRowsArgs } from '@/app/admin/_components/ContentList/ContentResults'
 import { TRIPS_PAGE_LINK } from '@/lib/auth'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import { formatPKR } from '@/lib/format/formatPKR'
 import {
@@ -37,6 +38,7 @@ const TitleCell = ({ trip }: { trip: TripRow }) => (
         {trip.title}
       </Link>
       <span className="block text-xs text-muted-foreground">{tripTypeAndDays(trip)}</span>
+      <span className="block text-xs text-muted-foreground">{addedByLine(trip.createdBy)}</span>
     </span>
   </span>
 )

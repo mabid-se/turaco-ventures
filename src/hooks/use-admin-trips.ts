@@ -2,7 +2,7 @@
 
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
+import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -23,6 +23,10 @@ const fetchPage = (query: ContentQuery) =>
 /** The trips list (spec M3-06 AC-1, AC-2). */
 export const useTripList = (initial: ContentListState<typeof TRIP_CHIPS>) =>
   useContentList({ queryKey: TRIPS_QUERY_KEY, chips: TRIP_CHIPS, initial, fetchPage })
+
+/** Who added a trip, for the list's "Added by" chip (spec M3-10). */
+export const useTripCreators = () =>
+  useContentCreators(TRIPS_QUERY_KEY, () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/trips/creators')))
 
 /** The active destinations, published or not, for the Destinations picker (spec M3-06 AC-4; 50, the API's page). */
 export function useTripDestinations() {
@@ -59,6 +63,7 @@ export const refreshLists = (client: QueryClient) =>
   Promise.all([
     client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'list'] }),
     client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'count'] }),
+    client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'creators'] }),
   ])
 
 /** One trip with its photos and departures (spec M3-06 AC-7). */

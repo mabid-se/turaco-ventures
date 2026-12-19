@@ -1,6 +1,6 @@
 'use client'
 
-import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
+import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -24,10 +24,17 @@ const fetchPage = (query: ContentQuery) =>
 export const useDestinationList = (initial: ContentListState<typeof DESTINATION_CHIPS>) =>
   useContentList({ queryKey: DESTINATIONS_QUERY_KEY, chips: DESTINATION_CHIPS, initial, fetchPage })
 
+/** Who added a destination, for the list's "Added by" chip (spec M3-10). */
+export const useDestinationCreators = () =>
+  useContentCreators(DESTINATIONS_QUERY_KEY, () =>
+    apiRequest(() => sessionApiClient.GET('/api/v1/admin/destinations/creators')),
+  )
+
 const refreshLists = (client: QueryClient) =>
   Promise.all([
     client.invalidateQueries({ queryKey: [...DESTINATIONS_QUERY_KEY, 'list'] }),
     client.invalidateQueries({ queryKey: [...DESTINATIONS_QUERY_KEY, 'count'] }),
+    client.invalidateQueries({ queryKey: [...DESTINATIONS_QUERY_KEY, 'creators'] }),
   ])
 
 /** One destination with its photos and attractions (spec M3-03 AC-11). */

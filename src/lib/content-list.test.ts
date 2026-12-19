@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
+import { DESTINATION_CHIPS } from '@/lib/destinations'
+import { HOTEL_CHIPS } from '@/lib/hotels'
+import { TRIP_CHIPS } from '@/lib/trips-admin'
+import { VEHICLE_CHIPS } from '@/lib/vehicles'
+import { HINA } from '@/test/handlers/content-creators'
+
 import {
+  addedByLine,
   clearedContentList,
   contentListQuery,
   contentListSearch,
@@ -106,5 +113,28 @@ describe('a start-date range on the list (spec M6-01 AC-3)', () => {
     expect(contentListQuery(state)).toEqual({ page: 1, pageSize: 20, status: ['planned'], from: '2026-12-10' })
     expect(isContentFiltered({ ...state, chips: { status: { values: [], mode: 'include' } } })).toBe(true)
     expect(clearedContentList(state).range).toEqual({ from: '', to: '' })
+  })
+})
+
+describe('the "Added by" chip (spec M3-10)', () => {
+  const LISTS = { DESTINATION_CHIPS, HOTEL_CHIPS, VEHICLE_CHIPS, TRIP_CHIPS }
+
+  it.each(Object.entries(LISTS))(
+    '%s keeps people and Unknown in the URL, and drops anything else (AC-4, AC-5)',
+    (_, chips) => {
+      const state = parseContentList(
+        params(`createdBy=unknown&createdBy=someone&createdBy=${HINA.id}&createdByMode=exclude`),
+        chips,
+      )
+
+      expect(state.chips.createdBy).toEqual({ values: ['unknown', HINA.id], mode: 'exclude' })
+      expect(contentListSearch(state)).toBe(`?createdBy=unknown&createdBy=${HINA.id}&createdByMode=exclude`)
+      expect(contentListQuery(state)).toMatchObject({ createdBy: ['unknown', HINA.id], createdByMode: 'exclude' })
+    },
+  )
+
+  it('reads who added an item, or that no one is known (AC-6, AC-7)', () => {
+    expect(addedByLine(HINA)).toBe('Added by Hina Raza')
+    expect(addedByLine(null)).toBe('Added by: unknown')
   })
 })

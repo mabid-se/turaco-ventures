@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
+import { HINA } from './content-creators'
 import { pageUrl } from './me'
 import { page } from './staff'
 
@@ -38,6 +39,7 @@ export const PRADO: VehicleDetail = {
   isPricePublic: true,
   archivedAt: null,
   updatedAt: CHANGED,
+  createdBy: HINA,
   createdAt: '2026-11-15T09:30:00.000Z',
   description: 'A Toyota Prado with an experienced local driver for Skardu, Deosai and Shigar.',
   features: ['Air conditioning', 'Luggage carrier on the roof'],
@@ -90,6 +92,7 @@ export const vehicleRow = (overrides: Partial<VehicleRow> & Pick<VehicleRow, 'id
   vendor: null,
   coverImageUrl: null,
   rateCount: 1,
+  createdBy: HINA,
   ...overrides,
 })
 

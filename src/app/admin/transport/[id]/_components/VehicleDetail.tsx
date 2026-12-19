@@ -19,6 +19,7 @@ import { useVehicle, vehicleDetailKey } from '@/hooks/use-vehicles'
 import { ApiError } from '@/lib/api'
 import { TRANSPORT_PAGE_LINK } from '@/lib/auth'
 import { TRANSPORT_PAGE_LINK as PUBLIC_TRANSPORT_LINK } from '@/lib/constants'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import {
   ratesSummary,
@@ -117,6 +118,7 @@ const VehiclePage = ({ vehicle, canEdit, showCost }: VehiclePageProps) => {
           <p className="mt-2 text-muted-foreground">
             {vehicleHeaderLine(vehicle)} · Changed {formatDate(vehicle.updatedAt)}
           </p>
+          <p className="mt-1 text-sm text-muted-foreground">{addedByLine(vehicle.createdBy)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">

@@ -116,3 +116,18 @@ export function setOpenIdInUrl(id: string | null) {
   if (id) window.history.pushState(null, '', url)
   else window.history.replaceState(null, '', url)
 }
+
+// "Added by" (spec M3-10, API M3-11): the person who added a destination, hotel, vehicle or trip, or `unknown` for
+// items added before the API recorded it.
+
+export const UNKNOWN_CREATOR = 'unknown'
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** The `createdBy` chip takes a person's id or `unknown`; anything else in the URL is dropped (AC-5). */
+export const isCreatedByValue = (value: string) => value === UNKNOWN_CREATOR || UUID.test(value)
+
+export type ContentCreator = { id: string; name: string }
+
+/** "Added by Hina Raza" under a row's name and an item's title (AC-6, AC-7). */
+export const addedByLine = (person: ContentCreator | null | undefined) =>
+  person ? `Added by ${person.name}` : 'Added by: unknown'

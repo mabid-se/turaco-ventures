@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema'
+import { isCreatedByValue } from '@/lib/content-list'
 import { TRIP_CATEGORY_ITEMS } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import { formatPKR } from '@/lib/format/formatPKR'
@@ -48,6 +49,7 @@ export const TRIP_CHIPS = {
   category: Object.keys(TRIP_CATEGORY_LABELS),
   type: Object.keys(TRIP_TYPE_LABELS),
   status: Object.keys(TRIP_STATUS_LABELS),
+  createdBy: isCreatedByValue,
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`

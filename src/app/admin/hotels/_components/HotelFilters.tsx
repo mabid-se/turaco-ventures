@@ -2,7 +2,8 @@
 
 import FilterChip, { ClearFilters } from '@/app/_components/shared/FilterChip'
 import SearchBox from '@/app/_components/shared/SearchBox'
-import { useHotelDestinations } from '@/hooks/use-hotels'
+import AddedByChip from '@/app/admin/_components/ContentList/AddedByChip'
+import { useHotelCreators, useHotelDestinations } from '@/hooks/use-hotels'
 import { clearedContentList, type ContentListState, isContentFiltered } from '@/lib/content-list'
 import { HOTEL_CHIPS, HOTEL_STATUS_LABELS } from '@/lib/hotels'
 import { chipLabel } from '@/lib/lead-inbox'
@@ -19,6 +20,7 @@ const HotelFilters = ({ state, onChange }: HotelFiltersProps) => {
   const destinationOptions = (destinations.data ?? []).map(({ id, name }) => ({ value: id, label: name }))
   const destinationNames = Object.fromEntries(destinationOptions.map(({ value, label }) => [value, label]))
   const change = (patch: Partial<State>, how?: 'push' | 'replace') => onChange({ ...state, ...patch, page: 1 }, how)
+  const creators = useHotelCreators()
   const { destinationId, status } = state.chips
 
   return (
@@ -51,6 +53,11 @@ const HotelFilters = ({ state, onChange }: HotelFiltersProps) => {
         options={STATUS_OPTIONS}
         value={status}
         onChange={(chip) => change({ chips: { ...state.chips, status: chip } })}
+      />
+      <AddedByChip
+        value={state.chips.createdBy}
+        creators={creators}
+        onChange={(chip) => change({ chips: { ...state.chips, createdBy: chip } })}
       />
       {isContentFiltered(state) && <ClearFilters onClear={() => onChange(clearedContentList(state))} />}
     </form>

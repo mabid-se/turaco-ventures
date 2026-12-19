@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
+import { HINA } from './content-creators'
 import { pageUrl } from './me'
 import { page } from './staff'
 
@@ -89,6 +90,7 @@ export const NARAN_TRIP: TripDetail = {
   sortOrder: 1,
   archivedAt: null,
   updatedAt: CHANGED,
+  createdBy: HINA,
   createdAt: '2026-11-15T09:30:00.000Z',
   departureCities: ['Islamabad', 'Lahore'],
   description: 'Our weekly group trip from Islamabad, up the Kaghan Valley.',
@@ -128,6 +130,7 @@ export const tripRow = (overrides: Partial<TripRow> & Pick<TripRow, 'id' | 'titl
   coverImageUrl: null,
   destinations: [],
   nextDepartureDate: null,
+  createdBy: HINA,
   ...overrides,
 })
 

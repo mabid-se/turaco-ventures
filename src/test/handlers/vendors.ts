@@ -135,6 +135,7 @@ const hotelRow = (overrides: Partial<HotelRow> & Pick<HotelRow, 'id' | 'name'>):
   vendor: null,
   coverImageUrl: null,
   roomTypeCount: 1,
+  createdBy: null,
   ...overrides,
 })
 
@@ -164,6 +165,7 @@ const vehicleRow = (overrides: Partial<VehicleRow> & Pick<VehicleRow, 'id' | 'na
   vendor: null,
   coverImageUrl: null,
   rateCount: 1,
+  createdBy: null,
   ...overrides,
 })
 

@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema'
+import { isCreatedByValue } from '@/lib/content-list'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { rateValidity } from '@/lib/rates'
 
@@ -23,6 +24,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const HOTEL_CHIPS = {
   destinationId: (value: string) => UUID.test(value),
   status: Object.keys(HOTEL_STATUS_LABELS),
+  createdBy: isCreatedByValue,
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`

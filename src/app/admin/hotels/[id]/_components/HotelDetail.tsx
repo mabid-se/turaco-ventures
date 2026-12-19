@@ -19,6 +19,7 @@ import { hotelDetailKey, useHotel } from '@/hooks/use-hotels'
 import { ApiError } from '@/lib/api'
 import { HOTELS_PAGE_LINK } from '@/lib/auth'
 import { HOTELS_PAGE_LINK as PUBLIC_HOTELS_LINK } from '@/lib/constants'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import {
   type HotelDetail as Hotel,
@@ -117,6 +118,7 @@ const HotelPage = ({ hotel, canEdit, showCost }: HotelPageProps) => {
           <p className="mt-2 text-muted-foreground">
             {hotelHeaderLine(hotel)} · Changed {formatDate(hotel.updatedAt)}
           </p>
+          <p className="mt-1 text-sm text-muted-foreground">{addedByLine(hotel.createdBy)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
