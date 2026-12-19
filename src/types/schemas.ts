@@ -1339,6 +1339,7 @@ const ReplaceVendorBankAccountsDto = z
   .object({ bankAccounts: z.array(VendorBankAccountInputDto).max(10) })
   .strict()
   .passthrough()
+const ContentCreatorDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const AdminDestinationListItemDto = z
   .object({
     id: z.string().uuid(),
@@ -1351,6 +1352,7 @@ const AdminDestinationListItemDto = z
     sortOrder: z.number(),
     bestSeason: z.string().nullable(),
     coverImageUrl: z.string().nullable(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
   })
@@ -1413,10 +1415,15 @@ const AdminDestinationDetailDto = z
     sortOrder: z.number(),
     images: z.array(AdminDestinationImageDto),
     attractions: z.array(AdminAttractionDto),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
+  .strict()
+  .passthrough()
+const ContentCreatorListResponseDto = z
+  .object({ data: z.array(ContentCreatorDto) })
   .strict()
   .passthrough()
 const UpdateDestinationDto = z
@@ -1480,6 +1487,7 @@ const AdminHotelListItemDto = z
     destination: HotelDestinationRefDto,
     isPublished: z.boolean(),
     isPricePublic: z.boolean(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     vendor: HotelVendorRefDto.nullable(),
@@ -1546,6 +1554,7 @@ const AdminHotelDetailDto = z
     destination: HotelDestinationRefDto,
     isPublished: z.boolean(),
     isPricePublic: z.boolean(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     amenities: z.array(z.string()),
@@ -1632,6 +1641,7 @@ const AdminTripListItemDto = z
     isPublished: z.boolean(),
     isFeatured: z.boolean(),
     sortOrder: z.number(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     coverImageUrl: z.string().nullable(),
@@ -1724,6 +1734,7 @@ const AdminTripDetailDto = z
     isPublished: z.boolean(),
     isFeatured: z.boolean(),
     sortOrder: z.number(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     departureCities: z.array(z.string()),
@@ -1838,6 +1849,7 @@ const AdminVehicleListItemDto = z
     capacity: z.number(),
     isPublished: z.boolean(),
     isPricePublic: z.boolean(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     vendor: VehicleVendorRefDto.nullable(),
@@ -1892,6 +1904,7 @@ const AdminVehicleDetailDto = z
     capacity: z.number(),
     isPublished: z.boolean(),
     isPricePublic: z.boolean(),
+    createdBy: ContentCreatorDto.nullable(),
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     description: z.string(),
@@ -2494,12 +2507,14 @@ export const schemas = {
   VendorBankAccountListResponseDto,
   VendorBankAccountInputDto,
   ReplaceVendorBankAccountsDto,
+  ContentCreatorDto,
   AdminDestinationListItemDto,
   AdminDestinationListResponseDto,
   CreateDestinationDto,
   AdminDestinationImageDto,
   AdminAttractionDto,
   AdminDestinationDetailDto,
+  ContentCreatorListResponseDto,
   UpdateDestinationDto,
   AttractionInputDto,
   ReplaceDestinationAttractionsDto,
@@ -3079,6 +3094,16 @@ export const endpoints = [
         schema: z.enum(['include', 'exclude']).optional(),
       },
       {
+        name: 'createdBy',
+        type: 'Query',
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'createdByMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
         name: 'archived',
         type: 'Query',
         schema: z.boolean().optional(),
@@ -3434,6 +3459,39 @@ export const endpoints = [
         status: 404,
         description: `Destination not found`,
         schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/destinations/creators',
+    alias: 'listDestinationCreators',
+    requestFormat: 'json',
+    response: ContentCreatorListResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
       },
     ],
   },
@@ -3957,6 +4015,16 @@ export const endpoints = [
         schema: z.enum(['include', 'exclude']).optional(),
       },
       {
+        name: 'createdBy',
+        type: 'Query',
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'createdByMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
         name: 'archived',
         type: 'Query',
         schema: z.boolean().optional(),
@@ -4307,6 +4375,39 @@ export const endpoints = [
         status: 409,
         description: `The hotel already has a room type with this name`,
         schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/hotels/creators',
+    alias: 'listHotelCreators',
+    requestFormat: 'json',
+    response: ContentCreatorListResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
       },
     ],
   },
@@ -7386,6 +7487,16 @@ You do not have permission to do this`,
         schema: z.enum(['include', 'exclude']).optional(),
       },
       {
+        name: 'createdBy',
+        type: 'Query',
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'createdByMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
         name: 'archived',
         type: 'Query',
         schema: z.boolean().optional(),
@@ -7860,6 +7971,39 @@ You do not have permission to do this`,
     ],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/trips/creators',
+    alias: 'listTripCreators',
+    requestFormat: 'json',
+    response: ContentCreatorListResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
     method: 'post',
     path: '/api/v1/admin/uploads/presign',
     alias: 'presignUpload',
@@ -8066,6 +8210,16 @@ You do not have permission to do this`,
       },
       {
         name: 'statusMode',
+        type: 'Query',
+        schema: z.enum(['include', 'exclude']).optional(),
+      },
+      {
+        name: 'createdBy',
+        type: 'Query',
+        schema: z.array(z.string()).optional(),
+      },
+      {
+        name: 'createdByMode',
         type: 'Query',
         schema: z.enum(['include', 'exclude']).optional(),
       },
@@ -8420,6 +8574,39 @@ You do not have permission to do this`,
         status: 409,
         description: `A second always-valid rate, or dates that share a day with another rate`,
         schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/vehicles/creators',
+    alias: 'listVehicleCreators',
+    requestFormat: 'json',
+    response: ContentCreatorListResponseDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
       },
     ],
   },

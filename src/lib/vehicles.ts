@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { richTextSchema } from '@/lib/rich-text'
 
 import type { components } from '@/lib/api/generated/schema'
+import { isCreatedByValue } from '@/lib/content-list'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { rateValidity } from '@/lib/rates'
 
@@ -36,6 +37,7 @@ export const VEHICLE_STATUS_LABELS = {
 export const VEHICLE_CHIPS = {
   type: Object.keys(VEHICLE_TYPE_LABELS),
   status: Object.keys(VEHICLE_STATUS_LABELS),
+  createdBy: isCreatedByValue,
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`

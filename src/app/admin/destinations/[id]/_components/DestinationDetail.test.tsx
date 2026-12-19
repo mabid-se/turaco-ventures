@@ -85,6 +85,18 @@ describe('DestinationDetail, the page (spec M3-03 AC-11)', () => {
   })
 })
 
+describe('DestinationDetail, who added it (spec M3-10 AC-7)', () => {
+  it('shows who added it under the title', async () => {
+    showDestination()
+    expect(await screen.findByText('Added by Hina Raza')).toBeInTheDocument()
+  })
+
+  it('says no one is known for an item added before this was recorded', async () => {
+    showDestination({ answer: () => HttpResponse.json({ ...NARAN, createdBy: null }) })
+    expect(await screen.findByText('Added by: unknown')).toBeInTheDocument()
+  })
+})
+
 describe('DestinationDetail, Details (spec M3-03 AC-5)', () => {
   it('saves only the changed fields and toasts', async () => {
     const update = updateDestinationHandler()

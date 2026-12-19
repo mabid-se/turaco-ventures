@@ -11,6 +11,7 @@ import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import type { ContentRowsArgs } from '@/app/admin/_components/ContentList/ContentResults'
 import { HOTELS_PAGE_LINK } from '@/lib/auth'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import { type HotelRow, starsText } from '@/lib/hotels'
 
@@ -37,9 +38,12 @@ const NameCell = ({ hotel }: { hotel: HotelRow }) => (
         <RemotePhoto src={hotel.coverImageUrl} alt="" sizes="3rem" className="object-cover" />
       </span>
     )}
-    <Link href={pageOf(hotel)} className="min-w-0 font-semibold hover:underline hover:underline-offset-4">
-      {hotel.name}
-    </Link>
+    <span className="grid min-w-0 gap-0.5">
+      <Link href={pageOf(hotel)} className="font-semibold hover:underline hover:underline-offset-4">
+        {hotel.name}
+      </Link>
+      <span className="text-xs text-muted-foreground">{addedByLine(hotel.createdBy)}</span>
+    </span>
   </span>
 )
 

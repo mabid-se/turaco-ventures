@@ -11,6 +11,7 @@ import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import type { ContentRowsArgs } from '@/app/admin/_components/ContentList/ContentResults'
 import { TRANSPORT_PAGE_LINK } from '@/lib/auth'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import { seatsText, VEHICLE_TYPE_LABELS, type VehicleRow } from '@/lib/vehicles'
 
@@ -27,9 +28,12 @@ const NameCell = ({ vehicle }: { vehicle: VehicleRow }) => (
         <RemotePhoto src={vehicle.coverImageUrl} alt="" sizes="3rem" className="object-cover" />
       </span>
     )}
-    <Link href={pageOf(vehicle)} className="min-w-0 font-semibold hover:underline hover:underline-offset-4">
-      {vehicle.name}
-    </Link>
+    <span className="grid min-w-0 gap-0.5">
+      <Link href={pageOf(vehicle)} className="font-semibold hover:underline hover:underline-offset-4">
+        {vehicle.name}
+      </Link>
+      <span className="text-xs text-muted-foreground">{addedByLine(vehicle.createdBy)}</span>
+    </span>
   </span>
 )
 

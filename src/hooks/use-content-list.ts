@@ -3,6 +3,7 @@
 import { useSignInOn } from '@/hooks/use-vendors'
 import {
   type ContentChips,
+  type ContentCreator,
   contentListQuery,
   contentListSearch,
   type ContentListState,
@@ -77,3 +78,16 @@ export function useContentList<Chips extends ContentChips, Row>(options: Content
 export type ContentList<Chips extends ContentChips = ContentChips, Row = unknown> = ReturnType<
   typeof useContentList<Chips, Row>
 >
+
+/**
+ * The people who added at least one item of a list's kind, for its "Added by" chip (spec M3-10 AC-2, AC-8). Its key
+ * sits under the list's own, so the list's refresh after a change asks for them again.
+ */
+export function useContentCreators(
+  queryKey: readonly unknown[],
+  fetchPeople: () => Promise<{ data: ContentCreator[] }>,
+) {
+  const people = useQuery({ queryKey: [...queryKey, 'creators'], queryFn: fetchPeople })
+  useSignInOn([people.error])
+  return { people: people.data?.data ?? [], failed: people.isError, retry: () => void people.refetch() }
+}

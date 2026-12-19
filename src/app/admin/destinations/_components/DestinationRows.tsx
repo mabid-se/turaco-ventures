@@ -11,6 +11,7 @@ import { Skeleton } from '@/app/_components/ui/skeleton'
 import type { ContentRowsArgs } from '@/app/admin/_components/ContentList/ContentResults'
 import { DESTINATIONS_PAGE_LINK } from '@/lib/auth'
 import { REGION_NAMES } from '@/lib/constants'
+import { addedByLine } from '@/lib/content-list'
 import type { DestinationRow } from '@/lib/destinations'
 import { formatDate } from '@/lib/format/formatDate'
 
@@ -26,6 +27,7 @@ const NameCell = ({ destination }: { destination: DestinationRow }) => (
       {destination.name}
     </Link>
     <span className="text-xs text-muted-foreground">{webAddress(destination)}</span>
+    <span className="text-xs text-muted-foreground">{addedByLine(destination.createdBy)}</span>
   </span>
 )
 

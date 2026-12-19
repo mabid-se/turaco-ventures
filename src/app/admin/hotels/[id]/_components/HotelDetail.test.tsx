@@ -87,6 +87,13 @@ describe('HotelDetail, the page (spec M3-04 AC-10)', () => {
   })
 })
 
+describe('HotelDetail, who added it (spec M3-10 AC-7)', () => {
+  it('shows who added it under the title', async () => {
+    showHotel()
+    expect(await screen.findByText('Added by Hina Raza')).toBeInTheDocument()
+  })
+})
+
 describe('HotelDetail, Details (spec M3-04 AC-4)', () => {
   it('shows the saved values, saves only the changed fields and toasts', async () => {
     const update = updateHotelHandler()

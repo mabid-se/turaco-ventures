@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
+import { HINA } from './content-creators'
 import { pageUrl } from './me'
 import { page } from './staff'
 
@@ -46,6 +47,7 @@ export const KARIM_HOTEL: HotelDetail = {
   isPricePublic: true,
   archivedAt: null,
   updatedAt: CHANGED,
+  createdBy: HINA,
   createdAt: '2026-11-15T09:30:00.000Z',
   amenities: ['Free Wi-Fi in the lobby', 'Hot water all day'],
   vendor: { id: '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f', name: 'Karim Hotel Skardu', code: 'TVN-001' },
@@ -103,6 +105,7 @@ export const hotelRow = (overrides: Partial<HotelRow> & Pick<HotelRow, 'id' | 'n
   vendor: null,
   coverImageUrl: null,
   roomTypeCount: 1,
+  createdBy: HINA,
   ...overrides,
 })
 

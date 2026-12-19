@@ -25,6 +25,7 @@ import {
   destinationDetailsLine,
   destinationGlanceLine,
 } from '@/lib/destinations'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 
 import Attractions from './Attractions'
@@ -115,6 +116,7 @@ const DestinationPage = ({ destination, canEdit }: DestinationPageProps) => {
           <p className="mt-2 text-muted-foreground">
             {REGION_NAMES[destination.region]} · Changed {formatDate(destination.updatedAt)}
           </p>
+          <p className="mt-1 text-sm text-muted-foreground">{addedByLine(destination.createdBy)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">

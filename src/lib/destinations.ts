@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema'
+import { isCreatedByValue } from '@/lib/content-list'
 import { REGION_NAMES } from '@/lib/constants'
 
 // The destinations panel (spec M3-03): the types, the list's chips, the season text and the page's lines, with the
@@ -16,6 +17,7 @@ export const DESTINATION_STATUS_LABELS = { published: 'Published', draft: 'Draft
 export const DESTINATION_CHIPS = {
   region: Object.keys(REGION_NAMES) as DestinationRegion[],
   status: Object.keys(DESTINATION_STATUS_LABELS),
+  createdBy: isCreatedByValue,
 }
 
 export const MONTH_NAMES = [

@@ -20,6 +20,7 @@ import { ApiError } from '@/lib/api'
 import { TRIPS_PAGE_LINK } from '@/lib/auth'
 import { tripDetailLink } from '@/lib/constants'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
+import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import { type TripDetail as Trip, tripDetailsLine, tripGlanceLine, tripHeaderLine } from '@/lib/trips-admin'
 
@@ -112,6 +113,7 @@ const TripPage = ({ trip, canEdit }: TripPageProps) => {
           <p className="mt-2 text-muted-foreground">
             {tripHeaderLine(trip)} · Changed {formatDate(trip.updatedAt)}
           </p>
+          <p className="mt-1 text-sm text-muted-foreground">{addedByLine(trip.createdBy)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {trip.isPublished && (

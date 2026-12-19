@@ -117,6 +117,13 @@ describe('TripDetail, the page (spec M3-06 AC-7, AC-8)', () => {
   })
 })
 
+describe('TripDetail, who added it (spec M3-10 AC-7)', () => {
+  it('shows who added it under the title', async () => {
+    showTrip()
+    expect(await screen.findByText('Added by Hina Raza')).toBeInTheDocument()
+  })
+})
+
 describe('TripDetail, Details (spec M3-06 AC-4, AC-5)', () => {
   it('shows the saved values, saves only the changed fields and toasts', async () => {
     const update = updateTripHandler()

@@ -921,6 +921,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/destinations/creators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who added at least one destination, for the list filter */
+        get: operations["listDestinationCreators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/destinations/{id}": {
         parameters: {
             query?: never;
@@ -986,6 +1003,23 @@ export interface paths {
         put?: never;
         /** Create a hotel */
         post: operations["createHotel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hotels/creators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who added at least one hotel, for the list filter */
+        get: operations["listHotelCreators"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1116,6 +1150,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/trips/creators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who added at least one trip, for the list filter */
+        get: operations["listTripCreators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/trips/{id}": {
         parameters: {
             query?: never;
@@ -1232,6 +1283,23 @@ export interface paths {
         put?: never;
         /** Create a vehicle */
         post: operations["createVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicles/creators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who added at least one vehicle, for the list filter */
+        get: operations["listVehicleCreators"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4535,6 +4603,12 @@ export interface components {
              */
             bankAccounts: components["schemas"]["VendorBankAccountInputDto"][];
         };
+        ContentCreatorDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Hina Raza */
+            name: string;
+        };
         AdminDestinationListItemDto: {
             /** Format: uuid */
             id: string;
@@ -4559,6 +4633,8 @@ export interface components {
             bestSeason: string | null;
             /** @example https://images.example.com/hunza.jpg */
             coverImageUrl: string | null;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-16T09:30:00.000Z */
@@ -4567,6 +4643,9 @@ export interface components {
         AdminDestinationListResponseDto: {
             data: components["schemas"]["AdminDestinationListItemDto"][];
             meta: components["schemas"]["PaginationMetaDto"];
+        };
+        ContentCreatorListResponseDto: {
+            data: components["schemas"]["ContentCreatorDto"][];
         };
         AdminDestinationImageDto: {
             /** Format: uuid */
@@ -4643,6 +4722,8 @@ export interface components {
             sortOrder: number;
             images: components["schemas"]["AdminDestinationImageDto"][];
             attractions: components["schemas"]["AdminAttractionDto"][];
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-16T09:30:00.000Z */
@@ -4769,6 +4850,8 @@ export interface components {
             isPublished: boolean;
             /** @example false */
             isPricePublic: boolean;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-23T09:30:00.000Z */
@@ -4865,6 +4948,8 @@ export interface components {
             isPublished: boolean;
             /** @example false */
             isPricePublic: boolean;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-23T09:30:00.000Z */
@@ -5043,6 +5128,8 @@ export interface components {
             isFeatured: boolean;
             /** @example 0 */
             sortOrder: number;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-26T09:30:00.000Z */
@@ -5184,6 +5271,8 @@ export interface components {
             isFeatured: boolean;
             /** @example 0 */
             sortOrder: number;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-26T09:30:00.000Z */
@@ -5459,6 +5548,8 @@ export interface components {
             isPublished: boolean;
             /** @example false */
             isPricePublic: boolean;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-25T09:30:00.000Z */
@@ -5540,6 +5631,8 @@ export interface components {
             isPublished: boolean;
             /** @example false */
             isPricePublic: boolean;
+            /** @description Who added it; null for items added before this was recorded */
+            createdBy: components["schemas"]["ContentCreatorDto"] | null;
             /** @example null */
             archivedAt: string | null;
             /** @example 2026-11-25T09:30:00.000Z */
@@ -11200,6 +11293,10 @@ export interface operations {
                 status?: ("published" | "draft" | "featured")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 statusMode?: "include" | "exclude";
+                /** @description Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches */
+                createdBy?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                createdByMode?: "include" | "exclude";
                 /** @description true lists only archived destinations */
                 archived?: boolean;
             };
@@ -11346,6 +11443,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listDestinationCreators: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentCreatorListResponseDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -11774,6 +11933,10 @@ export interface operations {
                 status?: ("published" | "draft" | "price_shown" | "price_hidden")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 statusMode?: "include" | "exclude";
+                /** @description Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches */
+                createdBy?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                createdByMode?: "include" | "exclude";
                 /** @description true lists only archived hotels */
                 archived?: boolean;
             };
@@ -11871,6 +12034,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listHotelCreators: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentCreatorListResponseDto"];
+                };
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -12769,6 +12994,10 @@ export interface operations {
                 status?: ("published" | "draft" | "featured")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 statusMode?: "include" | "exclude";
+                /** @description Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches */
+                createdBy?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                createdByMode?: "include" | "exclude";
                 /** @description true lists only archived trips */
                 archived?: boolean;
             };
@@ -12915,6 +13144,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listTripCreators: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentCreatorListResponseDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -13603,6 +13894,10 @@ export interface operations {
                 status?: ("published" | "draft" | "price_shown" | "price_hidden")[];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 statusMode?: "include" | "exclude";
+                /** @description Who added the item: one or more staff ids, or `unknown` for items with no recorded creator; any of them matches */
+                createdBy?: string[];
+                /** @description `include` (default) or `exclude` the values sent for this filter */
+                createdByMode?: "include" | "exclude";
                 /** @description true lists only archived vehicles */
                 archived?: boolean;
             };
@@ -13700,6 +13995,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listVehicleCreators: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentCreatorListResponseDto"];
+                };
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
