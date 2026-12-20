@@ -1,7 +1,16 @@
 # Destination drafts (14 destinations)
 
-Draft copy for the admin form at /admin/destinations/new. Add these before the trips in [trips.md](trips.md),
-because every trip links to one or more of them.
+Draft copy for the destination admin pages. Add these before the trips in [trips.md](trips.md) and the hotels in
+[hotels.md](hotels.md), because every trip and hotel links to one of them.
+
+## Where each part goes
+
+1. **/admin/destinations/new** takes the table, the description, the "Best time to visit" months, the travel tips
+   and the photos. "Map location" goes in the map picker. "Published", "Featured" and "Sort order" are in the same
+   form; a new destination stays a draft until you publish it.
+2. On the destination's page, **Attractions**: "Add attraction" once for each one below, in order (up to 30). Each
+   has a name, a short description (up to 1,000 characters, plain text) and an optional photo. They show on the
+   public page under "What to see".
 
 ## How the site uses these fields for SEO
 
@@ -21,8 +30,10 @@ because every trip links to one or more of them.
 
 - **Map pins are approximate.** Check each one in the map picker and move it onto the exact spot.
 - Drive times are for a coach or car in normal traffic. Landslides, snow and holiday traffic make them longer.
-- The user wrote "Mbali Island". The resort's real name is **Mabali Island**, and searchers use that spelling,
-  so this draft uses it.
+- The resort's name is spelled **Mabali Island** (not "Mbali"), the spelling searchers use.
+- **Attractions and "Things to do".** The attractions are the places, with a photo each; the description's
+  "Things to do" list stays for search, since people search "things to do in Hunza". If the page feels
+  repetitive once the attraction photos are in, shorten that list to the activities (hikes, boating, skiing).
 
 ---
 
@@ -78,6 +89,14 @@ Travel tips:
 5. In winter, check road conditions before you go: snow can close the road beyond Murree.
 6. Carry a light jacket even in June. Evenings drop to 12 to 15 °C.
 
+**Attractions**
+
+1. **Mushkpuri Top**: A 4 km forest trail from Dunga Gali climbs to this open, grassy summit at 2,800 m, the second-highest peak in Galiyat. Allow 2 to 3 hours up; on clear days the views reach the Kashmir mountains.
+2. **Ayubia Pipeline Track**: A flat, shaded 4 km walk along an old water pipeline from Dunga Gali to Ayubia, inside Ayubia National Park. Easy for children and grandparents; keep food out of sight of the monkeys.
+3. **Ayubia chairlift**: A gentle ride up the ridge above Ayubia, with views down the valley. Tickets are bought at the lift.
+4. **Miranjani**: The highest peak in Galiyat at about 2,990 m, a longer hike from Nathia Gali for fit walkers. Start early and carry water.
+5. **Ayubia National Park**: Old pine and oak forest, home to langurs, rhesus monkeys, many birds and the rarely seen common leopard.
+
 ---
 
 ## 2. Khanpur Dam and Mabali Island
@@ -128,6 +147,14 @@ Travel tips:
 4. Weekdays are much quieter than Saturdays and Sundays.
 5. Visit in June to buy fresh Khanpur lychees from the roadside stalls.
 
+**Attractions**
+
+1. **Mabali Island resort**: A resort on Khanpur Lake with jet skiing, kayaking, zip lining, archery and lunch by the water. Activities are priced per ride.
+2. **Khanpur Lake**: The green-blue lake behind Khanpur Dam, ringed by the foothills of the Margalla range. Speedboat and banana-boat rides run from the shore.
+3. **Cliff jumping**: Rocky ledges above deep water, for confident swimmers only, always with a life jacket and only where the operators allow it.
+4. **Khanpur orchards**: Khanpur is famous for its lychees in June and its oranges in winter, sold fresh at stalls along the road.
+5. **Taxila Museum and ruins**: The Gandhara ruins and museum of this UNESCO World Heritage Site, about 30 minutes away and an easy add-on to the day.
+
 ---
 
 ## 3. Pir Chinasi and Muzaffarabad
@@ -175,6 +202,13 @@ Travel tips:
 3. Pir Chinasi is windy and much colder than the city. Bring a jacket in every season.
 4. In winter, snow can close the last stretch of road to the top. Ask before you set off.
 5. Leave Islamabad early: it is a long day, and the hill road is slow after dark.
+
+**Attractions**
+
+1. **Pir Chinasi**: A grassy summit at about 2,900 m above Muzaffarabad, with the shrine of Syed Hussain Shah Bukhari and views over the city, two rivers and the Kashmir peaks. Snow covers it from December to February.
+2. **Domel**: The meeting point of the Neelum and Jhelum rivers in Muzaffarabad, where the two waters show different colours.
+3. **Red Fort (Lal Qila)**: The old fort of the Chak and Bomba rulers, on a bend of the Neelum River in Muzaffarabad.
+4. **Kohala Bridge**: The historic crossing over the Jhelum into Azad Kashmir, with riverside restaurants for a tea stop.
 
 ---
 
@@ -224,6 +258,14 @@ Travel tips:
 4. Mobile signal is patchy above Kiwai. Let your family know your plans before you go up.
 5. Most hotels close in January and February because of heavy snow.
 
+**Attractions**
+
+1. **Siri Paye meadows**: High meadows at about 3,000 m, an hour above Shogran by jeep, with a small lake, horse rides and close views of Makra Peak.
+2. **Shogran plateau**: A green plateau at 2,360 m in the pine forest, with short walking trails from the hotels.
+3. **Malika Parbat view**: On clear mornings the 5,290 m Malika Parbat, the highest peak of the Kaghan Valley, rises above Shogran.
+4. **Kiwai waterfall**: A roadside waterfall at the start of the Shogran road, with cafés and fresh trout.
+5. **Makra Peak**: A full-day summer hike from Paye for fit walkers, with views across the Kaghan Valley.
+
 ---
 
 ## 5. Malam Jabba
@@ -272,6 +314,14 @@ Travel tips:
 3. Beginners should book a short lesson before skiing alone.
 4. Swat is a conservative area. Dress modestly in the towns and ask before photographing people.
 5. Take warm gloves and waterproof shoes for snow, even for a short visit.
+
+**Attractions**
+
+1. **Malam Jabba ski resort**: Pakistan's best-known ski slopes, with snow from December to March, equipment hire and lessons for beginners.
+2. **Malam Jabba chairlift**: A long ride up the slope with views across the Swat hills, open all year.
+3. **Malam Jabba zipline**: One of the longest ziplines in Pakistan, a fast ride over the valley.
+4. **Malam Jabba stupa**: The ruins of a Gandhara-period Buddhist stupa and monastery on the road up to the resort.
+5. **White Palace, Marghazar**: The white marble summer palace of the Wali of Swat, built in the 1940s, an easy stop on the way from Mingora.
 
 ---
 
@@ -323,6 +373,15 @@ Travel tips:
 4. Swat is a conservative area. Dress modestly and ask before photographing people.
 5. Avoid Eid weekends if you can: the road to Kalam gets very crowded.
 
+**Attractions**
+
+1. **Mahodand Lake**: A long, clear lake at about 2,865 m, ringed by meadows and peaks, 1.5 to 2 hours from Kalam by jeep. Boating and trout fishing in summer; the jeep track usually opens in June.
+2. **Ushu Forest**: Tall deodar and pine forest just above Kalam, with walking trails and picnic spots.
+3. **Kalam**: The green mountain town at the top of the Swat Valley, with riverside cafés, fresh trout and a busy bazaar.
+4. **Bahrain and Madyan**: Riverside towns on the way to Kalam, known for trout lunches and handicrafts.
+5. **Fizagat Park**: A riverside park on the Swat River in Mingora, a favourite stop for families.
+6. **Swat Museum and Butkara stupa**: Gandhara sculpture and the ruins of a great Buddhist stupa at Saidu Sharif, from Swat's past as a centre of Buddhist art.
+
 ---
 
 ## 7. Naran Kaghan
@@ -371,6 +430,15 @@ Travel tips:
 3. At Babusar Top, walk slowly: the air is thin at 4,173 metres.
 4. Carry a warm jacket. Saif ul Malook and Babusar are cold even in July.
 5. Landslides can block the road after heavy monsoon rain. Keep a spare day if you can.
+
+**Attractions**
+
+1. **Lake Saif ul Malook**: A glacier-fed lake at about 3,224 m below Malika Parbat, 45 minutes from Naran by jeep, famous for the legend of Prince Saif ul Malook and the fairy princess. Go early to beat the crowds.
+2. **Babusar Top**: The pass at 4,173 m between the Kaghan Valley and Chilas, with snow banks into July and wide mountain views. Usually open from June to September.
+3. **Lulusar Lake**: The long, blue lake that feeds the Kunhar River, right beside the road to Babusar.
+4. **Batakundi and Jalkhad**: Green meadows and streams between Naran and Lulusar, with simple cafés by the water.
+5. **Ansoo Lake**: A tear-shaped lake high above Saif ul Malook, reached on a long day hike in July and August.
+6. **Kunhar River rafting**: Summer rafting near Kaghan and Balakot, with life jackets and guides.
 
 ---
 
@@ -421,6 +489,14 @@ Travel tips:
 4. Bring cash. ATMs are few after Muzaffarabad.
 5. In winter, the lower valley up to Keran is open, but Kel and Arang Kel are snowbound.
 
+**Attractions**
+
+1. **Arang Kel**: A meadow village high above Kel, reached by cable car over the river and a steep 1-hour walk. Wooden houses, flower meadows and peaks on every side.
+2. **Sharda and Sharda Peeth**: A wide, green bowl in the valley with the ruins of Sharda Peeth, an ancient centre of learning.
+3. **Keran**: A riverside village where the Neelum is narrow and calm; the villages across the river are in Indian-administered Kashmir.
+4. **Kutton waterfall**: A cascade in the green Jagran Valley, a short drive off the main road at Kundal Shahi.
+5. **Ratti Gali Lake**: A high alpine lake reached by jeep from Dowarian and a hike, open in July and August.
+
 ---
 
 ## 9. Kumrat Valley
@@ -469,6 +545,15 @@ Travel tips:
 3. Nights are cold, even in July. Bring a warm jacket and a sleeping bag if you camp.
 4. Upper Dir is a conservative area. Dress modestly and ask before photographing people.
 5. Carry your rubbish back out. There is no waste collection in the valley.
+
+**Attractions**
+
+1. **Kumrat forest**: Giant deodar trees beside the clear Panjkora River, with camps along the water.
+2. **Kumrat waterfall**: A tall waterfall pouring off the cliffs above the forest, an easy walk from the camps.
+3. **Kala Chashma**: The "black spring" at the end of the jeep track, where clear water bubbles up from dark stones.
+4. **Jahaz Banda**: A wide meadow at about 3,300 m, reached by jeep to Jandrai and a 3 to 4 hour hike, with shepherds' huts and wildflowers.
+5. **Katora Lake**: A deep blue lake above Jahaz Banda, for fit hikers on longer trips.
+6. **Thal wooden mosque**: The old wooden mosque of Thal, a fine example of Kohistani woodwork.
 
 ---
 
@@ -525,6 +610,16 @@ Travel tips:
 5. Ask before photographing women and inside homes. Hunza is friendly and values respect.
 6. Bring warm layers: evenings are cool even in summer, and very cold from November.
 
+**Attractions**
+
+1. **Baltit Fort**: The fort of the Mirs of Hunza above Karimabad, about 700 years old and restored as a museum with views over the valley.
+2. **Altit Fort**: The oldest building in Hunza, a fort and royal garden on a cliff above the Hunza River.
+3. **Eagle's Nest**: The best sunrise and sunset point in Hunza, at Duikar, facing Rakaposhi, Ladyfinger Peak and the whole valley.
+4. **Attabad Lake**: The turquoise lake formed by a landslide in 2010, with boating and jet skiing.
+5. **Passu Cones and Hussaini Bridge**: The jagged Cathedral peaks of Passu, and a swaying suspension bridge over the Hunza River.
+6. **Khunjerab Pass**: The border with China at 4,693 m, one of the highest paved border crossings in the world, inside Khunjerab National Park.
+7. **Rakaposhi viewpoint**: A roadside stop with a close view of the 7,788 m peak.
+
 ---
 
 ## 11. Fairy Meadows
@@ -573,6 +668,14 @@ Travel tips:
 4. There is no mobile signal at Fairy Meadows. Tell your family your plans before you reach Raikot.
 5. Walk at your own pace on the hike up and drink plenty of water.
 
+**Attractions**
+
+1. **Nanga Parbat view**: The Raikot face of Nanga Parbat (8,126 m), the ninth-highest mountain in the world, seen from the meadow at sunrise and sunset.
+2. **Reflection Lake**: A small pond in the meadow that mirrors Nanga Parbat on still mornings.
+3. **Beyal Camp**: A 1.5-hour walk through the forest to a second, quieter meadow closer to the mountain.
+4. **Nanga Parbat viewpoint**: A long day hike beyond Beyal to the edge of the Raikot Glacier, for fit walkers.
+5. **Raikot jeep road**: The narrow jeep track from Raikot Bridge to Tato, one of the most famous drives in Pakistan.
+
 ---
 
 ## 12. Astore Valley
@@ -620,6 +723,14 @@ Travel tips:
 3. Carry cash. ATMs are few and often empty in Astore.
 4. Mobile signal is limited; an SCOM SIM works best.
 5. Pack warm layers and rain gear: weather changes fast below Nanga Parbat.
+
+**Attractions**
+
+1. **Rama Meadows**: A wide meadow and pine forest about 11 km above Astore, at about 3,300 m, facing the snowfields of Nanga Parbat.
+2. **Rama Lake**: A glacier-fed lake at about 3,500 m, a 2 to 3 hour hike (or part jeep ride) above Rama Meadows.
+3. **Rupal Face at Tarashing**: The Rupal side of Nanga Parbat, one of the tallest mountain walls in the world, rising about 4,600 m from its base.
+4. **Chilim**: The high village where the jeep road climbs onto the Deosai plains towards Sheosar Lake.
+5. **Astore villages**: Villages that still farm, herd and build in the old ways, with stone houses and terraced fields.
 
 ---
 
@@ -673,6 +784,18 @@ Travel tips:
 4. Deosai is open only from about mid-June to September. Plan Deosai trips in those months.
 5. Skardu is very cold from December to February, but frozen lakes and quiet roads make it a beautiful winter trip.
 
+**Attractions**
+
+1. **Shangrila and Lower Kachura Lake**: The famous lake resort with its red-roofed cottages, often called "Heaven on Earth".
+2. **Upper Kachura Lake**: A deep, clear lake in an orchard village, with boating and trout.
+3. **Sarfaranga Cold Desert**: High-altitude sand dunes beside the Shigar River, ringed by snow peaks.
+4. **Shigar Fort**: A 17th-century fort palace of the Raja of Shigar, restored and now a heritage hotel.
+5. **Khaplu Palace and Chaqchan Mosque**: The 19th-century palace of the Yabgo rulers, and one of the oldest mosques in Baltistan.
+6. **Manthokha Waterfall**: A tall waterfall in an orchard valley of Kharmang, a day trip from Skardu.
+7. **Satpara Lake**: A blue lake just above Skardu on the road to Deosai.
+8. **Manthal Buddha Rock**: A large rock carved with a Buddha figure, at Manthal on the edge of Skardu.
+9. **Basho Valley**: A forest valley with streams and meadows, about 1.5 hours from Skardu by jeep.
+
 ---
 
 ## 14. Deosai National Park
@@ -720,3 +843,10 @@ Travel tips:
 3. Never feed the marmots or approach a bear. Watch wildlife from your vehicle.
 4. Weather turns fast: bring a warm, waterproof jacket even on sunny days.
 5. Take all your rubbish back with you. Deosai is a protected area.
+
+**Attractions**
+
+1. **Sheosar Lake**: One of the highest lakes in the world, with Nanga Parbat on the horizon on a clear day.
+2. **Bara Pani**: A wide river crossing in the middle of the plains, and the main camping spot.
+3. **Deosai wildlife**: Golden marmots everywhere, birds of prey and, if you are lucky, a Himalayan brown bear at a distance.
+4. **Deosai wildflowers**: In July and August the plains turn purple, yellow and white with flowers.
