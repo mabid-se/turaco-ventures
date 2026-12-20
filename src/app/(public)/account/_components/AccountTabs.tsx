@@ -17,7 +17,10 @@ const isCurrent = (pathname: string, link: string) =>
 const AccountTabs = () => {
   const pathname = usePathname() ?? ''
   const currentRef = useRef<HTMLAnchorElement>(null)
-  useEffect(() => currentRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' }), [pathname])
+  // Braces matter: newer Chrome returns a value from scrollIntoView, and React would call it as a clean-up.
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [pathname])
 
   return (
     <nav aria-label="Your account" className="-mx-gutter mt-8 scrollbar-none overflow-x-auto px-gutter pb-4">
