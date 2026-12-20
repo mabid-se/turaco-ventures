@@ -114,8 +114,14 @@ describe.each(LISTS)('"Added by" on the $name list (spec M3-10)', (list) => {
     const addedBy = within(filters()).getByRole('button', { name: 'Added by' })
     expect(status.compareDocumentPosition(addedBy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await userEvent.click(addedBy)
-    const options = await screen.findAllByRole('option')
-    expect(options.map((option) => option.textContent)).toEqual(['Unknown', 'Bilal Khan', 'Hina Raza'])
+    // Unknown shows at once and the people arrive later, so wait for the whole list, not the first option.
+    await waitFor(() =>
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+        'Unknown',
+        'Bilal Khan',
+        'Hina Raza',
+      ]),
+    )
   })
 
   it('AC-3 AC-4 filters by a person, back on page 1, and keeps it in the address', async () => {
