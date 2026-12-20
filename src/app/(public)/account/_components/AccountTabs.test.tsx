@@ -35,6 +35,17 @@ describe('AccountTabs (spec M5-01 AC-1)', () => {
     expect(screen.getByRole('link', { name: 'My quotes' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('changes tab without crashing when the browser scroll returns a value (newer Chrome)', () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockReturnValue(Promise.resolve() as never)
+    vi.mocked(usePathname).mockReturnValue('/account')
+    const { rerender } = render(<AccountTabs />)
+
+    vi.mocked(usePathname).mockReturnValue('/account/quotes')
+    expect(() => rerender(<AccountTabs />)).not.toThrow()
+    expect(screen.getByRole('link', { name: 'My quotes' })).toHaveAttribute('aria-current', 'page')
+    scroll.mockRestore()
+  })
+
   it('marks Profile on the profile page, not Overview', () => {
     vi.mocked(usePathname).mockReturnValue('/account/profile')
     render(<AccountTabs />)
