@@ -135,7 +135,15 @@ Fonts are self-hosted `.woff2` (SIL Open Font Licence, licence files in `assets/
 - `--space-section`: clamp 64–112 px vertical rhythm between sections (`ui-section`).
 - `--header-height`: 72 px; anchors scroll below the fixed header.
 - Breakpoints: Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Designed and checked at 375, 768 and 1280.
-- **Large displays scale up, they do not stretch.** `--root-size` raises the root font size: 100% up to 2199 px (FHD unchanged), 125% from 2200 px (2K, content about 1440 px), 137.5% plus an 80rem container from 3000 px (ultrawide QHD, content about 1760 px). The layout is rem based, so type, spacing and cards grow together while line length stays readable; colour bands and photos stay full bleed. Media queries use the browser default size, so breakpoints do not move. Big photos need a large source through `srcset` (hero: 1920 and 2830 px). App: the same `html { font-size: var(--root-size) }` rule in `globals.css`, and `sizes`/`next/image` for photos.
+- **Large displays scale up, they do not stretch.** `--root-size` raises the root font size (the steps below). The scale was lowered in spec M8-08 (owner, December 22nd, 2026: on QHD the fonts and spaces looked too big). The layout is rem based, so type, spacing and cards grow together while line length stays readable; colour bands and photos stay full bleed. Media queries use the browser default size, so breakpoints do not move. Big photos need a large source through `srcset` (hero: 1920 and 2830 px). App: the same `html { font-size: var(--root-size) }` rule in `globals.css`, and `sizes`/`next/image` for photos.
+
+  | Screen width | Root size | Container | Content width |
+  | --- | --- | --- | --- |
+  | up to 2199 px (laptops, FHD 1920) | 100% (16 px) | 72rem | about 1150 px |
+  | 2200 to 2999 px (QHD 2560) | 112.5% (18 px) | 72rem | about 1300 px |
+  | 3000 px and up (ultrawide 3440, 4K) | 125% (20 px) | 80rem | about 1600 px |
+
+  A QHD monitor with Windows display scaling at 125% reports about 2048 px, so it keeps the FHD size.
 - Never use `px` for layout sizes in screens (borders and hairlines excepted), or they will not scale.
 - Grids: categories 2 columns on phones, 3 on desktop; trips 1 / 2 / 4; destinations a bento with one large tile.
 
