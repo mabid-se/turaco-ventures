@@ -300,6 +300,18 @@
       scroll-behavior: auto !important;
     }
   }
+  /* Grid rearrange (spec M8-01 AC-9, proof for M8-05): only the cards take part (the rest of the page stays live, never
+     cross-faded); they glide to their new place in 300 ms. */
+  html {
+    view-transition-name: none;
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 300ms;
+    animation-timing-function: ease-out;
+  }
 }
 
 /* ---------- Components (each maps to a shadcn/ui component, see DESIGN.md) ---------- */

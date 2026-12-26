@@ -221,6 +221,32 @@ Rules:
 - **Built with the screen.** New screens follow these rules when they are built (owner, November 28th, 2026; decision 37): every screen slice from M2-05 on adds its motion in the same slice. The screens built before (M1, M2-01 to M2-04, the M2-13 fields) get it in `M8-02-motion-on-built-screens`.
 - **Hover only adds.** Anything that appears on hover (photo controls on a card) is always shown on touch screens and on keyboard focus.
 
+### Scroll motion (spec M8-01, round 1)
+
+Richer motion for the public pages, on top of the table above. It is tied to scrolling: it moves while the visitor scrolls and stops when they stop. Only the count-up plays once instead, when it comes into view. The aim (owner, November 28th, 2026): pages feel alive, "not too much and not shaky".
+
+| Kind | Where | How it moves | Phones and touch screens |
+| --- | --- | --- | --- |
+| Layered hero | Photo heroes: landing, destination, trip | Two layers from one photo: the photo moves slower than the page (the existing hero parallax, at most 30vh over the hero); the text rises a little faster (at most 4rem) and fades out as the hero leaves | Still photo and text |
+| Row ease-in | Card grids on public pages: audience tiles, trips, destinations, reviews | Each card fades up at most 2rem and grows from 96 % as it enters, linked to scrolling like the section fade-up, and is fully in place once the whole card is in view. Cards in one row enter together, so a grid arrives row by row, never card by card | Yes, at most 1rem |
+| Count-up | Figures bands (travellers, trips run, years), only with real numbers | Counts from 0 to the final number once, in 1.2 s, ease-out, when half the figure is in view. The width is kept (`tabular-nums`), so nothing shifts | Yes |
+| Photo depth | Photos in cards and photo tiles on public pages (audience tiles, trips, destinations, services) | The photo is enlarged to 118 % inside its frame and moves a little slower than the frame (at most 8 % of its height each way) while the frame crosses the screen. Frames use `overflow-clip`, not `overflow-hidden`, so the timeline follows the page | Still photo |
+| Sticky story | At most one per page (landing "How it works", later destination and trip highlights) | The photo stays in place while three or four captions scroll past; it cross-fades (with a slight zoom) to the photo of the caption in view, and that caption is bright while the others dim | Photo and caption stacked, each pair with the row ease-in |
+
+Rules:
+
+- **Moves only while scrolling, or once.** Nothing loops, and nothing moves after the visitor stops scrolling, except a count-up finishing.
+- **One at a time.** At most one of layered hero and sticky story is in view at once. Photo depth, ease-ins and count-ups may share the screen with it.
+- **Short and soft.** Scroll-linked kinds use linear timing (the scroll sets the pace); one-shot kinds use ease-out. No bounce, overshoot, rotation, blur, or scaling above 105 % (a photo inside its frame may be enlarged so its edges never show).
+- **Text stays steady.** Text never moves sideways; text in a layered hero only rises and fades as it leaves.
+- **Nothing waits.** Content is complete and readable in its end state. Ease-ins start hidden only in a browser that runs them; a browser without scroll-linked CSS shows the page still and complete.
+- **Phones get the lighter set:** row ease-in, count-up and the base fade-ups. Never parallax, photo depth or a sticky story below 1024 px or on a touch screen.
+- **Reduced motion:** nothing moves. Each part shows its end state at once; figures show their final number.
+- **Public pages only.** Account and admin pages keep the calmer set of M8-06 (count-up, charts that draw in, rows that slide in and out) and never get parallax, photo depth or a sticky story.
+- **No library.** Scroll-linked CSS (`animation-timeline`), plus a few lines of script only for the count-up, the grid that rearranges on a filter (the browser's view transitions, M8-05) and, if CSS cannot, the sticky story's photo change. Script uses an in-view observer, never a scroll listener. Settled for all of M8 once the M8-01 proofs pass (spec M8-01 AC-9, AC-10).
+- **Utilities** (mockup `mockup.js`, mirrored into `globals.css` when built): `scroll-hero-text`, `scroll-ease-in`, `scroll-photo-frame` (photo depth), the `scroll-story` set (`-stage`, `-pane`, `-pair`, `-inline`, `-focus`, `-name-n`, `-photo-n`), `view-transition-match`, and `data-count-up` for the count-up. Mockup: `m8-01-landing-motion.html` (options) and `m8-01-trips-filter-motion.html` (grid rearrange).
+- **Speed budget.** No layout shift from motion (CLS below 0.1); smooth scrolling (60 frames a second) on a mid-range Android phone; the mobile Lighthouse score at most 5 points under the M7 baseline (`docs/specs/M7-02-performance-pass-notes.md`); motion adds at most about 2 KB of script per page. Checked in M8-07.
+
 ## Components (mockup class → shadcn/ui)
 
 State is always expressed with `aria-*` or `data-*` attributes, never class swapping.
