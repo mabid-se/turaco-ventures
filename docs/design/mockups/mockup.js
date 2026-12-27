@@ -2,10 +2,12 @@
   Turaco mockups: shared script. Load in <head> BEFORE the Tailwind browser script.
   1. Gives Tailwind the theme (mirrors @theme inline in src/app/globals.css), so screens
      use the same class names as the app (bg-primary, text-muted-foreground, dark:...).
-  2. Toggles. The script only flips aria-* and data-* attributes; CSS does the rest. (One exception: the board
-     drag below moves the dropped card into its new list.)
+  2. Toggles. The script only flips aria-* and data-* attributes; CSS does the rest. (Exceptions: the board
+     drag below moves the dropped card into its new list, and the count-up writes its number.)
 */
 (function () {
+  // The big scroll effects (spec M8-01): only from 1024 px, with a mouse, and without reduced motion.
+  var BIG_MOTION = '@media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
   var colors = [
     'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
     'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
@@ -51,7 +53,40 @@
     '@keyframes scroll-reveal { from { opacity: 0; translate: 0 1.5rem; } }' +
     '@keyframes scroll-parallax { to { translate: 0 30vh; } }' +
     '@utility scroll-reveal { @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { animation: scroll-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 50%; } } }' +
-    '@utility scroll-parallax { @media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { animation: scroll-parallax linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } } }';
+    '@utility scroll-parallax { @media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { animation: scroll-parallax linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } } }' +
+    // Scroll motion (spec M8-01, DESIGN.md "Scroll motion"; mockup m8-01-landing-motion.html). The same conditions as
+    // above. Ease-in also runs on phones (1rem, 2rem from 1024 px); the hero text, the strip and the sticky story only
+    // from 1024 px with a mouse. Mirrored into src/app/globals.css by M8-02 and M8-03 once the owner picks an option.
+    '@keyframes scroll-hero-text { 50% { opacity: 1; } to { opacity: 0; translate: 0 -4rem; } }' +
+    '@utility scroll-hero-text { ' + BIG_MOTION + ' { @supports (animation-timeline: scroll()) { animation: scroll-hero-text linear both; animation-timeline: scroll(root); animation-range: 0 80vh; } } }' +
+    // Ease-in finishes as the card is fully in view (not at the bottom edge), so it is seen.
+    '@keyframes scroll-ease-in { from { opacity: 0; translate: 0 1rem; scale: 0.96; } }' +
+    '@keyframes scroll-ease-in-lg { from { opacity: 0; translate: 0 2rem; scale: 0.96; } }' +
+    '@utility scroll-ease-in { @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { animation: scroll-ease-in linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; @media (min-width: 64rem) { animation-name: scroll-ease-in-lg; } } } }' +
+    // Photo depth (replaces the sideways strip, owner's round 2 review): on a photo frame (the overflow-hidden parent of
+    // an img) the photo is enlarged to 118 % and moves (at most 8 % of its height each way) a little slower than its frame while the frame crosses the
+    // screen. The frame names the timeline, because its own overflow would otherwise become the img's scroller.
+    '@keyframes scroll-photo-depth { from { transform: translateY(-8%) scale(1.18); } to { transform: translateY(8%) scale(1.18); } }' +
+    '@utility scroll-photo-frame { ' + BIG_MOTION + ' { @supports (animation-timeline: view()) { view-timeline-name: --photo-frame; view-timeline-axis: block; & > img { animation: scroll-photo-depth linear both; animation-timeline: --photo-frame; animation-range: cover 0% cover 100%; } } } }' +
+    // Sticky story: scroll-story on the section shares the step timelines; each pane names one (scroll-story-name-n).
+    // With the effect on, the stage (stacked photos) stays in place and photo n fades in as pane n passes the middle;
+    // without it each pane shows its own photo above its caption (scroll-story-pair, scroll-story-inline).
+    '@utility scroll-story { timeline-scope: --story-1, --story-2, --story-3; }' +
+    '@utility scroll-story-name-1 { view-timeline-name: --story-1; view-timeline-axis: block; }' +
+    '@utility scroll-story-name-2 { view-timeline-name: --story-2; view-timeline-axis: block; }' +
+    '@utility scroll-story-name-3 { view-timeline-name: --story-3; view-timeline-axis: block; }' +
+    '@utility scroll-story-stage { display: none; ' + BIG_MOTION + ' { @supports (timeline-scope: none) { display: block; position: sticky; top: 16dvh; } } }' +
+    '@utility scroll-story-pane { ' + BIG_MOTION + ' { @supports (timeline-scope: none) { min-height: 68dvh; display: flex; flex-direction: column; justify-content: center; } } }' +
+    '@utility scroll-story-pair { display: grid; gap: 1.5rem; @media (min-width: 48rem) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } ' + BIG_MOTION + ' { @supports (timeline-scope: none) { display: block; } } }' +
+    '@utility scroll-story-inline { ' + BIG_MOTION + ' { @supports (timeline-scope: none) { display: none; } } }' +
+    '@keyframes scroll-story-photo { from { opacity: 0; transform: scale(1.06); } }' +
+    '@keyframes scroll-story-focus { 0%, 100% { opacity: 0.35; } 40%, 60% { opacity: 1; } }' +
+    '@utility scroll-story-focus { ' + BIG_MOTION + ' { @supports (timeline-scope: none) { animation: scroll-story-focus linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; } } }' +
+    '@utility scroll-story-photo-2 { ' + BIG_MOTION + ' { @supports (timeline-scope: none) { animation: scroll-story-photo linear both; animation-timeline: --story-2; animation-range: cover 30% cover 45%; } } }' +
+    '@utility scroll-story-photo-3 { ' + BIG_MOTION + ' { @supports (timeline-scope: none) { animation: scroll-story-photo linear both; animation-timeline: --story-3; animation-range: cover 30% cover 45%; } } }' +
+    // Grid rearrange (spec M8-01 AC-9, proof for M8-05): each item keeps its own view transition name, so the
+    // browser glides it to its new place when a filter changes (see animateFilter below).
+    '@utility view-transition-match { view-transition-name: match-element; }';
   var tw = document.createElement('style');
   tw.setAttribute('type', 'text/tailwindcss');
   tw.textContent = '@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));' +
@@ -149,7 +184,7 @@
       scope.querySelectorAll('[data-filter-value]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b === el));
       });
-      applyFilter(el.closest('[data-filter]'));
+      animateFilter(el.closest('[data-filter]'));
     } else if (el.getAttribute('role') === 'tab') {
       // Tabs: aria-selected on the tab, data-state="active|inactive" on its panel.
       el.closest('[role="tablist"]').querySelectorAll('[role="tab"]').forEach(function (tab) {
@@ -407,6 +442,42 @@
   // data-tags (and data-text for search). Flips data-match on items, data-results="some|none" on #results
   // and data-active="true|false" on the form. A type="reset" button (form="<form id>") clears everything.
   // ?name=value in the page URL presses that button on load (for example ?category=families).
+  // Grid rearrange (spec M8-01 AC-9): with data-filter-animate on the results, a filter change runs inside the
+  // browser's view transition, so items glide to their new place (view-transition-match on each item). Browsers
+  // without it, and reduced motion, change at once.
+  function animateFilter(form) {
+    var results = document.querySelector(form.getAttribute('data-filter'));
+    var animate = results && results.hasAttribute('data-filter-animate') && document.startViewTransition &&
+      window.CSS && CSS.supports('view-transition-name', 'match-element') &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate) document.startViewTransition(function () { applyFilter(form); });
+    else applyFilter(form);
+  }
+
+  // Count-up (spec M8-01, DESIGN.md "Scroll motion"): [data-count-up="2400"] (optional data-suffix="+") counts from 0
+  // to its number once, in 1.2 s with ease-out, when half of it is in view. The final text is in the HTML, so with
+  // reduced motion or without IntersectionObserver it simply stays.
+  function initCountUp(el) {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var target = Number(el.getAttribute('data-count-up'));
+    var suffix = el.getAttribute('data-suffix') || '';
+    var finalText = el.textContent;
+    el.textContent = '0' + suffix;
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      var start = performance.now();
+      function step(now) {
+        var t = Math.min((now - start) / 1200, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3))).toLocaleString('en-US') + suffix;
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = finalText;
+      }
+      requestAnimationFrame(step);
+    }, { threshold: 0.5 });
+    observer.observe(el);
+  }
+
   function applyFilter(form) {
     var results = document.querySelector(form.getAttribute('data-filter'));
     var search = form.querySelector('[data-filter-search]');
@@ -696,6 +767,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-drag-board]').forEach(initBoardDrag);
     document.querySelectorAll('[data-slideshow]').forEach(initSlideshow);
+    document.querySelectorAll('[data-count-up]').forEach(initCountUp);
     document.querySelectorAll('[data-phone-countries]').forEach(fillPhoneCountries);
     // ?name=value presets a filter button, or a "Mockup only" preview switch whose target is #name (spec M3-08:
     // m3-02-vendor-form.html?page=new), or fills the form fields marked data-prefill with that name.

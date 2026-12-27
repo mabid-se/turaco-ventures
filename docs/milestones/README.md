@@ -13,6 +13,7 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 | M6        | Trip operations and finance           | Trip runs, expense entry (mobile-first), payments ledger, receipts, profit/loss |
 | M7        | Hardening and launch polish           | Performance, accessibility, error tracking, analytics, QA                       |
 | M8        | Interactive experience                | Scroll motion, parallax and delight details (web only, after launch)            |
+| M9 | Owner requests (December 2026) | Trip costing, readable ids, Google Contacts, gallery, web fixes; recorded, not started |
 
 | Milestone | File                                          |
 | --------- | --------------------------------------------- |
@@ -25,6 +26,7 @@ One file per milestone. Attach only the milestone you are working on (plus the r
 | M6        | `M6-trip-operations-and-finance.md`           |
 | M7        | `M7-hardening-and-launch-polish.md`           |
 | M8        | `M8-interactive-experience.md`                |
+| M9 | `M9-owner-requests.md` |
 
 **Section numbers in the milestone files** (for example "section 10" or "section 13.8") refer to `docs/requirements-full.md`. The same content lives in:
 
