@@ -30,3 +30,6 @@ To run the project, read the root `README.md` first. This page lists the rest of
 | `docs/specs/M7-04-error-pages-maintenance-guide.md` | Switching maintenance mode on and off |
 | `docs/specs/M7-06-device-testing-checklist.md` | Checking the site on phones and desktop browsers before launch |
 | `.maestro/README.md` | Installing Maestro and running the end-to-end flows |
+| `docs/reference/full-test-flow.md` | Testing every role and module by hand |
+| Google Contacts setup (M9-03, for later) | `docs/reference/google-contacts-setup.md` |
+| Company stamp (M9-11) | `docs/design/stamp/README.md` |
