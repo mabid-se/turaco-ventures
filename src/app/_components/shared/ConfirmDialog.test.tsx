@@ -35,6 +35,14 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).toHaveBeenCalledOnce()
   })
 
+  it('keeps a side gap on phones and tablets, and scrolls when taller than the screen (spec M9-06 AC-1, AC-3, AC-5)', () => {
+    renderDialog()
+
+    const dialog = screen.getByRole('alertdialog')
+    expect(dialog).toHaveClass('inset-x-4', 'sm:inset-x-6', 'max-h-viewport-lg', 'overflow-y-auto')
+    expect(dialog).not.toHaveClass('w-full')
+  })
+
   it('cancels with the Cancel button and with Escape', async () => {
     const { onOpenChange } = renderDialog()
 

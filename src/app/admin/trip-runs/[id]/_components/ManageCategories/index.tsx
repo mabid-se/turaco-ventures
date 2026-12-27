@@ -91,7 +91,7 @@ const ManageCategories = () => {
         Manage categories
       </Button>
       <Dialog open={isOpen} onOpenChange={setOpen}>
-        <DialogContent className="max-h-viewport-xl gap-0 overflow-y-auto p-0 sm:max-w-lg">
+        <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-lg lg:max-h-viewport-xl">
           <div className="border-b p-5 sm:px-6">
             <DialogTitle className="font-sans text-lg font-semibold">Manage categories</DialogTitle>
             <DialogDescription className="mt-0.5 text-sm text-muted-foreground">

@@ -122,10 +122,17 @@ describe('InviteDialog, the form (spec M2-06 AC-6)', () => {
     expect(email()).toHaveValue('kiran.ali@example.com')
   })
 
-  it('opens as a bottom sheet on phones and grows in, without motion when reduced', () => {
+  it('grows in, without motion when reduced', () => {
     renderInvite()
 
     expect(dialog()).toHaveClass('motion-reduce:animate-none')
+  })
+
+  it('is a card with a gap around it on phones (spec M9-06 AC-2)', () => {
+    renderInvite()
+
+    expect(dialog()).toHaveClass('inset-x-4', 'bottom-4', 'rounded-2xl', 'max-h-viewport-lg')
+    expect(dialog()).not.toHaveClass('rounded-b-none')
   })
 })
 

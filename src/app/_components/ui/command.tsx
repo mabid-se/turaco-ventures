@@ -44,7 +44,7 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          'top-20 max-w-xl translate-y-0 gap-0 overflow-hidden rounded-2xl border p-0 shadow-lg ring-0',
+          'top-20 flex max-h-viewport-md max-w-xl translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl border p-0 shadow-lg ring-0',
           className,
         )}
         showCloseButton={showCloseButton}

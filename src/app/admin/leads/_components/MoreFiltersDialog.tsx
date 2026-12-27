@@ -63,7 +63,7 @@ const MoreFiltersDialog = ({ value, onApply }: MoreFiltersDialogProps) => {
           More filters
         </button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl gap-5 p-6 duration-300 ease-out motion-reduce:animate-none">
+      <DialogContent className="max-h-viewport-lg max-w-2xl gap-5 overflow-y-auto p-6 duration-300 ease-out motion-reduce:animate-none">
         <div>
           <DialogTitle className="text-h3">More filters</DialogTitle>
           <DialogDescription className="mt-1 text-muted-foreground">

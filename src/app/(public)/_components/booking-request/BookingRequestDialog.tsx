@@ -44,7 +44,7 @@ type BookingRequestDialogProps = {
 
 /**
  * "Request a booking" (spec M5-05 AC-2 to AC-5, mockup on `m1-05` to `m1-07`, Q2 A one step): the item, then the form,
- * then "We got your request" or "already pending". Centred from sm, a bottom sheet on phones.
+ * then "We got your request" or "already pending". Centred from sm, a card near the bottom on phones.
  */
 const BookingRequestDialog = ({ item, user, open, onOpenChange }: BookingRequestDialogProps) => {
   const [outcome, setOutcome] = useState<Outcome>('form')
@@ -103,7 +103,7 @@ const BookingRequestDialog = ({ item, user, open, onOpenChange }: BookingRequest
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className="inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-0 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-0 text-base text-card-foreground shadow-lg ring-0 sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl">
+      <DialogContent className="top-auto bottom-4 flex max-h-viewport-lg max-w-none translate-y-0 flex-col gap-0 overflow-y-auto rounded-2xl border bg-card p-0 text-base text-card-foreground shadow-lg ring-0 sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2">
         <div className="border-b px-4 py-4 pr-12 sm:px-6">
           <DialogTitle className="font-sans text-lg font-semibold">Request a booking</DialogTitle>
           <DialogDescription className="mt-0.5 text-sm text-muted-foreground">

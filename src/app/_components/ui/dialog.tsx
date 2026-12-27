@@ -2,7 +2,8 @@
 
 // shadcn Dialog (spec M1-03, the photo viewer), trimmed to the Tailwind rules: no arbitrary width or descendant
 // variants. Callers restyle the content for full-screen use. Overlay and content sit at z-70, above the site header
-// (z-60), so a dialog is never covered by it (spec M1-05).
+// (z-60), so a dialog is never covered by it (spec M1-05). The side gap is 16 px on phones and 24 px from 640 px
+// (spec M9-06); a caller limits its own height.
 
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
@@ -65,7 +66,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed inset-x-4 top-1/2 z-70 mx-auto grid max-w-sm -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed inset-x-4 top-1/2 z-70 mx-auto grid max-w-sm -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 sm:inset-x-6",
           className
         )}
         {...props}

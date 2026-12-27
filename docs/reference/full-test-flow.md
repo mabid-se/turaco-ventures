@@ -220,7 +220,6 @@ There is no Audit log page yet, so it is not in this test.
 Already recorded; no need to report them again. Details: `docs/milestones/M9-owner-requests.md`.
 
 - A list or dropdown can show old data for a short time after a change. Reload the page before marking a step as failed (M9-05).
-- Some dialogs sit too close to the screen edge on phones and tablets (M9-06).
 
 ## Results
 

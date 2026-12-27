@@ -72,6 +72,13 @@ describe('ReviewDialog, writing (spec M5-07 AC-4 to AC-7)', () => {
     expect(dialog().getByRole('link', { name: 'Change your city' })).toHaveAttribute('href', '/account/profile')
   })
 
+  it('is a card with a gap around it on phones (spec M9-06 AC-2)', async () => {
+    await renderDialog()
+
+    expect(screen.getByRole('dialog')).toHaveClass('inset-x-4', 'bottom-4', 'rounded-2xl', 'max-h-viewport-lg')
+    expect(screen.getByRole('dialog')).not.toHaveClass('rounded-b-none')
+  })
+
   it('leaves out the city when the profile has none (UI states)', async () => {
     await renderDialog({ user: { name: 'Amna Siddiqui', city: null } })
 

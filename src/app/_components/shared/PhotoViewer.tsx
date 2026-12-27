@@ -137,7 +137,7 @@ const PhotoViewer = ({ label, title, photos, openIndex, onClose }: PhotoViewerPr
           event.preventDefault()
           opener.current?.focus()
         }}
-        className="inset-0 top-0 flex max-w-none translate-y-0 flex-col gap-0 rounded-none bg-inverse/95 p-0 text-inverse-foreground ring-0 backdrop-blur"
+        className="inset-0 top-0 flex max-w-none translate-y-0 flex-col gap-0 rounded-none bg-inverse/95 p-0 text-inverse-foreground ring-0 backdrop-blur sm:inset-x-0"
       >
         <DialogTitle className="sr-only">{label}</DialogTitle>
         <ViewerBody key={openIndex} title={title} photos={photos} startIndex={openIndex ?? 0} />

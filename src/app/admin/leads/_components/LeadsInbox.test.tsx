@@ -197,6 +197,15 @@ describe('LeadsInbox, search and filters (spec M2-05 AC-4, AC-5)', () => {
       'motion-reduce:animate-none',
     )
   })
+
+  it('limits the height of More filters and scrolls inside it (spec M9-06 AC-5)', async () => {
+    renderInbox()
+    await screen.findByText('134 leads')
+
+    await userEvent.click(screen.getByRole('button', { name: 'More filters' }))
+
+    expect(screen.getByRole('dialog', { name: 'More filters' })).toHaveClass('max-h-viewport-lg', 'overflow-y-auto')
+  })
 })
 
 describe('LeadsInbox, sort and pages (spec M2-05 AC-6)', () => {
