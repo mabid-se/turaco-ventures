@@ -8,6 +8,7 @@ import { Toaster } from '@/app/_components/ui/sonner'
 import { apiError } from '@/test/handlers/staff-invites'
 import { archiveVendorHandler, KARIM, updateVendorHandler, vendorDetailHandler } from '@/test/handlers/vendors'
 import { server } from '@/test/msw/server'
+import { rememberSave } from '@/test/remember-save'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import VendorDetail from './VendorDetail'
@@ -138,8 +139,8 @@ describe('VendorDetail, edit details (spec M3-02 AC-10)', () => {
       await held.held
       return HttpResponse.json({ ...KARIM, ...((await request.json()) as object) })
     })
-    server.use(update.handler)
     renderVendor()
+    rememberSave<object>(update, (saved) => vendorDetailHandler(() => HttpResponse.json(saved)))
     const dialog = await openEdit()
 
     await userEvent.clear(within(dialog).getByRole('textbox', { name: 'City (optional)' }))

@@ -19,6 +19,7 @@ import {
 import { listQuotationsHandler } from '@/test/handlers/quotations'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
+import { rememberSave } from '@/test/remember-save'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import LeadDetail from './LeadDetail'
@@ -154,7 +155,7 @@ describe('AccountMatches, linking (spec M5-06b AC-4 to AC-6)', () => {
 
   it('adds the history note from the linked lead (AC-5)', async () => {
     renderLead()
-    server.use(linkLeadHandler().handler)
+    rememberSave<typeof UNLINKED>(linkLeadHandler(), (saved) => leadHandler(() => HttpResponse.json(saved)))
 
     const confirm = within(await openConfirm())
     await userEvent.click(confirm.getByRole('button', { name: 'Link account' }))

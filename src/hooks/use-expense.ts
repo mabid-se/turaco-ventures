@@ -1,8 +1,7 @@
 'use client'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
-import { refreshExpenses } from '@/hooks/use-expenses'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { UpdateExpense } from '@/lib/expenses'
@@ -31,14 +30,9 @@ export function useExpense(runId: string, id: string) {
 
 /** "Save changes" (spec M6-04b AC-8): the expense, its run's figures and expense lists are asked again. */
 export function useUpdateExpense(runId: string, id: string) {
-  const client = useQueryClient()
   const update = useMutation({
     mutationFn: (body: UpdateExpense) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/expenses/{id}', { params: { path: { id } }, body })),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: expenseKey(id) })
-      refreshExpenses(client, runId)
-    },
   })
   useSignInOn([update.error])
   return update

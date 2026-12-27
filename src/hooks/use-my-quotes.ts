@@ -28,6 +28,7 @@ export function useMyQuotes(page: number) {
 /** "Download PDF" (spec M5-02 AC-6): the API draws it; one request per press, saved as `QT-2026-0031.pdf`. */
 export function useMyQuotePdf(id: string, number: string) {
   const download = useMutation({
+    meta: { savesNothing: true },
     mutationFn: async () => {
       const pdf = await apiRequest(() =>
         sessionApiClient.GET('/api/v1/me/quotes/{id}/pdf', { params: { path: { id } }, parseAs: 'blob' }),

@@ -14,7 +14,8 @@ import { saveFile } from '@/lib/utils'
 
 export const paymentsKey = (runId: string) => [...tripRunKey(runId), 'payments']
 
-export function refreshPayments(client: QueryClient, runId: string) {
+/** When a payment was already gone. */
+function refreshPayments(client: QueryClient, runId: string) {
   void client.invalidateQueries({ queryKey: [...tripRunKey(runId), 'summary'] })
   void client.invalidateQueries({ queryKey: paymentsKey(runId) })
 }
@@ -53,7 +54,6 @@ export function useArchivePayment(runId: string) {
   const archive = useMutation({
     mutationFn: (id: string) =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/payments/{id}', { params: { path: { id } } })),
-    onSuccess: () => refreshPayments(client, runId),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 404) refreshPayments(client, runId)
     },
@@ -65,6 +65,7 @@ export function useArchivePayment(runId: string) {
 /** AC-9: the API's receipt PDF, one request per press, saved as `RC-2026-0052.pdf`. */
 export function usePaymentReceipt() {
   const download = useMutation({
+    meta: { savesNothing: true },
     mutationFn: async (payment: Pick<Payment, 'id' | 'receiptNumber'>) => {
       const pdf = await apiRequest(() =>
         sessionApiClient.GET('/api/v1/admin/payments/{id}/receipt', {

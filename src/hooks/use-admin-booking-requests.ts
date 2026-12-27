@@ -56,12 +56,13 @@ export function useAdminBookingRequest(id: string) {
 export function useUpdateBookingRequest(id: string) {
   const client = useQueryClient()
   const update = useMutation({
+    meta: { waitFor: BOOKINGS_KEY },
     mutationFn: (body: BookingRequestChange) =>
       apiRequest(() =>
         sessionApiClient.PATCH('/api/v1/admin/booking-requests/{id}', { params: { path: { id } }, body }),
       ),
     onSuccess: (request) => client.setQueryData(detailKey(id), request),
-    onSettled: () => client.invalidateQueries({ queryKey: BOOKINGS_KEY }),
+    onError: () => client.invalidateQueries({ queryKey: BOOKINGS_KEY }),
   })
   useSignInOn([update.error])
   return update

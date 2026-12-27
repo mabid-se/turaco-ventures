@@ -23,6 +23,7 @@ import {
   updateTripRunHandler,
 } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
+import { rememberSave } from '@/test/remember-save'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import TripRunView from './TripRunView'
@@ -120,7 +121,7 @@ describe('TripRunView, Edit (spec M6-01 AC-8)', () => {
   it('sends only the changed fields once, then updates the page with a toast', async () => {
     showRun()
     const update = updateTripRunHandler()
-    server.use(update.handler)
+    rememberSave<Run>(update, (saved) => tripRunHandler(() => HttpResponse.json(saved)))
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
     const dialog = within(await screen.findByRole('dialog', { name: 'Edit trip run' }))

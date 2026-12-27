@@ -34,13 +34,7 @@ export function useReplaceTripRunStaff(id: string) {
       apiRequest(() =>
         sessionApiClient.PUT('/api/v1/admin/trip-runs/{id}/staff', { params: { path: { id } }, body: { userIds } }),
       ),
-    onSuccess: (run: TripRun) => {
-      client.setQueryData(tripRunKey(run.id), run)
-      void client.invalidateQueries({
-        queryKey: TRIP_RUNS_QUERY_KEY,
-        predicate: ({ queryKey }) => queryKey[2] !== 'staff-options' && (queryKey[2] !== run.id || queryKey.length > 3),
-      })
-    },
+    onSuccess: (run: TripRun) => client.setQueryData(tripRunKey(run.id), run),
   })
   useSignInOn([replace.error])
   return replace

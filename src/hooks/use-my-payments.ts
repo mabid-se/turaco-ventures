@@ -27,6 +27,7 @@ export function useMyPayments(page: number) {
 /** A receipt PDF (spec M5-04 AC-4): one request per press, saved as `RC-2026-0047.pdf`. */
 export function useReceiptPdf(payment: Pick<MyPayment, 'id' | 'receiptNumber'>) {
   const download = useMutation({
+    meta: { savesNothing: true },
     mutationFn: async () => {
       const pdf = await apiRequest(() =>
         sessionApiClient.GET('/api/v1/me/payments/{id}/receipt', {

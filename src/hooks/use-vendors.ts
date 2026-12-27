@@ -11,7 +11,7 @@ import {
   vendorListSearch,
   type VendorListState,
 } from '@/lib/vendors'
-import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -84,7 +84,6 @@ export function useVendorList(initial: VendorListState) {
   }
 }
 
-const refreshVendors = (client: QueryClient) => client.invalidateQueries({ queryKey: VENDORS_QUERY_KEY })
 export const vendorDetailKey = (id: string) => [...VENDORS_QUERY_KEY, 'detail', id]
 
 /** One vendor with its linked hotels and vehicles (spec M3-02 AC-9, AC-11). */
@@ -104,7 +103,6 @@ export function useCreateVendor() {
     mutationFn: (body: CreateVendor) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/vendors', { body })),
     onSuccess: (vendor) => {
       client.setQueryData(vendorDetailKey(vendor.id), vendor)
-      void refreshVendors(client)
     },
   })
   useSignInOn([create.error])
@@ -119,7 +117,6 @@ export function useUpdateVendor(id: string) {
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/vendors/{id}', { params: { path: { id } }, body })),
     onSuccess: (vendor: VendorDetail) => {
       client.setQueryData(vendorDetailKey(id), vendor)
-      void client.invalidateQueries({ queryKey: [...VENDORS_QUERY_KEY, 'list'] })
     },
   })
   useSignInOn([update.error])
@@ -137,7 +134,6 @@ export function useArchiveVendor(id: string) {
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/vendors/{id}', { params: { path: { id } } })),
     onSuccess: () => {
       client.removeQueries({ queryKey: vendorDetailKey(id) })
-      void refreshVendors(client)
     },
   })
   useSignInOn([archive.error])

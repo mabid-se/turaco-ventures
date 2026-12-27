@@ -1,4 +1,5 @@
 import { healthRouter } from '@/server/api/routers/health'
+import { publicSiteRouter } from '@/server/api/routers/public-site'
 import { createCallerFactory, createTRPCRouter } from '@/server/api/trpc'
 
 /**
@@ -7,6 +8,7 @@ import { createCallerFactory, createTRPCRouter } from '@/server/api/trpc'
  */
 export const appRouter = createTRPCRouter({
   health: healthRouter,
+  publicSite: publicSiteRouter,
 })
 
 export type AppRouter = typeof appRouter

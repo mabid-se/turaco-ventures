@@ -46,6 +46,7 @@ export function useTripRunsReport(range: ReportRange) {
 /** AC-10: the API's CSV of the range, one request per press, saved as `trip-runs-<from>-to-<to>.csv`. */
 export function useTripRunsReportCsv() {
   const download = useMutation({
+    meta: { savesNothing: true },
     mutationFn: async (range: ReportRange) => {
       const csv = await apiRequest(() =>
         sessionApiClient.GET('/api/v1/admin/reports/trip-runs.csv', { params: { query: range }, parseAs: 'blob' }),

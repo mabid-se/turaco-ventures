@@ -7,7 +7,7 @@ import type { components, operations } from '@/lib/api/generated/schema'
 import type { ContentListState } from '@/lib/content-list'
 import type { HotelChanges, RoomTypeBody } from '@/lib/hotel-form'
 import { HOTEL_CHIPS, type HotelDetail } from '@/lib/hotels'
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 type CreateHotel = components['schemas']['CreateHotelDto']
 type ListQuery = operations['listAdminHotels']['parameters']['query']
@@ -58,13 +58,6 @@ export function useHotelVendors() {
   return vendors
 }
 
-const refreshLists = (client: QueryClient) =>
-  Promise.all([
-    client.invalidateQueries({ queryKey: [...HOTELS_QUERY_KEY, 'list'] }),
-    client.invalidateQueries({ queryKey: [...HOTELS_QUERY_KEY, 'count'] }),
-    client.invalidateQueries({ queryKey: [...HOTELS_QUERY_KEY, 'creators'] }),
-  ])
-
 /** One hotel with its photos, room types and rates (spec M3-04 AC-10). */
 export function useHotel(id: string) {
   const hotel = useQuery({
@@ -79,10 +72,10 @@ export function useHotel(id: string) {
 export function useCreateHotel() {
   const client = useQueryClient()
   const create = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: CreateHotel) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/hotels', { body })),
     onSuccess: (hotel) => {
       client.setQueryData(hotelDetailKey(hotel.id), hotel)
-      void refreshLists(client)
     },
   })
   useSignInOn([create.error])
@@ -93,11 +86,11 @@ export function useCreateHotel() {
 export function useUpdateHotel(id: string) {
   const client = useQueryClient()
   const update = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: HotelChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/hotels/{id}', { params: { path: { id } }, body })),
     onSuccess: (hotel: HotelDetail) => {
       client.setQueryData(hotelDetailKey(id), hotel)
-      void refreshLists(client)
     },
   })
   useSignInOn([update.error])
@@ -108,11 +101,11 @@ export function useUpdateHotel(id: string) {
 export function useArchiveHotel(id: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/hotels/{id}', { params: { path: { id } } })),
     onSuccess: () => {
       client.removeQueries({ queryKey: hotelDetailKey(id) })
-      void refreshLists(client)
     },
   })
   useSignInOn([archive.error])
@@ -121,13 +114,9 @@ export function useArchiveHotel(id: string) {
 
 /** A room type or rate change: one row at a time (M3-08), then the hotel and the lists are asked again. */
 function useRoomChange<Input, Answer>(hotelId: string, send: (input: Input) => Promise<Answer>) {
-  const client = useQueryClient()
   const change = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: send,
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: hotelDetailKey(hotelId) })
-      void refreshLists(client)
-    },
   })
   useSignInOn([change.error])
   return change

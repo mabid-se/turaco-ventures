@@ -16,8 +16,8 @@ import {
   quotationHandler,
   updateQuotationHandler,
 } from '@/test/handlers/quotations'
-import { server } from '@/test/msw/server'
 import { apiError } from '@/test/handlers/staff-invites'
+import { rememberSave } from '@/test/remember-save'
 import { renderWithQuery } from '@/test/render'
 
 import EditQuotation from './EditQuotation'
@@ -80,6 +80,27 @@ describe('EditQuotation, a draft (spec M4-03 AC-10)', () => {
     await waitFor(() => expect(saveButton()).toBeDisabled())
   })
 
+  it('keeps what is typed when the quotation cannot be asked again after a save (spec M9-05 AC-10)', async () => {
+    let asked = 0
+    const quotation = quotationHandler(() => {
+      asked += 1
+      return asked === 1 ? HttpResponse.json(draftQuotation()) : apiError(500, 'No')
+    })
+    showEdit({ quotation })
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
+    await openStep('Discount and notes')
+    const discount = () => screen.getByRole('textbox', { name: 'Discount' })
+    await userEvent.clear(discount())
+    await userEvent.type(discount(), '5000')
+    await userEvent.click(saveButton())
+    await screen.findByText('QT-2026-0014 saved')
+    await userEvent.type(discount(), '1')
+
+    await waitFor(() => expect(asked).toBeGreaterThan(1))
+    await waitFor(() => expect(saveButton()).toBeEnabled())
+    expect(discount()).toHaveValue('50001')
+  })
+
   it('sends every service when one changed', async () => {
     const calls = showEdit()
     await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
@@ -130,7 +151,7 @@ describe('EditQuotation, status and the read view (spec M4-11 AC-4, AC-6, AC-10)
   it('turns into the read view once the draft is marked as sent', async () => {
     const status = changeStatusHandler()
     showEdit()
-    server.use(status.handler)
+    rememberSave<object>(status, (saved) => quotationHandler(() => HttpResponse.json(saved)))
     await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
 
     await userEvent.click(screen.getByRole('button', { name: 'Mark as sent' }))

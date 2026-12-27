@@ -40,9 +40,10 @@ export function useAdminReviewList(initial: ContentListState<typeof ADMIN_REVIEW
 export function useModerateReview(id: string) {
   const client = useQueryClient()
   const moderate = useMutation({
+    meta: { updatesWebsite: true, waitFor: REVIEWS_KEY },
     mutationFn: (body: ReviewModeration) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/reviews/{id}', { params: { path: { id } }, body })),
-    onSettled: () => client.invalidateQueries({ queryKey: REVIEWS_KEY }),
+    onError: () => client.invalidateQueries({ queryKey: REVIEWS_KEY }),
   })
   useSignInOn([moderate.error])
   return moderate

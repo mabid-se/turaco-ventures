@@ -5,11 +5,14 @@ import { destinationDetailHandler } from './destinations'
 import { healthHandlers } from './health'
 import { sessionMeHandler } from './me'
 import { publicHandlers } from './public'
+import { publicSiteHandler } from './public-site'
 import { tripDetailHandler } from './trips'
 
 export const handlers = [
   ...healthHandlers,
   ...publicHandlers,
+  // Every content or review save refreshes the public website (spec M9-05 AC-9).
+  publicSiteHandler().handler,
   contactCreatedHandler(),
   ...creatorsHandlers,
   destinationDetailHandler,

@@ -1,6 +1,6 @@
 'use client'
 
-import { type LeadDetail, leadDetailQueryKey, type LeadUpdate, refreshLeadLists } from '@/hooks/use-lead-detail'
+import { type LeadDetail, leadDetailQueryKey, type LeadUpdate } from '@/hooks/use-lead-detail'
 import { useTripDepartures } from '@/hooks/use-trip-departures'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import { leadPageLink, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
@@ -80,7 +80,6 @@ type Me = { id: string; canAssign: boolean }
 export function useNewLeadForm(options: QuoteOptions, me: Me) {
   const fields = useLeadFields(options, leadFormDefaults())
   const [submissionKey] = useState(() => crypto.randomUUID())
-  const client = useQueryClient()
   const router = useRouter()
   const create = useMutation({
     mutationFn: (body: LeadBody) =>
@@ -95,7 +94,6 @@ export function useNewLeadForm(options: QuoteOptions, me: Me) {
       { ...leadBodyOf(values, options), ...assignee },
       {
         onSuccess: (lead) => {
-          refreshLeadLists(client)
           toast.success(`Lead ${lead.leadNumber} added`, { description: 'Opening its page.' })
           router.push(leadPageLink(lead.id))
         },
@@ -126,7 +124,6 @@ export function useEditLeadForm(lead: LeadDetail, options: QuoteOptions) {
     update.mutate(body, {
       onSuccess: (saved) => {
         client.setQueryData(leadDetailQueryKey(lead.id), saved)
-        refreshLeadLists(client)
         toast.success('Lead updated', { description: "The change is in the lead's history." })
         router.push(leadPageLink(lead.id))
       },

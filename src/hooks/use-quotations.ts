@@ -1,7 +1,7 @@
 'use client'
 
 import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
-import { leadDetailQueryKey, refreshLeadLists } from '@/hooks/use-lead-detail'
+import { leadDetailQueryKey } from '@/hooks/use-lead-detail'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { operations } from '@/lib/api/generated/schema'
@@ -48,7 +48,10 @@ export function useLeadQuotations(leadId: string) {
   return list
 }
 
-/** One quotation (spec M4-03 AC-10): a 404 or 403 is "not found"; any other failure can be asked again. */
+/**
+ * One quotation (spec M4-03 AC-10): a 404 or 403 is "not found"; any other failure can be asked again. A failure after
+ * it has loaded keeps it on screen, so the builder never loses what is typed (spec M9-05 AC-10).
+ */
 export function useQuotation(id: string) {
   const quotation = useQuery({
     queryKey: quotationKey(id),
@@ -61,25 +64,21 @@ export function useQuotation(id: string) {
   if (error instanceof ApiError && (error.status === 404 || error.isForbidden)) {
     return { status: 'not-found' as const, retry }
   }
-  if (quotation.isError) return { status: 'error' as const, retry }
+  if (quotation.isLoadingError) return { status: 'error' as const, retry }
   if (!quotation.data) return { status: 'loading' as const, retry }
   return { status: 'ready' as const, quotation: quotation.data, retry }
 }
 
-/** A saved quotation becomes its page's data; the lead's quotations, the lead and the lead lists are asked again. */
-function refreshAfterSave(client: QueryClient, quotation: QuotationDetail) {
+/** A saved quotation becomes its page's data. */
+const showSaved = (client: QueryClient, quotation: QuotationDetail) =>
   client.setQueryData(quotationKey(quotation.id), quotation)
-  void client.invalidateQueries({ queryKey: leadQuotationsKey(quotation.lead.id) })
-  void client.invalidateQueries({ queryKey: leadDetailQueryKey(quotation.lead.id) })
-  refreshLeadLists(client)
-}
 
 /** "Create quotation" (spec M4-03 AC-9). */
 export function useCreateQuotation() {
   const client = useQueryClient()
   const create = useMutation({
     mutationFn: (body: QuotationBody) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/quotations', { body })),
-    onSuccess: (quotation) => refreshAfterSave(client, quotation),
+    onSuccess: (quotation) => showSaved(client, quotation),
   })
   useSignInOn([create.error])
   return create
@@ -91,23 +90,13 @@ export function useUpdateQuotation(id: string) {
   const update = useMutation({
     mutationFn: (body: QuotationChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/quotations/{id}', { params: { path: { id } }, body })),
-    onSuccess: (quotation) => refreshAfterSave(client, quotation),
+    onSuccess: (quotation) => showSaved(client, quotation),
   })
   useSignInOn([update.error])
   return update
 }
 
 type StatusChange = 'sent' | 'accepted' | 'rejected'
-
-/** After a status change or a copy: every quotation list, the lead (its history gains a note) and the lead lists. */
-function refreshAfterChange(client: QueryClient, quotation: QuotationDetail) {
-  void client.invalidateQueries({
-    queryKey: QUOTATIONS_QUERY_KEY,
-    predicate: (query) => query.queryKey[2] !== 'detail',
-  })
-  void client.invalidateQueries({ queryKey: leadDetailQueryKey(quotation.lead.id) })
-  refreshLeadLists(client)
-}
 
 /**
  * "Mark as sent", "Mark accepted" and "Mark rejected" (spec M4-11 AC-6, AC-7): the answer becomes the page's data, so a
@@ -123,10 +112,7 @@ export function useChangeQuotationStatus(id: string) {
           body: { status },
         }),
       ),
-    onSuccess: (quotation) => {
-      client.setQueryData(quotationKey(id), quotation)
-      refreshAfterChange(client, quotation)
-    },
+    onSuccess: (quotation) => showSaved(client, quotation),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409)
         void client.invalidateQueries({ queryKey: quotationKey(id) })
@@ -142,10 +128,7 @@ export function useDuplicateQuotation(id: string) {
   const duplicate = useMutation({
     mutationFn: () =>
       apiRequest(() => sessionApiClient.POST('/api/v1/admin/quotations/{id}/duplicate', { params: { path: { id } } })),
-    onSuccess: (copy) => {
-      client.setQueryData(quotationKey(copy.id), copy)
-      refreshAfterChange(client, copy)
-    },
+    onSuccess: (copy) => showSaved(client, copy),
   })
   useSignInOn([duplicate.error])
   return duplicate

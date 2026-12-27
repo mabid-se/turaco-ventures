@@ -1,6 +1,5 @@
 'use client'
 
-import { ADMIN_DASHBOARD_QUERY_KEY } from '@/hooks/use-admin-dashboard'
 import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
 import { usePickedTrip } from '@/hooks/use-quotation-pickers'
 import { quotationKey } from '@/hooks/use-quotations'
@@ -72,25 +71,15 @@ export function useTripRunSummary(id: string, enabled: boolean) {
 
 export type TripRunSummaryState = ReturnType<typeof useTripRunSummary>
 
-/**
- * After a write: every list and run, the run's figures (spec M6-02), and the dashboard's "Upcoming trip runs"
- * (AC-12). An archived run's figures are not asked again: they would answer 404.
- */
-function refreshTripRuns(client: QueryClient, run: TripRun, keep = true) {
-  if (keep) {
-    client.setQueryData(tripRunKey(run.id), run)
-    void client.invalidateQueries({ queryKey: tripRunSummaryKey(run.id) })
-  }
-  void client.invalidateQueries({ queryKey: TRIP_RUNS_QUERY_KEY, predicate: (query) => query.queryKey[2] !== run.id })
-  void client.invalidateQueries({ queryKey: ADMIN_DASHBOARD_QUERY_KEY })
-}
+/** A saved run becomes its page's data. */
+const showSaved = (client: QueryClient, run: TripRun) => client.setQueryData(tripRunKey(run.id), run)
 
 /** "Create trip run" (AC-5). */
 export function useCreateTripRun() {
   const client = useQueryClient()
   const create = useMutation({
     mutationFn: (body: CreateTripRun) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/trip-runs', { body })),
-    onSuccess: (run) => refreshTripRuns(client, run),
+    onSuccess: (run) => showSaved(client, run),
   })
   useSignInOn([create.error])
   return create
@@ -102,7 +91,7 @@ export function useUpdateTripRun(id: string) {
   const update = useMutation({
     mutationFn: (body: TripRunChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/trip-runs/{id}', { params: { path: { id } }, body })),
-    onSuccess: (run) => refreshTripRuns(client, run),
+    onSuccess: (run) => showSaved(client, run),
   })
   useSignInOn([update.error])
   return update
@@ -115,9 +104,9 @@ export function useUpdateTripRun(id: string) {
 export function useArchiveTripRun(id: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { archived: id },
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/trip-runs/{id}', { params: { path: { id } } })),
-    onSuccess: () => refreshTripRuns(client, { id } as TripRun, false),
   })
   useSignInOn([archive.error])
   const forget = () => client.removeQueries({ queryKey: tripRunKey(id) })

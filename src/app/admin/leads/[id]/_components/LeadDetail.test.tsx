@@ -21,7 +21,8 @@ import {
 import { listQuotationsHandler } from '@/test/handlers/quotations'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
-import { renderWithQuery } from '@/test/render'
+import { rememberSave } from '@/test/remember-save'
+import { openedEarlier, renderWithQuery } from '@/test/render'
 
 import LeadDetail from './LeadDetail'
 import { axeViolations } from '@/test/axe'
@@ -188,7 +189,7 @@ describe('LeadDetail, update with Save (spec M2-05 AC-11 to AC-13)', () => {
 
   it('confirms with a toast, shows the new history and refreshes the lists (AC-13)', async () => {
     const { update, client } = renderDetail()
-    server.use(
+    rememberSave<Lead>(
       updateLeadHandler(() =>
         HttpResponse.json(
           leadDetail({
@@ -203,9 +204,14 @@ describe('LeadDetail, update with Save (spec M2-05 AC-11 to AC-13)', () => {
             ],
           }),
         ),
-      ).handler,
+      ),
+      (saved) => leadHandler(() => HttpResponse.json(saved)),
     )
-    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const lists = [
+      ['admin', 'leads', 'list'],
+      ['admin', 'dashboard'],
+    ]
+    const nowOld = openedEarlier(client, ...lists)
     await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
 
     await pick('Status', 'In discussion')
@@ -216,8 +222,7 @@ describe('LeadDetail, update with Save (spec M2-05 AC-11 to AC-13)', () => {
     expect(screen.getAllByText('Assigned to you. Status In discussion.')[0]).toBeInTheDocument()
     const notes = await screen.findByRole('list', { name: 'Notes and history' })
     expect(within(notes).getByText(/^Assigned to Ayesha Khan/)).toBeInTheDocument()
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'leads', 'list'] })
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'dashboard'] })
+    expect(nowOld()).toEqual(lists)
     expect(update.requests).toHaveLength(0)
   })
 

@@ -14,6 +14,7 @@ import { saveFile } from '@/lib/utils'
  */
 export function useQuotationPdf(quotation: Pick<QuotationDetail, 'id' | 'number'>) {
   const download = useMutation({
+    meta: { savesNothing: true },
     mutationFn: async () => {
       const pdf = await apiRequest(() =>
         sessionApiClient.GET('/api/v1/admin/quotations/{id}/pdf', {
@@ -37,10 +38,8 @@ export function useCreateShareLink(id: string) {
   const create = useMutation({
     mutationFn: () =>
       apiRequest(() => sessionApiClient.POST('/api/v1/admin/quotations/{id}/share-link', { params: { path: { id } } })),
-    onSuccess: ({ shareUrl }) => {
-      client.setQueryData<QuotationDetail>(quotationKey(id), (quotation) => quotation && { ...quotation, shareUrl })
-      void client.invalidateQueries({ queryKey: quotationKey(id) })
-    },
+    onSuccess: ({ shareUrl }) =>
+      client.setQueryData<QuotationDetail>(quotationKey(id), (quotation) => quotation && { ...quotation, shareUrl }),
   })
   useSignInOn([create.error])
   return create

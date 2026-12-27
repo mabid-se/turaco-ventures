@@ -1,7 +1,6 @@
 'use client'
 
-import { leadDetailQueryKey, refreshLeadLists } from '@/hooks/use-lead-detail'
-import { leadQuotationsKey } from '@/hooks/use-quotations'
+import { leadDetailQueryKey } from '@/hooks/use-lead-detail'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
@@ -41,9 +40,7 @@ export function useLinkLead(leadId: string) {
       ),
     onSuccess: (lead) => {
       client.setQueryData(leadDetailQueryKey(leadId), lead)
-      void client.invalidateQueries({ queryKey: leadQuotationsKey(leadId) })
       client.removeQueries({ queryKey: matchesKey(leadId) })
-      refreshLeadLists(client)
     },
   })
   useSignInOn([link.error])
