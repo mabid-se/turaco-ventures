@@ -1,14 +1,20 @@
 import type { components } from '@/lib/api/generated/schema'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
-import { formatPKR } from '@/lib/format/formatPKR'
 import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
 
 import QuoteStatusNote from './QuoteStatusNote'
 import QuoteTotal from './QuoteTotal'
 
-/** What a customer may see of a quotation: the share link's answer, and the account's (with its id). */
-export type QuoteView = components['schemas']['PublicQuoteDto']
+type PublicQuote = components['schemas']['PublicQuoteDto']
+
+/**
+ * What a customer may see of a quotation: the share link's answer, and the account's (with its id). Without the service
+ * prices, quantities, subtotal and discount, which the API's next version no longer sends (spec M9-10 AC-5).
+ */
+export type QuoteView = Omit<PublicQuote, 'items' | 'subtotal' | 'discount'> & {
+  items: Pick<PublicQuote['items'][number], 'description'>[]
+}
 
 const TYPE_LABELS: Record<QuoteView['type'], string> = {
   trip: 'A trip',
@@ -30,8 +36,8 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 
 /**
  * A quotation below its band (spec M4-06, mockup `m4-05`; the account's copy in M5-02 AC-4): the status line, the
- * trip, the services, notes and terms, and the Total card, where `download` (the account's PDF button) goes first.
- * Only what the API sends, so no lead number, contact data, costs or staff names can appear; every amount is the API's.
+ * trip, the service names, notes and terms, and the Total card, where `download` (the account's PDF button) goes first.
+ * Only what the API sends, so no lead number, contact data, costs or staff names can appear; the only amount is the API's total (spec M9-10).
  */
 const QuoteContent = ({ quote, download }: { quote: QuoteView; download?: ReactNode }) => (
   <div
@@ -57,16 +63,10 @@ const QuoteContent = ({ quote, download }: { quote: QuoteView; download?: ReactN
         <h2 id="services-title" className="text-h3">
           What is included
         </h2>
-        <ul className="mt-2 divide-y" aria-label="Services and prices">
+        <ul className="mt-2 divide-y" aria-label="Services">
           {quote.items.map((item, index) => (
-            <li key={index} className="flex items-start justify-between gap-4 py-3">
-              <span className="min-w-0">
-                <span className="block font-semibold">{item.description}</span>
-                <span className="block text-sm text-muted-foreground tabular-nums">
-                  {item.quantity} × {formatPKR(item.unitPrice)}
-                </span>
-              </span>
-              <span className="shrink-0 font-semibold tabular-nums">{formatPKR(item.lineTotal)}</span>
+            <li key={index} className="py-3 font-semibold">
+              {item.description}
             </li>
           ))}
         </ul>

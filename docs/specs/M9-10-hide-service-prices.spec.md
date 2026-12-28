@@ -1,6 +1,6 @@
 # M9-10 Hide service prices from customers
 
-Status: approved
+Status: implemented
 Approved: December 29th, 2026 (owner, in chat: "keep suggestions - approved")
 Repo: web
 Related spec: API `M9-10-quotation-pdf-design` (AC-9, built, not live yet); changes web `M4-06` AC-2 and `M5-02` AC-4
@@ -105,3 +105,12 @@ Plan:
 | AC-7 | component, page | the existing tests of both pages | still pass |
 | AC-8 | component | the existing `src/app/admin/quotations` tests | pass unchanged |
 | AC-1 to AC-3 | browser | 375 and 1280 px | both pages looked at |
+
+Result, December 29th, 2026:
+
+- RED: 7 failed, 32 passed (39) in the three test files above: no list named "Services", "Total" found twice, prices in the
+  HTML, and different content with the new API's answer.
+- GREEN: 39 passed. Full run: 404 test files, 3,046 tests. Lint, typecheck, format check and build clean.
+- Browser: a production build against a stand-in API that sent the current and the new answer. Both pages at 375 and 1280 px
+  show the names and one amount, PKR 186,500, with the same text for both answers and no sideways scroll. The page source
+  holds no service price, subtotal or discount. Not checked against the real API.

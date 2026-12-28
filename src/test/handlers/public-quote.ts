@@ -23,7 +23,7 @@ export const publicQuote: PublicQuote = {
     { description: 'Naran, Kaghan & Babusar Top (children)', quantity: 1, unitPrice: 30_000, lineTotal: 30_000 },
     { description: 'Pine Park Shogran - Deluxe double', quantity: 4, unitPrice: 7_000, lineTotal: 28_000 },
   ],
-  // Deliberately not the sum of the lines: the page must show the API's figures (AC-2).
+  // Deliberately not the sum of the lines: the page must show the API's total (AC-2).
   subtotal: 189_500,
   discount: 3_000,
   total: 186_500,
@@ -31,8 +31,33 @@ export const publicQuote: PublicQuote = {
   terms: ['Prices are valid until the date shown; after it they may change.', 'Full terms are signed at the start.'],
 }
 
+/**
+ * The same quotation as the API's next version sends it (API M9-10 AC-9): no service price, quantity, subtotal or
+ * discount, and new fields the pages do not show yet. Not in the generated client until that API is live (spec M9-10).
+ */
+export const asNewApi = (quote: PublicQuote) => ({
+  ...quote,
+  // Undefined fields are left out of the JSON, as in the new API's answer.
+  subtotal: undefined,
+  discount: undefined,
+  items: quote.items.map(({ description }) => ({ description })),
+  title: '5-Day Family Tour to Naran',
+  departureCity: 'Islamabad',
+  adults: 2,
+  children: 1,
+  startsNightBefore: false,
+  days: [],
+  inclusions: quote.items.map(({ description }) => ({ kind: 'included', text: description })),
+  pricePerPerson: null,
+  welcome: 'Thank you for choosing Turaco Ventures.',
+  closing: 'Turaco Ventures',
+})
+
 /** The public quote route answering with this quote, or with an error status and no body. */
-export const publicQuoteHandler = (answer: PublicQuote | number = publicQuote, onRequest?: () => void) =>
+export const publicQuoteHandler = (
+  answer: PublicQuote | ReturnType<typeof asNewApi> | number = publicQuote,
+  onRequest?: () => void,
+) =>
   http.get(apiUrl('/api/v1/public/quotes/:token'), () => {
     onRequest?.()
     if (typeof answer === 'number') return new HttpResponse(null, { status: answer })
