@@ -7,7 +7,7 @@ import { Toaster } from '@/app/_components/ui/sonner'
 import { BILAL, cancelInviteHandler, FARHAN, invites, team, updateStaffHandler } from '@/test/handlers/staff'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
-import { renderWithQuery } from '@/test/render'
+import { openedEarlier, renderWithQuery } from '@/test/render'
 
 import StaffConfirm, { type ConfirmAction } from './StaffConfirm'
 
@@ -42,7 +42,8 @@ const firstToast = async (text: string) => (await screen.findAllByText(text))[0]
 describe('StaffConfirm, deactivate and reactivate (spec M2-06 AC-9)', () => {
   it('deactivates after the confirm, with a toast, and refreshes the leads too', async () => {
     const { update, onOpenChange, client } = renderConfirm({ kind: 'deactivate', member: BILAL })
-    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const lists = [['admin', 'leads', 'list']]
+    const nowOld = openedEarlier(client, ...lists)
 
     expect(dialog()).toHaveAccessibleName('Deactivate Bilal Ahmed?')
     expect(dialog()).toHaveAccessibleDescription('Deactivating signs them out everywhere.')
@@ -59,7 +60,7 @@ describe('StaffConfirm, deactivate and reactivate (spec M2-06 AC-9)', () => {
     expect(await update.requests[0]!.json()).toEqual({ isActive: false })
     expect(update.requests).toHaveLength(1)
     expect(onOpenChange).toHaveBeenCalledWith(false)
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'leads'] })
+    expect(nowOld()).toEqual(lists)
   })
 
   it('leaves leads out of the text for someone who holds none', () => {
@@ -112,7 +113,8 @@ describe('StaffConfirm, cancel invite (spec M2-06 AC-10)', () => {
 
   it('cancels after the confirm, with a toast, and refreshes the invites', async () => {
     const { cancel, client } = renderConfirm({ kind: 'cancel', invite: imran })
-    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const lists = [['admin', 'staff', 'list']]
+    const nowOld = openedEarlier(client, ...lists)
 
     expect(dialog()).toHaveAccessibleName('Cancel this invite?')
     expect(dialog()).toHaveAccessibleDescription('The link stops working.')
@@ -127,7 +129,7 @@ describe('StaffConfirm, cancel invite (spec M2-06 AC-10)', () => {
     expect(await firstToast('Invite cancelled')).toBeInTheDocument()
     expect(screen.getAllByText('The link no longer works.')[0]).toBeInTheDocument()
     expect(new URL(cancel.requests[0]!.url).pathname).toBe(`/api/v1/admin/staff/invites/${imran.id}`)
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'staff'] })
+    expect(nowOld()).toEqual(lists)
   })
 
   it("shows the API's 404 and refreshes the lists", async () => {

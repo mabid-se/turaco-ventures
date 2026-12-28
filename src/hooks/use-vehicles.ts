@@ -1,6 +1,6 @@
 'use client'
 
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
 import { useSignInOn } from '@/hooks/use-vendors'
@@ -46,13 +46,6 @@ export function useVehicleVendors() {
   return vendors
 }
 
-const refreshLists = (client: QueryClient) =>
-  Promise.all([
-    client.invalidateQueries({ queryKey: [...VEHICLES_QUERY_KEY, 'list'] }),
-    client.invalidateQueries({ queryKey: [...VEHICLES_QUERY_KEY, 'count'] }),
-    client.invalidateQueries({ queryKey: [...VEHICLES_QUERY_KEY, 'creators'] }),
-  ])
-
 /** One vehicle with its photos and day rates (spec M3-05 AC-8). */
 export function useVehicle(id: string) {
   const vehicle = useQuery({
@@ -67,10 +60,10 @@ export function useVehicle(id: string) {
 export function useCreateVehicle() {
   const client = useQueryClient()
   const create = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: CreateVehicle) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/vehicles', { body })),
     onSuccess: (vehicle) => {
       client.setQueryData(vehicleDetailKey(vehicle.id), vehicle)
-      void refreshLists(client)
     },
   })
   useSignInOn([create.error])
@@ -81,11 +74,11 @@ export function useCreateVehicle() {
 export function useUpdateVehicle(id: string) {
   const client = useQueryClient()
   const update = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: VehicleChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/vehicles/{id}', { params: { path: { id } }, body })),
     onSuccess: (vehicle: VehicleDetail) => {
       client.setQueryData(vehicleDetailKey(id), vehicle)
-      void refreshLists(client)
     },
   })
   useSignInOn([update.error])
@@ -96,11 +89,11 @@ export function useUpdateVehicle(id: string) {
 export function useArchiveVehicle(id: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/vehicles/{id}', { params: { path: { id } } })),
     onSuccess: () => {
       client.removeQueries({ queryKey: vehicleDetailKey(id) })
-      void refreshLists(client)
     },
   })
   useSignInOn([archive.error])
@@ -109,13 +102,9 @@ export function useArchiveVehicle(id: string) {
 
 /** A day rate change: one at a time (M3-08), then the vehicle and the lists are asked again (spec M3-05 Data). */
 function useRateChange<Input, Answer>(vehicleId: string, send: (input: Input) => Promise<Answer>) {
-  const client = useQueryClient()
   const change = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: send,
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: vehicleDetailKey(vehicleId) })
-      void refreshLists(client)
-    },
   })
   useSignInOn([change.error])
   return change

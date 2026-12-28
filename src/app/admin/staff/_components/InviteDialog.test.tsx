@@ -10,7 +10,7 @@ import { inviteShareLink } from '@/lib/staff'
 import { createdInvite, createInviteHandler } from '@/test/handlers/staff'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
-import { renderWithQuery } from '@/test/render'
+import { openedEarlier, renderWithQuery } from '@/test/render'
 
 import InviteDialog from './InviteDialog'
 
@@ -122,10 +122,17 @@ describe('InviteDialog, the form (spec M2-06 AC-6)', () => {
     expect(email()).toHaveValue('kiran.ali@example.com')
   })
 
-  it('opens as a bottom sheet on phones and grows in, without motion when reduced', () => {
+  it('grows in, without motion when reduced', () => {
     renderInvite()
 
     expect(dialog()).toHaveClass('motion-reduce:animate-none')
+  })
+
+  it('is a card with a gap around it on phones (spec M9-06 AC-2)', () => {
+    renderInvite()
+
+    expect(dialog()).toHaveClass('inset-x-4', 'bottom-4', 'rounded-2xl', 'max-h-viewport-lg')
+    expect(dialog()).not.toHaveClass('rounded-b-none')
   })
 })
 
@@ -133,7 +140,8 @@ describe('InviteDialog, the sent panel (spec M2-06 AC-7)', () => {
   it('shows the link once, copies it and shares it on WhatsApp, and refreshes the invites', async () => {
     const user = userEvent.setup()
     const { client } = renderInvite()
-    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const lists = [['admin', 'staff', 'list']]
+    const nowOld = openedEarlier(client, ...lists)
 
     await user.type(email(), 'kiran.ali@example.com')
     await user.click(send())
@@ -148,7 +156,7 @@ describe('InviteDialog, the sent panel (spec M2-06 AC-7)', () => {
       'href',
       inviteShareLink(createdInvite()),
     )
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'staff'] })
+    expect(nowOld()).toEqual(lists)
 
     await user.click(within(dialog()).getByRole('button', { name: 'Copy link' }))
     expect(await within(dialog()).findByRole('button', { name: 'Copied' })).toBeInTheDocument()

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import type { components } from '@/lib/api/generated/schema'
 import { apiUrl } from './api-url'
 import { pageUrl } from './me'
-import { publicQuote } from './public-quote'
+import { type asNewApi, publicQuote } from './public-quote'
 import { page } from './staff'
 
 type Schemas = components['schemas']
@@ -142,7 +142,7 @@ export const myQuote = (overrides: Partial<MyQuote> = {}): MyQuote => ({
 })
 
 /** `GET /api/v1/me/quotes/{id}` server to server (the detail page reads it with the forwarded cookie). */
-export const myQuoteHandler = (answer: MyQuote | number = myQuote()) => {
+export const myQuoteHandler = (answer: MyQuote | ReturnType<typeof asNewApi> | number = myQuote()) => {
   const requests: Request[] = []
   const handler = http.get(apiUrl('/api/v1/me/quotes/:id'), ({ request }) => {
     requests.push(request.clone())

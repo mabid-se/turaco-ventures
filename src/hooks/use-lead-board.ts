@@ -91,6 +91,7 @@ export function useLeadMove() {
     )
   const mutation = useMutation({
     mutationKey: MOVE_KEY,
+    meta: { waitFor: LEADS_LIST_QUERY_KEY },
     mutationFn: ({ lead, status }: Move) =>
       apiRequest(() =>
         sessionApiClient.PATCH('/api/v1/admin/leads/{id}', { params: { path: { id: lead.id } }, body: { status } }),
@@ -98,7 +99,6 @@ export function useLeadMove() {
     onSuccess: (lead) => {
       client.setQueryData(leadDetailQueryKey(lead.id), lead)
       toast.success('Lead updated')
-      return refresh()
     },
     onError: (error) => {
       if (error instanceof ApiError && error.isUnauthorized) {

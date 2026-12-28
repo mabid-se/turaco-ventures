@@ -43,7 +43,7 @@ const ThankYou = ({ firstName }: { firstName: string }) => (
 
 /**
  * "Write a review" or "Edit your review" (spec M5-07 AC-4 to AC-10, mockups `m5-07`, `m1-05`): the form, then
- * "Thank you" after a new review, or the "Review saved" toast after an edit. Centred from sm, a bottom sheet on phones.
+ * "Thank you" after a new review, or the "Review saved" toast after an edit. Centred from sm, a card near the bottom on phones.
  */
 const ReviewDialog = ({ open, onOpenChange, user, trip, review }: ReviewDialogProps) => {
   const [sent, setSent] = useState(false)
@@ -62,7 +62,7 @@ const ReviewDialog = ({ open, onOpenChange, user, trip, review }: ReviewDialogPr
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className="inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-0 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-0 text-base text-card-foreground shadow-lg ring-0 sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl">
+      <DialogContent className="top-auto bottom-4 flex max-h-viewport-lg max-w-none translate-y-0 flex-col gap-0 overflow-y-auto rounded-2xl border bg-card p-0 text-base text-card-foreground shadow-lg ring-0 sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2">
         <div className="border-b px-4 py-4 pr-12 sm:px-6">
           <DialogTitle className="font-sans text-lg font-semibold">{title}</DialogTitle>
           <DialogDescription className="mt-0.5 text-sm text-muted-foreground">

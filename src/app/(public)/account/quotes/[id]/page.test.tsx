@@ -3,6 +3,7 @@ import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { myQuote, myQuoteHandler } from '@/test/handlers/account'
+import { asNewApi } from '@/test/handlers/public-quote'
 import { customerUser, meHandler, staffUser } from '@/test/handlers/me'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -49,11 +50,39 @@ describe('/account/quotes/[id] (spec M5-02)', () => {
     const trip = within(screen.getByRole('region', { name: 'Your trip' }))
     expect(trip.getByText('December 24th, 2026')).toBeInTheDocument()
     expect(trip.getByText('Amna Siddiqui')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Services and prices' })).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(screen.getByRole('list', { name: 'Services' })).getAllByRole('listitem')).toHaveLength(3)
     expect(within(screen.getByRole('complementary', { name: 'Total' })).getByText('PKR 186,500')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(new URL(quote.requests[0]!.url).pathname).toBe(`/api/v1/me/quotes/${ID}`)
     expect(quote.requests[0]!.headers.get('cookie')).toBe(SESSION_COOKIE)
+  })
+
+  it('shows service names and the total only, with no other price in the HTML (M9-10 AC-3, AC-4)', async () => {
+    signedInCustomer()
+    server.use(myQuoteHandler().handler)
+
+    const { container } = renderWithQuery((await MyQuotePage(params()))!)
+
+    const lines = within(screen.getByRole('list', { name: 'Services' })).getAllByRole('listitem')
+    expect(lines.map((line) => line.textContent)).toEqual(myQuote().items.map((item) => item.description))
+    const total = within(screen.getByRole('complementary', { name: 'Total' }))
+    expect(total.getAllByText('Total')).toHaveLength(1)
+    expect(total.queryByText('Subtotal')).not.toBeInTheDocument()
+    expect(total.queryByText('Discount')).not.toBeInTheDocument()
+    expect(container.innerHTML).not.toMatch(/45,?000|90,?000|30,?000|28,?000|\b7,?000|189,?500|\b3,?000/)
+  })
+
+  it('shows the same content when the API sends no service price (M9-10 AC-5)', async () => {
+    signedInCustomer()
+    server.use(myQuoteHandler().handler)
+    const today = renderWithQuery((await MyQuotePage(params()))!).container.textContent
+    server.use(myQuoteHandler(asNewApi(myQuote())).handler)
+
+    const { container } = renderWithQuery((await MyQuotePage(params()))!)
+
+    expect(container).toHaveTextContent('PKR 186,500')
+    expect(container.textContent).toBe(today)
+    expect(container).not.toHaveTextContent('NaN')
   })
 
   it.each([

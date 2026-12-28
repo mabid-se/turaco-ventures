@@ -7,7 +7,7 @@ import type { components, operations } from '@/lib/api/generated/schema'
 import type { ContentListState } from '@/lib/content-list'
 import type { DestinationChanges } from '@/lib/destination-form'
 import { DESTINATION_CHIPS, type DestinationDetail } from '@/lib/destinations'
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 type CreateDestination = components['schemas']['CreateDestinationDto']
 type AttractionsBody = components['schemas']['ReplaceDestinationAttractionsDto']
@@ -30,13 +30,6 @@ export const useDestinationCreators = () =>
     apiRequest(() => sessionApiClient.GET('/api/v1/admin/destinations/creators')),
   )
 
-const refreshLists = (client: QueryClient) =>
-  Promise.all([
-    client.invalidateQueries({ queryKey: [...DESTINATIONS_QUERY_KEY, 'list'] }),
-    client.invalidateQueries({ queryKey: [...DESTINATIONS_QUERY_KEY, 'count'] }),
-    client.invalidateQueries({ queryKey: [...DESTINATIONS_QUERY_KEY, 'creators'] }),
-  ])
-
 /** One destination with its photos and attractions (spec M3-03 AC-11). */
 export function useDestination(id: string) {
   const destination = useQuery({
@@ -52,11 +45,11 @@ export function useDestination(id: string) {
 export function useCreateDestination() {
   const client = useQueryClient()
   const create = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: CreateDestination) =>
       apiRequest(() => sessionApiClient.POST('/api/v1/admin/destinations', { body })),
     onSuccess: (destination) => {
       client.setQueryData(destinationDetailKey(destination.id), destination)
-      void refreshLists(client)
     },
   })
   useSignInOn([create.error])
@@ -67,11 +60,11 @@ export function useCreateDestination() {
 export function useUpdateDestination(id: string) {
   const client = useQueryClient()
   const update = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: DestinationChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/destinations/{id}', { params: { path: { id } }, body })),
     onSuccess: (destination: DestinationDetail) => {
       client.setQueryData(destinationDetailKey(id), destination)
-      void refreshLists(client)
     },
   })
   useSignInOn([update.error])
@@ -82,6 +75,7 @@ export function useUpdateDestination(id: string) {
 export function useSaveAttractions(id: string) {
   const client = useQueryClient()
   const save = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: AttractionsBody) =>
       apiRequest(() =>
         sessionApiClient.PUT('/api/v1/admin/destinations/{id}/attractions', { params: { path: { id } }, body }),
@@ -97,11 +91,11 @@ export function useSaveAttractions(id: string) {
 export function useArchiveDestination(id: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/destinations/{id}', { params: { path: { id } } })),
     onSuccess: () => {
       client.removeQueries({ queryKey: destinationDetailKey(id) })
-      void refreshLists(client)
     },
   })
   useSignInOn([archive.error])

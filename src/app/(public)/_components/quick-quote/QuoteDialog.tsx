@@ -20,7 +20,7 @@ const loadQuickQuote = () => import('@/app/(public)/_components/quick-quote/Quic
 
 /**
  * The site's one quote dialog (spec M4-07 AC-8, mockup m4-07): every QuoteLink inside opens it with its item. Each
- * opening is a new fill (closing clears the answers). Centred from sm, a bottom sheet with its own scroll on phones.
+ * opening is a new fill (closing clears the answers). Centred from sm, a card with its own scroll near the bottom on phones.
  */
 const QuoteDialog = ({ options, siteKey, isProduction, children }: QuoteDialogProps) => {
   const [opening, setOpening] = useState<QuickQuoteOpening>({})
@@ -39,7 +39,7 @@ const QuoteDialog = ({ options, siteKey, isProduction, children }: QuoteDialogPr
     <QuoteOpenerContext value={open}>
       {children}
       <Dialog open={isOpen} onOpenChange={setOpen}>
-        <DialogContent className="inset-x-0 top-auto bottom-0 flex max-h-viewport-xl max-w-none translate-y-0 flex-col gap-0 overflow-y-auto rounded-t-2xl rounded-b-none border bg-card p-0 text-base text-card-foreground shadow-lg ring-0 sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-h-viewport-lg sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl">
+        <DialogContent className="top-auto bottom-4 flex max-h-viewport-lg max-w-none translate-y-0 flex-col gap-0 overflow-y-auto rounded-2xl border bg-card p-0 text-base text-card-foreground shadow-lg ring-0 sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2">
           <div className="border-b px-4 py-4 pr-12 sm:px-6">
             <DialogTitle className="font-sans text-lg font-semibold">Request a quote</DialogTitle>
             <DialogDescription className="mt-0.5 text-sm text-muted-foreground">

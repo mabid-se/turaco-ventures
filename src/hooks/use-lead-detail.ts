@@ -1,11 +1,9 @@
 'use client'
 
-import { ADMIN_DASHBOARD_QUERY_KEY, NEWEST_LEADS_QUERY_KEY } from '@/hooks/use-admin-dashboard'
-import { LEADS_LIST_QUERY_KEY } from '@/hooks/use-lead-inbox'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { leadPageLink, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -13,13 +11,6 @@ export type LeadDetail = components['schemas']['LeadDetailResponseDto']
 export type LeadUpdate = components['schemas']['UpdateLeadDto']
 
 export const leadDetailQueryKey = (id: string) => ['admin', 'leads', 'detail', id] as const
-
-/** A changed lead refreshes the lists (table and board), the newest leads and the dashboard counts. */
-export function refreshLeadLists(client: QueryClient) {
-  for (const queryKey of [LEADS_LIST_QUERY_KEY, NEWEST_LEADS_QUERY_KEY, ADMIN_DASHBOARD_QUERY_KEY]) {
-    void client.invalidateQueries({ queryKey })
-  }
-}
 
 /** Sends a signed-out person to sign in, back to this lead after (spec M2-05 Error behavior). */
 function useSignInOn(error: unknown, id: string) {
@@ -59,10 +50,7 @@ export function useLeadUpdate(id: string) {
   const update = useMutation({
     mutationFn: (body: LeadUpdate) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/leads/{id}', { params: { path: { id } }, body })),
-    onSuccess: (lead) => {
-      client.setQueryData(leadDetailQueryKey(id), lead)
-      refreshLeadLists(client)
-    },
+    onSuccess: (lead) => client.setQueryData(leadDetailQueryKey(id), lead),
   })
   useSignInOn(update.error, id)
   return update
@@ -70,13 +58,12 @@ export function useLeadUpdate(id: string) {
 
 /** Adds a typed note (spec M2-05 AC-15); the lead is asked again so the note shows in its place. */
 export function useAddLeadNote(id: string) {
-  const client = useQueryClient()
   const add = useMutation({
+    meta: { waitFor: leadDetailQueryKey(id) },
     mutationFn: (text: string) =>
       apiRequest(() =>
         sessionApiClient.POST('/api/v1/admin/leads/{id}/notes', { params: { path: { id } }, body: { text } }),
       ),
-    onSuccess: () => client.invalidateQueries({ queryKey: leadDetailQueryKey(id) }),
   })
   useSignInOn(add.error, id)
   return add
@@ -89,9 +76,9 @@ export function useAddLeadNote(id: string) {
 export function useArchiveLead(id: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { archived: id },
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/leads/{id}', { params: { path: { id } } })),
-    onSuccess: () => refreshLeadLists(client),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 404)
         void client.invalidateQueries({ queryKey: leadDetailQueryKey(id) })

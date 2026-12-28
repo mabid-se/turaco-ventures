@@ -1,12 +1,20 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { type QueryClient, QueryClientProvider, type QueryKey } from '@tanstack/react-query'
 import { render, renderHook, screen } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 
-/** A fresh client per test, with retries off so failures show at once. */
+import { createQueryClient } from '@/trpc/query-client'
+
+/** The app's own client, so saves refresh as they do for staff (spec M9-05), with retries off so failures show at once. */
 export function createTestQueryClient() {
-  return new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const client = createQueryClient()
+  client.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } })
+  return client
+}
+
+/** Data of screens opened earlier; the answer says which of them now count as old (spec M9-05). */
+export function openedEarlier(client: QueryClient, ...keys: QueryKey[]) {
+  keys.forEach((key) => client.setQueryData(key, 'seen earlier'))
+  return () => keys.filter((key) => client.getQueryState(key)?.isInvalidated)
 }
 
 function wrapperFor(client: QueryClient) {

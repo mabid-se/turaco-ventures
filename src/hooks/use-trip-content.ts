@@ -2,7 +2,7 @@
 
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { refreshLists, tripDetailKey } from '@/hooks/use-admin-trips'
+import { tripDetailKey } from '@/hooks/use-admin-trips'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
@@ -22,6 +22,7 @@ const patchTrip = (client: QueryClient, id: string, change: (trip: TripDetail) =
 export function useSaveItinerary(id: string) {
   const client = useQueryClient()
   const save = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: ItineraryRequest) =>
       apiRequest(() => sessionApiClient.PUT('/api/v1/admin/trips/{id}/days', { params: { path: { id } }, body })),
     onSuccess: ({ data, startsNightBefore }) => patchTrip(client, id, () => ({ days: data, startsNightBefore })),
@@ -34,6 +35,7 @@ export function useSaveItinerary(id: string) {
 export function useSaveInclusions(id: string) {
   const client = useQueryClient()
   const save = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: InclusionsRequest) =>
       apiRequest(() => sessionApiClient.PUT('/api/v1/admin/trips/{id}/inclusions', { params: { path: { id } }, body })),
     onSuccess: ({ data }) => patchTrip(client, id, () => ({ inclusions: data })),
@@ -66,10 +68,10 @@ const withDeparture = (departures: readonly TripDeparture[], saved: TripDepartur
 export function useSaveDeparture(tripId: string) {
   const client = useQueryClient()
   const save = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (request: DepartureSave) => sendDeparture(tripId, request),
     onSuccess: (saved: TripDeparture) => {
       patchTrip(client, tripId, (trip) => ({ departures: withDeparture(trip.departures, saved) }))
-      void refreshLists(client)
     },
   })
   useSignInOn([save.error])

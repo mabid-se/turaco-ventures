@@ -1,6 +1,6 @@
-import { MutationObserver } from '@tanstack/react-query'
+import { MutationObserver, type MutationObserverOptions, QueryObserver } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { apiClient } from '@/lib/api/client'
 import { apiRequest } from '@/lib/api/request'
@@ -64,5 +64,92 @@ describe('createQueryClient', () => {
       .catch(() => undefined)
 
     expect(await reporting.sentEvents()).toEqual([])
+  })
+})
+
+describe('after a save (spec M9-05 AC-10)', () => {
+  /** An open screen (it asks again when its data turns old) and one that was left, each with its own request counter. */
+  async function openScreens() {
+    const client = createQueryClient()
+    const open = vi.fn(() => Promise.resolve('trip'))
+    const left = vi.fn(() => Promise.resolve('list'))
+    const stop = new QueryObserver(client, { queryKey: ['admin', 'trips', 'detail', 't-1'], queryFn: open }).subscribe(
+      () => {},
+    )
+    await client.fetchQuery({ queryKey: ['admin', 'trips', 'list'], queryFn: left })
+    await vi.waitFor(() => expect(client.isFetching()).toBe(0))
+    const isOld = (...key: string[]) => client.getQueryState(['admin', 'trips', ...key])?.isInvalidated
+    const run = (options: MutationObserverOptions<unknown, Error, string>, input = '') =>
+      new MutationObserver(client, options).mutate(input).catch(() => undefined)
+    return { client, open, left, stop, isOld, run }
+  }
+  const done = () => Promise.resolve('saved')
+
+  it('the open screen asks again at once, the others only when opened', async () => {
+    const { open, left, stop, isOld, run } = await openScreens()
+
+    await run({ mutationFn: done })
+
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(2))
+    expect(left).toHaveBeenCalledTimes(1)
+    expect(isOld('list')).toBe(true)
+    stop()
+  })
+
+  it('a failed save refreshes nothing', async () => {
+    const { open, stop, isOld, run } = await openScreens()
+
+    await run({ mutationFn: () => Promise.reject(new Error('No')) })
+
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(isOld('list')).toBe(false)
+    stop()
+  })
+
+  it('a download refreshes nothing', async () => {
+    const { open, stop, isOld, run } = await openScreens()
+
+    await run({ mutationFn: done, meta: { savesNothing: true } })
+
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(isOld('list')).toBe(false)
+    stop()
+  })
+
+  it.each([
+    ['its id', 't-1', ''],
+    ['the id it was called with', true, 't-1'],
+  ] as const)(
+    'an archived item, named by %s, is not asked again while its page is open',
+    async (_name, archived, input) => {
+      const { open, stop, isOld, run } = await openScreens()
+
+      await run({ mutationFn: done, meta: { archived } }, input)
+
+      expect(open).toHaveBeenCalledTimes(1)
+      // Old, so the page asks (and answers "not found") if someone opens it later.
+      expect(isOld('detail', 't-1')).toBe(true)
+      expect(isOld('list')).toBe(true)
+      stop()
+    },
+  )
+
+  it('a save that waits for a screen ends once that screen has its new data', async () => {
+    const { client, open, stop } = await openScreens()
+    let release = () => {}
+    open.mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve('new trip'))))
+    const ended = vi.fn()
+
+    const saving = new MutationObserver(client, { mutationFn: done, meta: { waitFor: ['admin', 'trips', 'detail'] } })
+      .mutate()
+      .then(ended)
+
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(2))
+    expect(ended).not.toHaveBeenCalled()
+    release()
+    await saving
+    expect(client.getQueryData(['admin', 'trips', 'detail', 't-1'])).toBe('new trip')
+    expect(open).toHaveBeenCalledTimes(2)
+    stop()
   })
 })

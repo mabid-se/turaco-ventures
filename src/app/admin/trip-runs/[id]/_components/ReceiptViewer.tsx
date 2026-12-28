@@ -40,7 +40,7 @@ const ReceiptViewer = ({ title, details, url, open, onClose }: ReceiptViewerProp
           event.preventDefault()
           opener.current?.focus()
         }}
-        className="inset-0 top-0 flex max-w-none translate-y-0 flex-col gap-0 rounded-none bg-inverse p-0 text-inverse-foreground ring-0"
+        className="inset-0 top-0 flex max-w-none translate-y-0 flex-col gap-0 rounded-none bg-inverse p-0 text-inverse-foreground ring-0 sm:inset-x-0"
       >
         <div className="mx-auto flex w-full max-w-page shrink-0 items-start justify-between gap-4 px-gutter py-4">
           <div className="min-w-0">

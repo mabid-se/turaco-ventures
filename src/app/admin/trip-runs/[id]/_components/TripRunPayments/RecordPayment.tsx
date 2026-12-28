@@ -101,7 +101,7 @@ const RecordBody = (props: BodyProps) => {
 /** "Record payment" (spec M6-05 AC-5, AC-6, mockup `m6-02`): each opening starts an empty form. */
 const RecordPayment = ({ open, ...props }: RecordPaymentProps) => (
   <Dialog open={open} onOpenChange={(next) => !next && props.onClose()}>
-    <DialogContent className="max-h-viewport-xl gap-4 overflow-y-auto p-5 sm:max-w-lg sm:p-6">
+    <DialogContent className="max-h-viewport-lg gap-4 overflow-y-auto p-5 sm:max-w-lg sm:p-6 lg:max-h-viewport-xl">
       {open && <RecordBody {...props} />}
     </DialogContent>
   </Dialog>

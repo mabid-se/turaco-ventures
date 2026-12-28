@@ -1,6 +1,6 @@
 'use client'
 
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
 import { useSignInOn } from '@/hooks/use-vendors'
@@ -58,14 +58,6 @@ export function useTripOptions() {
   return { trips: trips.data ?? [], failed: trips.isError, retry: () => void trips.refetch() }
 }
 
-/** Asks the trips lists and tab counts again. */
-export const refreshLists = (client: QueryClient) =>
-  Promise.all([
-    client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'list'] }),
-    client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'count'] }),
-    client.invalidateQueries({ queryKey: [...TRIPS_QUERY_KEY, 'creators'] }),
-  ])
-
 /** One trip with its photos and departures (spec M3-06 AC-7). */
 export function useTrip(id: string) {
   const trip = useQuery({
@@ -80,10 +72,10 @@ export function useTrip(id: string) {
 export function useCreateTrip() {
   const client = useQueryClient()
   const create = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: CreateTrip) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/trips', { body })),
     onSuccess: (trip) => {
       client.setQueryData(tripDetailKey(trip.id), trip)
-      void refreshLists(client)
     },
   })
   useSignInOn([create.error])
@@ -94,11 +86,11 @@ export function useCreateTrip() {
 export function useUpdateTrip(id: string) {
   const client = useQueryClient()
   const update = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: (body: TripChanges) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/trips/{id}', { params: { path: { id } }, body })),
     onSuccess: (trip: TripDetail) => {
       client.setQueryData(tripDetailKey(id), trip)
-      void refreshLists(client)
     },
   })
   useSignInOn([update.error])
@@ -109,11 +101,11 @@ export function useUpdateTrip(id: string) {
 export function useArchiveTrip(id: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { updatesWebsite: true },
     mutationFn: () =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/trips/{id}', { params: { path: { id } } })),
     onSuccess: () => {
       client.removeQueries({ queryKey: tripDetailKey(id) })
-      void refreshLists(client)
     },
   })
   useSignInOn([archive.error])

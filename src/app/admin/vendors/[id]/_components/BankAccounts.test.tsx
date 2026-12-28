@@ -17,6 +17,7 @@ import {
   vendorDetailHandler,
 } from '@/test/handlers/vendors'
 import { server } from '@/test/msw/server'
+import { rememberSave } from '@/test/remember-save'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import VendorDetail from './VendorDetail'
@@ -129,8 +130,8 @@ describe('BankAccounts, the card (spec M3-02b AC-6)', () => {
 describe('BankAccounts, editing the list (spec M3-02b AC-7 to AC-9)', () => {
   it('adds an account, moves it first and saves the whole list once, with the toast', async () => {
     const save = saveBankAccountsHandler()
-    server.use(save.handler)
     showVendorPage({ bank: 'edit' })
+    rememberSave<object>(save, (saved) => bankAccountsHandler(() => HttpResponse.json(saved)))
     const dialog = await openEditor()
     expect(within(dialog).getByText('No changes yet')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Save accounts' })).toBeDisabled()

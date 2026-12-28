@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/app/_components/ui/sonner'
 import { destinationDetailHandler, NARAN, saveAttractionsHandler } from '@/test/handlers/admin-destinations'
 import { server } from '@/test/msw/server'
+import { rememberSave } from '@/test/remember-save'
 import { renderWithQuery } from '@/test/render'
 
 import DestinationDetail from './DestinationDetail'
@@ -58,8 +60,10 @@ describe('AttractionsDialog, "Edit attractions" (spec M3-03 AC-10)', () => {
 
   it('moves and removes rows, then saves the whole list once and toasts', async () => {
     const save = saveAttractionsHandler()
-    server.use(save.handler)
     const dialog = await openAttractions()
+    rememberSave<{ data: typeof NARAN.attractions }>(save, ({ data }) =>
+      destinationDetailHandler(() => HttpResponse.json({ ...NARAN, attractions: data })),
+    )
 
     expect(within(dialog).getByRole('button', { name: 'Save attractions' })).toBeDisabled()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Move Babusar Top up' }))

@@ -9,7 +9,7 @@ import type { StaffMember } from '@/lib/staff'
 import { BILAL, team, updateStaffHandler } from '@/test/handlers/staff'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
-import { renderWithQuery } from '@/test/render'
+import { openedEarlier, renderWithQuery } from '@/test/render'
 
 import RoleDialog from './RoleDialog'
 
@@ -86,7 +86,12 @@ describe('RoleDialog (spec M2-06 AC-8)', () => {
         return HttpResponse.json({ ...BILAL, ...((await request.json()) as object) })
       },
     })
-    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const lists = [
+      ['admin', 'staff', 'list'],
+      ['admin', 'leads', 'list'],
+      ['admin', 'dashboard'],
+    ]
+    const nowOld = openedEarlier(client, ...lists)
 
     await pick('Admin')
     await userEvent.click(save())
@@ -99,13 +104,7 @@ describe('RoleDialog (spec M2-06 AC-8)', () => {
     expect(update.requests).toHaveLength(1)
     expect(new URL(update.requests[0]!.url).pathname).toBe(`/api/v1/admin/staff/${BILAL.id}`)
     expect(await update.requests[0]!.json()).toEqual({ role: 'admin' })
-    for (const queryKey of [
-      ['admin', 'staff'],
-      ['admin', 'leads'],
-      ['admin', 'dashboard'],
-    ]) {
-      expect(invalidate).toHaveBeenCalledWith({ queryKey })
-    }
+    expect(nowOld()).toEqual(lists)
   })
 
   it("shows the API's 409 in the dialog and stays open", async () => {

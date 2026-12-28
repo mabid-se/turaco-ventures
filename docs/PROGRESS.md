@@ -58,7 +58,15 @@
 
 ## Next
 
-**M9, owner requests (recorded December 27th, 2026, not started):** M9-01 to M9-11 in `docs/milestones/M9-owner-requests.md`; the owner answered the questions, and each item needs its approved spec. The hand test of every role is `docs/reference/full-test-flow.md`. Both files are the same in both repos.
+**M9, owner requests (recorded December 27th, 2026):** M9-01 to M9-12 in `docs/milestones/M9-owner-requests.md`; the owner answered the questions, and each item needs its approved spec. The hand test of every role is `docs/reference/full-test-flow.md`. Both files are the same in both repos.
+
+- [x] `M9-05-fresh-lists-after-save` (web only; implemented December 28th, 2026; spec `docs/specs/M9-05-fresh-lists-after-save.spec.md`, Q1 A; branch `M9-05-ListsInvalidating`, committed, not merged yet): one shared rule in `src/trpc/query-client.ts` replaces the refresh list in every admin save hook: after a successful save all admin data counts as old. Content and review saves also call the new web-local tRPC procedure `publicSite.refresh`, so public pages update on the next visit. 402 test files, 3,028 tests; lint, typecheck and format check clean. The owner's browser check is in the owner checklist.
+
+- [x] `M9-06-dialog-margin` (web only; implemented December 28th, 2026; spec `docs/specs/M9-06-dialog-margin.spec.md`, Q1 A, Q2 A, Q3 A; branch `M9-06-DialogMargins`, committed and pushed, not merged yet): every dialog keeps a 16 px side gap on phones and at least 24 px on tablets, bottom sheets are now cards with a gap all around, and tall dialogs scroll inside. `src/app/dialog-margin.test.ts` fails for a new dialog that touches the edges. 404 test files, 3,041 tests; lint, typecheck and format check clean. The owner's phone and tablet check is in the owner checklist.
+
+- [x] `M9-10-hide-service-prices` (web slice 1 of 2; implemented December 29th, 2026; spec `docs/specs/M9-10-hide-service-prices.spec.md`, Q1 A, Q2 A; branch `M9-10-HideServicePrices`, committed and pushed, not merged yet): the share page and My quotes list the service names only, and the Total card shows only the API's total. Both pages work with the current API and the new one; the `QuoteView` type leaves out the prices, so the customer pages cannot use them. The generated client is unchanged until the new API is live. 404 test files, 3,046 tests; lint, typecheck, format check and build clean. The owner's check is in the owner checklist.
+
+- [ ] M9-10 web slice 2 (no spec yet): the plan in the quotation form and the same content on the customer pages, with the mockups `m4-05` and `m5-02`. **Release order:** slice 1 live first, because the new API no longer sends service prices; then the API's M9-10 (branch `M9-10-QuotationPDF`) and M9-12 together; then this slice, starting with the client regenerated.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

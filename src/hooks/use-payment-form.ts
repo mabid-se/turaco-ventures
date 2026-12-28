@@ -1,10 +1,9 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { type Resolver, useForm, type UseFormReturn } from 'react-hook-form'
 
-import { refreshPayments } from '@/hooks/use-payments'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import {
@@ -55,7 +54,6 @@ const resolver: Resolver<PaymentFormInput, unknown, PaymentFormValues> = (values
 
 /** AC-5, AC-6: "Record payment", checked, then sent once; what was typed stays after a failure. */
 export function useRecordPaymentForm(runId: string, onSaved: (payment: Payment) => void) {
-  const client = useQueryClient()
   const form = useForm({ resolver, defaultValues: paymentDefaults() })
   const create = useMutation({
     mutationFn: (values: PaymentFormValues) =>
@@ -65,7 +63,6 @@ export function useRecordPaymentForm(runId: string, onSaved: (payment: Payment) 
           body: createPaymentBody(values),
         }),
       ),
-    onSuccess: () => refreshPayments(client, runId),
   })
   useSignInOn([create.error])
   const submit = form.handleSubmit((values) => {
@@ -77,7 +74,6 @@ export function useRecordPaymentForm(runId: string, onSaved: (payment: Payment) 
 
 /** AC-7: "Save changes", sent once; the receipt number and run never change. */
 export function useEditPaymentForm(runId: string, saved: Payment, onSaved: (payment: Payment) => void) {
-  const client = useQueryClient()
   const form = useForm({ resolver, defaultValues: paymentFormValues(saved) })
   const update = useMutation({
     mutationFn: (values: PaymentFormValues) =>
@@ -87,7 +83,6 @@ export function useEditPaymentForm(runId: string, saved: Payment, onSaved: (paym
           body: updatePaymentBody(values, saved),
         }),
       ),
-    onSuccess: () => refreshPayments(client, runId),
   })
   useSignInOn([update.error])
   const submit = form.handleSubmit((values) => {

@@ -14,7 +14,7 @@ type EditTripRunDialogProps = { run: TripRun; open: boolean; onClose: () => void
 /** "Edit trip run" (spec M6-01 AC-8, mockup `m6-02`): the details only; the source and trip never change. */
 const EditTripRunDialog = ({ run, open, onClose }: EditTripRunDialogProps) => (
   <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-    <DialogContent className="max-h-viewport-xl gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+    <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-2xl lg:max-h-viewport-xl">
       {open && <EditForm run={run} onClose={onClose} />}
     </DialogContent>
   </Dialog>

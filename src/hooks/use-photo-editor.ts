@@ -89,7 +89,10 @@ function usePhotoList(images: SavedImage[]) {
 export function usePhotoEditor(kind: PhotoKind, itemId: string, images: SavedImage[]) {
   const router = useRouter()
   const list = usePhotoList(images)
-  const save = useMutation({ mutationFn: () => SAVE[kind](itemId, list.photos.map(toInput)) })
+  const save = useMutation({
+    meta: { updatesWebsite: true },
+    mutationFn: () => SAVE[kind](itemId, list.photos.map(toInput)),
+  })
 
   const signedOut = save.error instanceof ApiError && save.error.isUnauthorized
   useEffect(() => {
@@ -112,9 +115,15 @@ export function useNewPhotos(kind: PhotoKind, detailKey: (id: string) => QueryKe
   const list = usePhotoList([])
   const uploads = usePhotoUploads(kind, list.append)
   const [queued, setQueued] = useState<AddForm | null>(null)
-  const [isSaving, setSaving] = useState(false)
   // A queued Add runs with the callbacks of an earlier render; the save must still send the photos as they are now.
   const latest = useRef(list.photos)
+  const save = useMutation({
+    meta: { updatesWebsite: true },
+    mutationFn: (id: string) => SAVE[kind](id, latest.current.map(toInput)),
+    // The new item's page opens next and shows the photos at once.
+    onSuccess: ({ data }, id) =>
+      client.setQueryData<{ images: SavedImage[] }>(detailKey(id), (old) => old && { ...old, images: data }),
+  })
   useEffect(() => {
     latest.current = list.photos
   })
@@ -129,23 +138,17 @@ export function useNewPhotos(kind: PhotoKind, detailKey: (id: string) => QueryKe
   }, [queued, uploads.isUploading])
 
   const send = async (add: AddForm) => {
-    if (queued || isSaving) return
+    if (queued || save.isPending) return
     if (!uploads.isUploading || !(await add.form.trigger())) return add.submit()
     setQueued(add)
   }
 
   const saveTo = async (id: string): Promise<SavedImage[] | null> => {
     if (latest.current.length === 0) return []
-    setSaving(true)
     try {
-      const { data } = await SAVE[kind](id, latest.current.map(toInput))
-      // The new item's page opens next and shows the photos at once.
-      client.setQueryData<{ images: SavedImage[] }>(detailKey(id), (old) => old && { ...old, images: data })
-      return data
+      return (await save.mutateAsync(id)).data
     } catch {
       return null
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -153,7 +156,7 @@ export function useNewPhotos(kind: PhotoKind, detailKey: (id: string) => QueryKe
     ...list,
     uploads,
     isWaiting: queued !== null,
-    isSaving,
+    isSaving: save.isPending,
     hasChanges: list.isChanged || uploads.uploads.length > 0,
     send,
     saveTo,

@@ -14,9 +14,9 @@ export const getQueryClient = () => {
 }
 
 /**
- * The query client for every page (spec M0-03). The tRPC browser client is not mounted here: no screen calls a tRPC
- * procedure from the browser yet, and it added about 40 KB to every page (spec M7-02 AC-4). A screen that needs one
- * wraps itself in `TRPCReactProvider` from `@/trpc/react`.
+ * The query client for every page (spec M0-03). The tRPC browser client is not mounted here: it added about 40 KB to
+ * every page (spec M7-02 AC-4). The one browser call, `refreshPublicSite` (spec M9-05), loads it after a save; a screen
+ * that needs more wraps itself in `TRPCReactProvider` from `@/trpc/react`.
  */
 const QueryProvider = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>

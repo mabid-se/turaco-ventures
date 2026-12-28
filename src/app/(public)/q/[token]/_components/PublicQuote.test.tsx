@@ -30,28 +30,34 @@ describe('PublicQuote (spec M4-06)', () => {
     expect(screen.getByText('Prices in Pakistani rupees. Valid until December 1st, 2026.')).toBeInTheDocument()
   })
 
-  it('AC-2 shows each line and the totals exactly as the API sends them', () => {
+  it('M9-10 AC-1, AC-6 lists only the service names, in the order the API sends them', () => {
     renderQuote()
 
-    const services = screen.getByRole('list', { name: 'Services and prices' })
+    const services = screen.getByRole('list', { name: 'Services' })
     const lines = within(services).getAllByRole('listitem')
-    expect(lines).toHaveLength(3)
-    expect(lines[0]).toHaveTextContent('Naran, Kaghan & Babusar Top (adults)')
-    expect(lines[0]).toHaveTextContent('2 × PKR 45,000')
-    expect(lines[0]).toHaveTextContent('PKR 90,000')
-
-    const total = screen.getByRole('complementary', { name: 'Total' })
-    expect(within(total).getByText('PKR 189,500')).toBeInTheDocument()
-    expect(within(total).getByText('- PKR 3,000')).toBeInTheDocument()
-    expect(within(total).getByText('PKR 186,500')).toBeInTheDocument()
+    expect(lines.map((line) => line.textContent)).toEqual([
+      'Naran, Kaghan & Babusar Top (adults)',
+      'Naran, Kaghan & Babusar Top (children)',
+      'Pine Park Shogran - Deluxe double',
+    ])
   })
 
-  it('AC-1 leaves out the travel date, notes and discount the API leaves empty', () => {
-    renderQuote({ travelStartDate: null, notes: null, discount: 0 })
+  it("M9-10 AC-2 shows the API's total once, with no subtotal or discount, on a discounted quote", () => {
+    renderQuote({ discount: 3_000 })
+
+    const total = screen.getByRole('complementary', { name: 'Total' })
+    expect(within(total).getAllByText('Total')).toHaveLength(1)
+    expect(within(total).getByText('PKR 186,500')).toBeInTheDocument()
+    expect(within(total).getAllByText(/PKR/)).toHaveLength(1)
+    expect(within(total).queryByText('Subtotal')).not.toBeInTheDocument()
+    expect(within(total).queryByText('Discount')).not.toBeInTheDocument()
+  })
+
+  it('AC-1 leaves out the travel date and notes the API leaves empty', () => {
+    renderQuote({ travelStartDate: null, notes: null })
 
     expect(screen.queryByText('Travel date')).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Notes' })).not.toBeInTheDocument()
-    expect(screen.queryByText('Discount')).not.toBeInTheDocument()
   })
 
   it.each([

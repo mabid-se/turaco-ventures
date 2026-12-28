@@ -12,8 +12,8 @@ import { type TripRunTab, type TripRunView, tripRunSearch, tripRunViewOf } from 
 /** A run's expense lists (spec M6-04 Data and transaction behavior): one key per filters and page. */
 const expensesKey = (runId: string) => [...tripRunKey(runId), 'expenses']
 
-/** After an add, an edit or an archive: the run's Overview figures (spec M6-02) and its expense lists. */
-export function refreshExpenses(client: QueryClient, runId: string) {
+/** When an expense was already gone: the run's Overview figures (spec M6-02) and its expense lists. */
+function refreshExpenses(client: QueryClient, runId: string) {
   void client.invalidateQueries({ queryKey: [...tripRunKey(runId), 'summary'] })
   void client.invalidateQueries({ queryKey: expensesKey(runId) })
 }
@@ -37,13 +37,11 @@ export function useExpenseCategories() {
  * (web M6-04) are asked again.
  */
 export function useCreateExpense(runId: string) {
-  const client = useQueryClient()
   const create = useMutation({
     mutationFn: (body: CreateExpense) =>
       apiRequest(() =>
         sessionApiClient.POST('/api/v1/admin/trip-runs/{id}/expenses', { params: { path: { id: runId } }, body }),
       ),
-    onSuccess: () => refreshExpenses(client, runId),
   })
   useSignInOn([create.error])
   return create
@@ -104,9 +102,9 @@ export function useTripRunExpenses(runId: string, filters: ExpenseFilters) {
 export function useArchiveExpense(runId: string) {
   const client = useQueryClient()
   const archive = useMutation({
+    meta: { archived: true },
     mutationFn: (id: string) =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/expenses/{id}', { params: { path: { id } } })),
-    onSuccess: () => refreshExpenses(client, runId),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 404) refreshExpenses(client, runId)
     },

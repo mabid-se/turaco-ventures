@@ -53,6 +53,12 @@ describe('QuoteDialog (spec M4-07 AC-8)', () => {
     expect(within(dialog).getByRole('combobox', { name: 'Which trip' })).toHaveTextContent('Choose a trip')
   })
 
+  it('is a card with a gap around it on phones (spec M9-06 AC-2)', async () => {
+    const dialog = await openDialog(show({}))
+    expect(dialog).toHaveClass('inset-x-4', 'bottom-4', 'rounded-2xl', 'max-h-viewport-lg')
+    expect(dialog).not.toHaveClass('rounded-b-none')
+  })
+
   it('opens from a trip page with the trip and its departure chosen', async () => {
     const user = show({ need: 'trip', trip: naranListTrip.slug, departure: '2026-10-29' })
     const dialog = await openDialog(user)

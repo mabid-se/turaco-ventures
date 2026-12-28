@@ -64,6 +64,14 @@ describe('BookingRequestDialog (spec M5-05 AC-2 to AC-5)', () => {
     expect(dialog.getByText('No payment now')).toBeInTheDocument()
   })
 
+  it('is a card with a gap around it on phones (spec M9-06 AC-2)', async () => {
+    await renderDialog()
+
+    const dialog = screen.getByRole('dialog', { name: 'Request a booking' })
+    expect(dialog).toHaveClass('inset-x-4', 'bottom-4', 'rounded-2xl', 'max-h-viewport-lg')
+    expect(dialog).not.toHaveClass('rounded-b-none')
+  })
+
   it.each([
     ['hotel', 'Check-in', 'Check-out (optional)'],
     ['vehicle', 'From', 'To (optional)'],

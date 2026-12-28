@@ -76,10 +76,9 @@ export function useRefusedList(filters: RefusedFilters) {
 
 /** Blocks an address by hand (AC-6); the blocks are asked again. */
 export function useCreateIpBlock() {
-  const client = useQueryClient()
   const create = useMutation({
+    meta: { waitFor: IP_BLOCKS_KEY },
     mutationFn: (body: CreateIpBlock) => apiRequest(() => sessionApiClient.POST('/api/v1/admin/ip-blocks', { body })),
-    onSuccess: () => client.invalidateQueries({ queryKey: IP_BLOCKS_KEY }),
   })
   useSignInOn([create.error])
   return create
@@ -91,8 +90,8 @@ export function useEndIpBlock() {
   const end = useMutation({
     mutationFn: (id: string) =>
       apiRequest(() => sessionApiClient.DELETE('/api/v1/admin/ip-blocks/{id}', { params: { path: { id } } })),
-    onSettled: (_data, error) => {
-      if (!error || (error instanceof ApiError && (error.status === 404 || error.status === 409))) {
+    onError: (error) => {
+      if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
         void client.invalidateQueries({ queryKey: IP_BLOCKS_KEY })
       }
     },

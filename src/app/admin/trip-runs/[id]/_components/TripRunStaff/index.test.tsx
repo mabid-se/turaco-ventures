@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,6 +20,8 @@ import {
   tripRunHandler,
 } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
+import { pageUrl } from '@/test/handlers/me'
+import { rememberSave } from '@/test/remember-save'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
 import TripRunStaff from '.'
@@ -43,8 +45,11 @@ type ShowStaff = { run?: Run; role?: Role; userId?: string; options?: Answer; sa
 function showStaff({ run = tripRun(), role = 'operations', userId = USMAN_ID, options, save }: ShowStaff = {}) {
   const staffOptions = staffOptionsHandler(options)
   const replace = replaceStaffHandler(save)
-  // The options first: `/trip-runs/:id` would match `/trip-runs/staff-options` too.
-  server.use(staffOptions.handler, replace.handler, tripRunHandler(() => HttpResponse.json(run)).handler)
+  // The options before the run: `/trip-runs/:id` would match `/trip-runs/staff-options` too.
+  server.use(staffOptions.handler, tripRunHandler(() => HttpResponse.json(run)).handler)
+  rememberSave<Run>(replace, (saved) => ({
+    handler: http.get(pageUrl(`/api/v1/admin/trip-runs/${RUN_ID}`), () => HttpResponse.json(saved)),
+  }))
   renderWithQuery(
     <>
       <Page role={role} userId={userId} />

@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
@@ -23,30 +23,19 @@ export function useAllExpenseCategories() {
   return categories
 }
 
-/** After a category change: every category list, and every run's expense lists, which show the names. */
-function refreshCategories(client: QueryClient) {
-  void client.invalidateQueries({ queryKey: CATEGORIES_KEY })
-  void client.invalidateQueries({
-    predicate: ({ queryKey }) => queryKey[0] === 'admin' && queryKey[1] === 'trip-runs' && queryKey[3] === 'expenses',
-  })
-}
-
 type CategoryChange = { id: string } & ({ name: string } | { isActive: boolean })
 
 /** "Add", "Save name", "Turn off" and "Turn on" in "Manage categories" (spec M6-04 AC-8, AC-9). */
 export function useCategoryChanges() {
-  const client = useQueryClient()
   const add = useMutation({
     mutationFn: (name: string) =>
       apiRequest(() => sessionApiClient.POST('/api/v1/admin/expense-categories', { body: { name } })),
-    onSuccess: () => refreshCategories(client),
   })
   const change = useMutation({
     mutationFn: ({ id, ...body }: CategoryChange) =>
       apiRequest(() =>
         sessionApiClient.PATCH('/api/v1/admin/expense-categories/{id}', { params: { path: { id } }, body }),
       ),
-    onSuccess: () => refreshCategories(client),
   })
   useSignInOn([add.error, change.error])
   return { add, change }
