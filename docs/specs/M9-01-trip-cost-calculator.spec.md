@@ -119,6 +119,9 @@ Owner, December 31st, 2026:
 - Q2 A: a version is edited on one page, with all lines, the results beside them and one Save.
 - Q3 A: versions are compared as cards, side by side on a computer. A line-by-line table can be added later.
 - Q4 A: one mockup design, which the owner corrects and approves before the code.
+- Mockup `m9-01-trip-costs.html` approved (owner, in chat: "yes approved"), with these two answers:
+  - A new version shows no results until every field is filled in, because the API's preview needs them all.
+  - "Save version" goes back to the version cards.
 
 ## Test evidence
 
