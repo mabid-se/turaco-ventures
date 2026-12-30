@@ -4,7 +4,8 @@ import type { QuotationBuilderState } from '@/hooks/use-quotation-builder'
 import { usePickedHotel } from '@/hooks/use-quotation-pickers'
 import { formatPKR } from '@/lib/format/formatPKR'
 import { personsLabel } from '@/lib/leads'
-import { itemOf, SERVICE_LABELS, type ServiceInput, wholeOf } from '@/lib/quotation-builder'
+import { itemOf, SERVICE_LABELS, type ServiceInput } from '@/lib/quotation-builder'
+import { wholeOf } from '@/lib/quotation-plan'
 import { countLabel } from '@/lib/utils'
 
 type HotelRow = QuotationBuilderState['pickers']['hotels'][number]

@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, CircleAlert, Plus, X } from 'lucide-react'
-import { useId } from 'react'
+import { type Ref, useId } from 'react'
 
 import LabelText from '@/app/_components/shared/form/LabelText'
 import { Button } from '@/app/_components/ui/button'
@@ -7,16 +7,19 @@ import { Input } from '@/app/_components/ui/input'
 
 type LinesFieldProps = {
   legend: string
-  hint: string
+  hint?: string
   addLabel: string
   placeholder: string
   max: number
-  /** Shown in place of "2 of 20" when lists share one limit, such as "9 of 40" (spec M3-07 AC-6). */
+  /** Shown in place of "2 of 20" when lists share one limit, such as "9 of 40" (spec M3-07 AC-6); '' shows none. */
   count?: string
+  /** The longest line the boxes take. */
+  maxLength?: number
   value: readonly string[]
   onChange: (lines: string[]) => void
   /** A message under a line, by its place in the list. */
   errors?: readonly (string | undefined)[]
+  ref?: Ref<HTMLFieldSetElement>
 }
 
 const moved = (lines: readonly string[], from: number, to: number) => {
@@ -37,15 +40,17 @@ const LinesField = ({
   placeholder,
   max,
   count,
+  maxLength,
   value,
   onChange,
   errors = [],
+  ref,
 }: LinesFieldProps) => {
   const id = useId()
   const change = (index: number, line: string) => onChange(value.map((old, at) => (at === index ? line : old)))
 
   return (
-    <fieldset className="grid content-start gap-2">
+    <fieldset ref={ref} className="grid content-start gap-2">
       <legend className="mb-2 text-sm leading-tight font-semibold">
         <LabelText text={legend} />
       </legend>
@@ -63,6 +68,7 @@ const LinesField = ({
                   id={`${id}-${index}`}
                   value={line}
                   placeholder={placeholder}
+                  maxLength={maxLength}
                   aria-invalid={errors[index] ? true : undefined}
                   aria-describedby={errors[index] ? errorId : undefined}
                   onChange={(event) => change(index, event.target.value)}
@@ -117,7 +123,7 @@ const LinesField = ({
         </Button>
         <p className="text-sm text-muted-foreground">{count ?? `${value.length} of ${max}`}</p>
       </div>
-      <p className="text-sm text-muted-foreground">{hint}</p>
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
     </fieldset>
   )
 }

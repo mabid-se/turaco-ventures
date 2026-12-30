@@ -75,7 +75,7 @@ tags:
     visible: 'Save draft'
     timeout: 15000
 # AC-10: a note, then Save draft.
-- tapOn: '3 Discount and notes.*'
+- tapOn: '4 Discount and notes.*'
 - tapOn: 'Notes and terms (optional)'
 - inputText: 'Heater in every room.'
 - tapOn: 'Save draft'
@@ -104,5 +104,5 @@ tags:
 - extendedWaitUntil:
     visible: 'Prepared for Maestro Quote Lead.*'
     timeout: 30000
-- assertVisible: 'What is included'
+- assertVisible: 'Included'
 - assertVisible: 'Bonfire night'

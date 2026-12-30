@@ -14,6 +14,7 @@ import {
   draftQuotation,
   QUOTATION_ID,
   quotationHandler,
+  savedPlan,
   updateQuotationHandler,
 } from '@/test/handlers/quotations'
 import { apiError } from '@/test/handlers/staff-invites'
@@ -119,6 +120,41 @@ describe('EditQuotation, a draft (spec M4-03 AC-10)', () => {
         { kind: 'vehicle', vehicleId: draftQuotation().items[3]!.choices!.vehicleId, vehicles: 1, days: 5 },
       ],
     })
+  })
+
+  it('saves a changed plan alone, with the saved totals and no new prices (spec M9-10 AC-5, AC-6)', async () => {
+    const calls = showEdit({ quotation: quotationHandler(() => HttpResponse.json(draftQuotation(savedPlan))) })
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
+    await openStep('Plan')
+
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Title (optional)' }))
+    await userEvent.click(screen.getAllByRole('button', { name: 'Remove line 1' })[1]!)
+    // Longer than the pause before the totals are asked for.
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    expect(amountOf('Total')).toHaveTextContent('PKR 262,000')
+    expect(calls.preview.requests).toHaveLength(0)
+    await userEvent.click(saveButton())
+
+    expect(await screen.findByText('QT-2026-0014 saved')).toBeInTheDocument()
+    expect(await bodyOf(calls.update.requests[0]!)).toEqual({
+      title: null,
+      inclusions: savedPlan.inclusions.slice(0, 2),
+    })
+    await waitFor(() => expect(saveButton()).toBeDisabled())
+    expect(screen.getByRole('textbox', { name: 'Title (optional)' })).toHaveValue('')
+    expect(calls.preview.requests).toHaveLength(0)
+  })
+
+  it('says when the quotation is too large and keeps the form (spec M9-10 Error behavior)', async () => {
+    showEdit({ update: updateQuotationHandler(() => apiError(413, 'Request is too large')) })
+    await screen.findByRole('heading', { level: 1, name: /^QT-2026-0014/ })
+    await openStep('Plan')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Title (optional)' }), 'Long')
+    await userEvent.click(saveButton())
+
+    expect(await screen.findByText('Request is too large')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Title (optional)' })).toHaveValue('Long')
+    expect(saveButton()).toBeEnabled()
   })
 
   it('says when only a draft can be changed, with Reload', async () => {

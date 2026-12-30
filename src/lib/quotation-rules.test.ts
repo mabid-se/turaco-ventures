@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { type BuilderInput, newService } from './quotation-builder'
+import { EMPTY_PLAN, newDay } from './quotation-plan'
 import { builderSchema, firstErrorField } from './quotation-rules'
 
 const values = (overrides: Partial<BuilderInput> = {}): BuilderInput => ({
@@ -10,6 +11,7 @@ const values = (overrides: Partial<BuilderInput> = {}): BuilderInput => ({
   discount: '',
   notes: '',
   services: [{ ...newService('hotel'), hotelId: 'h-1', roomTypeId: 'rt-1' }],
+  ...EMPTY_PLAN,
   ...overrides,
 })
 
@@ -89,5 +91,63 @@ describe('firstErrorField (spec M4-03 Error behavior)', () => {
     expect(firstErrorField({ notes: errors.notes, services: errors.services })).toBe('services.1.rooms')
     expect(firstErrorField({ notes: errors.notes })).toBe('notes')
     expect(firstErrorField({})).toBeNull()
+  })
+})
+
+describe('the plan rules (spec M9-10 Form rules, AC-7)', () => {
+  const x = (length: number) => 'x'.repeat(length)
+
+  it('accepts every field at its limit', () => {
+    const day = { ...newDay(), title: x(120), details: x(8000), overnightPlace: x(80), travelTime: x(80) }
+
+    expect(
+      issuesOf(
+        values({
+          ...{ title: x(120), departureCity: x(80), adults: '1000', children: '1,000' },
+          ...{ days: [day], included: [x(200), ''], excluded: [] },
+        }),
+      ),
+    ).toEqual({})
+  })
+
+  it('marks each field over its limit and a day without a title', () => {
+    const day = { ...newDay(), details: x(8001), overnightPlace: x(81), travelTime: x(81) }
+
+    expect(
+      issuesOf(
+        values({
+          ...{ title: x(121), departureCity: x(81), adults: '1001', children: '-1' },
+          ...{ days: [day], included: ['Guide', x(201)], excluded: [x(201)] },
+        }),
+      ),
+    ).toEqual({
+      title: 'Use 120 characters or fewer',
+      departureCity: 'Use 80 characters or fewer',
+      adults: 'Use a whole number from 1 to 1,000',
+      children: 'Use a whole number from 0 to 1,000',
+      'days.0.title': "Enter the day's title",
+      'days.0.details': 'Use 8,000 characters or fewer',
+      'days.0.overnightPlace': 'Use 80 characters or fewer',
+      'days.0.travelTime': 'Use 80 characters or fewer',
+      'included.1': 'Use 200 characters or fewer',
+      'excluded.0': 'Use 200 characters or fewer',
+    })
+  })
+
+  it('asks for the adults when children are given, but not for 0 children', () => {
+    expect(issuesOf(values({ children: '2' }))).toEqual({ adults: 'Enter the adults too' })
+    expect(issuesOf(values({ children: '0' }))).toEqual({})
+  })
+
+  it('finds a marked plan field after the services and before the discount', () => {
+    const errors = {
+      discount: { message: 'x' },
+      days: [undefined, { travelTime: { message: 'x' }, title: { message: 'x' } }],
+      included: [undefined, { message: 'x' }],
+    }
+
+    expect(firstErrorField(errors)).toBe('days.1.title')
+    expect(firstErrorField({ ...errors, days: undefined })).toBe('included.1')
+    expect(firstErrorField({ ...errors, adults: { message: 'x' } })).toBe('adults')
   })
 })

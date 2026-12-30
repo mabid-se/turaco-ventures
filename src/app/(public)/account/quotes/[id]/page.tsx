@@ -34,11 +34,11 @@ const MyQuotePage = async ({ params }: MyQuotePageProps) => {
         back={<AllQuotesLink variant="outline-inverse" className="mb-4" />}
         title={
           <>
-            <span className="tabular-nums">{quote.number}</span>
+            <span className="min-w-0 wrap-break-word">{quote.title}</span>
             <QuoteStatusBadge status={quote.status} />
           </>
         }
-        intro={`${QUOTE_TYPE_NAMES[quote.type]} · issued ${formatCalendarDate(quote.issuedOn)}`}
+        intro={`${quote.number} · ${QUOTE_TYPE_NAMES[quote.type]} · issued ${formatCalendarDate(quote.issuedOn)}`}
       />
       <QuoteContent quote={quote} download={<DownloadQuotePdf id={quote.id} number={quote.number} />} />
     </>

@@ -39,6 +39,8 @@ describe('QuotationBuilder, the steps (spec M4-03 AC-3)', () => {
     expect(step('Services')).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('heading', { level: 2, name: 'Services' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 2, name: 'Details' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Next: plan' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Plan' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Next: discount and notes' }))
     expect(screen.getByRole('heading', { level: 2, name: 'Discount and notes' })).toBeInTheDocument()
   })

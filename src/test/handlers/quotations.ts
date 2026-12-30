@@ -7,10 +7,11 @@ import { NARAN_TRIP, tripDetailHandler, tripListHandler } from './admin-trips'
 import { PRADO, vehicleListHandler } from './admin-vehicles'
 import { LEAD_ID, leadDetail, leadHandler } from './lead-detail'
 import { pageUrl } from './me'
+import { NO_PLAN, savedPlan, tripPlan } from './quotation-plans'
 import { previewOf } from './quotation-pricing'
 import { page } from './staff'
 
-export { previewOf }
+export { previewOf, savedPlan, tripPlan }
 
 type Schemas = components['schemas']
 type Detail = Schemas['QuotationDetailDto']
@@ -64,6 +65,7 @@ export const draftQuotation = (overrides: Partial<Detail> = {}): Detail => ({
   travelStartDate: '2027-05-06',
   validUntil: '2026-12-15',
   notes: null,
+  ...NO_PLAN,
   sentAt: null,
   decidedAt: null,
   shareUrl: null,
@@ -163,6 +165,10 @@ export const previewQuotationHandler = (
   answer: Answer = async (request) => HttpResponse.json(previewOf((await request.json()) as { items: ItemBody[] })),
 ) => recorded('post', '/api/v1/admin/quotations/preview', answer)
 
+/** `GET /admin/trips/:id/quotation-plan`: the Naran trip as a plan. */
+export const tripPlanHandler = (answer: Answer = () => HttpResponse.json(tripPlan)) =>
+  recorded('get', '/api/v1/admin/trips/:id/quotation-plan', answer)
+
 /** `POST /admin/quotations`: draft QT-2026-0015 with the sent details. */
 export const createQuotationHandler = (
   answer: Answer = async (request) => {
@@ -178,14 +184,15 @@ export const createQuotationHandler = (
 export const quotationHandler = (answer: Answer = () => HttpResponse.json(draftQuotation())) =>
   recorded('get', '/api/v1/admin/quotations/:id', answer)
 
-/** `PATCH /admin/quotations/:id`: the draft with the sent discount and notes. */
+/** `PATCH /admin/quotations/:id`: the draft with the sent discount, notes and plan. */
 export const updateQuotationHandler = (
   answer: Answer = async (request) => {
-    const body = (await request.json()) as { discount?: number; notes?: string | null }
+    const body = (await request.json()) as Partial<Detail>
     return HttpResponse.json(
       draftQuotation({
         ...('discount' in body && { discount: body.discount }),
         ...('notes' in body && { notes: body.notes }),
+        ...Object.fromEntries(Object.entries(body).filter(([key]) => key in NO_PLAN)),
       }),
     )
   },
@@ -206,6 +213,7 @@ export function builderHandlers(overrides: Partial<Record<BuilderCall, Recorded>
     trip: tripDetailHandler(),
     hotel: hotelDetailHandler(),
     preview: previewQuotationHandler(),
+    plan: tripPlanHandler(),
     create: createQuotationHandler(),
     quotation: quotationHandler(),
     update: updateQuotationHandler(),
@@ -215,4 +223,4 @@ export function builderHandlers(overrides: Partial<Record<BuilderCall, Recorded>
 }
 
 type BuilderCall =
-  'lead' | 'trips' | 'hotels' | 'vehicles' | 'trip' | 'hotel' | 'preview' | 'create' | 'quotation' | 'update'
+  'lead' | 'trips' | 'hotels' | 'vehicles' | 'trip' | 'hotel' | 'preview' | 'plan' | 'create' | 'quotation' | 'update'

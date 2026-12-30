@@ -3,7 +3,7 @@ import { useId } from 'react'
 
 type TicksFieldProps = {
   legend: string
-  hint: string
+  hint?: string
   options: readonly { value: string; label: string }[]
   /** The ticked values, in the options' order; drive it with react-hook-form's Controller. */
   value: readonly string[]
@@ -51,7 +51,7 @@ const TicksField = ({ legend, hint, options, value, onChange, error, required = 
           </label>
         ))}
       </div>
-      <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+      <p id={`${id}-hint`} className="text-sm text-muted-foreground empty:hidden">
         {hint}
       </p>
       <p id={`${id}-error`} className="flex items-start gap-2 text-sm text-destructive empty:hidden">

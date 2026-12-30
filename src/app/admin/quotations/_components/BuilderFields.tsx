@@ -77,12 +77,12 @@ export const BuilderDate = ({ builder, name, label, description, min }: FieldPro
 )
 
 /** A whole number: people, rooms, nights, vehicles, days or a quantity. */
-export const CountField = ({ builder, name, label }: FieldProps) => (
+export const CountField = ({ builder, name, label, min = 0 }: FieldProps & { min?: number }) => (
   <TextField
     label={label}
     type="number"
     inputMode="numeric"
-    min={0}
+    min={min}
     error={builder.errorOf(name)}
     {...builder.form.register(name)}
   />

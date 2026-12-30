@@ -4,8 +4,9 @@ import ChoiceField from '@/app/_components/shared/form/ChoiceField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import { Button } from '@/app/_components/ui/button'
 import type { QuotationBuilderState } from '@/hooks/use-quotation-builder'
-import { detailsSummary, discountSummary, QUOTATION_TYPES, servicesSummary } from '@/lib/quotation-builder'
-import type { BuilderStep } from '@/lib/quotation-steps'
+import { QUOTATION_TYPES } from '@/lib/quotation-builder'
+import { planSummary } from '@/lib/quotation-plan'
+import { type BuilderStep, detailsSummary, discountSummary, servicesSummary } from '@/lib/quotation-steps'
 import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -16,20 +17,22 @@ type StepProps = { builder: QuotationBuilderState }
 const STEP_TITLES: Record<BuilderStep, string> = {
   details: 'Details',
   services: 'Services',
+  plan: 'Plan',
   discount: 'Discount and notes',
 }
 
-/** The three steps with the closed ones' summaries (spec M4-03 AC-3, from 1024 px). */
+/** The four steps with the closed ones' summaries (spec M4-03 AC-3, from 1024 px). */
 export const StepsNav = ({ builder }: StepProps) => {
   const { values, totals } = builder
   const summaries: Record<BuilderStep, string> = {
     details: detailsSummary(values),
     services: servicesSummary(values.services.length, totals.answer?.subtotal ?? null),
+    plan: planSummary(values),
     discount: discountSummary(values.discount),
   }
   return (
     <nav aria-label="Quotation steps">
-      <ol className="grid gap-2 sm:grid-cols-3">
+      <ol className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">
         {(Object.keys(STEP_TITLES) as BuilderStep[]).map((step, index) => (
           <li key={step}>
             <button
@@ -53,10 +56,16 @@ export const StepsNav = ({ builder }: StepProps) => {
   )
 }
 
-type SectionProps = { id: string; title: string; children: ReactNode; next?: { label: string; onClick: () => void } }
+type SectionProps = {
+  id: string
+  title: string
+  hint?: string
+  children: ReactNode
+  next?: { label: string; onClick: () => void }
+}
 
 /** One step's panel, named by its h2. */
-export const StepSection = ({ id, title, children, next }: SectionProps) => (
+export const StepSection = ({ id, title, hint, children, next }: SectionProps) => (
   <section
     aria-labelledby={id}
     className="flex flex-col gap-5 rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
@@ -64,6 +73,7 @@ export const StepSection = ({ id, title, children, next }: SectionProps) => (
     <h2 id={id} className="text-h3">
       {title}
     </h2>
+    {hint && <p className="-mt-3 text-sm text-muted-foreground">{hint}</p>}
     {children}
     {next && (
       <Button type="button" variant="outline" className="w-fit self-end" onClick={next.onClick}>

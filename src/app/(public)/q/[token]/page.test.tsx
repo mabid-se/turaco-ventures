@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { asNewApi, publicQuote, publicQuoteHandler, SHARE_TOKEN } from '@/test/handlers/public-quote'
+import { publicQuoteHandler, SHARE_TOKEN } from '@/test/handlers/public-quote'
 import { server } from '@/test/msw/server'
 
 import QuoteError from './error'
@@ -36,28 +36,7 @@ describe('Public quote page (spec M4-06)', () => {
 
     render(await QuotePage(params()))
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('QT-2026-0014')
-  })
-
-  it('M9-10 AC-4 keeps the service prices, subtotal and discount out of the HTML', async () => {
-    server.use(publicQuoteHandler())
-
-    const { container } = render(await QuotePage(params()))
-
-    expect(container.innerHTML).toContain('186,500')
-    expect(container.innerHTML).not.toMatch(/45,?000|90,?000|30,?000|28,?000|\b7,?000|189,?500|\b3,?000/)
-  })
-
-  it('M9-10 AC-5 shows the same content when the API sends no service price', async () => {
-    server.use(publicQuoteHandler())
-    const today = render(await QuotePage(params())).container.textContent
-    server.use(publicQuoteHandler(asNewApi(publicQuote)))
-
-    const { container } = render(await QuotePage(params()))
-
-    expect(container).toHaveTextContent('PKR 186,500')
-    expect(container.textContent).toBe(today)
-    expect(container).not.toHaveTextContent('NaN')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('5-Day Family Trip to Naran and Shogran')
   })
 
   it('AC-9 is noindex and titled with the quote number', async () => {

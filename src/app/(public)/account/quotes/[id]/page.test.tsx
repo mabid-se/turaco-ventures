@@ -3,7 +3,7 @@ import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { myQuote, myQuoteHandler } from '@/test/handlers/account'
-import { asNewApi } from '@/test/handlers/public-quote'
+import { olderQuote } from '@/test/handlers/public-quote'
 import { customerUser, meHandler, staffUser } from '@/test/handlers/me'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -34,7 +34,7 @@ describe('/account/quotes/[id] (spec M5-02)', () => {
     expect((await generateMetadata(params())).title).toBe('Quotation QT-2026-0031 | Turaco Ventures')
   })
 
-  it('shows the quote in the account frame: number, status, facts, services and the total (AC-2, AC-4)', async () => {
+  it('shows the quote in the account frame: title, status, facts and the total (AC-2, AC-4)', async () => {
     signedInCustomer()
     const quote = myQuoteHandler()
     server.use(quote.handler)
@@ -42,47 +42,42 @@ describe('/account/quotes/[id] (spec M5-02)', () => {
     renderWithQuery((await MyQuotePage(params()))!)
 
     const title = screen.getByRole('heading', { level: 1 })
-    expect(title).toHaveTextContent('QT-2026-0031')
+    expect(title).toHaveTextContent('5-Day Family Trip to Naran and Shogran')
     expect(within(title).getByText('Valid')).toBeInTheDocument()
-    expect(screen.getByText('Trip · issued December 8th, 2026')).toBeInTheDocument()
+    expect(screen.getByText('QT-2026-0031 · Trip · issued December 8th, 2026')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'All quotes' })).toHaveAttribute('href', '/account/quotes')
     expect(screen.getByRole('navigation', { name: 'Your account' })).toBeInTheDocument()
-    const trip = within(screen.getByRole('region', { name: 'Your trip' }))
+    const trip = within(screen.getByRole('region', { name: 'Guest details' }))
     expect(trip.getByText('December 24th, 2026')).toBeInTheDocument()
     expect(trip.getByText('Amna Siddiqui')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Services' })).getAllByRole('listitem')).toHaveLength(3)
     expect(within(screen.getByRole('complementary', { name: 'Total' })).getByText('PKR 186,500')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(new URL(quote.requests[0]!.url).pathname).toBe(`/api/v1/me/quotes/${ID}`)
     expect(quote.requests[0]!.headers.get('cookie')).toBe(SESSION_COOKIE)
   })
 
-  it('shows service names and the total only, with no other price in the HTML (M9-10 AC-3, AC-4)', async () => {
+  it('shows the same content as the share page (M9-10 AC-9)', async () => {
     signedInCustomer()
     server.use(myQuoteHandler().handler)
 
-    const { container } = renderWithQuery((await MyQuotePage(params()))!)
+    renderWithQuery((await MyQuotePage(params()))!)
 
-    const lines = within(screen.getByRole('list', { name: 'Services' })).getAllByRole('listitem')
-    expect(lines.map((line) => line.textContent)).toEqual(myQuote().items.map((item) => item.description))
-    const total = within(screen.getByRole('complementary', { name: 'Total' }))
-    expect(total.getAllByText('Total')).toHaveLength(1)
-    expect(total.queryByText('Subtotal')).not.toBeInTheDocument()
-    expect(total.queryByText('Discount')).not.toBeInTheDocument()
-    expect(container.innerHTML).not.toMatch(/45,?000|90,?000|30,?000|28,?000|\b7,?000|189,?500|\b3,?000/)
+    expect(screen.getByText(myQuote().welcome)).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Day by day' })).getAllByRole('article')).toHaveLength(2)
+    expect(within(screen.getByRole('region', { name: 'Included' })).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(screen.getByRole('region', { name: 'Not included' })).getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('Team Turaco Ventures')).toBeInTheDocument()
   })
 
-  it('shows the same content when the API sends no service price (M9-10 AC-5)', async () => {
+  it('shows an older quotation by its number, with its services under Included (M9-10 AC-10)', async () => {
     signedInCustomer()
-    server.use(myQuoteHandler().handler)
-    const today = renderWithQuery((await MyQuotePage(params()))!).container.textContent
-    server.use(myQuoteHandler(asNewApi(myQuote())).handler)
+    server.use(myQuoteHandler({ ...olderQuote, id: ID }).handler)
 
-    const { container } = renderWithQuery((await MyQuotePage(params()))!)
+    renderWithQuery((await MyQuotePage(params()))!)
 
-    expect(container).toHaveTextContent('PKR 186,500')
-    expect(container.textContent).toBe(today)
-    expect(container).not.toHaveTextContent('NaN')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quotation QT-2026-0001')
+    expect(screen.queryByRole('region', { name: 'Day by day' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Included' })).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it.each([

@@ -39,7 +39,7 @@ export const findHotel = (options: QuoteOptions, id: string) => options.hotels?.
 export const findVehicle = (options: QuoteOptions, id: string) =>
   options.vehicles?.find((vehicle) => vehicle.id === id) ?? null
 
-export const tripLabel = (trip: QuoteTrip) =>
+export const tripLabel = (trip: Pick<QuoteTrip, 'title' | 'durationDays'>) =>
   `${trip.title} (${trip.durationDays} ${trip.durationDays === 1 ? 'day' : 'days'})`
 
 export const destinationOptions = (destinations: readonly QuoteDestination[] | null): ComboOption[] => [

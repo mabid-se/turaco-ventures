@@ -16,6 +16,7 @@ import {
   draftQuotation,
   NEW_QUOTATION_ID,
   quotationLead,
+  tripPlan,
 } from '@/test/handlers/quotations'
 import { apiError } from '@/test/handlers/staff-invites'
 import { holdAnswer, renderWithQuery } from '@/test/render'
@@ -116,6 +117,9 @@ describe('NewQuotation, Create quotation (spec M4-03 AC-9, Error behavior)', () 
       type: 'trip',
       travelStartDate: '2027-05-06',
       discount: 0,
+      // Spec M9-10 Q4 A: the lead's people; no other plan field while nothing is written (AC-1).
+      adults: 2,
+      children: 1,
       items: [
         { kind: 'trip', tripId: NARAN_TRIP.id, departureId: 'd-next', adults: 2, children: 1 },
         { kind: 'hotel', roomTypeId: 'rt-deluxe', rooms: 2, nights: 4 },
@@ -128,6 +132,21 @@ describe('NewQuotation, Create quotation (spec M4-03 AC-9, Error behavior)', () 
     expect(screen.getByText('TV 2611.58 is now Quoted.')).toBeInTheDocument()
     expect(push).toHaveBeenCalledWith(`/admin/quotations/${NEW_QUOTATION_ID}`)
     expect(create.requests).toHaveLength(1)
+  })
+
+  it('sends the plan with the quotation in one request (spec M9-10 AC-1, AC-2)', async () => {
+    const calls = showNew()
+    await userEvent.click(await screen.findByRole('button', { name: /^\d Plan/ }))
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /^Start from a trip/ })).toHaveTextContent(NARAN_TRIP.title),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Copy the trip' }))
+    await screen.findByText(/^Copied from/)
+
+    await userEvent.click(createButton())
+
+    await waitFor(() => expect(calls.create.requests).toHaveLength(1))
+    expect(await bodyOf(calls.create.requests[0]!)).toMatchObject({ ...tripPlan, adults: 2, children: 1 })
   })
 
   it('says nothing of Quoted when the lead had moved on already', async () => {

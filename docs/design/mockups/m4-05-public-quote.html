@@ -4,14 +4,19 @@
   Milestone: M4 (leads and quotations), spec M4-09 round 4 (AC-10); built in web M4-06-public-quote-page
   Audience:  the customer, or anyone with the link. Shows nothing for staff: no costs, margin, vendors, lead number,
              phone or email, or who made it.
-  API:       GET /public/quotes/:token (getPublicQuote): number, status as shown, type, issuedOn (the day it was sent,
-             else today), customerName, travelStartDate, validUntil, items (description, quantity, unitPrice,
-             lineTotal), subtotal, discount, total, notes and terms (the API's standard terms, in order). 404 "Quote not
-             found" for a wrong, replaced or archived link (one message for all); 429 over the public limit. Not cached.
+  API:       GET /public/quotes/:token (getPublicQuote; M9-10): number, status as shown, issuedOn, decidedOn, title
+             ("Quotation QT-2026-0014" when staff wrote none), customerName, travelStartDate, departureCity, adults,
+             children, validUntil, welcome, days (dayNumber, date, title, details, meals, overnightPlace, travelTime),
+             inclusions, total, pricePerPerson (amount, isExact; null with children), notes, terms and closing. No service
+             price, quantity, subtotal or discount. 404 "Quote not found" for a wrong, replaced or archived link (one
+             message for all); 429 over the public limit. Not cached.
+  M9-10:     new content (approved by the owner, December 30th, 2026): title, guest details, welcome, day by day, included and not
+             included, total, notes, terms, closing words, as in the PDF. A part without content has no heading.
   Status:    the customer sees Valid (sent), Draft, Accepted, Declined (rejected) or Expired, with a short line for every
              one but Valid. The link keeps working after the validity date and then shows Expired (API M4-06 Q4).
   States:    "Mockup only" switch under the title band: Sent, Draft, Accepted, Declined, Expired, Loading, Not found,
-             Too many. The header switch (bottom left) is the M2-08 one.
+             Too many; and "Content": With a plan, Adults only (the price a person), Older, no plan (the service names
+             stand under Included). The header switch (bottom left) is the M2-08 one.
   Notes:     the sample is QT-2026-0014 from m4-03 (lead TV 2611.58, Hamza Iqbal). Contact numbers as M0-17: +92 305
              3554532 is WhatsApp only (wa.me, with the quote number in the message), +92 330 5978097 takes calls.
 -->
@@ -513,12 +518,13 @@
 
   <main id="main">
    <div id="q" data-state="sent" class="group/q">
+   <div id="c" data-state="plan" class="group/c">
     <!-- Title band (navy, contour lines). No breadcrumb: the page is reached only by its link. -->
     <section class="ui-topo bg-inverse text-inverse-foreground" aria-labelledby="page-title">
       <div class="ui-container pb-10 pt-28 lg:pb-12 lg:pt-32">
-        <p class="text-xs font-semibold uppercase tracking-eyebrow text-inverse-foreground/75">Your quotation</p>
+        <p class="text-xs font-semibold uppercase tracking-eyebrow text-inverse-foreground/75">Your quotation<span class="group-data-[state=loading]/q:hidden group-data-[state=notfound]/q:hidden group-data-[state=toomany]/q:hidden"><span class="group-data-[state=older]/c:hidden"> · QT-2026-0014</span></span></p>
         <h1 id="page-title" class="mt-2 flex flex-wrap items-center gap-3 text-h1 font-bold"><span
-            class="tabular-nums group-data-[state=loading]/q:hidden group-data-[state=notfound]/q:hidden group-data-[state=toomany]/q:hidden">QT-2026-0014</span><span class="ui-badge hidden font-sans group-data-[state=sent]/q:inline-flex" data-variant="info">Valid</span><span class="ui-badge hidden font-sans group-data-[state=draft]/q:inline-flex" data-variant="secondary">Draft</span><span class="ui-badge hidden font-sans group-data-[state=accepted]/q:inline-flex" data-variant="success">Accepted</span><span class="ui-badge hidden font-sans group-data-[state=rejected]/q:inline-flex" data-variant="destructive">Declined</span><span class="ui-badge hidden font-sans group-data-[state=expired]/q:inline-flex" data-variant="warning">Expired</span><span
+            class="min-w-0 group-data-[state=loading]/q:hidden group-data-[state=notfound]/q:hidden group-data-[state=toomany]/q:hidden"><span class="group-data-[state=older]/c:hidden">5-Day Family Trip to Naran and Shogran</span><span class="hidden group-data-[state=older]/c:inline">Quotation QT-2026-0014</span></span><span class="ui-badge hidden font-sans group-data-[state=sent]/q:inline-flex" data-variant="info">Valid</span><span class="ui-badge hidden font-sans group-data-[state=draft]/q:inline-flex" data-variant="secondary">Draft</span><span class="ui-badge hidden font-sans group-data-[state=accepted]/q:inline-flex" data-variant="success">Accepted</span><span class="ui-badge hidden font-sans group-data-[state=rejected]/q:inline-flex" data-variant="destructive">Declined</span><span class="ui-badge hidden font-sans group-data-[state=expired]/q:inline-flex" data-variant="warning">Expired</span><span
             class="hidden group-data-[state=loading]/q:inline">Loading your quotation</span><span
             class="hidden group-data-[state=notfound]/q:inline">Quote not found</span><span
             class="hidden group-data-[state=toomany]/q:inline">Too many requests</span></h1>
@@ -530,10 +536,11 @@
       <div class="flex flex-wrap items-center gap-2 rounded-xl border bg-muted p-2 text-sm"><span class="ui-badge"
           data-variant="outline">Mockup only</span>
         <div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the page state"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="sent" aria-pressed="true">Sent</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="draft" aria-pressed="false">Draft</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="accepted" aria-pressed="false">Accepted</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="rejected" aria-pressed="false">Declined</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="expired" aria-pressed="false">Expired</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="loading" aria-pressed="false">Loading</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="notfound" aria-pressed="false">Not found</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="toomany" aria-pressed="false">Too many</button></div>
+        <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2" data-state-group="#c"><span class="font-semibold">Content</span><div class="ui-tabs-list max-w-full overflow-x-auto scrollbar-none bg-card" role="group" aria-label="Preview the content"><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="plan" aria-pressed="true">With a plan</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="adults" aria-pressed="false">Adults only</button><button type="button" class="ui-tabs-trigger whitespace-nowrap" data-set-state="older" aria-pressed="false">Older, no plan</button></div></div>
       </div>
     </div>
 
-    <div class="ui-container ui-section grid grid-cols-1 gap-8 pt-8 lg:grid-cols-end-96 lg:gap-12 group-data-[state=loading]/q:hidden group-data-[state=notfound]/q:hidden group-data-[state=toomany]/q:hidden">
+    <div class="ui-container ui-section grid grid-cols-1 gap-6 pt-8 lg:grid-cols-end-96 lg:gap-x-12 group-data-[state=loading]/q:hidden group-data-[state=notfound]/q:hidden group-data-[state=toomany]/q:hidden">
       <div class="grid min-w-0 content-start gap-6">
           <div class="ui-alert hidden items-start  group-data-[state=draft]/q:flex" role="status"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-circle-check" /></svg>
             <div class="min-w-0 flex-1"><p class="font-semibold">This is a draft</p><p class="mt-1 text-sm">Prices may still change. We will send you the final quotation.</p></div>
@@ -547,68 +554,30 @@
           <div class="ui-alert hidden items-start border-warning bg-warning/15 group-data-[state=expired]/q:flex" role="status"><svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg>
             <div class="min-w-0 flex-1"><p class="font-semibold">This quotation expired on November 16th, 2026</p><p class="mt-1 text-sm">Prices may have changed since then. Message us on WhatsApp and we will send a new one.</p></div>
           </div>
-        <section class="ui-card p-5 sm:p-6" aria-labelledby="trip-title">
-          <h2 id="trip-title" class="text-h3">Your trip</h2>
-          <dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <div><dt class="text-sm text-muted-foreground">Quotation for</dt><dd class="font-semibold">A trip</dd></div>
-            <div><dt class="text-sm text-muted-foreground">Travel date</dt><dd class="font-semibold">December 4th, 2026</dd></div>
-            <div><dt class="text-sm text-muted-foreground">Prepared for</dt><dd class="font-semibold">Hamza Iqbal</dd></div>
-            <div><dt class="text-sm text-muted-foreground">Valid until</dt><dd class="font-semibold"><span class="hidden group-data-[state=sent]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=draft]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=accepted]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=rejected]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=expired]/q:inline">November 16th, 2026</span></dd></div>
-          </dl>
+        <section class="ui-card p-5 sm:p-6" aria-labelledby="guest-title">
+          <h2 id="guest-title" class="text-h3">Guest details</h2>
+          <dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2"><div><dt class="text-sm text-muted-foreground">Guest</dt><dd class="font-semibold">Hamza Iqbal</dd></div><div><dt class="text-sm text-muted-foreground">Expected departure</dt><dd class="font-semibold">December 4th, 2026</dd></div><div class="group-data-[state=older]/c:hidden"><dt class="text-sm text-muted-foreground">Departing from</dt><dd class="font-semibold">Islamabad</dd></div><div class="hidden group-data-[state=plan]/c:block"><dt class="text-sm text-muted-foreground">Persons</dt><dd class="font-semibold">2 adults + 1 child</dd></div><div class="hidden group-data-[state=adults]/c:block"><dt class="text-sm text-muted-foreground">Persons</dt><dd class="font-semibold">3 adults</dd></div><div><dt class="text-sm text-muted-foreground">Valid until</dt><dd class="font-semibold"><span class="hidden group-data-[state=sent]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=draft]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=accepted]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=rejected]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=expired]/q:inline">November 16th, 2026</span></dd></div></dl>
         </section>
-        <section class="ui-card p-5 sm:p-6" aria-labelledby="services-title">
-          <h2 id="services-title" class="text-h3">What is included</h2>
-          <ul class="mt-2 divide-y" aria-label="Services and prices">
-                <li class="flex items-start justify-between gap-4 py-3">
-                  <span class="min-w-0"><span class="block font-semibold">Naran, Kaghan &amp; Babusar Top (adults)</span><span
-                      class="block text-sm tabular-nums text-muted-foreground">2 × PKR 45,000</span></span>
-                  <span class="shrink-0 font-semibold tabular-nums">PKR 90,000</span>
-                </li>
-                <li class="flex items-start justify-between gap-4 py-3">
-                  <span class="min-w-0"><span class="block font-semibold">Naran, Kaghan &amp; Babusar Top (children)</span><span
-                      class="block text-sm tabular-nums text-muted-foreground">1 × PKR 30,000</span></span>
-                  <span class="shrink-0 font-semibold tabular-nums">PKR 30,000</span>
-                </li>
-                <li class="flex items-start justify-between gap-4 py-3">
-                  <span class="min-w-0"><span class="block font-semibold">Pine Park Shogran - Deluxe double</span><span
-                      class="block text-sm tabular-nums text-muted-foreground">4 × PKR 7,000</span></span>
-                  <span class="shrink-0 font-semibold tabular-nums">PKR 28,000</span>
-                </li>
-                <li class="flex items-start justify-between gap-4 py-3">
-                  <span class="min-w-0"><span class="block font-semibold">Toyota Hiace Grand Cabin</span><span
-                      class="block text-sm tabular-nums text-muted-foreground">5 × PKR 7,000</span></span>
-                  <span class="shrink-0 font-semibold tabular-nums">PKR 35,000</span>
-                </li>
-                <li class="flex items-start justify-between gap-4 py-3">
-                  <span class="min-w-0"><span class="block font-semibold">Jeep to Lake Saiful Muluk</span><span
-                      class="block text-sm tabular-nums text-muted-foreground">1 × PKR 6,500</span></span>
-                  <span class="shrink-0 font-semibold tabular-nums">PKR 6,500</span>
-                </li>
-          </ul>
+        <p class="max-w-2xl text-lg">Thank you for choosing Turaco Ventures. Here is the plan we have prepared for you, with everything it includes and what it costs. Tell us if you would like to change anything.</p>
+        <section class="ui-card p-5 sm:p-6 group-data-[state=older]/c:hidden" aria-labelledby="days-title">
+          <h2 id="days-title" class="text-h3">Day by day</h2>
+          <ol class="relative mt-6 grid gap-8 before:absolute before:bottom-4 before:left-5.25 before:top-4 before:w-0.5 before:bg-border"><li class="relative grid grid-cols-start-11 gap-4 sm:gap-6"><span aria-hidden="true" class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-card">1</span>
+              <div class="min-w-0"><p class="text-sm font-semibold text-muted-foreground">Day 1 · December 4th, 2026</p><h3 class="mt-1 text-h3">Islamabad to Naran</h3><p class="mt-2">The road climbs through Abbottabad, Mansehra and Balakot. We reach Naran by evening.</p><ul class="mt-2 grid list-disc gap-1 pl-5"><li>7:00 AM: Pickup in Islamabad</li><li>9:30 AM: Breakfast stop in Abbottabad</li><li>1:00 PM: Break at Kiwai waterfall</li><li>6:00 PM: Check in at Naran, evening in the bazaar</li></ul><ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Day 1 facts"><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-utensils" /></svg>Dinner</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-bed" /></svg>Night in Naran</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg>About 9 hours</li></ul></div></li><li class="relative grid grid-cols-start-11 gap-4 sm:gap-6"><span aria-hidden="true" class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-card">2</span>
+              <div class="min-w-0"><p class="text-sm font-semibold text-muted-foreground">Day 2 · December 5th, 2026</p><h3 class="mt-1 text-h3">Saif-ul-Malook, Lulusar and Babusar Top</h3><p class="mt-2">Jeeps to the lake in the morning, then the high road to Babusar. If the pass is closed by snow, we visit Jalkhad and Batakundi instead.</p><ul class="mt-2 grid list-disc gap-1 pl-5"><li>8:00 AM: Jeeps to Saif-ul-Malook Lake</li><li>12:00 PM: Back in Naran for lunch</li><li>2:00 PM: Lulusar Lake</li><li>3:30 PM: Babusar Top, 4,173 m</li></ul><ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Day 2 facts"><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-utensils" /></svg>Breakfast and dinner</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-bed" /></svg>Night in Naran</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg>About 6 hours</li></ul></div></li><li class="relative grid grid-cols-start-11 gap-4 sm:gap-6"><span aria-hidden="true" class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-card">3</span>
+              <div class="min-w-0"><p class="text-sm font-semibold text-muted-foreground">Day 3 · December 6th, 2026</p><h3 class="mt-1 text-h3">Naran to Shogran</h3><p class="mt-2">A slow morning in Naran, then down the valley and up through the pine forest.</p><ul class="mt-2 grid list-disc gap-1 pl-5"><li>Lunch stop in Kaghan</li><li>Check in at Pine Park Shogran</li></ul><ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Day 3 facts"><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-utensils" /></svg>Breakfast</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-bed" /></svg>Night in Shogran</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg>About 3 hours</li></ul></div></li><li class="relative grid grid-cols-start-11 gap-4 sm:gap-6"><span aria-hidden="true" class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-card">4</span>
+              <div class="min-w-0"><p class="text-sm font-semibold text-muted-foreground">Day 4 · December 7th, 2026</p><h3 class="mt-1 text-h3">Siri Paye meadows</h3><p class="mt-2">Jeeps to Siri Paye in the morning. The afternoon is free for the children to play and for a walk in the forest.</p><ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Day 4 facts"><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-utensils" /></svg>Breakfast</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-bed" /></svg>Night in Shogran</li></ul></div></li><li class="relative grid grid-cols-start-11 gap-4 sm:gap-6"><span aria-hidden="true" class="z-10 grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground ring-4 ring-card">5</span>
+              <div class="min-w-0"><p class="text-sm font-semibold text-muted-foreground">Day 5 · December 8th, 2026</p><h3 class="mt-1 text-h3">Shogran to Islamabad</h3><p class="mt-2">Breakfast and check-out, then the drive home with a lunch stop in Balakot.</p><ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Day 5 facts"><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-utensils" /></svg>Breakfast</li><li class="flex items-center gap-2"><svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-clock" /></svg>About 8 hours</li></ul></div></li></ol>
         </section>
-        <section class="ui-card p-5 sm:p-6" aria-labelledby="notes-title">
-          <h2 id="notes-title" class="text-h3">Notes</h2>
-          <p class="mt-3">Prices include driver, fuel and tolls. Hotel check-in from 2 PM. 50% advance confirms the booking.</p>
-          <h2 class="mt-8 text-h3">Terms</h2>
-          <ol class="mt-3 grid list-decimal gap-2 pl-5 text-sm text-muted-foreground">
-                <li>Prices are valid until the date shown; after it they may change.</li>
-                <li>The host may cancel the trip for any reason; registered members then get a full refund.</li>
-                <li>Bad weather, road closures or traffic jams may change the schedule.</li>
-                <li>Turaco Ventures is not responsible for theft, loss or damage of personal belongings, or for accidents.</li>
-                <li>Cancellation by the member: 7 days or more before the trip, 10% is kept; 3 days or more, 30%; 48 hours or less, 50%; 24 hours or less, 100%.</li>
-                <li>Full terms are signed at the start of the trip.</li>
-          </ol>
-        </section>
+        <div class="grid gap-6 sm:grid-cols-2 group-data-[state=older]/c:hidden"><section class="ui-card p-5 sm:p-6" aria-label="Included"><h2 class="text-h3">Included</h2><ul class="mt-4 grid gap-3"><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Private Toyota Hiace with driver, fuel and tolls</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">2 nights in Naran</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">2 nights at Pine Park Shogran, 2 deluxe double rooms</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Breakfast every morning, dinner in Naran</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Jeep to Lake Saiful Muluk</span></li></ul></section><section class="ui-card p-5 sm:p-6" aria-label="Not included"><h2 class="text-h3">Not included</h2><ul class="mt-4 grid gap-3"><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-x" /></svg><span class="min-w-0">Lunch and snacks</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-x" /></svg><span class="min-w-0">Jeep to Siri Paye, paid on the spot</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-x" /></svg><span class="min-w-0">Horse and boat rides</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true"><use href="#i-x" /></svg><span class="min-w-0">Anything not listed as included</span></li></ul></section></div>
+        <div class="hidden group-data-[state=older]/c:block"><section class="ui-card p-5 sm:p-6" aria-label="Included"><h2 class="text-h3">Included</h2><ul class="mt-4 grid gap-3"><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Naran, Kaghan &amp; Babusar Top (adults)</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Naran, Kaghan &amp; Babusar Top (children)</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Pine Park Shogran - Deluxe double</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Toyota Hiace Grand Cabin</span></li><li class="flex gap-3"><svg class="mt-1 size-5 shrink-0 text-success" aria-hidden="true"><use href="#i-check" /></svg><span class="min-w-0">Jeep to Lake Saiful Muluk</span></li></ul></section></div>
       </div>
-      <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start" aria-labelledby="total-title">
+      <!-- Total: after "Not included" on a phone, beside the content from 1024 px -->
+      <aside class="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start" aria-labelledby="total-title">
         <div class="ui-card p-5 sm:p-6">
           <h2 id="total-title" class="text-h3">Total</h2>
-          <dl class="mt-4 grid gap-2">
-            <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Subtotal</dt><dd class="tabular-nums">PKR 189,500</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Discount</dt><dd class="tabular-nums">- PKR 3,000</dd></div>
-            <div class="flex items-baseline justify-between gap-3 border-t pt-3"><dt class="font-semibold">Total</dt><dd
-                class="text-h2 tabular-nums">PKR 186,500</dd></div>
-          </dl>
+          <p class="mt-2 text-h2 tabular-nums">PKR 186,500</p>
+          <p class="mt-1 hidden group-data-[state=plan]/c:block">for 2 adults + 1 child</p>
+          <p class="mt-1 hidden group-data-[state=adults]/c:block">about PKR 62,167 a person for 3 adults</p>
           <p class="mt-3 text-sm text-muted-foreground">Prices in Pakistani rupees. Valid until <span class="hidden group-data-[state=sent]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=draft]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=accepted]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=rejected]/q:inline">December 1st, 2026</span><span class="hidden group-data-[state=expired]/q:inline">November 16th, 2026</span>.</p>
           <div class="mt-6 grid gap-3">
             <a class="ui-button w-full" data-variant="whatsapp" data-size="lg" href="https://wa.me/923053554532?text=Assalam%20o%20Alaikum%2C%20about%20my%20quotation%20QT-2026-0014"><svg class="" aria-hidden="true"><use href="#i-whatsapp" /></svg>Ask on WhatsApp</a>
@@ -617,6 +586,15 @@
           </div>
         </div>
       </aside>
+      <div class="grid min-w-0 content-start gap-6 lg:col-start-1">
+        <section class="ui-card p-5 sm:p-6" aria-label="Notes and terms">
+          <h2 class="text-h3">Notes</h2>
+          <p class="mt-3">Prices include driver, fuel and tolls. Hotel check-in from 2 PM. 50% advance confirms the booking.</p>
+          <h2 class="mt-8 text-h3">Terms</h2>
+          <ol class="mt-3 grid list-decimal gap-2 pl-5 text-sm text-muted-foreground"><li class="wrap-break-word">Prices are valid until the date shown; after it they may change.</li><li class="wrap-break-word">The host may cancel the trip for any reason; registered members then get a full refund.</li><li class="wrap-break-word">Bad weather, road closures or traffic jams may change the schedule.</li><li class="wrap-break-word">Turaco Ventures is not responsible for theft, loss or damage of personal belongings, or for accidents.</li><li class="wrap-break-word">If you cancel, we keep a share of the registration fee: 10% at 7 days or more before the trip; 30% at 3 to 6 days; 50% at less than 3 days but more than 24 hours; 100% at 24 hours or less, or if you do not show up.</li><li class="wrap-break-word">Full terms: turacoventures.vercel.app/terms. They are signed at the start of the trip.</li></ol>
+        </section>
+        <div><p class="text-lg">We look forward to travelling with you. For any question or change, message or call us.</p><p class="mt-2 font-heading text-lg font-semibold">Team Turaco Ventures</p></div>
+      </div>
     </div>
 
     <!-- Loading -->
@@ -642,6 +620,7 @@
         <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row"><a class="ui-button" data-size="lg" href="m4-05-public-quote.html"><svg class="" aria-hidden="true"><use href="#i-refresh" /></svg>Load again</a></div>
       </div>
     </div>
+   </div>
    </div>
   </main>
 
