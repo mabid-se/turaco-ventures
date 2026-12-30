@@ -481,6 +481,7 @@ const CreateLeadDto = z
   .object({
     email: z.string().nullish(),
     city: z.string().nullish(),
+    profession: z.string().max(80).nullish(),
     tripId: z.string().uuid().nullish(),
     departureId: z.string().uuid().nullish(),
     destinationId: z.string().uuid().nullish(),
@@ -557,6 +558,7 @@ const LeadDetailResponseDto = z
     preferredContact: z.enum(['whatsapp', 'call']),
     email: z.string().nullable(),
     city: z.string().nullable(),
+    profession: z.string().nullable(),
     requestType: z.enum(['trip', 'hotel', 'transport', 'general']),
     source: z.enum(['website', 'whatsapp', 'call', 'walk_in', 'facebook', 'instagram']),
     status: z.enum([
@@ -635,6 +637,7 @@ const UpdateLeadDto = z
   .object({
     email: z.string().nullable(),
     city: z.string().nullable(),
+    profession: z.string().max(80).nullable(),
     tripId: z.string().uuid().nullable(),
     departureId: z.string().uuid().nullable(),
     destinationId: z.string().uuid().nullable(),
@@ -1920,6 +1923,189 @@ const UpdateDepartureDto = z
   .partial()
   .strict()
   .passthrough()
+const TripCostLineType = z.enum([
+  'per_day',
+  'fuel',
+  'fixed',
+  'per_person_day',
+  'per_person_night',
+  'per_unit',
+  'per_person',
+])
+const TripCostLineDto = z
+  .object({
+    type: TripCostLineType,
+    label: z.string(),
+    price: z.number().nullable(),
+    km: z.number().nullable(),
+    nights: z.number().nullable(),
+    quantity: z.number().nullable(),
+    payingGuestsOnly: z.boolean(),
+    total: z.number(),
+  })
+  .strict()
+  .passthrough()
+const TripCostCityDto = z
+  .object({
+    city: z.string(),
+    extraKm: z.number(),
+    extraAmount: z.number(),
+    sellingPrice: z.number().nullable(),
+    extraCost: z.number(),
+    totalCost: z.number(),
+    costPerPerson: z.number(),
+    profitPerPerson: z.number().nullable(),
+    id: z.string().uuid(),
+  })
+  .strict()
+  .passthrough()
+const TripCostDto = z
+  .object({
+    people: z.number(),
+    totalCost: z.number(),
+    costPerPerson: z.number(),
+    warnings: z.array(z.string()),
+    lines: z.array(TripCostLineDto),
+    id: z.string().uuid(),
+    tripId: z.string().uuid(),
+    name: z.string(),
+    days: z.number(),
+    payingGuests: z.number(),
+    staff: z.number(),
+    vehicles: z.number(),
+    kmPerLitre: z.number(),
+    petrolPrice: z.number(),
+    cities: z.array(TripCostCityDto),
+    usedPrice: z.number().nullable(),
+    usedPriceAt: z.string().datetime({ offset: true }).nullable(),
+    createdAt: z.string().datetime({ offset: true }),
+    updatedAt: z.string().datetime({ offset: true }),
+  })
+  .strict()
+  .passthrough()
+const CompanyPriceDto = z
+  .object({ name: z.string(), price: z.number(), city: z.string().nullable(), note: z.string().nullable() })
+  .strict()
+  .passthrough()
+const CompanyPriceListDto = z
+  .object({ data: z.array(CompanyPriceDto), average: z.number().nullable() })
+  .strict()
+  .passthrough()
+const TripCostListDto = z
+  .object({
+    tripId: z.string().uuid(),
+    tripTitle: z.string(),
+    tripDays: z.number(),
+    tripPrice: z.number(),
+    versions: z.array(TripCostDto),
+    companyPrices: CompanyPriceListDto,
+  })
+  .strict()
+  .passthrough()
+const TripCostLineInputDto = z
+  .object({
+    type: TripCostLineType,
+    label: z.string().min(1).max(100),
+    price: z.number().gte(0).lte(10000000).optional(),
+    km: z.number().gte(0).lte(100000).optional(),
+    nights: z.number().gte(0).lte(30).optional(),
+    quantity: z.number().gte(0).lte(1000).optional(),
+    payingGuestsOnly: z.boolean().optional().default(false),
+  })
+  .strict()
+  .passthrough()
+const TripCostCityInputDto = z
+  .object({
+    city: z.string().min(1).max(60),
+    extraKm: z.number().gte(0).lte(100000),
+    extraAmount: z.number().gte(0).lte(10000000),
+    sellingPrice: z.number().gte(1).lte(10000000).nullish(),
+  })
+  .strict()
+  .passthrough()
+const CreateTripCostDto = z
+  .object({
+    name: z.string().min(1).max(100),
+    days: z.number().gte(1).lte(30),
+    payingGuests: z.number().gte(1).lte(1000),
+    staff: z.number().gte(0).lte(1000),
+    vehicles: z.number().gte(1).lte(1000),
+    kmPerLitre: z.number().gte(1).lte(1000),
+    petrolPrice: z.number().gte(0).lte(10000000),
+    lines: z.array(TripCostLineInputDto).max(40),
+    cities: z.array(TripCostCityInputDto).max(10),
+  })
+  .strict()
+  .passthrough()
+const CompanyPriceInputDto = z
+  .object({
+    name: z.string().min(1).max(100),
+    price: z.number().gte(1).lte(10000000),
+    city: z.string().max(60).nullish(),
+    note: z.string().max(200).nullish(),
+  })
+  .strict()
+  .passthrough()
+const ReplaceCompanyPricesDto = z
+  .object({ companies: z.array(CompanyPriceInputDto).max(30) })
+  .strict()
+  .passthrough()
+const PreviewTripCostDto = z
+  .object({
+    name: z.string().min(1).max(100),
+    days: z.number().gte(1).lte(30),
+    payingGuests: z.number().gte(1).lte(1000),
+    staff: z.number().gte(0).lte(1000),
+    vehicles: z.number().gte(1).lte(1000),
+    kmPerLitre: z.number().gte(1).lte(1000),
+    petrolPrice: z.number().gte(0).lte(10000000),
+    lines: z.array(TripCostLineInputDto).max(40),
+    cities: z.array(TripCostCityInputDto).max(10),
+    tripId: z.string().uuid(),
+  })
+  .strict()
+  .passthrough()
+const TripCostCityResultDto = z
+  .object({
+    city: z.string(),
+    extraKm: z.number(),
+    extraAmount: z.number(),
+    sellingPrice: z.number().nullable(),
+    extraCost: z.number(),
+    totalCost: z.number(),
+    costPerPerson: z.number(),
+    profitPerPerson: z.number().nullable(),
+  })
+  .strict()
+  .passthrough()
+const TripCostPreviewDto = z
+  .object({
+    people: z.number(),
+    totalCost: z.number(),
+    costPerPerson: z.number(),
+    warnings: z.array(z.string()),
+    lines: z.array(TripCostLineDto),
+    cities: z.array(TripCostCityResultDto),
+  })
+  .strict()
+  .passthrough()
+const UpdateTripCostDto = z
+  .object({
+    name: z.string().min(1).max(100),
+    days: z.number().gte(1).lte(30),
+    payingGuests: z.number().gte(1).lte(1000),
+    staff: z.number().gte(0).lte(1000),
+    vehicles: z.number().gte(1).lte(1000),
+    kmPerLitre: z.number().gte(1).lte(1000),
+    petrolPrice: z.number().gte(0).lte(10000000),
+    lines: z.array(TripCostLineInputDto).max(40),
+    cities: z.array(TripCostCityInputDto).max(10),
+  })
+  .partial()
+  .strict()
+  .passthrough()
+const UseTripCostPriceDto = z.object({ cityId: z.string().uuid() }).strict().passthrough()
+const UsedTripCostPriceDto = z.object({ version: TripCostDto, tripPrice: z.number() }).strict().passthrough()
 const VehicleType = z.enum(['car', 'van', 'jeep', 'coaster', 'bus'])
 const VehicleVendorRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const AdminVehicleListItemDto = z
@@ -2241,6 +2427,10 @@ const UpdatePaymentDto = z
   .passthrough()
 const PaymentWhatsappTextDto = z
   .object({ lang: z.enum(['en', 'ur']), text: z.string() })
+  .strict()
+  .passthrough()
+const ReceiptStampLinkDto = z
+  .object({ url: z.string(), expiresAt: z.string().datetime({ offset: true }) })
   .strict()
   .passthrough()
 const MyPaymentDto = z
@@ -2654,6 +2844,24 @@ export const schemas = {
   TripInclusionListResponseDto,
   CreateDepartureDto,
   UpdateDepartureDto,
+  TripCostLineType,
+  TripCostLineDto,
+  TripCostCityDto,
+  TripCostDto,
+  CompanyPriceDto,
+  CompanyPriceListDto,
+  TripCostListDto,
+  TripCostLineInputDto,
+  TripCostCityInputDto,
+  CreateTripCostDto,
+  CompanyPriceInputDto,
+  ReplaceCompanyPricesDto,
+  PreviewTripCostDto,
+  TripCostCityResultDto,
+  TripCostPreviewDto,
+  UpdateTripCostDto,
+  UseTripCostPriceDto,
+  UsedTripCostPriceDto,
   VehicleType,
   VehicleVendorRefDto,
   AdminVehicleListItemDto,
@@ -2702,6 +2910,7 @@ export const schemas = {
   CreatePaymentDto,
   UpdatePaymentDto,
   PaymentWhatsappTextDto,
+  ReceiptStampLinkDto,
   MyPaymentDto,
   MyPaymentListDto,
   TripRunSummaryRunDto,
@@ -6031,6 +6240,53 @@ You do not have permission to do this`,
   },
   {
     method: 'get',
+    path: '/api/v1/admin/receipt-stamp',
+    alias: 'getReceiptStampLink',
+    requestFormat: 'json',
+    response: ReceiptStampLinkDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in
+
+Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `Only the super admin and admins open the stamp
+
+You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Signed stamp not found`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `File storage does not answer`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
     path: '/api/v1/admin/refused-requests',
     alias: 'listRefusedRequests',
     requestFormat: 'json',
@@ -6824,6 +7080,316 @@ You do not have permission to do this`,
           })
           .strict()
           .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trip-costs/:id',
+    alias: 'getTripCost',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripCostDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Cost version not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/trip-costs/:id',
+    alias: 'updateTripCost',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: UpdateTripCostDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripCostDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field or a repeated city`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Cost version not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/trip-costs/:id',
+    alias: 'archiveTripCost',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripCostDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Cost version not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trip-costs/:id/duplicate',
+    alias: 'duplicateTripCost',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripCostDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Cost version not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trip-costs/:id/use-price',
+    alias: 'useTripCostPrice',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: z.object({ cityId: z.string().uuid() }).strict().passthrough(),
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: UsedTripCostPriceDto,
+    errors: [
+      {
+        status: 400,
+        description: `Type a selling price first / Choose a city of this version`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Cost version not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trip-costs/preview',
+    alias: 'previewTripCost',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: PreviewTripCostDto,
+      },
+    ],
+    response: TripCostPreviewDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field or a repeated city`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
       },
     ],
   },
@@ -7799,6 +8365,166 @@ You do not have permission to do this`,
       {
         status: 400,
         description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'put',
+    path: '/api/v1/admin/trips/:id/company-prices',
+    alias: 'replaceTripCompanyPrices',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: ReplaceCompanyPricesDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: CompanyPriceListDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field or more than 30 companies`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/trips/:id/costs',
+    alias: 'listTripCosts',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripCostListDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/trips/:id/costs',
+    alias: 'createTripCost',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: CreateTripCostDto,
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripCostDto,
+    errors: [
+      {
+        status: 400,
+        description: `A wrong field or a repeated city`,
         schema: z.void(),
       },
       {

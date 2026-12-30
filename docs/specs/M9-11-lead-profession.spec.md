@@ -1,6 +1,6 @@
 # M9-11 Profession on the lead form and lead page
 
-Status: approved
+Status: implemented
 Approved: December 31st, 2026 (owner, in chat: "keep suggestions approved", the recommended answer to every question)
 Repo: web
 Related spec: API `M9-11-booking-receipt-pdf` (live); changes web `M4-02` and `M2-05`
@@ -75,3 +75,12 @@ Owner, December 31st, 2026:
 | AC-5 | component | `LeadFacts.test.tsx` | shown, and left out |
 | AC-7 | component | the public forms' tests | no such field |
 | AC-1, AC-5 | browser | 375 and 1280 px | form and lead page looked at |
+
+AC-1 and AC-4 are in `NewLead.test.tsx`, AC-2 and AC-3 in `EditLead.test.tsx`, AC-7 in `ContactForm.test.tsx` and
+`QuickQuote.test.tsx`.
+
+- Red: 10 of the 11 new lead tests failed first (no field, no line, not sent). The eleventh, "has no such line without one",
+  and the two AC-7 tests check that something is absent, so they passed from the start.
+- Green: 406 test files, 3,098 tests; lint, typecheck and format check clean.
+- Browser: Add lead (filled in, and with the 80 character message) and the lead page looked at in 375 and 1280 px with test
+  data in place of the API; no sideways scroll and no console errors.

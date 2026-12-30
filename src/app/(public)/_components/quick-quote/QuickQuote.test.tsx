@@ -159,6 +159,25 @@ describe('QuickQuote steps (spec M4-07 AC-1 to AC-4)', () => {
   })
 })
 
+describe('QuickQuote and the profession (spec M9-11 AC-7)', () => {
+  it('never asks for it, in any step', async () => {
+    const user = show()
+    const expectNoProfession = () => expect(screen.queryByLabelText(/profession/i)).not.toBeInTheDocument()
+    expectNoProfession()
+    await choose(user, 'Which trip', 'My own trip, or not sure yet')
+    await next(user)
+    expectNoProfession()
+    await next(user)
+    expect(heading('About you')).toBeInTheDocument()
+    expectNoProfession()
+    await user.type(screen.getByRole('textbox', { name: 'Your name' }), 'Ayesha Khan')
+    await user.type(screen.getByRole('textbox', { name: /^Phone/ }), '300 1234567')
+    await next(user)
+    expect(heading('How we reach you')).toBeInTheDocument()
+    expectNoProfession()
+  })
+})
+
 describe('QuickQuote checks and sending (spec M4-07 AC-5 to AC-7)', () => {
   it('AC-5 marks the open step and sends nothing', async () => {
     const onBody = vi.fn()

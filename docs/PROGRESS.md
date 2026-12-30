@@ -70,9 +70,9 @@
 
 **Build order (owner, December 31st, 2026), one new session each, starting from branch `M9-01-11-WebSpecs`:** 1. `M9-11-lead-profession`; 2. the M9-01 mockup, with the owner; 3. the M9-01 code.
 
-- [ ] **Next for M9-11: `M9-11-lead-profession`** (web only; spec `docs/specs/M9-11-lead-profession.spec.md` approved December 31st, 2026; the API part is live): sync `openapi.json`, then an optional "Profession" field on the staff lead form and on the lead page. What it holds: `docs/milestones/M9-owner-requests.md`, M9-11.
+- [x] `M9-11-lead-profession` (web only; implemented December 31st, 2026; spec `docs/specs/M9-11-lead-profession.spec.md`, Q1 A; branch `M9-11-LeadProfession`, started from `M9-01-11-WebSpecs`): an optional "Profession" field on the staff lead form (add and edit, up to 80 characters; emptying it removes it) and a "Profession" line on the lead page. The public forms never ask for it. Client generated from the API's `main`; it also holds the M9-01 operations. 406 test files, 3,098 tests; lint, typecheck and format check clean. The owner's steps are in the owner checklist.
 
-- [ ] **Then M9-01: `M9-01-trip-cost-calculator`** (spec `docs/specs/M9-01-trip-cost-calculator.spec.md` approved December 31st, 2026; the API part is merged, API pull request #109): first the mockup `m9-01-trip-costs`, approved by the owner, then the code. Uses the client that M9-11 regenerates.
+- [ ] **Next: M9-01: `M9-01-trip-cost-calculator`** (spec `docs/specs/M9-01-trip-cost-calculator.spec.md` approved December 31st, 2026; the API part is merged, API pull request #109): first the mockup `m9-01-trip-costs`, approved by the owner, then the code. Uses the client that M9-11 regenerates.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

@@ -134,3 +134,31 @@ describe('EditLead, saving (spec M4-02 AC-8, AC-10)', () => {
     expect(await screen.findByText('We could not find this lead')).toBeInTheDocument()
   })
 })
+
+describe('EditLead, the profession (spec M9-11 AC-2, AC-3)', () => {
+  const profession = () => screen.getByRole('textbox', { name: 'Profession (optional)' })
+
+  it('holds the saved profession and saves a changed one', async () => {
+    const { update } = renderEdit({ lead: leadDetail({ profession: 'Teacher' }) })
+
+    await nameField()
+    expect(profession()).toHaveValue('Teacher')
+    await userEvent.clear(profession())
+    await userEvent.type(profession(), 'Doctor')
+    await userEvent.click(save())
+
+    await waitFor(() => expect(update.requests).toHaveLength(1))
+    expect(await update.requests[0]!.json()).toEqual({ profession: 'Doctor' })
+  })
+
+  it('removes the saved profession when the field is emptied', async () => {
+    const { update } = renderEdit({ lead: leadDetail({ profession: 'Teacher' }) })
+
+    await nameField()
+    await userEvent.clear(profession())
+    await userEvent.click(save())
+
+    await waitFor(() => expect(update.requests).toHaveLength(1))
+    expect(await update.requests[0]!.json()).toEqual({ profession: null })
+  })
+})
