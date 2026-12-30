@@ -14,6 +14,7 @@ import {
   landingPath,
   newQuotationLink,
   quotationPageLink,
+  tripCostsLink,
   readRememberedEmail,
   rememberEmail,
   ROLE_LABELS,
@@ -198,6 +199,12 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('content-editing')).toEqual(['super_admin', 'admin', 'operations'])
     expect(rolesFor('vendor-editing')).toEqual(['super_admin', 'operations'])
     expect(canSee('customer', 'content')).toBe(false)
+  })
+
+  it('shows what a trip costs to the super admin only (spec M9-01 AC-10)', () => {
+    expect(STAFF_ROLE_LIST.filter((role) => canSee(role, 'trip-costs'))).toEqual(['super_admin'])
+    expect(canSee('customer', 'trip-costs')).toBe(false)
+    expect(tripCostsLink('t 1')).toBe('/admin/trips/t%201/costs')
   })
 
   it('lets every staff role read quotations, and the super admin, admins and sales build and share them (spec M4-03, M4-11 AC-10, M4-04 AC-8)', () => {

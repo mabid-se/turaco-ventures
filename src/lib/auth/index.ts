@@ -23,6 +23,8 @@ export const DESTINATIONS_PAGE_LINK = '/admin/destinations'
 export const NEW_DESTINATION_PAGE_LINK = '/admin/destinations/new'
 export const TRIPS_PAGE_LINK = '/admin/trips'
 export const NEW_TRIP_PAGE_LINK = '/admin/trips/new'
+/** What a trip costs (spec M9-01 AC-1): `?version=` opens one version, or a new one. */
+export const tripCostsLink = (tripId: string) => `${TRIPS_PAGE_LINK}/${encodeURIComponent(tripId)}/costs`
 export const HOTELS_PAGE_LINK = '/admin/hotels'
 export const NEW_HOTEL_PAGE_LINK = '/admin/hotels/new'
 export const TRANSPORT_PAGE_LINK = '/admin/transport'
@@ -113,6 +115,7 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * archives payments (spec M6-05 AC-1, AC-4; API M6-03). `reports` reads the trip runs report and its CSV (spec M6-06
  * AC-1; API M6-06 AC-10). `visitors` reads the visitor log (spec M7-08 AC-1; API M7-08 `visits:read`). `ip-blocks` reads
  * refused requests and blocks, and blocks and unblocks addresses (spec M7-09 AC-1; API M7-09 `ip-blocks:read`, `:update`).
+ * `trip-costs` opens a trip's cost page (spec M9-01 AC-10; API M9-01 `trip-costs:*`).
  */
 const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -127,6 +130,7 @@ const AREA_ROLES = {
   staff: ['super_admin'],
   content: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'content-editing': ['super_admin', 'admin', 'operations'],
+  'trip-costs': ['super_admin'],
   vendors: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'vendor-editing': ['super_admin', 'operations'],
   'vendor-bank-accounts': ['super_admin', 'operations', 'accounts'],

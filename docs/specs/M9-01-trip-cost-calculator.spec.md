@@ -1,6 +1,6 @@
 # M9-01 Trip cost calculator screens
 
-Status: approved
+Status: implemented
 Approved: December 31st, 2026 (owner, in chat: "keep suggestions approved", the recommended answer to every question)
 Repo: web
 Related spec: API `M9-01-trip-cost-calculator` (merged); web `M9-11-lead-profession` (built first, it regenerates the client)
@@ -137,3 +137,16 @@ Mockup: `Tests: n/a (HTML mockup)`. Plan for the code; test files sit beside the
 | AC-9 | component | save, average, empty list |
 | AC-10 | component, page | no button; 403 for the other four staff roles |
 | AC-1 to AC-10 | browser | 375 and 1280 px looked at |
+
+Rules and what is sent: `src/lib/trip-costs.test.ts`, `src/lib/trip-cost-rules.test.ts`. Screens: `TripCosts.test.tsx`,
+`VersionEditor.test.tsx`, `CompanyPrices.test.tsx` and `page.test.tsx` in the `costs` folder. The Costs button:
+`src/app/admin/trips/[id]/page.test.tsx`.
+
+- Red: the rule, screen, page and role tests failed first (missing files and area). The Costs button test was not
+  confirmed failing first.
+- Green: 412 test files, 3,173 tests; lint, typecheck, format check and build clean.
+- Browser: list, form, menu, questions, save and "Use this price" at 375 and 1280 px, with test data in place of the API; no
+  sideways scroll. Not yet tried against the real API (steps 3.8 to 3.13 of `docs/reference/full-test-flow.md`).
+- Found in the browser and fixed: Back left a changed form without asking (the unit test had passed), line totals were not
+  aligned, and the form's cards were too wide on a phone.
+- The open version is in the address (`?version=`), so Back returns to the cards.

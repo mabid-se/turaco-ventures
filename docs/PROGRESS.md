@@ -72,7 +72,17 @@
 
 - [x] `M9-11-lead-profession` (web only; implemented December 31st, 2026; spec `docs/specs/M9-11-lead-profession.spec.md`, Q1 A; branch `M9-11-LeadProfession`, started from `M9-01-11-WebSpecs`): an optional "Profession" field on the staff lead form (add and edit, up to 80 characters; emptying it removes it) and a "Profession" line on the lead page. The public forms never ask for it. Client generated from the API's `main`; it also holds the M9-01 operations. 406 test files, 3,098 tests; lint, typecheck and format check clean. The owner's steps are in the owner checklist.
 
-- [ ] **Next: M9-01: `M9-01-trip-cost-calculator`** (spec `docs/specs/M9-01-trip-cost-calculator.spec.md` approved December 31st, 2026; the API part is merged, API pull request #109): the mockup `m9-01-trip-costs` is approved (December 31st, 2026; also the "Costs" button in `m3-06`); **next is the code**, in a new session. Uses the client that M9-11 regenerates.
+- [x] `M9-01-trip-cost-calculator` (web part; implemented December 31st, 2026; spec `docs/specs/M9-01-trip-cost-calculator.spec.md`; mockup `m9-01-trip-costs`; branch `M9-01-TripCostCalculator`, started from `M9-11-LeadProfession`, so it holds both slices): `/admin/trips/[id]/costs`, for the super admin only, behind a "Costs" button on the trip page. Cost versions with add, edit, copy and archive, results from the API while typing, "Use this price" after a question, and other companies' prices with their average. 412 test files, 3,173 tests; lint, typecheck, format check and build clean.
+
+**Owner's steps for M9-11 and M9-01 (web):**
+
+- [ ] Open one pull request from `M9-01-TripCostCalculator` to `main`; it holds both slices. Merge it when CI passes.
+- [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
+- [ ] When it is live: do steps 3.8 to 3.13 (costs) and 6.9 (profession) of `docs/reference/full-test-flow.md`.
+
+**To copy to the API repo** (it had unfinished M9-02 work on December 31st, 2026, so it was not touched): `docs/reference/full-test-flow.md`, `docs/milestones/M9-owner-requests.md`, and the steps above into `docs/OWNER-CHECKLIST.md`.
+
+**Next:** no approved web slice is left in this build order.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

@@ -52,4 +52,22 @@ describe('/admin/trips/[id] (spec M3-06 AC-7, AC-9)', () => {
     expect(await screen.findByText('Read only')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit details' })).not.toBeInTheDocument()
   })
+
+  it('has a Costs button for the super admin only (spec M9-01 AC-1, AC-10)', async () => {
+    signInAs('super_admin')
+    const { unmount } = renderWithQuery((await open())!)
+    expect(await screen.findByRole('link', { name: 'Costs' })).toHaveAttribute(
+      'href',
+      `/admin/trips/${NARAN_TRIP.id}/costs`,
+    )
+    unmount()
+
+    for (const role of ['admin', 'operations', 'sales', 'accounts'] as const) {
+      signInAs(role)
+      const view = renderWithQuery((await open())!)
+      expect(await screen.findByRole('heading', { level: 1, name: NARAN_TRIP.title })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Costs' })).not.toBeInTheDocument()
+      view.unmount()
+    }
+  })
 })

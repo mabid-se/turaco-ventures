@@ -58,7 +58,8 @@ How the sheet works out a trip:
   profit a person. The trip's price changes only when the owner presses a button such as "Use this price".
 - **Decided (owner, December 27th, 2026):** only the super admin sees and edits costs.
 - **API part:** merged December 31st, 2026 (`api: docs/specs/M9-01-trip-cost-calculator.spec.md`, pull request #109).
-- **Web part:** spec approved December 31st, 2026 (`web: docs/specs/M9-01-trip-cost-calculator.spec.md`). A mockup comes before the code.
+- **Web part:** spec approved December 31st, 2026 (`web: docs/specs/M9-01-trip-cost-calculator.spec.md`), mockup approved
+  and code built the same day on web branch `M9-01-TripCostCalculator`; not merged yet.
 
 ## M9-02 Readable ids in addresses
 
