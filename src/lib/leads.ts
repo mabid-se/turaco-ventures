@@ -92,9 +92,11 @@ export function leadPlace(lead: RequestedLead): string {
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
-/** "2 adults, 1 child"; no children part when there are none. */
-export const personsLabel = (adults: number, children: number) =>
-  [plural(adults, 'adult', 'adults'), children > 0 && plural(children, 'child', 'children')].filter(Boolean).join(', ')
+/** "2 adults, 1 child"; no children part when there are none. A quotation joins them with " + " (spec M9-10). */
+export const personsLabel = (adults: number, children: number, separator = ', ') =>
+  [plural(adults, 'adult', 'adults'), children > 0 && plural(children, 'child', 'children')]
+    .filter(Boolean)
+    .join(separator)
 
 /** The inbox's second request line: "Trip · 2 adults, 1 child" (spec M2-05 UI states). */
 export const leadPartyLine = (lead: Pick<LeadListItem, 'requestType' | 'adults' | 'children'>) =>

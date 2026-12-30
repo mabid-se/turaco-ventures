@@ -6,14 +6,17 @@ import type { LeadDetail } from '@/hooks/use-lead-detail'
 import type { QuotationBuilderState } from '@/hooks/use-quotation-builder'
 import { useServiceSummary } from '@/hooks/use-service-summary'
 import { SERVICE_LABELS, type ServiceInput, type ServiceKind } from '@/lib/quotation-builder'
-import { type StepperStep, stepperFields, stepperSteps } from '@/lib/quotation-steps'
+import { type PlanPart, type StepperStep, stepperFields, stepperProgress, stepperSteps } from '@/lib/quotation-steps'
 import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { DetailsFields, DiscountFields } from './BuilderSteps'
 import LeadSummary from './LeadSummary'
+import PlanDays from './PlanDays'
+import { PeopleFields, PlanLines, StartFromTrip } from './PlanFields'
 import QuotationTotals from './QuotationTotals'
 import ServiceFields from './ServiceFields'
+import StepperCircles from './StepperCircles'
 import { AddService } from './ServicesStep'
 
 type StepperProps = {
@@ -29,8 +32,31 @@ function titleOf(step: StepperStep, services: readonly ServiceInput[]) {
   if (step.kind === 'details') return 'Details'
   if (step.kind === 'discount') return 'Discount and notes'
   if (step.kind === 'review') return 'Review'
+  if (step.kind === 'plan') return PLAN_TITLES[step.part]
   return `${SERVICE_LABELS[services[step.index]?.kind ?? 'extra']}${PART_TITLES[step.part]}`
 }
+
+const PLAN_TITLES: Record<PlanPart, string> = {
+  people: 'Title and people',
+  days: 'Days',
+  included: 'Included and not included',
+}
+const PLAN_HINTS: Record<PlanPart, string> = {
+  people: 'Optional. What the customer reads on the quotation page and the PDF.',
+  days: 'Optional. One day opens at a time.',
+  included: 'Optional. One line for each item, in the order the customer reads them.',
+}
+
+/** The plan's three short steps (spec M9-10 Q2 A). */
+const PlanPartFields = ({ builder, part }: { builder: QuotationBuilderState; part: PlanPart }) => (
+  <>
+    <p className="-mt-3 text-sm text-muted-foreground">{PLAN_HINTS[part]}</p>
+    {part === 'people' && <StartFromTrip builder={builder} />}
+    {part === 'people' && <PeopleFields builder={builder} />}
+    {part === 'days' && <PlanDays builder={builder} />}
+    {part === 'included' && <PlanLines builder={builder} />}
+  </>
+)
 
 const ReviewRow = ({
   builder,
@@ -57,7 +83,8 @@ const ReviewRow = ({
 
 /**
  * The builder below 1024 px (spec M4-03 AC-3, UI states, mockup m4-03 phones): one step at a time, a trip in two,
- * then "Discount and notes" and "Review"; Next checks the step's fields first. The bottom bar keeps Back, the total
+ * the plan in three, then "Discount and notes" and "Review". The circles are the stages (spec M9-10). Going forward
+ * checks the fields in between first. The bottom bar keeps Back, the total
  * and Next, or the save button on Review.
  */
 const QuotationStepper = ({ builder, lead, saveButton, notice }: StepperProps) => {
@@ -68,25 +95,32 @@ const QuotationStepper = ({ builder, lead, saveButton, notice }: StepperProps) =
   const firstStepOf = (service: number, kinds: readonly Pick<ServiceInput, 'kind'>[] = services) =>
     stepperSteps(kinds).findIndex((one) => one.kind === 'service' && one.index === service)
 
-  const next = async () => {
-    if (await builder.form.trigger(stepperFields(step, services), { shouldFocus: true })) {
-      builder.setStepperIndex(index + 1)
-    }
+  const progress = stepperProgress(steps, index)
+
+  const goTo = async (target: number) => {
+    const fields = steps.slice(index, target).flatMap((one) => stepperFields(one, services))
+    if (target <= index || (await builder.form.trigger(fields))) builder.setStepperIndex(target)
+    else builder.showErrorIn(fields)
   }
   const added = (service: number, kind: ServiceKind) =>
     builder.setStepperIndex(firstStepOf(service, [...services, { kind }]))
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm font-semibold text-muted-foreground">{`Step ${index + 1} of ${steps.length}`}</p>
+      <StepperCircles progress={progress} onGo={(target) => void goTo(target)} />
       <section
         key={index}
         aria-labelledby="stepper-title"
         className="flex flex-col gap-5 transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
       >
-        <h2 id="stepper-title" className="text-h3">
-          {titleOf(step, services)}
-        </h2>
+        <div>
+          {progress.label !== titleOf(step, services) && (
+            <p className="text-sm font-semibold text-muted-foreground">{progress.label}</p>
+          )}
+          <h2 id="stepper-title" className="text-h3">
+            {titleOf(step, services)}
+          </h2>
+        </div>
         {step.kind === 'details' && lead && <LeadSummary lead={lead} />}
         {step.kind === 'details' && <DetailsFields builder={builder} />}
         {step.kind === 'service' && <ServiceFields builder={builder} index={step.index} part={step.part} />}
@@ -101,6 +135,7 @@ const QuotationStepper = ({ builder, lead, saveButton, notice }: StepperProps) =
             Remove service
           </Button>
         )}
+        {step.kind === 'plan' && <PlanPartFields builder={builder} part={step.part} />}
         {step.kind === 'discount' && <DiscountFields builder={builder} />}
         {step.kind === 'review' && (
           <>
@@ -136,7 +171,7 @@ const QuotationStepper = ({ builder, lead, saveButton, notice }: StepperProps) =
         </span>
         {step.kind === 'review' && saveButton}
         {step.kind !== 'review' && (
-          <Button type="button" onClick={() => void next()}>
+          <Button type="button" onClick={() => void goTo(index + 1)}>
             Next
             <ArrowRight aria-hidden="true" />
           </Button>

@@ -1,6 +1,6 @@
 # M9-10 Quotation plan in the form and on the customer pages
 
-Status: approved
+Status: implemented (December 30th, 2026)
 Approved: December 30th, 2026 (owner, in chat: "keep suggestions, approved")
 Repo: web
 Related spec: API `M9-10-quotation-pdf-design` and `M9-12-quotation-production-readiness` (both merged); changes web `M4-03`, `M4-11`, `M4-06` and `M5-02`
@@ -147,4 +147,11 @@ Mockups: `Tests: n/a (HTML mockups)`. Plan for the code:
 | AC-9, AC-10 | component, page | `PublicQuote.test.tsx`, `src/app/(public)/account/quotes/[id]/page.test.tsx` | order; persons; price a person; older quotation |
 | AC-1 to AC-10 | browser | 375 and 1280 px | form, read view and both customer pages looked at |
 
-Red and green results: after the build.
+The new plan test is `src/app/admin/quotations/_components/PlanStep.test.tsx`; the plan's rules are also in
+`src/lib/quotation-plan.test.ts`, `quotation-steps.test.ts` and `quotation-answers.test.ts`.
+
+- Red: the five rule files failed first (no `quotation-plan` module, no "plan" step); then 20 form and read view tests (no Plan
+  step or card); then 14 customer page tests (old headings, no days).
+- Green: 406 test files, 3,085 tests; lint, typecheck, format check and build clean.
+- Browser: form, phone steps, read view, share page, My quotes and an older quotation looked at in 375 and 1280 px with
+  test data in place of the API; no sideways scroll.

@@ -69,6 +69,7 @@ describe('lead lines for the inbox (spec M2-05 UI states)', () => {
   it('writes the people in plain words', () => {
     expect(personsLabel(2, 1)).toBe('2 adults, 1 child')
     expect(personsLabel(1, 0)).toBe('1 adult')
+    expect(personsLabel(2, 1, ' + ')).toBe('2 adults + 1 child')
     expect(personsLabel(3, 2)).toBe('3 adults, 2 children')
   })
 

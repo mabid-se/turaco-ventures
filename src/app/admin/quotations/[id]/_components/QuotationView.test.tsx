@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Role } from '@/lib/auth'
 import type { QuotationDetail } from '@/lib/quotation-builder'
-import { draftQuotation } from '@/test/handlers/quotations'
+import { draftQuotation, savedPlan } from '@/test/handlers/quotations'
 
 import QuotationView from './QuotationView'
 import { axeViolations } from '@/test/axe'
@@ -150,5 +150,38 @@ describe('QuotationView accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
     const { container } = show()
 
     expect(await axeViolations(container)).toEqual([])
+  })
+})
+
+describe('QuotationView, the plan (spec M9-10 AC-8)', () => {
+  const planCard = () => screen.getByRole('region', { name: 'Plan' })
+
+  it('shows the plan with no edit buttons, bullets as a list', () => {
+    show({ ...SENT, ...savedPlan })
+
+    expect(valueOf(planCard(), 'Title')).toHaveTextContent(savedPlan.title!)
+    expect(valueOf(planCard(), 'Departure city')).toHaveTextContent('Islamabad')
+    expect(valueOf(planCard(), 'Persons')).toHaveTextContent('2 adults, 1 child')
+    const plan = within(planCard())
+    expect(plan.getByText('We reach Naran by evening.')).toBeInTheDocument()
+    expect(plan.getByText('7:00 AM: Pickup in Islamabad').tagName).toBe('LI')
+    expect(plan.getByText('Night in Naran · Dinner · About 9 hours')).toBeInTheDocument()
+    expect(within(plan.getByRole('list', { name: 'Included' })).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(plan.getByRole('list', { name: 'Not included' })).getAllByRole('listitem')).toHaveLength(1)
+    expect(plan.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('numbers from Day 0 and leaves out the empty parts', () => {
+    show({ ...SENT, startsNightBefore: true, days: [savedPlan.days[1]!] })
+
+    expect(within(planCard()).getByRole('listitem')).toHaveTextContent('Day 0Naran to Shogran')
+    expect(within(planCard()).queryByText('Title')).not.toBeInTheDocument()
+    expect(within(planCard()).queryByText('Included')).not.toBeInTheDocument()
+  })
+
+  it('shows no plan card without a plan', () => {
+    show()
+
+    expect(screen.queryByRole('region', { name: 'Plan' })).not.toBeInTheDocument()
   })
 })

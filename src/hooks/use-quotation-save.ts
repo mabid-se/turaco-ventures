@@ -24,7 +24,7 @@ import { toast } from 'sonner'
 const MOVES_TO_QUOTED: readonly LeadDetail['status'][] = ['new', 'in_discussion']
 
 /**
- * What a failed save shows (spec M4-03 Error behavior): field errors under their fields, a 409 with Reload, the API's
+ * What a failed save shows (spec M4-03 Error behavior): field errors under their fields, a 409 with Reload, a 413 (spec M9-10), the API's
  * message for a 403 or 404, and for anything else a toast that keeps the form. A 401 goes to sign in (useSignInOn).
  */
 function showSaveFailure(builder: QuotationBuilderState, error: unknown, reload?: () => void) {
@@ -36,6 +36,12 @@ function showSaveFailure(builder: QuotationBuilderState, error: unknown, reload?
   }
   if (error instanceof ApiError && (error.status === 404 || error.isForbidden)) {
     toast.error(error.message)
+    return
+  }
+  if (error instanceof ApiError && error.status === 413) {
+    toast.error('Request is too large', {
+      description: 'Your changes are still here. Make the details of the days shorter, then save again.',
+    })
     return
   }
   toast.error('We could not save the quotation', {

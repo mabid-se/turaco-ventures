@@ -1203,6 +1203,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/trips/{id}/quotation-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A trip's content as plain text, to start a quotation's plan (saves nothing) */
+        get: operations["getQuotationPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/trips/{id}/days": {
         parameters: {
             query?: never;
@@ -2446,21 +2463,53 @@ export interface components {
             /** @example Please call me back about a Hunza trip. */
             message?: string;
         };
+        /** @enum {string} */
+        TripMeal: "breakfast" | "lunch" | "dinner";
+        PublicQuoteDayDto: {
+            /** @example Islamabad to Shogran */
+            title: string;
+            /**
+             * @description Plain text; a line starting with "- " is a bullet
+             * @example Drive through Balakot.
+             *     - Tea stop
+             */
+            details: string;
+            meals: components["schemas"]["TripMeal"][];
+            /** @example Shogran */
+            overnightPlace: string | null;
+            /** @example About 7 hours */
+            travelTime: string | null;
+            /**
+             * @description 0 is the night before the trip
+             * @example 1
+             */
+            dayNumber: number;
+            /**
+             * @description Null without a travel start date
+             * @example 2027-07-05
+             */
+            date: string | null;
+        };
+        /** @enum {string} */
+        TripInclusionKind: "included" | "excluded";
+        QuotationInclusionDto: {
+            /** @example included */
+            kind: components["schemas"]["TripInclusionKind"];
+            /** @example Private Coaster with driver */
+            text: string;
+        };
         PublicQuoteItemDto: {
             /** @example Hotel One: Deluxe Room */
             description: string;
-            /** @example 12 */
-            quantity: number;
+        };
+        PublicQuotePricePerPersonDto: {
             /**
-             * @description Whole PKR
-             * @example 8000
+             * @description Whole PKR, rounded
+             * @example 40000
              */
-            unitPrice: number;
-            /**
-             * @description Whole PKR
-             * @example 96000
-             */
-            lineTotal: number;
+            amount: number;
+            /** @description False when rounded: show it as "about PKR 33,333" */
+            isExact: boolean;
         };
         PublicQuoteDto: {
             /** @example QT-2026-0001 */
@@ -2489,24 +2538,37 @@ export interface components {
             travelStartDate: string | null;
             /** @example 2026-12-09 */
             validUntil: string;
+            /**
+             * @description "Quotation QT-2026-0001" when staff wrote no title
+             * @example 5-Day Family Tour to Naran
+             */
+            title: string;
+            /** @example Islamabad */
+            departureCity: string | null;
+            /** @example 10 */
+            adults: number | null;
+            /** @example 2 */
+            children: number | null;
+            /** @description The first day is Day 0, the night before the trip */
+            startsNightBefore: boolean;
+            /** @description Empty on quotations without a plan */
+            days: components["schemas"]["PublicQuoteDayDto"][];
+            /** @description The service names stand in when staff wrote no included line */
+            inclusions: components["schemas"]["QuotationInclusionDto"][];
             items: components["schemas"]["PublicQuoteItemDto"][];
-            /**
-             * @description Whole PKR
-             * @example 336000
-             */
-            subtotal: number;
-            /**
-             * @description Whole PKR
-             * @example 6000
-             */
-            discount: number;
             /**
              * @description Whole PKR
              * @example 330000
              */
             total: number;
+            /** @description Null with children, or when the number of adults is not known */
+            pricePerPerson: components["schemas"]["PublicQuotePricePerPersonDto"] | null;
             /** @example Breakfast included. */
             notes: string | null;
+            /** @description The fixed words above the plan */
+            welcome: string;
+            /** @description The fixed words at the end; the last line is the name */
+            closing: string;
             /** @description The standard terms, printed in order */
             terms: string[];
         };
@@ -3260,6 +3322,21 @@ export interface components {
             data: components["schemas"]["QuotationListItemDto"][];
             meta: components["schemas"]["PaginationMetaDto"];
         };
+        QuotationDayInputDto: {
+            /** @example Islamabad to Shogran */
+            title: string;
+            /**
+             * @description Plain text; a line starting with "- " prints as a bullet
+             * @example Drive through Balakot.
+             *     - Tea stop
+             */
+            details?: string;
+            meals?: components["schemas"]["TripMeal"][];
+            /** @example Naran */
+            overnightPlace?: string | null;
+            /** @example About 7 hours */
+            travelTime?: string | null;
+        };
         QuotationItemInputDto: {
             /**
              * @example hotel
@@ -3338,6 +3415,18 @@ export interface components {
             unitPrice?: number;
         };
         CreateQuotationDto: {
+            /** @example 5-Day Family Tour to Shogran and Naran */
+            title?: string | null;
+            /** @example Islamabad */
+            departureCity?: string | null;
+            /** @example 10 */
+            adults?: number | null;
+            /** @example 2 */
+            children?: number | null;
+            /** @description The first day is Day 0, the night before the trip */
+            startsNightBefore?: boolean;
+            days?: components["schemas"]["QuotationDayInputDto"][];
+            inclusions?: components["schemas"]["QuotationInclusionDto"][];
             /**
              * Format: uuid
              * @description The lead this quotation is for
@@ -3414,6 +3503,21 @@ export interface components {
             name: string;
             /** @example null */
             image: string | null;
+        };
+        QuotationDayDto: {
+            /** @example Islamabad to Shogran */
+            title: string;
+            /**
+             * @description Plain text; a line starting with "- " is a bullet
+             * @example Drive through Balakot.
+             *     - Tea stop
+             */
+            details: string;
+            meals: components["schemas"]["TripMeal"][];
+            /** @example Shogran */
+            overnightPlace: string | null;
+            /** @example About 7 hours */
+            travelTime: string | null;
         };
         QuotationLineChoicesDto: {
             /** @enum {string} */
@@ -3509,6 +3613,20 @@ export interface components {
             /** @example 2026-12-08 */
             validUntil: string;
             notes: string | null;
+            /** @example 5-Day Family Tour to Naran */
+            title: string | null;
+            /** @example Islamabad */
+            departureCity: string | null;
+            /** @example 10 */
+            adults: number | null;
+            /** @example 2 */
+            children: number | null;
+            /** @description The first day is Day 0, the night before the trip */
+            startsNightBefore: boolean;
+            /** @description The plan (M9-10), in order */
+            days: components["schemas"]["QuotationDayDto"][];
+            /** @description Exactly the saved lines, in order */
+            inclusions: components["schemas"]["QuotationInclusionDto"][];
             /**
              * @description When it was marked sent
              * @example 2026-12-01T10:00:00.000Z
@@ -3531,6 +3649,18 @@ export interface components {
             updatedAt: string;
         };
         UpdateQuotationDto: {
+            /** @example 5-Day Family Tour to Shogran and Naran */
+            title?: string | null;
+            /** @example Islamabad */
+            departureCity?: string | null;
+            /** @example 10 */
+            adults?: number | null;
+            /** @example 2 */
+            children?: number | null;
+            /** @description The first day is Day 0, the night before the trip */
+            startsNightBefore?: boolean;
+            days?: components["schemas"]["QuotationDayInputDto"][];
+            inclusions?: components["schemas"]["QuotationInclusionDto"][];
             /** @enum {string} */
             type?: "trip" | "hotel" | "transport" | "custom";
             /** @example 2026-07-05 */
@@ -3630,24 +3760,37 @@ export interface components {
             travelStartDate: string | null;
             /** @example 2026-12-09 */
             validUntil: string;
+            /**
+             * @description "Quotation QT-2026-0001" when staff wrote no title
+             * @example 5-Day Family Tour to Naran
+             */
+            title: string;
+            /** @example Islamabad */
+            departureCity: string | null;
+            /** @example 10 */
+            adults: number | null;
+            /** @example 2 */
+            children: number | null;
+            /** @description The first day is Day 0, the night before the trip */
+            startsNightBefore: boolean;
+            /** @description Empty on quotations without a plan */
+            days: components["schemas"]["PublicQuoteDayDto"][];
+            /** @description The service names stand in when staff wrote no included line */
+            inclusions: components["schemas"]["QuotationInclusionDto"][];
             items: components["schemas"]["PublicQuoteItemDto"][];
-            /**
-             * @description Whole PKR
-             * @example 336000
-             */
-            subtotal: number;
-            /**
-             * @description Whole PKR
-             * @example 6000
-             */
-            discount: number;
             /**
              * @description Whole PKR
              * @example 330000
              */
             total: number;
+            /** @description Null with children, or when the number of adults is not known */
+            pricePerPerson: components["schemas"]["PublicQuotePricePerPersonDto"] | null;
             /** @example Breakfast included. */
             notes: string | null;
+            /** @description The fixed words above the plan */
+            welcome: string;
+            /** @description The fixed words at the end; the last line is the name */
+            closing: string;
             /** @description The standard terms, printed in order */
             terms: string[];
             /** Format: uuid */
@@ -5168,8 +5311,6 @@ export interface components {
             /** @example 0 */
             sortOrder: number;
         };
-        /** @enum {string} */
-        TripMeal: "breakfast" | "lunch" | "dinner";
         AdminTripDayStopDto: {
             /** Format: uuid */
             id: string;
@@ -5205,8 +5346,6 @@ export interface components {
             /** @description In the order staff gave them */
             stops: components["schemas"]["AdminTripDayStopDto"][];
         };
-        /** @enum {string} */
-        TripInclusionKind: "included" | "excluded";
         AdminTripInclusionDto: {
             /** Format: uuid */
             id: string;
@@ -5435,6 +5574,16 @@ export interface components {
         };
         TripImageListResponseDto: {
             data: components["schemas"]["AdminTripImageDto"][];
+        };
+        TripQuotationPlanDto: {
+            /** @example Shogran and Naran */
+            title: string;
+            /** @example Islamabad */
+            departureCity: string | null;
+            /** @description The first day is Day 0, the night before the trip */
+            startsNightBefore: boolean;
+            days: components["schemas"]["QuotationDayDto"][];
+            inclusions: components["schemas"]["QuotationInclusionDto"][];
         };
         TripDayStopInputDto: {
             /**
@@ -13479,6 +13628,83 @@ export interface operations {
                 };
             };
             /** @description Invalid image list or row */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getQuotationPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripQuotationPlanDto"];
+                };
+            };
+            /** @description A non-UUID id */
             400: {
                 headers: {
                     [name: string]: unknown;

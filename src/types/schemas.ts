@@ -286,10 +286,26 @@ const CreateContactRequestDto = z
   })
   .strict()
   .passthrough()
-const PublicQuoteItemDto = z
-  .object({ description: z.string(), quantity: z.number(), unitPrice: z.number(), lineTotal: z.number() })
+const TripMeal = z.enum(['breakfast', 'lunch', 'dinner'])
+const PublicQuoteDayDto = z
+  .object({
+    title: z.string(),
+    details: z.string(),
+    meals: z.array(TripMeal),
+    overnightPlace: z.string().nullable(),
+    travelTime: z.string().nullable(),
+    dayNumber: z.number(),
+    date: z.string().nullable(),
+  })
   .strict()
   .passthrough()
+const TripInclusionKind = z.enum(['included', 'excluded'])
+const QuotationInclusionDto = z
+  .object({ kind: TripInclusionKind, text: z.string().min(1).max(200) })
+  .strict()
+  .passthrough()
+const PublicQuoteItemDto = z.object({ description: z.string() }).strict().passthrough()
+const PublicQuotePricePerPersonDto = z.object({ amount: z.number().int(), isExact: z.boolean() }).strict().passthrough()
 const PublicQuoteDto = z
   .object({
     number: z.string(),
@@ -300,11 +316,19 @@ const PublicQuoteDto = z
     customerName: z.string(),
     travelStartDate: z.string().nullable(),
     validUntil: z.string(),
+    title: z.string(),
+    departureCity: z.string().nullable(),
+    adults: z.number().int().nullable(),
+    children: z.number().int().nullable(),
+    startsNightBefore: z.boolean(),
+    days: z.array(PublicQuoteDayDto),
+    inclusions: z.array(QuotationInclusionDto),
     items: z.array(PublicQuoteItemDto),
-    subtotal: z.number(),
-    discount: z.number(),
     total: z.number(),
+    pricePerPerson: PublicQuotePricePerPersonDto.nullable(),
     notes: z.string().nullable(),
+    welcome: z.string(),
+    closing: z.string(),
     terms: z.array(z.string()),
   })
   .strict()
@@ -702,6 +726,16 @@ const QuotationListResponseDto = z
   .object({ data: z.array(QuotationListItemDto), meta: PaginationMetaDto })
   .strict()
   .passthrough()
+const QuotationDayInputDto = z
+  .object({
+    title: z.string().min(1).max(120),
+    details: z.string().max(8000).optional(),
+    meals: z.array(TripMeal).optional(),
+    overnightPlace: z.string().max(80).nullish(),
+    travelTime: z.string().max(80).nullish(),
+  })
+  .strict()
+  .passthrough()
 const QuotationItemInputDto = z
   .object({
     kind: z.enum(['hotel', 'vehicle', 'trip', 'extra']),
@@ -724,6 +758,13 @@ const QuotationItemInputDto = z
   .passthrough()
 const CreateQuotationDto = z
   .object({
+    title: z.string().max(120).nullish(),
+    departureCity: z.string().max(80).nullish(),
+    adults: z.number().int().gte(1).lte(1000).nullish(),
+    children: z.number().int().gte(0).lte(1000).nullish(),
+    startsNightBefore: z.boolean().optional(),
+    days: z.array(QuotationDayInputDto).max(31).optional(),
+    inclusions: z.array(QuotationInclusionDto).max(40).optional(),
     leadId: z.string().uuid(),
     type: z.enum(['trip', 'hotel', 'transport', 'custom']),
     travelStartDate: z.string().nullish(),
@@ -740,6 +781,16 @@ const QuotationLeadDto = z
   .passthrough()
 const QuotationPersonDto = z
   .object({ id: z.string().uuid(), name: z.string(), image: z.string().nullable() })
+  .strict()
+  .passthrough()
+const QuotationDayDto = z
+  .object({
+    title: z.string(),
+    details: z.string(),
+    meals: z.array(TripMeal),
+    overnightPlace: z.string().nullable(),
+    travelTime: z.string().nullable(),
+  })
   .strict()
   .passthrough()
 const QuotationLineChoicesDto = z
@@ -792,6 +843,13 @@ const QuotationDetailDto = z
     travelStartDate: z.string().nullable(),
     validUntil: z.string(),
     notes: z.string().nullable(),
+    title: z.string().nullable(),
+    departureCity: z.string().nullable(),
+    adults: z.number().int().nullable(),
+    children: z.number().int().nullable(),
+    startsNightBefore: z.boolean(),
+    days: z.array(QuotationDayDto),
+    inclusions: z.array(QuotationInclusionDto),
     sentAt: z.string().nullable(),
     decidedAt: z.string().nullable(),
     shareUrl: z.string().nullable(),
@@ -825,6 +883,13 @@ const QuotationPreviewDto = z
   .passthrough()
 const UpdateQuotationDto = z
   .object({
+    title: z.string().max(120).nullable(),
+    departureCity: z.string().max(80).nullable(),
+    adults: z.number().int().gte(1).lte(1000).nullable(),
+    children: z.number().int().gte(0).lte(1000).nullable(),
+    startsNightBefore: z.boolean(),
+    days: z.array(QuotationDayInputDto).max(31),
+    inclusions: z.array(QuotationInclusionDto).max(40),
     type: z.enum(['trip', 'hotel', 'transport', 'custom']),
     travelStartDate: z.string().nullable(),
     validUntil: z.string(),
@@ -869,11 +934,19 @@ const MyQuoteDto = z
     customerName: z.string(),
     travelStartDate: z.string().nullable(),
     validUntil: z.string(),
+    title: z.string(),
+    departureCity: z.string().nullable(),
+    adults: z.number().int().nullable(),
+    children: z.number().int().nullable(),
+    startsNightBefore: z.boolean(),
+    days: z.array(PublicQuoteDayDto),
+    inclusions: z.array(QuotationInclusionDto),
     items: z.array(PublicQuoteItemDto),
-    subtotal: z.number(),
-    discount: z.number(),
     total: z.number(),
+    pricePerPerson: PublicQuotePricePerPersonDto.nullable(),
     notes: z.string().nullable(),
+    welcome: z.string(),
+    closing: z.string(),
     terms: z.array(z.string()),
     id: z.string().uuid(),
   })
@@ -1684,7 +1757,6 @@ const AdminTripImageDto = z
   .object({ id: z.string().uuid(), url: z.string(), caption: z.string().nullable(), sortOrder: z.number() })
   .strict()
   .passthrough()
-const TripMeal = z.enum(['breakfast', 'lunch', 'dinner'])
 const AdminTripDayStopDto = z
   .object({ id: z.string().uuid(), sortOrder: z.number(), time: z.string(), label: z.string() })
   .strict()
@@ -1702,7 +1774,6 @@ const AdminTripDayDto = z
   })
   .strict()
   .passthrough()
-const TripInclusionKind = z.enum(['included', 'excluded'])
 const AdminTripInclusionDto = z
   .object({ id: z.string().uuid(), kind: TripInclusionKind, text: z.string(), sortOrder: z.number() })
   .strict()
@@ -1782,6 +1853,16 @@ const ReplaceTripImagesDto = z
   .passthrough()
 const TripImageListResponseDto = z
   .object({ data: z.array(AdminTripImageDto) })
+  .strict()
+  .passthrough()
+const TripQuotationPlanDto = z
+  .object({
+    title: z.string(),
+    departureCity: z.string().nullable(),
+    startsNightBefore: z.boolean(),
+    days: z.array(QuotationDayDto),
+    inclusions: z.array(QuotationInclusionDto),
+  })
   .strict()
   .passthrough()
 const TripDayStopInputDto = z
@@ -2382,7 +2463,12 @@ export const schemas = {
   LeadCreatedDto,
   LeadCreatedResponseDto,
   CreateContactRequestDto,
+  TripMeal,
+  PublicQuoteDayDto,
+  TripInclusionKind,
+  QuotationInclusionDto,
   PublicQuoteItemDto,
+  PublicQuotePricePerPersonDto,
   PublicQuoteDto,
   PublicReviewAuthorDto,
   PublicReviewTripDto,
@@ -2432,10 +2518,12 @@ export const schemas = {
   QuotationLeadRefDto,
   QuotationListItemDto,
   QuotationListResponseDto,
+  QuotationDayInputDto,
   QuotationItemInputDto,
   CreateQuotationDto,
   QuotationLeadDto,
   QuotationPersonDto,
+  QuotationDayDto,
   QuotationLineChoicesDto,
   QuotationItemDto,
   QuotationDetailDto,
@@ -2547,10 +2635,8 @@ export const schemas = {
   CreateTripDto,
   TripDestinationDetailDto,
   AdminTripImageDto,
-  TripMeal,
   AdminTripDayStopDto,
   AdminTripDayDto,
-  TripInclusionKind,
   AdminTripInclusionDto,
   DepartureStatus,
   AdminDepartureDto,
@@ -2558,6 +2644,7 @@ export const schemas = {
   UpdateTripDto,
   ReplaceTripImagesDto,
   TripImageListResponseDto,
+  TripQuotationPlanDto,
   TripDayStopInputDto,
   TripDayInputDto,
   ReplaceTripDaysDto,
@@ -7972,6 +8059,56 @@ You do not have permission to do this`,
   },
   {
     method: 'get',
+    path: '/api/v1/admin/trips/:id/quotation-plan',
+    alias: 'getQuotationPlan',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: TripQuotationPlanDto,
+    errors: [
+      {
+        status: 400,
+        description: `A non-UUID id`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Trip not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
     path: '/api/v1/admin/trips/creators',
     alias: 'listTripCreators',
     requestFormat: 'json',
@@ -8653,7 +8790,7 @@ You do not have permission to do this`,
       {
         name: 'city',
         type: 'Query',
-        schema: z.array(z.string()).optional(),
+        schema: z.array(z.string().max(100)).optional(),
       },
       {
         name: 'cityMode',

@@ -31,14 +31,14 @@ function showStepper(overrides: Parameters<typeof builderHandlers>[0] = {}) {
 const bar = () => screen.getByRole('group', { name: 'Step actions' })
 const next = () => userEvent.click(within(bar()).getByRole('button', { name: 'Next' }))
 const back = () => userEvent.click(within(bar()).getByRole('button', { name: 'Back' }))
+const circles = () => within(screen.getByRole('navigation', { name: 'Quotation steps' })).getAllByRole('button')
 const heading = () => screen.getByRole('heading', { level: 2 })
 
 describe('QuotationStepper, below 1024 px (spec M4-03 AC-3, UI states)', () => {
   it('shows one step at a time, a trip in two, with Back, Next and the total in the bottom bar', async () => {
     showStepper()
 
-    expect(await screen.findByText('Step 1 of 7')).toBeInTheDocument()
-    expect(heading()).toHaveTextContent('Details')
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('Details')
     expect(within(bar()).queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
     await waitFor(() => expect(bar()).toHaveTextContent('PKR 301,000'))
 
@@ -50,7 +50,7 @@ describe('QuotationStepper, below 1024 px (spec M4-03 AC-3, UI states)', () => {
     await next()
     expect(heading()).toHaveTextContent('Trip: the price')
     expect(screen.getByRole('textbox', { name: 'Price a person' })).toBeInTheDocument()
-    expect(screen.getByText('Step 3 of 7')).toBeInTheDocument()
+    expect(screen.getByText('Services, 2 of 4')).toBeInTheDocument()
 
     await back()
     expect(heading()).toHaveTextContent('Trip: who travels')
@@ -65,7 +65,7 @@ describe('QuotationStepper, below 1024 px (spec M4-03 AC-3, UI states)', () => {
         ),
       ),
     })
-    await screen.findByText('Step 1 of 4')
+    await screen.findByRole('heading', { level: 2 })
 
     await next()
     await next()
@@ -76,8 +76,8 @@ describe('QuotationStepper, below 1024 px (spec M4-03 AC-3, UI states)', () => {
 
   it('reviews the services with Change, Add a service, the totals and the save button', async () => {
     showStepper()
-    await screen.findByText('Step 1 of 7')
-    for (let step = 1; step < 7; step += 1) await next()
+    await screen.findByRole('heading', { level: 2 })
+    for (let step = 1; step < 10; step += 1) await next()
 
     expect(heading()).toHaveTextContent('Review')
     expect(screen.getByRole('region', { name: 'Totals' })).toBeInTheDocument()
@@ -88,11 +88,53 @@ describe('QuotationStepper, below 1024 px (spec M4-03 AC-3, UI states)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Change Karim Hotel Skardu · Deluxe double' }))
     expect(heading()).toHaveTextContent('Hotel')
 
-    for (let step = 4; step < 7; step += 1) await next()
+    for (let step = 4; step < 10; step += 1) await next()
     await userEvent.click(
       within(screen.getByRole('group', { name: 'Add a service' })).getByRole('button', { name: 'Extra' }),
     )
     expect(heading()).toHaveTextContent('Extra')
-    expect(screen.getByText('Step 6 of 8')).toBeInTheDocument()
+    expect(screen.getByText('Services, 5 of 5')).toBeInTheDocument()
+  })
+
+  it('shows five circles and goes to a stage from its circle, checking the steps between (spec M9-10)', async () => {
+    showStepper()
+    await screen.findByRole('heading', { level: 2 })
+    expect(circles().map((circle) => circle.getAttribute('aria-label'))).toEqual([
+      '1: Details',
+      '2: Services',
+      '3: Plan',
+      '4: Discount and notes',
+      '5: Review',
+    ])
+    expect(circles()[0]).toHaveAttribute('aria-current', 'step')
+
+    await userEvent.click(circles()[2]!)
+
+    expect(heading()).toHaveTextContent('Title and people')
+    expect(circles()[2]).toHaveAttribute('aria-current', 'step')
+    await userEvent.click(circles()[0]!)
+    expect(heading()).toHaveTextContent('Details')
+  })
+
+  it('takes the plan in three short steps: title and people, days, included (spec M9-10 Q2 A)', async () => {
+    showStepper()
+    await screen.findByRole('heading', { level: 2 })
+    await userEvent.click(circles()[2]!)
+
+    expect(screen.getByText('Plan, 1 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy the trip' })).toBeInTheDocument()
+    await next()
+    expect(screen.getByText('Plan, 2 of 3')).toBeInTheDocument()
+    expect(heading()).toHaveTextContent('Days')
+    await userEvent.click(screen.getByRole('button', { name: 'Add a day' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Day 1/ }))
+    await next()
+    expect(await screen.findByText("Enter the day's title")).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /^Title/ })).toHaveFocus()
+    await userEvent.type(screen.getByRole('textbox', { name: /^Title/ }), 'Drive')
+    await next()
+    expect(heading()).toHaveTextContent('Included and not included')
+    await next()
+    expect(heading()).toHaveTextContent('Discount and notes')
   })
 })

@@ -1,8 +1,6 @@
 import type { StatusTone } from '@/app/_components/shared/StatusBadge'
 import type { components } from '@/lib/api/generated/schema'
-import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
-import { formatPKR } from '@/lib/format/formatPKR'
-import { countLabel } from '@/lib/utils'
+import { EMPTY_PLAN, newPlanBody, planChanges, planFromQuotation, type PlanInput, wholeOf } from '@/lib/quotation-plan'
 
 /*
   The quotation builder (spec M4-03, mockup m4-03 design D): the form's values, the request bodies, and the API's
@@ -71,7 +69,7 @@ const SERVICE_TEXT = {
 export type ServiceInput = typeof SERVICE_TEXT & { kind: ServiceKind }
 export type ServiceField = keyof typeof SERVICE_TEXT
 
-export type BuilderInput = {
+export type BuilderInput = PlanInput & {
   type: QuotationType
   travelStartDate: string
   validUntil: string
@@ -113,7 +111,7 @@ const TYPE_OF_REQUEST: Record<Lead['requestType'], QuotationType> = {
 
 /**
  * A new quotation from its lead (AC-2): the trip, each chosen hotel and each chosen vehicle. A departure before `today`
- * is left empty (Assumptions).
+ * is left empty (Assumptions). The plan starts empty but for the lead's people (spec M9-10 Q3 A, Q4 A).
  */
 export function builderFromLead(lead: Lead, today = ''): BuilderInput {
   const start = serviceStartOf(lead)
@@ -139,7 +137,11 @@ export function builderFromLead(lead: Lead, today = ''): BuilderInput {
     ),
   ]
   const travelStartDate = lead.travelStartDate ?? lead.departure?.startDate ?? ''
-  return { type: TYPE_OF_REQUEST[lead.requestType], travelStartDate, validUntil: '', discount: '', notes: '', services }
+  return {
+    type: TYPE_OF_REQUEST[lead.requestType],
+    ...{ travelStartDate, validUntil: '', discount: '', notes: '', services },
+    ...{ ...EMPTY_PLAN, adults: start.adults, children: start.children },
+  }
 }
 
 const text = (value: number | string | undefined) => (value === undefined ? '' : String(value))
@@ -159,13 +161,8 @@ export function builderFromQuotation(quotation: QuotationDetail): BuilderInput {
     discount: String(quotation.discount),
     notes: quotation.notes ?? '',
     services,
+    ...planFromQuotation(quotation),
   }
-}
-
-/** A whole number from what was typed ("7,500" is 7500), or undefined. */
-export function wholeOf(value: string): number | undefined {
-  const digits = value.replace(/[,\s]/g, '')
-  return /^\d+$/.test(digits) ? Number(digits) : undefined
 }
 
 /** The request line for a finished service, or null while a choice is missing (Q3 A). */
@@ -209,22 +206,27 @@ export function pricedServices(services: readonly ServiceInput[]) {
   return { items: finished.map(({ item }) => item), indexes: finished.map(({ index }) => index) }
 }
 
-/** The create and preview body (AC-6, AC-9): finished services only, dates and notes only when given. */
-export function quotationBodyOf(values: BuilderInput, leadId: string): QuotationBody {
-  const notes = values.notes.trim()
+/** The preview body (AC-6): finished services only, dates and notes only when given. The plan has no price. */
+export function previewBodyOf(values: BuilderInput, leadId: string): QuotationBody {
   return {
     leadId,
     type: values.type,
     ...(values.travelStartDate && { travelStartDate: values.travelStartDate }),
     ...(values.validUntil && { validUntil: values.validUntil }),
     discount: wholeOf(values.discount) ?? 0,
-    ...(notes && { notes }),
+    ...(values.notes.trim() && { notes: values.notes.trim() }),
     items: pricedServices(values.services).items,
   }
 }
 
-/** "Save draft" (AC-10): only what changed; every service when one changed. */
-export function changesOf(values: BuilderInput, initial: BuilderInput): QuotationChanges {
+/** The create body (AC-9), with the plan when one is written (spec M9-10 AC-1). */
+export const quotationBodyOf = (values: BuilderInput, leadId: string): QuotationBody => ({
+  ...previewBodyOf(values, leadId),
+  ...newPlanBody(values),
+})
+
+/** The changes the totals depend on, or the API checks with them: everything but the plan (spec M9-10 AC-6). */
+function pricedChangesOf(values: BuilderInput, initial: BuilderInput): QuotationChanges {
   const changes: QuotationChanges = {}
   if (values.type !== initial.type) changes.type = values.type
   if (values.travelStartDate !== initial.travelStartDate) changes.travelStartDate = values.travelStartDate || null
@@ -236,13 +238,12 @@ export function changesOf(values: BuilderInput, initial: BuilderInput): Quotatio
   return changes
 }
 
-/** The closed steps' summaries (AC-3): "Trip · December 4th, 2026", "3 services · PKR 200,500", "Discount PKR 0". */
-export const detailsSummary = (values: Pick<BuilderInput, 'type' | 'travelStartDate'>) =>
-  [TYPE_LABELS[values.type], values.travelStartDate && formatCalendarDate(values.travelStartDate)]
-    .filter(Boolean)
-    .join(' · ')
+/** "Save draft" (AC-10): only what changed; every service when one changed. */
+export const changesOf = (values: BuilderInput, initial: BuilderInput): QuotationChanges => ({
+  ...pricedChangesOf(values, initial),
+  ...planChanges(values, initial),
+})
 
-export const servicesSummary = (count: number, subtotal: number | null) =>
-  [countLabel(count, 'service'), subtotal !== null && formatPKR(subtotal)].filter(Boolean).join(' · ')
-
-export const discountSummary = (discount: string) => `Discount ${formatPKR(wholeOf(discount) ?? 0)}`
+/** False when only the plan changed: the saved totals stay and no price is looked up (spec M9-10 AC-6). */
+export const isPriceChange = (values: BuilderInput, initial: BuilderInput) =>
+  Object.keys(pricedChangesOf(values, initial)).length > 0

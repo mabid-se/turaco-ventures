@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
 import { leadDetail } from '@/test/handlers/lead-detail'
-import { draftQuotation } from '@/test/handlers/quotations'
+import { draftQuotation, savedPlan } from '@/test/handlers/quotations'
 
+import { EMPTY_PLAN } from './quotation-plan'
 import {
   builderFromLead,
   builderFromQuotation,
   type BuilderInput,
   changesOf,
-  discountSummary,
-  detailsSummary,
+  isPriceChange,
   newService,
   pricedServices,
   quotationBodyOf,
   serviceStartOf,
-  servicesSummary,
 } from './quotation-builder'
+import { detailsSummary, discountSummary, servicesSummary } from './quotation-steps'
 
 const hotel = (overrides: Partial<ReturnType<typeof newService>> = {}) => ({
   ...newService('hotel'),
@@ -31,6 +31,7 @@ const values = (overrides: Partial<BuilderInput> = {}): BuilderInput => ({
   discount: '',
   notes: '',
   services: [],
+  ...EMPTY_PLAN,
   ...overrides,
 })
 
@@ -198,5 +199,87 @@ describe('step summaries (spec M4-03 AC-3)', () => {
     expect(servicesSummary(1, null)).toBe('1 service')
     expect(discountSummary('')).toBe('Discount PKR 0')
     expect(discountSummary('6000')).toBe('Discount PKR 6,000')
+  })
+})
+
+describe('the plan in the form and the request bodies (spec M9-10 AC-1, AC-5, Q4 A)', () => {
+  const initial = builderFromQuotation(draftQuotation(savedPlan))
+
+  it("starts a new quotation with the lead's people and no plan (Q3 A, Q4 A)", () => {
+    expect(builderFromLead(leadDetail())).toMatchObject({
+      ...EMPTY_PLAN,
+      adults: '2',
+      children: '1',
+    })
+  })
+
+  it('sends no plan field when the plan is empty', () => {
+    expect(Object.keys(quotationBodyOf(values({ title: '  ', included: ['', ' '] }), 'lead-1'))).toEqual([
+      'leadId',
+      'type',
+      'discount',
+      'items',
+    ])
+  })
+
+  it('sends the whole plan of a new quotation, trimmed, included lines first and empty lines dropped', () => {
+    const day = { title: ' Drive ', details: ' By road.\n- Tea ', meals: ['dinner' as const], overnightPlace: ' ' }
+    const body = quotationBodyOf(
+      values({
+        ...{ title: ' Family trip ', departureCity: 'Lahore', adults: '10', children: '2', startsNightBefore: true },
+        days: [{ ...day, travelTime: 'About 7 hours' }],
+        included: ['Guide', ''],
+        excluded: ['Lunch'],
+      }),
+      'lead-1',
+    )
+
+    expect(body).toMatchObject({
+      ...{ title: 'Family trip', departureCity: 'Lahore', adults: 10, children: 2, startsNightBefore: true },
+      days: [
+        {
+          title: 'Drive',
+          details: 'By road.\n- Tea',
+          meals: ['dinner'],
+          overnightPlace: null,
+          travelTime: 'About 7 hours',
+        },
+      ],
+      inclusions: [
+        { kind: 'included', text: 'Guide' },
+        { kind: 'excluded', text: 'Lunch' },
+      ],
+    })
+  })
+
+  it('reads a saved plan back as it was written', () => {
+    expect(initial).toMatchObject({
+      ...{ title: savedPlan.title, departureCity: 'Islamabad', adults: '2', children: '1', startsNightBefore: false },
+      included: ['Private Toyota Hiace with driver', '2 nights in Naran'],
+      excluded: ['Lunch and snacks'],
+    })
+    expect(initial.days[1]).toEqual({
+      title: 'Naran to Shogran',
+      details: '',
+      meals: [],
+      overnightPlace: '',
+      travelTime: '',
+    })
+  })
+
+  it('sends only the plan fields that changed, and clears an emptied field or list', () => {
+    expect(changesOf({ ...initial, title: 'New title' }, initial)).toEqual({ title: 'New title' })
+    expect(changesOf({ ...initial, startsNightBefore: true }, initial)).toEqual({ startsNightBefore: true })
+    expect(
+      changesOf(
+        { ...initial, title: '', departureCity: '', adults: '', children: '', days: [], included: [], excluded: [] },
+        initial,
+      ),
+    ).toEqual({ title: null, departureCity: null, adults: null, children: null, days: [], inclusions: [] })
+  })
+
+  it('knows when only the plan changed, so no price is looked up (AC-6)', () => {
+    expect(isPriceChange({ ...initial, title: 'New', days: [], adults: '9' }, initial)).toBe(false)
+    expect(isPriceChange({ ...initial, discount: '5' }, initial)).toBe(true)
   })
 })

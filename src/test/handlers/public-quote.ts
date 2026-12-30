@@ -18,46 +18,63 @@ export const publicQuote: PublicQuote = {
   customerName: 'Hamza Iqbal',
   travelStartDate: '2026-12-04',
   validUntil: '2026-12-01',
-  items: [
-    { description: 'Naran, Kaghan & Babusar Top (adults)', quantity: 2, unitPrice: 45_000, lineTotal: 90_000 },
-    { description: 'Naran, Kaghan & Babusar Top (children)', quantity: 1, unitPrice: 30_000, lineTotal: 30_000 },
-    { description: 'Pine Park Shogran - Deluxe double', quantity: 4, unitPrice: 7_000, lineTotal: 28_000 },
-  ],
-  // Deliberately not the sum of the lines: the page must show the API's total (AC-2).
-  subtotal: 189_500,
-  discount: 3_000,
-  total: 186_500,
-  notes: 'Prices include driver, fuel and tolls.',
-  terms: ['Prices are valid until the date shown; after it they may change.', 'Full terms are signed at the start.'],
-}
-
-/**
- * The same quotation as the API's next version sends it (API M9-10 AC-9): no service price, quantity, subtotal or
- * discount, and new fields the pages do not show yet. Not in the generated client until that API is live (spec M9-10).
- */
-export const asNewApi = (quote: PublicQuote) => ({
-  ...quote,
-  // Undefined fields are left out of the JSON, as in the new API's answer.
-  subtotal: undefined,
-  discount: undefined,
-  items: quote.items.map(({ description }) => ({ description })),
-  title: '5-Day Family Tour to Naran',
+  title: '5-Day Family Trip to Naran and Shogran',
   departureCity: 'Islamabad',
   adults: 2,
   children: 1,
   startsNightBefore: false,
-  days: [],
-  inclusions: quote.items.map(({ description }) => ({ kind: 'included', text: description })),
+  days: [
+    {
+      dayNumber: 1,
+      date: '2026-12-04',
+      title: 'Islamabad to Naran',
+      details: 'We reach Naran by evening.\n- 7:00 AM: Pickup in Islamabad\n- 6:00 PM: Check in at Naran',
+      meals: ['breakfast', 'dinner'],
+      overnightPlace: 'Naran',
+      travelTime: 'About 9 hours',
+    },
+    {
+      dayNumber: 2,
+      date: '2026-12-05',
+      title: 'Naran to Shogran',
+      details: '',
+      meals: [],
+      overnightPlace: null,
+      travelTime: null,
+    },
+  ],
+  inclusions: [
+    { kind: 'included', text: 'Private Toyota Hiace with driver' },
+    { kind: 'included', text: 'Breakfast every morning' },
+    { kind: 'excluded', text: 'Lunch and snacks' },
+  ],
+  items: [
+    { description: 'Naran, Kaghan & Babusar Top (adults)' },
+    { description: 'Naran, Kaghan & Babusar Top (children)' },
+    { description: 'Pine Park Shogran - Deluxe double' },
+  ],
+  total: 186_500,
   pricePerPerson: null,
-  welcome: 'Thank you for choosing Turaco Ventures.',
-  closing: 'Turaco Ventures',
-})
+  notes: 'Prices include driver, fuel and tolls.',
+  welcome: 'Thank you for choosing Turaco Ventures. Here is the plan we have prepared for you.',
+  closing: 'We look forward to travelling with you.\nTeam Turaco Ventures',
+  terms: ['Prices are valid until the date shown; after it they may change.', 'Full terms are signed at the start.'],
+}
+
+/** An older quotation as the API sends it: its number as the title, no plan, the service names as included (AC-10). */
+export const olderQuote: PublicQuote = {
+  ...publicQuote,
+  number: 'QT-2026-0001',
+  title: 'Quotation QT-2026-0001',
+  departureCity: null,
+  adults: null,
+  children: null,
+  days: [],
+  inclusions: publicQuote.items.map(({ description }) => ({ kind: 'included', text: description })),
+}
 
 /** The public quote route answering with this quote, or with an error status and no body. */
-export const publicQuoteHandler = (
-  answer: PublicQuote | ReturnType<typeof asNewApi> | number = publicQuote,
-  onRequest?: () => void,
-) =>
+export const publicQuoteHandler = (answer: PublicQuote | number = publicQuote, onRequest?: () => void) =>
   http.get(apiUrl('/api/v1/public/quotes/:token'), () => {
     onRequest?.()
     if (typeof answer === 'number') return new HttpResponse(null, { status: answer })

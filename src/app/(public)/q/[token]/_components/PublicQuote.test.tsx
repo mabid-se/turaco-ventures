@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { publicQuote } from '@/test/handlers/public-quote'
+import { olderQuote, publicQuote } from '@/test/handlers/public-quote'
 
 import PublicQuote from './PublicQuote'
 
@@ -9,55 +9,117 @@ type Quote = typeof publicQuote
 
 const renderQuote = (change: Partial<Quote> = {}) => render(<PublicQuote quote={{ ...publicQuote, ...change }} />)
 
+/** The guest details as [term, value]. */
+const facts = () => {
+  const guest = within(screen.getByRole('region', { name: 'Guest details' }))
+  const values = guest.getAllByRole('definition')
+  return guest.getAllByRole('term').map((term, index) => [term.textContent, values[index]!.textContent])
+}
+const partNames = () => screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
+
 describe('PublicQuote (spec M4-06)', () => {
-  it('AC-1 shows the band, the trip facts, the notes, the terms and the total', () => {
+  it('M9-10 AC-9 shows the title, the guest details, the welcome, the notes, the terms and the closing words', () => {
     renderQuote()
 
-    const heading = screen.getByRole('heading', { level: 1 })
-    expect(heading).toHaveTextContent('QT-2026-0014')
-    expect(within(heading).getByText('Valid')).toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 1 })
+    expect(title).toHaveTextContent('5-Day Family Trip to Naran and Shogran')
+    expect(within(title).getByText('Valid')).toBeInTheDocument()
+    expect(screen.getByText('Your quotation · QT-2026-0014')).toBeInTheDocument()
     expect(screen.getByText('Prepared for Hamza Iqbal · issued November 16th, 2026')).toBeInTheDocument()
 
-    const trip = screen.getByRole('region', { name: 'Your trip' })
-    expect(within(trip).getByText('A trip')).toBeInTheDocument()
-    expect(within(trip).getByText('December 4th, 2026')).toBeInTheDocument()
-    expect(within(trip).getByText('Hamza Iqbal')).toBeInTheDocument()
-    expect(within(trip).getByText('December 1st, 2026')).toBeInTheDocument()
-
+    expect(facts()).toEqual([
+      ['Guest', 'Hamza Iqbal'],
+      ['Expected departure', 'December 4th, 2026'],
+      ['Departing from', 'Islamabad'],
+      ['Persons', '2 adults + 1 child'],
+      ['Valid until', 'December 1st, 2026'],
+    ])
+    expect(screen.getByText(publicQuote.welcome)).toBeInTheDocument()
     expect(screen.getByText('Prices include driver, fuel and tolls.')).toBeInTheDocument()
-    const terms = screen.getByRole('list', { name: 'Terms' })
-    expect(within(terms).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(screen.getByRole('list', { name: 'Terms' })).getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getByText('We look forward to travelling with you.')).toBeInTheDocument()
+    expect(screen.getByText('Team Turaco Ventures')).toBeInTheDocument()
     expect(screen.getByText('Prices in Pakistani rupees. Valid until December 1st, 2026.')).toBeInTheDocument()
   })
 
-  it('M9-10 AC-1, AC-6 lists only the service names, in the order the API sends them', () => {
+  it('M9-10 AC-9 puts the parts in the order of the PDF', () => {
     renderQuote()
 
-    const services = screen.getByRole('list', { name: 'Services' })
-    const lines = within(services).getAllByRole('listitem')
-    expect(lines.map((line) => line.textContent)).toEqual([
-      'Naran, Kaghan & Babusar Top (adults)',
-      'Naran, Kaghan & Babusar Top (children)',
-      'Pine Park Shogran - Deluxe double',
-    ])
+    expect(partNames()).toEqual(['Guest details', 'Day by day', 'Included', 'Not included', 'Total', 'Notes', 'Terms'])
   })
 
-  it("M9-10 AC-2 shows the API's total once, with no subtotal or discount, on a discounted quote", () => {
-    renderQuote({ discount: 3_000 })
+  it('M9-10 AC-9 shows each day with its number, date, bullets, meals, night and travel time', () => {
+    renderQuote()
 
-    const total = screen.getByRole('complementary', { name: 'Total' })
-    expect(within(total).getAllByText('Total')).toHaveLength(1)
-    expect(within(total).getByText('PKR 186,500')).toBeInTheDocument()
-    expect(within(total).getAllByText(/PKR/)).toHaveLength(1)
-    expect(within(total).queryByText('Subtotal')).not.toBeInTheDocument()
-    expect(within(total).queryByText('Discount')).not.toBeInTheDocument()
+    const [first, second] = within(screen.getByRole('region', { name: 'Day by day' })).getAllByRole('article')
+    const day = within(first!)
+    expect(day.getByText('Day 1 · December 4th, 2026')).toBeInTheDocument()
+    expect(day.getByRole('heading', { level: 3, name: 'Islamabad to Naran' })).toBeInTheDocument()
+    expect(day.getByText('We reach Naran by evening.')).toBeInTheDocument()
+    expect(day.getByText('6:00 PM: Check in at Naran').tagName).toBe('LI')
+    expect(
+      within(day.getByRole('list', { name: 'Day 1 facts' }))
+        .getAllByRole('listitem')
+        .map((fact) => fact.textContent),
+    ).toEqual(['Breakfast and dinner', 'Night in Naran', 'About 9 hours'])
+    expect(within(second!).queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('AC-1 leaves out the travel date and notes the API leaves empty', () => {
-    renderQuote({ travelStartDate: null, notes: null })
+  it('M9-10 AC-9 numbers a Day 0 as the API does and shows no date it does not send', () => {
+    renderQuote({ days: [{ ...publicQuote.days[0]!, dayNumber: 0, date: null }] })
 
-    expect(screen.queryByText('Travel date')).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Notes' })).not.toBeInTheDocument()
+    expect(screen.getByText('Day 0')).toBeInTheDocument()
+  })
+
+  it('M9-10 AC-9 lists the included and not included lines in place of the services', () => {
+    renderQuote()
+
+    const lines = (name: string) =>
+      within(screen.getByRole('region', { name }))
+        .getAllByRole('listitem')
+        .map((line) => line.textContent)
+    expect(lines('Included')).toEqual(['Private Toyota Hiace with driver', 'Breakfast every morning'])
+    expect(lines('Not included')).toEqual(['Lunch and snacks'])
+    expect(screen.queryByText('Pine Park Shogran - Deluxe double')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['for 2 adults + 1 child', {}],
+    [
+      'PKR 40,000 a person for 12 adults',
+      { adults: 12, children: 0, pricePerPerson: { amount: 40_000, isExact: true } },
+    ],
+    [
+      'about PKR 62,167 a person for 3 adults',
+      { adults: 3, children: null, pricePerPerson: { amount: 62_167, isExact: false } },
+    ],
+  ] as const)('M9-10 AC-9 says "%s" under the total', (line, change) => {
+    renderQuote(change)
+
+    const total = within(screen.getByRole('complementary', { name: 'Total' }))
+    expect(total.getByText('PKR 186,500')).toBeInTheDocument()
+    expect(total.getByText(line)).toBeInTheDocument()
+  })
+
+  it('M9-10 AC-9 gives an empty part no heading', () => {
+    renderQuote({
+      ...{ travelStartDate: null, departureCity: null, adults: null, children: null, notes: null, days: [] },
+      inclusions: [{ kind: 'included', text: 'Guide' }],
+    })
+
+    expect(facts().map(([term]) => term)).toEqual(['Guest', 'Valid until'])
+    expect(partNames()).toEqual(['Guest details', 'Included', 'Total', 'Terms'])
+    expect(screen.queryByText(/^for /)).not.toBeInTheDocument()
+  })
+
+  it('M9-10 AC-10 shows an older quotation by its number, without days, its services under Included', () => {
+    render(<PublicQuote quote={olderQuote} />)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quotation QT-2026-0001')
+    expect(screen.queryByRole('region', { name: 'Day by day' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Persons')).not.toBeInTheDocument()
+    const included = within(screen.getByRole('region', { name: 'Included' })).getAllByRole('listitem')
+    expect(included.map((line) => line.textContent)).toEqual(olderQuote.items.map((item) => item.description))
   })
 
   it.each([
@@ -82,16 +144,6 @@ describe('PublicQuote (spec M4-06)', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent(/^You accepted this quotation/)
     expect(screen.getByRole('status')).not.toHaveTextContent(' on ')
-  })
-
-  it.each([
-    ['hotel', 'A hotel stay'],
-    ['transport', 'Transport'],
-    ['custom', 'A custom package'],
-  ] as const)('AC-1 a %s quote is "%s"', (type, label) => {
-    renderQuote({ type })
-
-    expect(within(screen.getByRole('region', { name: 'Your trip' })).getByText(label)).toBeInTheDocument()
   })
 
   it('AC-4 asks on WhatsApp with the quote number and calls the call number', () => {

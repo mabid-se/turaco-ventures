@@ -1,6 +1,6 @@
 import { ArrowLeft, Eye } from 'lucide-react'
 import Link from 'next/link'
-import { type ReactNode, useId } from 'react'
+import type { ReactNode } from 'react'
 
 import StatusBadge from '@/app/_components/shared/StatusBadge'
 import { Badge } from '@/app/_components/ui/badge'
@@ -15,7 +15,9 @@ import {
   TYPE_LABELS,
 } from '@/lib/quotation-builder'
 
+import SavedPlan from './SavedPlan'
 import SavedTotals, { ServicesTable } from './SavedServices'
+import { Card, Fact } from './ViewParts'
 
 type ViewProps = { quotation: QuotationDetail; role: Role; actions: ReactNode }
 
@@ -56,30 +58,6 @@ const BackLink = ({ quotation, canOpenLead }: { quotation: QuotationDetail; canO
       <ArrowLeft aria-hidden="true" className="size-4" />
       {label}
     </Link>
-  )
-}
-
-const Fact = ({ term, children }: { term: string; children: ReactNode }) => {
-  const id = useId()
-  return (
-    <div className="grid gap-0.5">
-      <dt id={id} className="text-sm text-muted-foreground">
-        {term}
-      </dt>
-      <dd aria-labelledby={id}>{children}</dd>
-    </div>
-  )
-}
-
-const Card = ({ title, children }: { title: string; children: ReactNode }) => {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm">
-      <h2 id={id} className="font-sans text-base font-semibold">
-        {title}
-      </h2>
-      <div className="mt-3">{children}</div>
-    </section>
   )
 }
 
@@ -145,6 +123,7 @@ const QuotationView = ({ quotation, role, actions }: ViewProps) => {
           <Card title="Notes and terms">
             <p className="text-sm whitespace-pre-line">{quotation.notes ?? 'None'}</p>
           </Card>
+          <SavedPlan quotation={quotation} />
         </div>
         <div className="flex flex-col gap-4 lg:sticky lg:top-header-offset">
           <LeadCard quotation={quotation} canOpenLead={canOpenLead} />

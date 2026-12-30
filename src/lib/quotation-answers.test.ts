@@ -51,3 +51,17 @@ describe('builderFieldOf (spec M4-03 AC-7, Error behavior)', () => {
     expect(builderFieldOf('items.4', [0])).toBeNull()
   })
 })
+
+describe('builderFieldOf, the plan (spec M9-10 AC-7)', () => {
+  it('maps the plan fields, a day and a sent line to the form', () => {
+    const lines = ['included.0', 'included.2', 'excluded.1'] as const
+
+    expect(builderFieldOf('departureCity', [])).toBe('departureCity')
+    expect(builderFieldOf('days.2.travelTime', [])).toBe('days.2.travelTime')
+    expect(builderFieldOf('days.2', [])).toBe('days.2.title')
+    expect(builderFieldOf('days.2.meals', [])).toBe('days.2.title')
+    expect(builderFieldOf('inclusions.1.text', [], lines)).toBe('included.2')
+    expect(builderFieldOf('inclusions.2', [], lines)).toBe('excluded.1')
+    expect(builderFieldOf('inclusions.9', [], lines)).toBeNull()
+  })
+})
