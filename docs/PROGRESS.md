@@ -74,6 +74,10 @@
 
 - [x] `M9-01-trip-cost-calculator` (web part; implemented December 31st, 2026; spec `docs/specs/M9-01-trip-cost-calculator.spec.md`; mockup `m9-01-trip-costs`; branch `M9-01-TripCostCalculator`, started from `M9-11-LeadProfession`, so it holds both slices): `/admin/trips/[id]/costs`, for the super admin only, behind a "Costs" button on the trip page. Cost versions with add, edit, copy and archive, results from the API while typing, "Use this price" after a question, and other companies' prices with their average. 412 test files, 3,173 tests; lint, typecheck, format check and build clean.
 
+**Build order (owner, December 31st, 2026):**
+
+- [ ] `M9-02-readable-ids` (web part; spec `docs/specs/M9-02-readable-ids.spec.md` approved December 31st, 2026, Q1 A to Q3 A; branch `M9-02-ReadableIds`, started from `M9-02-Specs`). The API part is merged (API pull request #112).
+
 **Owner's steps for M9-11 and M9-01 (web):**
 
 - [ ] Open one pull request from `M9-01-TripCostCalculator` to `main`; it holds both slices. Merge it when CI passes.
