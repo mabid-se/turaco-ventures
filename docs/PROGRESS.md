@@ -93,7 +93,12 @@
 
 **To copy to the API repo** (it had unfinished M9-02 work on December 31st, 2026, so it was not touched): `docs/reference/full-test-flow.md`, `docs/milestones/M9-owner-requests.md`, and the steps above into `docs/OWNER-CHECKLIST.md`.
 
-**Next:** no approved web slice is left in this build order.
+**Build order (owner, January 1st, 2027), one new session each, starting from branch `M9-04-Specs`** (spec `docs/specs/M9-04-gallery.spec.md`, approved, Q1 A to Q3 A; `M9-04-Specs` started from `M9-02-ReadableIds`, so it holds M9-02 too):
+
+- [ ] 1. The M9-04 mockup `m9-04-gallery.html`, with the owner.
+- [ ] 2. The M9-04 code: `M9-04-gallery`, after the mockup is approved.
+
+**Next:** the M9-04 mockup.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

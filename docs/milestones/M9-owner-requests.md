@@ -117,6 +117,10 @@ How the sheet works out a trip:
   sign-in and a photo (JPG, PNG or WebP, up to 5 MB, caption optional), as on trip pages today; no Cloudflare account.
 - **Decided (owner, December 27th, 2026):** videos up to 50 MB each, MP4 only. That is about 200 full-size videos in the free plan's 10 GB,
   which photos also use.
+- **Decided (owner, December 31st, 2026):** hiding never changes a page; videos stay in the gallery for now; sales and accounts do not
+  open it; receipts are never in it.
+- **API part:** merged (`api: docs/specs/M9-04-gallery.spec.md`, pull request #113).
+- **Web part:** spec approved January 1st, 2027 (`web: docs/specs/M9-04-gallery.spec.md`). A mockup comes before the code.
 
 ## M9-05 Lists show old data after a change (web)
 
