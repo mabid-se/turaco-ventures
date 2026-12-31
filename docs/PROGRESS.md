@@ -66,9 +66,23 @@
 
 - [x] `M9-10-hide-service-prices` (web slice 1 of 2; implemented December 29th, 2026; spec `docs/specs/M9-10-hide-service-prices.spec.md`, Q1 A, Q2 A; branch `M9-10-HideServicePrices`, merged in pull request #100 and live since December 29th, 2026): the share page and My quotes list the service names only, and the Total card shows only the API's total. Both pages work with the current API and the new one; the `QuoteView` type leaves out the prices, so the customer pages cannot use them. The generated client is unchanged until the new API is live. 404 test files, 3,046 tests; lint, typecheck, format check and build clean. The owner's check is in the owner checklist.
 
-- [x] `M9-10-quotation-plan` (web slice 2 of 2; implemented December 30th, 2026; spec `docs/specs/M9-10-quotation-plan.spec.md`, Q1 A to Q4 A; branch `M9-10-QuotationPlan`, not merged yet): the quotation form has a Plan step (title, departure city, people, days, included and not included, "Start from a trip"), three short steps on a phone; a change in the plan alone keeps the saved totals. The read view shows the plan, and the share page and My quotes show the same content as the PDF. Client generated from the API's `main`. 406 test files, 3,085 tests; lint, typecheck, format check and build clean. The owner's steps (merge, part 7 of `docs/reference/full-test-flow.md`, the Plan step on a phone) are in the owner checklist.
+- [x] `M9-10-quotation-plan` (web slice 2 of 2; implemented December 30th, 2026; spec `docs/specs/M9-10-quotation-plan.spec.md`, Q1 A to Q4 A; branch `M9-10-QuotationPlan`, merged December 31st, 2026 in pull request #101): the quotation form has a Plan step (title, departure city, people, days, included and not included, "Start from a trip"), three short steps on a phone; a change in the plan alone keeps the saved totals. The read view shows the plan, and the share page and My quotes show the same content as the PDF. Client generated from the API's `main`. 406 test files, 3,085 tests; lint, typecheck, format check and build clean. The owner's steps (merge, part 7 of `docs/reference/full-test-flow.md`, the Plan step on a phone) are in the owner checklist.
 
-- [ ] **Next for M9-11: `M9-11-lead-profession`** (web only; spec not written yet; the API part is live): sync `openapi.json`, then an optional "Profession" field on the staff lead form and on the lead page. What it holds: `docs/milestones/M9-owner-requests.md`, M9-11.
+**Build order (owner, December 31st, 2026), one new session each, starting from branch `M9-01-11-WebSpecs`:** 1. `M9-11-lead-profession`; 2. the M9-01 mockup, with the owner; 3. the M9-01 code.
+
+- [x] `M9-11-lead-profession` (web only; implemented December 31st, 2026; spec `docs/specs/M9-11-lead-profession.spec.md`, Q1 A; branch `M9-11-LeadProfession`, started from `M9-01-11-WebSpecs`): an optional "Profession" field on the staff lead form (add and edit, up to 80 characters; emptying it removes it) and a "Profession" line on the lead page. The public forms never ask for it. Client generated from the API's `main`; it also holds the M9-01 operations. 406 test files, 3,098 tests; lint, typecheck and format check clean. The owner's steps are in the owner checklist.
+
+- [x] `M9-01-trip-cost-calculator` (web part; implemented December 31st, 2026; spec `docs/specs/M9-01-trip-cost-calculator.spec.md`; mockup `m9-01-trip-costs`; branch `M9-01-TripCostCalculator`, started from `M9-11-LeadProfession`, so it holds both slices): `/admin/trips/[id]/costs`, for the super admin only, behind a "Costs" button on the trip page. Cost versions with add, edit, copy and archive, results from the API while typing, "Use this price" after a question, and other companies' prices with their average. 412 test files, 3,173 tests; lint, typecheck, format check and build clean.
+
+**Owner's steps for M9-11 and M9-01 (web):**
+
+- [ ] Open one pull request from `M9-01-TripCostCalculator` to `main`; it holds both slices. Merge it when CI passes.
+- [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
+- [ ] When it is live: do steps 3.8 to 3.13 (costs) and 6.9 (profession) of `docs/reference/full-test-flow.md`.
+
+**To copy to the API repo** (it had unfinished M9-02 work on December 31st, 2026, so it was not touched): `docs/reference/full-test-flow.md`, `docs/milestones/M9-owner-requests.md`, and the steps above into `docs/OWNER-CHECKLIST.md`.
+
+**Next:** no approved web slice is left in this build order.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

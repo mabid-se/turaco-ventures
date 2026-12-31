@@ -214,3 +214,45 @@ describe('NewLead, errors (spec M4-02 AC-6, Error behavior)', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?next=%2Fadmin%2Fleads%2Fnew'))
   })
 })
+
+describe('NewLead, the profession (spec M9-11 AC-1, AC-4, AC-6)', () => {
+  const HELP = 'Printed on the receipt. Fill it in only if the customer agrees.'
+  const profession = () => screen.getByRole('textbox', { name: 'Profession (optional)' })
+
+  it('says where it is printed, and saves it with the lead', async () => {
+    const { create } = renderNew()
+
+    expect(profession()).toHaveAccessibleDescription(HELP)
+    await fillRequired()
+    await userEvent.type(profession(), 'Teacher')
+    await userEvent.click(addButton())
+
+    await waitFor(() => expect(create.requests).toHaveLength(1))
+    expect(await bodyOf(create.requests[0]!)).toMatchObject({ profession: 'Teacher' })
+  })
+
+  it('refuses more than 80 characters and sends nothing', async () => {
+    const { create } = renderNew()
+
+    await fillRequired()
+    await userEvent.click(profession())
+    await userEvent.paste('a'.repeat(81))
+    await userEvent.click(addButton())
+
+    expect(await screen.findByText('Use at most 80 characters')).toBeInTheDocument()
+    expect(profession()).toHaveAttribute('aria-invalid', 'true')
+    expect(create.requests).toHaveLength(0)
+  })
+
+  it("shows the API's message under the field", async () => {
+    const message = 'profession must be shorter than or equal to 80 characters'
+    renderNew({
+      create: createLeadHandler(() => apiError(400, 'Validation failed', [{ field: 'profession', message }])),
+    })
+
+    await fillRequired()
+    await userEvent.click(addButton())
+
+    await waitFor(() => expect(profession()).toHaveAccessibleDescription(expect.stringContaining(message)))
+  })
+})

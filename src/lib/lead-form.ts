@@ -20,7 +20,7 @@ export type LeadRequestType = LeadBody['requestType']
 
 export const leadFormDefaults = () => ({
   requestType: 'trip' as LeadRequestType,
-  ...{ name: '', country: 'pk', phoneNumber: '', email: '', city: '' },
+  ...{ name: '', country: 'pk', phoneNumber: '', email: '', city: '', profession: '' },
   ...{ preferredContact: 'whatsapp' as 'whatsapp' | 'call', source: '' as LeadSource | '', assignee: '' },
   ...{ destination: '', destinationText: '', trip: '', departure: '', startDate: '', endDate: '', days: '' },
   ...{ category: '', startCity: '', otherCity: '', addHotel: '', addVehicle: '' },
@@ -60,6 +60,7 @@ export const leadFormSchema = (today: string, initial: LeadFormInput) =>
       preferredContact: contactDetailsShape.preferredContact,
       source: z.string().min(1, 'Choose where the lead came from'),
       city: cityRule,
+      profession: optionalText(80, 'Use at most 80 characters'),
       notes: optionalText(2000, 'Use at most 2,000 characters'),
     })
     .superRefine((values, ctx) => {
@@ -122,6 +123,7 @@ export function leadBodyOf(values: LeadFormInput, options: QuoteOptions): LeadBo
     children: count(values.children) ?? 0,
     email: text(values.email),
     city: text(values.city),
+    profession: text(values.profession),
     notes: text(values.notes),
     ...requestOf(values, options),
   }
@@ -174,7 +176,7 @@ export function leadFormValues(lead: LeadDetail, options: QuoteOptions): LeadFor
     ...leadFormDefaults(),
     requestType: lead.requestType,
     ...{ name: lead.name, ...splitPhone(lead.phone), email: lead.email ?? '', city: lead.city ?? '' },
-    ...{ preferredContact: lead.preferredContact, source: lead.source },
+    ...{ profession: lead.profession ?? '', preferredContact: lead.preferredContact, source: lead.source },
     ...{ destination: general ? '' : destination, destinationText: lead.destinationText ?? '' },
     ...{ trip: lead.trip?.slug ?? '', departure: lead.departure?.id ?? '', category: lead.category ?? '' },
     ...{ startDate: lead.travelStartDate ?? '', endDate: lead.travelEndDate ?? '', days: String(lead.days ?? '') },

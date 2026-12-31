@@ -1,7 +1,7 @@
 'use client'
 
 import { useQueryClient } from '@tanstack/react-query'
-import { Archive, ArrowLeft, ExternalLink, Eye, SearchX } from 'lucide-react'
+import { Archive, ArrowLeft, ExternalLink, Eye, SearchX, Wallet } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -17,7 +17,7 @@ import PhotoEditor from '@/app/admin/_components/PhotoEditor'
 import ArchiveTripDialog from '@/app/admin/trips/_components/ArchiveTripDialog'
 import { tripDetailKey, useTrip } from '@/hooks/use-admin-trips'
 import { ApiError } from '@/lib/api'
-import { TRIPS_PAGE_LINK } from '@/lib/auth'
+import { tripCostsLink, TRIPS_PAGE_LINK } from '@/lib/auth'
 import { tripDetailLink } from '@/lib/constants'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import { addedByLine } from '@/lib/content-list'
@@ -34,6 +34,8 @@ type TripDetailProps = {
   id: string
   /** The super admin and operations edit and archive; every other staff role only reads (spec M3-06 AC-9). */
   canEdit: boolean
+  /** Only the super admin sees what a trip costs (spec M9-01 AC-10). */
+  canSeeCosts?: boolean
 }
 
 type DialogName = 'details' | 'photos' | 'archive'
@@ -49,7 +51,7 @@ export const BackLink = () => (
 )
 
 /** One trip (spec M3-06 AC-4 to AC-9, M3-07, mockup `m3-06`): loading, not found, the load error, or the page. */
-const TripDetail = ({ id, canEdit }: TripDetailProps) => {
+const TripDetail = ({ id, canEdit, canSeeCosts = false }: TripDetailProps) => {
   const trip = useTrip(id)
 
   if (trip.error instanceof ApiError && trip.error.status === 404) {
@@ -84,12 +86,12 @@ const TripDetail = ({ id, canEdit }: TripDetailProps) => {
       </div>
     )
   }
-  return <TripPage trip={trip.data} canEdit={canEdit} />
+  return <TripPage trip={trip.data} canEdit={canEdit} canSeeCosts={canSeeCosts} />
 }
 
-type TripPageProps = { trip: Trip; canEdit: boolean }
+type TripPageProps = { trip: Trip; canEdit: boolean; canSeeCosts: boolean }
 
-const TripPage = ({ trip, canEdit }: TripPageProps) => {
+const TripPage = ({ trip, canEdit, canSeeCosts }: TripPageProps) => {
   const router = useRouter()
   const client = useQueryClient()
   const [dialog, setDialog] = useState<DialogName | null>(null)
@@ -116,6 +118,14 @@ const TripPage = ({ trip, canEdit }: TripPageProps) => {
           <p className="mt-1 text-sm text-muted-foreground">{addedByLine(trip.createdBy)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {canSeeCosts && (
+            <Button asChild variant="outline">
+              <Link href={tripCostsLink(trip.id)}>
+                <Wallet aria-hidden="true" />
+                Costs
+              </Link>
+            </Button>
+          )}
           {trip.isPublished && (
             <Button asChild variant="outline">
               <a href={tripDetailLink(trip.slug)} target="_blank" rel="noopener noreferrer">

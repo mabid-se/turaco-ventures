@@ -81,6 +81,16 @@ This file is the same in both repos (`docs/reference/full-test-flow.md`). Change
       **Pass:** "Bank accounts saved".
 - [ ] **3.6** Operations: open `TEST Vendor`. **Pass:** the bank account shows but cannot be changed.
 - [ ] **3.7** Admin and Sales: open `TEST Vendor`. **Pass:** no bank accounts are shown.
+- [ ] **3.8 Trip costs.** Owner: open `TEST Trip` → **Costs** → **Add version**. Name `TEST Cost`, 20 paying guests, 5 km a
+      litre, petrol `270`. Fill in every line (Hotel: 4 nights) and type a selling price for Islamabad. **Pass:** the total,
+      cost and profit show beside the form while you type.
+- [ ] **3.9** Change Hotel to 6 nights. **Pass:** a warning about the hotel nights shows. Press **Save version**. **Pass:**
+      "Version saved", and the version shows as a card.
+- [ ] **3.10** On the card, press **Use this price** → **Change to PKR ...**. **Pass:** "Trip price changed", and the trip's
+      page on the website shows the new price. Then **Edit details** on the trip and set the base price back to `20000`.
+- [ ] **3.11** On the card's menu, press **Copy**, then **Archive** the copy. **Pass:** the first version stays as it was.
+- [ ] **3.12** Under Other companies' prices, add two companies with prices and save. **Pass:** the list shows their average.
+- [ ] **3.13** Admin, Sales, Operations and Accounts: open `TEST Trip`. **Pass:** there is no **Costs** button.
 
 ## Part 4. Visitor: look around and ask for a quote
 
@@ -117,6 +127,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **6.7** Sales: **Add lead** by hand: `TEST Walk-in`, a phone, source Walk-in. **Pass:** it is saved and assigned to them.
 - [ ] **6.8** Sales: switch the leads page to **Board** and move `TEST Walk-in` to another status.
       **Pass:** the new status is still there after a reload.
+- [ ] **6.9** Sales: open `TEST Customer` → **Edit details** → Profession `Teacher`, save.
+      **Pass:** the Contact card shows Profession: Teacher (the receipt in 10.2 prints it too).
 
 ## Part 7. Sales: make and send the quotation
 

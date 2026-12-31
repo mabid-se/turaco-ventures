@@ -17,7 +17,9 @@ type TripPageProps = { params: Promise<{ id: string }> }
 const TripPage = async ({ params }: TripPageProps) => {
   const user = await requireUser('content')
   const { id } = await params
-  return <TripDetail id={id} canEdit={canSee(user.role, 'content-editing')} />
+  return (
+    <TripDetail id={id} canEdit={canSee(user.role, 'content-editing')} canSeeCosts={canSee(user.role, 'trip-costs')} />
+  )
 }
 
 export default TripPage

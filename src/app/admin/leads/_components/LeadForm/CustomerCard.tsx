@@ -60,6 +60,15 @@ const CustomerCard = ({ fields }: FieldsProps) => {
             {...form.register('city')}
           />
         </div>
+        <div className={HALF}>
+          <TextField
+            label="Profession (optional)"
+            description="Printed on the receipt. Fill it in only if the customer agrees."
+            autoComplete="off"
+            error={errors.profession?.message}
+            {...form.register('profession')}
+          />
+        </div>
         <div className="col-span-2">
           <ChoiceField
             legend="Preferred contact"

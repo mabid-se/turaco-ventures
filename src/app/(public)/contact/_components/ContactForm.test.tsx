@@ -58,6 +58,12 @@ describe('ContactForm fields (spec M1-02 AC-4)', () => {
     expect(within(form).getByRole('button', { name: 'Send message' })).toBeInTheDocument()
   })
 
+  it('never asks for a profession (spec M9-11 AC-7)', () => {
+    renderForm()
+
+    expect(screen.queryByLabelText(/profession/i)).not.toBeInTheDocument()
+  })
+
   it('offers every country in the code list, with no second code box (spec M3-09 AC-3)', async () => {
     renderForm()
 

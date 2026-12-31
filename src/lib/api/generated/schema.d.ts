@@ -1288,6 +1288,111 @@ export interface paths {
         patch: operations["updateTripDeparture"];
         trace?: never;
     };
+    "/api/v1/admin/trips/{id}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A trip's price, its cost versions with results, and other companies' prices */
+        get: operations["listTripCosts"];
+        put?: never;
+        /** Save a cost version of a trip */
+        post: operations["createTripCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/company-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the list of other companies' prices for a trip */
+        put: operations["replaceTripCompanyPrices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trip-costs/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Work out a version while it is typed; saves nothing */
+        post: operations["previewTripCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trip-costs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One cost version with its results */
+        get: operations["getTripCost"];
+        put?: never;
+        post?: never;
+        /** Archive a version (kept, not shown) */
+        delete: operations["archiveTripCost"];
+        options?: never;
+        head?: never;
+        /** Change a version; a sent list replaces the whole list */
+        patch: operations["updateTripCost"];
+        trace?: never;
+    };
+    "/api/v1/admin/trip-costs/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy a version in the same trip */
+        post: operations["duplicateTripCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trip-costs/{id}/use-price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a city's selling price the trip's price */
+        post: operations["useTripCostPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/vehicles": {
         parameters: {
             query?: never;
@@ -1634,6 +1739,23 @@ export interface paths {
         };
         /** A ready-to-paste WhatsApp receipt message, in English or Urdu. Sales sees only runs made from quotations of leads assigned to them. */
         get: operations["getPaymentWhatsappText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/receipt-stamp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A 5-minute link to the signed stamp on the receipts */
+        get: operations["getReceiptStampLink"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2849,6 +2971,11 @@ export interface components {
             email?: string | null;
             /** @example Lahore */
             city?: string | null;
+            /**
+             * @description Printed on receipts; fill it in only if the customer agrees
+             * @example Entrepreneur
+             */
+            profession?: string | null;
             /** Format: uuid */
             tripId?: string | null;
             /** Format: uuid */
@@ -3042,6 +3169,8 @@ export interface components {
             email: string | null;
             /** @example Lahore */
             city: string | null;
+            /** @example Entrepreneur */
+            profession: string | null;
             /**
              * @example trip
              * @enum {string}
@@ -3158,6 +3287,11 @@ export interface components {
             email?: string | null;
             /** @example Lahore */
             city?: string | null;
+            /**
+             * @description Printed on receipts; fill it in only if the customer agrees
+             * @example Entrepreneur
+             */
+            profession?: string | null;
             /** Format: uuid */
             tripId?: string | null;
             /** Format: uuid */
@@ -5674,6 +5808,362 @@ export interface components {
             status?: components["schemas"]["DepartureStatus"];
         };
         /** @enum {string} */
+        TripCostLineType: "per_day" | "fuel" | "fixed" | "per_person_day" | "per_person_night" | "per_unit" | "per_person";
+        TripCostLineDto: {
+            /** @example per_person_day */
+            type: components["schemas"]["TripCostLineType"];
+            /** @example Food */
+            label: string;
+            /**
+             * @description Empty on `fuel` lines
+             * @example 1500
+             */
+            price: number | null;
+            /**
+             * @description Only on `fuel` lines
+             * @example null
+             */
+            km: number | null;
+            /**
+             * @description Only on hotel nights
+             * @example null
+             */
+            nights: number | null;
+            /**
+             * @description Only on `per_unit` lines
+             * @example null
+             */
+            quantity: number | null;
+            /** @example false */
+            payingGuestsOnly: boolean;
+            /**
+             * @description Worked out by the server, whole PKR
+             * @example 94500
+             */
+            total: number;
+        };
+        TripCostCityDto: {
+            /** @example Lahore */
+            city: string;
+            /** @example 800 */
+            extraKm: number;
+            /** @example 8000 */
+            extraAmount: number;
+            /** @example 15000 */
+            sellingPrice: number | null;
+            /**
+             * @description Fuel for the extra km plus the extra amount
+             * @example 48800
+             */
+            extraCost: number;
+            /** @example 291810 */
+            totalCost: number;
+            /**
+             * @description Total / paying guests, to the nearest rupee
+             * @example 13896
+             */
+            costPerPerson: number;
+            /**
+             * @description Negative below cost; empty without a selling price
+             * @example 1104
+             */
+            profitPerPerson: number | null;
+            /**
+             * Format: uuid
+             * @description For `use-price`; saving the cities again gives new ids
+             */
+            id: string;
+        };
+        TripCostDto: {
+            /**
+             * @description Paying guests plus staff
+             * @example 24
+             */
+            people: number;
+            /**
+             * @description Without any extra for a city
+             * @example 243010
+             */
+            totalCost: number;
+            /** @example 11572 */
+            costPerPerson: number;
+            /**
+             * @description To show the owner; a version with warnings can be saved
+             * @example [
+             *       "Hotel nights add up to 9; a 7-day trip has 6"
+             *     ]
+             */
+            warnings: string[];
+            lines: components["schemas"]["TripCostLineDto"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tripId: string;
+            /** @example Summer 2025, coaster */
+            name: string;
+            /** @example 3 */
+            days: number;
+            /** @example 21 */
+            payingGuests: number;
+            /** @example 3 */
+            staff: number;
+            /** @example 1 */
+            vehicles: number;
+            /** @example 5 */
+            kmPerLitre: number;
+            /** @example 255 */
+            petrolPrice: number;
+            cities: components["schemas"]["TripCostCityDto"][];
+            /**
+             * @description The price last made the trip's price from this version
+             * @example 13500
+             */
+            usedPrice: number | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-31T09:30:00.000Z
+             */
+            usedPriceAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CompanyPriceDto: {
+            /** @example Blue Sky Tours */
+            name: string;
+            /** @example 14000 */
+            price: number;
+            /** @example Lahore */
+            city: string | null;
+            /** @example May 2025 */
+            note: string | null;
+        };
+        CompanyPriceListDto: {
+            data: components["schemas"]["CompanyPriceDto"][];
+            /**
+             * @description Empty for an empty list
+             * @example 14833
+             */
+            average: number | null;
+        };
+        TripCostListDto: {
+            /** Format: uuid */
+            tripId: string;
+            /** @example Neelum Valley */
+            tripTitle: string;
+            /** @example 3 */
+            tripDays: number;
+            /**
+             * @description The trip's price now
+             * @example 13500
+             */
+            tripPrice: number;
+            /** @description Newest first, without archived ones */
+            versions: components["schemas"]["TripCostDto"][];
+            companyPrices: components["schemas"]["CompanyPriceListDto"];
+        };
+        TripCostLineInputDto: {
+            /** @example per_person_day */
+            type: components["schemas"]["TripCostLineType"];
+            /** @example Food */
+            label: string;
+            /**
+             * @description Whole PKR; required on every type but `fuel`
+             * @example 1500
+             */
+            price?: number;
+            /**
+             * @description `fuel` lines
+             * @example 560
+             */
+            km?: number;
+            /**
+             * @description `per_person_night` lines
+             * @example 2
+             */
+            nights?: number;
+            /**
+             * @description `per_unit` lines
+             * @example 5
+             */
+            quantity?: number;
+            /**
+             * @description Per-person lines: count only the paying guests, not the staff
+             * @default false
+             * @example false
+             */
+            payingGuestsOnly: boolean;
+        };
+        TripCostCityInputDto: {
+            /** @example Lahore */
+            city: string;
+            /**
+             * @description 0 for the main city
+             * @example 800
+             */
+            extraKm: number;
+            /**
+             * @description Whole PKR
+             * @example 8000
+             */
+            extraAmount: number;
+            /**
+             * @description A person, whole PKR; empty until the owner types one
+             * @example 15000
+             */
+            sellingPrice?: number | null;
+        };
+        CreateTripCostDto: {
+            /** @example Summer 2025, coaster */
+            name: string;
+            /** @example 3 */
+            days: number;
+            /** @example 21 */
+            payingGuests: number;
+            /** @example 3 */
+            staff: number;
+            /** @example 1 */
+            vehicles: number;
+            /** @example 5 */
+            kmPerLitre: number;
+            /**
+             * @description A litre, whole PKR
+             * @example 255
+             */
+            petrolPrice: number;
+            /** @description Every line, in order */
+            lines: components["schemas"]["TripCostLineInputDto"][];
+            /** @description Every departure city, in order, each once */
+            cities: components["schemas"]["TripCostCityInputDto"][];
+        };
+        CompanyPriceInputDto: {
+            /** @example Blue Sky Tours */
+            name: string;
+            /**
+             * @description Whole PKR
+             * @example 14000
+             */
+            price: number;
+            /** @example Lahore */
+            city?: string | null;
+            /** @example May 2025 */
+            note?: string | null;
+        };
+        ReplaceCompanyPricesDto: {
+            companies: components["schemas"]["CompanyPriceInputDto"][];
+        };
+        PreviewTripCostDto: {
+            /** @example Summer 2025, coaster */
+            name: string;
+            /** @example 3 */
+            days: number;
+            /** @example 21 */
+            payingGuests: number;
+            /** @example 3 */
+            staff: number;
+            /** @example 1 */
+            vehicles: number;
+            /** @example 5 */
+            kmPerLitre: number;
+            /**
+             * @description A litre, whole PKR
+             * @example 255
+             */
+            petrolPrice: number;
+            /** @description Every line, in order */
+            lines: components["schemas"]["TripCostLineInputDto"][];
+            /** @description Every departure city, in order, each once */
+            cities: components["schemas"]["TripCostCityInputDto"][];
+            /** Format: uuid */
+            tripId: string;
+        };
+        TripCostCityResultDto: {
+            /** @example Lahore */
+            city: string;
+            /** @example 800 */
+            extraKm: number;
+            /** @example 8000 */
+            extraAmount: number;
+            /** @example 15000 */
+            sellingPrice: number | null;
+            /**
+             * @description Fuel for the extra km plus the extra amount
+             * @example 48800
+             */
+            extraCost: number;
+            /** @example 291810 */
+            totalCost: number;
+            /**
+             * @description Total / paying guests, to the nearest rupee
+             * @example 13896
+             */
+            costPerPerson: number;
+            /**
+             * @description Negative below cost; empty without a selling price
+             * @example 1104
+             */
+            profitPerPerson: number | null;
+        };
+        TripCostPreviewDto: {
+            /**
+             * @description Paying guests plus staff
+             * @example 24
+             */
+            people: number;
+            /**
+             * @description Without any extra for a city
+             * @example 243010
+             */
+            totalCost: number;
+            /** @example 11572 */
+            costPerPerson: number;
+            /**
+             * @description To show the owner; a version with warnings can be saved
+             * @example [
+             *       "Hotel nights add up to 9; a 7-day trip has 6"
+             *     ]
+             */
+            warnings: string[];
+            lines: components["schemas"]["TripCostLineDto"][];
+            cities: components["schemas"]["TripCostCityResultDto"][];
+        };
+        UpdateTripCostDto: {
+            /** @example Winter 2026 */
+            name?: string;
+            /** @example 3 */
+            days?: number;
+            /** @example 21 */
+            payingGuests?: number;
+            /** @example 3 */
+            staff?: number;
+            /** @example 1 */
+            vehicles?: number;
+            /** @example 5 */
+            kmPerLitre?: number;
+            /** @example 255 */
+            petrolPrice?: number;
+            /** @description Every line, in order */
+            lines?: components["schemas"]["TripCostLineInputDto"][];
+            /** @description Every departure city, in order, each once */
+            cities?: components["schemas"]["TripCostCityInputDto"][];
+        };
+        UseTripCostPriceDto: {
+            /**
+             * Format: uuid
+             * @description A city of this version with a selling price
+             */
+            cityId: string;
+        };
+        UsedTripCostPriceDto: {
+            version: components["schemas"]["TripCostDto"];
+            /**
+             * @description The trip's new price
+             * @example 13500
+             */
+            tripPrice: number;
+        };
+        /** @enum {string} */
         VehicleType: "car" | "van" | "jeep" | "coaster" | "bus";
         VehicleVendorRefDto: {
             /** Format: uuid */
@@ -6313,6 +6803,18 @@ export interface components {
              *     Thank you, we have received your payment. ...
              */
             text: string;
+        };
+        ReceiptStampLinkDto: {
+            /**
+             * @description Opens the file until `expiresAt`, for anyone who has the link
+             * @example https://1a2b3c.r2.cloudflarestorage.com/turaco-private/stamp-b-signed.svg?X-Amz-…
+             */
+            url: string;
+            /**
+             * Format: date-time
+             * @example 2027-01-03T10:05:00.000Z
+             */
+            expiresAt: string;
         };
         MyPaymentDto: {
             /** Format: uuid */
@@ -14104,6 +14606,717 @@ export interface operations {
             };
         };
     };
+    listTripCosts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostListDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createTripCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTripCostDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostDto"];
+                };
+            };
+            /** @description A wrong field or a repeated city */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceTripCompanyPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceCompanyPricesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPriceListDto"];
+                };
+            };
+            /** @description A wrong field or more than 30 companies */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewTripCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewTripCostDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostPreviewDto"];
+                };
+            };
+            /** @description A wrong field or a repeated city */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Trip not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTripCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Cost version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archiveTripCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Cost version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTripCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTripCostDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostDto"];
+                };
+            };
+            /** @description A wrong field or a repeated city */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Cost version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    duplicateTripCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCostDto"];
+                };
+            };
+            /** @description A non-UUID id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Cost version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    useTripCostPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseTripCostPriceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsedTripCostPriceDto"];
+                };
+            };
+            /** @description Type a selling price first / Choose a city of this version */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Cost version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listAdminVehicles: {
         parameters: {
             query?: {
@@ -16819,6 +18032,89 @@ export interface operations {
             };
             /** @description Payment not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getReceiptStampLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptStampLinkDto"];
+                };
+            };
+            /**
+             * @description Not signed in
+             *
+             *     Not signed in, or the account is deactivated (Please sign in to continue)
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /**
+             * @description Only the super admin and admins open the stamp
+             *
+             *     You do not have permission to do this
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Signed stamp not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File storage does not answer */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

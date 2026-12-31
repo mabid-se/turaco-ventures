@@ -197,3 +197,25 @@ describe('editing a lead (spec M4-02 AC-7, AC-8)', () => {
     })
   })
 })
+
+describe('the profession (spec M9-11 AC-1 to AC-4)', () => {
+  it('sends the trimmed profession, and leaves an empty one out', () => {
+    expect(leadBodyOf(filled({ profession: ' Teacher ' }), options)).toMatchObject({ profession: 'Teacher' })
+    expect(leadBodyOf(filled({ profession: '  ' }), options)).not.toHaveProperty('profession')
+  })
+
+  it('fills the form from the lead, empty without one', () => {
+    expect(leadFormValues(leadDetail({ profession: 'Teacher' }), options).profession).toBe('Teacher')
+    expect(leadFormValues(leadDetail(), options).profession).toBe('')
+  })
+
+  it('sends a removed profession as null', () => {
+    const before = leadBodyOf(filled({ profession: 'Teacher' }), options)
+    expect(changedLeadFields(before, leadBodyOf(filled({ profession: '' }), options))).toEqual({ profession: null })
+  })
+
+  it('takes 80 characters and refuses 81', () => {
+    expect(check(filled({ profession: 'a'.repeat(80) }))).toEqual({})
+    expect(check(filled({ profession: 'a'.repeat(81) }))).toEqual({ profession: 'Use at most 80 characters' })
+  })
+})

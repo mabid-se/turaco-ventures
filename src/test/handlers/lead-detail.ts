@@ -39,6 +39,7 @@ export const leadDetail = (overrides: Partial<LeadDetail> = {}): LeadDetail => (
   preferredContact: 'whatsapp',
   email: 'hamza.iqbal@example.com',
   city: 'Lahore',
+  profession: null,
   requestType: 'trip',
   source: 'website',
   status: 'new',

@@ -23,3 +23,19 @@ describe('ContactCard, the customer account row (spec M5-06b AC-1)', () => {
     expect(contact.getByText('Not linked yet')).toBeInTheDocument()
   })
 })
+
+describe('ContactCard, the profession (spec M9-11 AC-5)', () => {
+  it('shows the profession after "Lives in"', () => {
+    render(<ContactCard lead={leadDetail({ profession: 'Teacher' })} />)
+
+    const terms = screen.getAllByRole('term').map((term) => term.textContent)
+    expect(terms).toEqual(['Phone', 'Email', 'Lives in', 'Profession', 'Customer account'])
+    expect(screen.getByText('Teacher')).toBeInTheDocument()
+  })
+
+  it('has no such line without one', () => {
+    render(<ContactCard lead={leadDetail()} />)
+
+    expect(screen.queryByText('Profession')).not.toBeInTheDocument()
+  })
+})

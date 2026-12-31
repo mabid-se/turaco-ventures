@@ -42,6 +42,7 @@ export const AREA_ICONS: Record<AdminArea, LucideIcon> = {
   staff: Users,
   content: Mountain,
   'content-editing': Mountain,
+  'trip-costs': Mountain,
   vendors: Briefcase,
   'vendor-editing': Briefcase,
   'vendor-bank-accounts': Briefcase,

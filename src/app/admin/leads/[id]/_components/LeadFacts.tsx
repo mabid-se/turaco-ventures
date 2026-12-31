@@ -163,7 +163,7 @@ const AccountFact = ({ account }: { account: LeadDetail['account'] }) => {
   )
 }
 
-/** How to reach the customer (spec M2-05 AC-10): the phone and preferred way, email, city and account. */
+/** How to reach the customer (spec M2-05 AC-10): the phone and preferred way, email, city, profession (M9-11) and account. */
 export const ContactCard = ({ lead }: { lead: LeadDetail }) => (
   <section aria-labelledby="lead-contact-title" className={CARD}>
     <h2 id="lead-contact-title" className="font-sans text-base font-semibold">
@@ -184,6 +184,7 @@ export const ContactCard = ({ lead }: { lead: LeadDetail }) => (
         </Fact>
       )}
       {lead.city && <Fact term="Lives in">{lead.city}</Fact>}
+      {lead.profession && <Fact term="Profession">{lead.profession}</Fact>}
       <AccountFact account={lead.account} />
     </dl>
   </section>
