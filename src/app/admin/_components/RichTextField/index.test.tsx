@@ -43,6 +43,11 @@ const show = (initial?: string, error?: string) => {
 }
 const editor = () => screen.findByRole('textbox', { name: 'Description' })
 const saved = () => screen.getByRole('status', { name: 'Saved text' })
+/** A tool hands the focus back to the text one frame later; keys pressed before that go to the button. */
+const focusBack = async () => {
+  const box = await editor()
+  await waitFor(() => expect(box).toHaveFocus())
+}
 const selectAll = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(await editor())
   await user.keyboard('{Control>}a{/Control}')
@@ -108,6 +113,7 @@ describe('RichTextField, the toolbar (spec M7-15 AC-1, AC-10)', () => {
     await user.click(screen.getByRole('button', { name: 'Bold' }))
     expect(saved()).toHaveTextContent('<p><strong>Lakes</strong></p>')
 
+    await focusBack()
     await user.keyboard('{Control>}i{/Control}')
     expect(saved()).toHaveTextContent('<p><strong><em>Lakes</em></strong></p>')
   })
@@ -207,6 +213,7 @@ describe('RichTextField, brand colors (spec M7-15 AC-3)', () => {
     await user.click(await screen.findByRole('menuitemradio', { name: 'Ocean' }))
     expect(saved()).toHaveTextContent('<p><span class="text-info">June</span></p>')
 
+    await focusBack()
     await selectAll(user)
     await user.click(screen.getByRole('button', { name: 'Highlight' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Amber' }))
@@ -218,6 +225,7 @@ describe('RichTextField, tables (spec M7-15 AC-4)', () => {
   const table = async (user: ReturnType<typeof userEvent.setup>, item: string) => {
     await user.click(screen.getByRole('button', { name: 'Table' }))
     await user.click(await screen.findByRole('menuitem', { name: item }))
+    await focusBack()
   }
 
   it('inserts a 3 by 3 table with a header row, adds a row and deletes the table', async () => {

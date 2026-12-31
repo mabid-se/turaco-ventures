@@ -19,9 +19,11 @@ tags:
           timeout: 15000
 - assertVisible: 'Pack your bags'
 - assertVisible: 'Trips across Pakistan'
-- extendedWaitUntil:
-    visible: '(Who is travelling|We could not load trips|No trips listed right now)'
-    timeout: 15000
+# The list state sits below the band; scroll to it (it can be under the fold of a short window).
+- scrollUntilVisible:
+    element:
+      text: '(Who is travelling|We could not load trips|No trips listed right now)'
+    timeout: 20000
 - runFlow:
     when:
       visible: 'Who is travelling'
