@@ -76,11 +76,18 @@
 
 **Build order (owner, December 31st, 2026):**
 
-- [ ] `M9-02-readable-ids` (web part; spec `docs/specs/M9-02-readable-ids.spec.md` approved December 31st, 2026, Q1 A to Q3 A; branch `M9-02-ReadableIds`, started from `M9-02-Specs`). The API part is merged (API pull request #112).
+- [x] `M9-02-readable-ids` (web part; implemented December 31st, 2026; spec `docs/specs/M9-02-readable-ids.spec.md`; branch `M9-02-ReadableIds`, started from `M9-02-Specs`): every address uses the slug or number, old long-id links open and change by themselves, and the new `TR-`, `BR-` and `EX-` numbers show in lists and pages. Also fixes My bookings, which answered 500 on the built site. 416 test files, 3,218 tests; lint, typecheck, format check and build clean.
+
+**Owner's steps for M9-02 (web):**
+
+- [ ] Check that the API's M9-02 is live on Render before merging: an older API refuses every short address.
+- [ ] Open one pull request from `M9-02-ReadableIds` to `main`, and merge it when CI passes.
+- [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
+- [ ] When it is live: do steps 12.8 to 12.10 of `docs/reference/full-test-flow.md`.
 
 **Owner's steps for M9-11 and M9-01 (web):**
 
-- [ ] Open one pull request from `M9-01-TripCostCalculator` to `main`; it holds both slices. Merge it when CI passes.
+- [x] Open one pull request from `M9-01-TripCostCalculator` to `main`; it holds both slices. Merge it when CI passes. (Pull request #102.)
 - [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
 - [ ] When it is live: do steps 3.8 to 3.13 (costs) and 6.9 (profession) of `docs/reference/full-test-flow.md`.
 

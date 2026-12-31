@@ -12,7 +12,7 @@ import { displayPhone } from '@/lib/leads'
 import { peopleLabel } from '@/lib/utils'
 
 type Row = AdminBookingRequest
-type RowsProps = ContentRowsArgs<Row> & { onOpen: (id: string) => void }
+type RowsProps = ContentRowsArgs<Row> & { onOpen: (number: string) => void }
 
 const Status = ({ row }: { row: Row }) => {
   const badge = BOOKING_STATUS_BADGES[row.status]
@@ -42,7 +42,7 @@ const columnsFor = (onOpen: (id: string) => void): DataTableColumn<Row>[] => [
           className="w-fit text-left font-semibold hover:underline hover:underline-offset-4"
           onClick={(event) => {
             event.stopPropagation()
-            onOpen(row.id)
+            onOpen(row.number)
           }}
         >
           {row.customer.name}
@@ -60,6 +60,7 @@ const columnsFor = (onOpen: (id: string) => void): DataTableColumn<Row>[] => [
           {BOOKING_KIND_NAMES[row.kind]}
         </span>
         <span>{row.item.name}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{row.number}</span>
       </span>
     ),
   },
@@ -92,7 +93,7 @@ const Cards = ({ rows, isLoading, isRefreshing, onOpen }: Omit<RowsProps, 'archi
         <li key={row.id} className="transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
           <button
             type="button"
-            onClick={() => onOpen(row.id)}
+            onClick={() => onOpen(row.number)}
             className="grid w-full gap-1.5 px-4 py-4 text-left transition-colors hover:bg-accent motion-reduce:transition-none"
           >
             <span className="flex flex-wrap items-center justify-between gap-2">
@@ -101,7 +102,10 @@ const Cards = ({ rows, isLoading, isRefreshing, onOpen }: Omit<RowsProps, 'archi
             </span>
             <span className="text-sm">{`${BOOKING_KIND_NAMES[row.kind]} · ${row.item.name}`}</span>
             <span className="text-sm text-muted-foreground">{`${requestDates(row)} · ${peopleLabel(row.people)}`}</span>
-            <span className="text-sm text-muted-foreground">{`Received ${formatDateTime(row.createdAt)}`}</span>
+            <span className="text-sm text-muted-foreground">
+              <span>{`Received ${formatDateTime(row.createdAt)}`}</span> ·{' '}
+              <span className="tabular-nums">{row.number}</span>
+            </span>
           </button>
         </li>
       ))}
@@ -120,7 +124,7 @@ const BookingRequestRows = ({ rows, isLoading, isRefreshing, onOpen }: RowsProps
         getRowId={(row) => row.id}
         isLoading={isLoading}
         isRefreshing={isRefreshing}
-        onRowClick={(row) => onOpen(row.id)}
+        onRowClick={(row) => onOpen(row.number)}
         empty={{ title: '', description: '' }}
       />
     </div>

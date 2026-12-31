@@ -1,13 +1,14 @@
 'use client'
 
 import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
 import type { ContentListState } from '@/lib/content-list'
 import type { DestinationChanges } from '@/lib/destination-form'
 import { DESTINATION_CHIPS, type DestinationDetail } from '@/lib/destinations'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 type CreateDestination = components['schemas']['CreateDestinationDto']
 type AttractionsBody = components['schemas']['ReplaceDestinationAttractionsDto']
@@ -31,11 +32,14 @@ export const useDestinationCreators = () =>
   )
 
 /** One destination with its photos and attractions (spec M3-03 AC-11). */
-export function useDestination(id: string) {
-  const destination = useQuery({
-    queryKey: destinationDetailKey(id),
-    queryFn: () =>
+export function useDestination(address: string) {
+  const destination = useItemByAddress({
+    address,
+    keyOf: destinationDetailKey,
+    fetchItem: (id) =>
       apiRequest(() => sessionApiClient.GET('/api/v1/admin/destinations/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.slug,
   })
   useSignInOn([destination.error])
   return destination

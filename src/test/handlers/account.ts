@@ -66,6 +66,7 @@ export const myQuoteRow = (overrides: Partial<MyQuoteRow> = {}): MyQuoteRow => (
 /** Amna's pending request for the Hunza trip. */
 export const hunzaRequest = (overrides: Partial<BookingRequest> = {}): BookingRequest => ({
   id: '9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b',
+  number: 'BR-2026-0007',
   status: 'pending',
   kind: 'trip',
   item: {

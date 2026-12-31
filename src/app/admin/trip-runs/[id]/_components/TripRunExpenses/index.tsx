@@ -85,7 +85,7 @@ const TripRunExpenses = ({ run, role, userId, totals, filters, onFiltersChange, 
     if (data.length === 0) {
       const add = canSee(role, 'expense-adding') && (
         <Button asChild>
-          <Link href={addExpenseLink(run.id)}>
+          <Link href={addExpenseLink(run)}>
             <Plus aria-hidden="true" />
             Add expense
           </Link>
@@ -105,7 +105,6 @@ const TripRunExpenses = ({ run, role, userId, totals, filters, onFiltersChange, 
         <ExpenseDays
           expenses={data}
           today={today}
-          runId={run.id}
           onView={setViewing}
           canEdit={(expense) => editWindowOf(role, userId, expense) !== 'none'}
           {...(keepsBooks && { onArchive: setArchiving })}

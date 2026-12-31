@@ -47,7 +47,7 @@ function show({ role = 'accounts', expense = fuelExpense(), save }: Show = {}) {
   server.use(expenseCategoriesHandler().handler, update.handler, archive.handler)
   const view = renderWithQuery(
     <>
-      <EditExpenseForm runId={RUN_ID} expense={expense} role={role} />
+      <EditExpenseForm expense={expense} role={role} />
       <Toaster />
     </>,
   )
@@ -127,7 +127,7 @@ describe('EditExpenseForm, Save changes (spec M6-04b AC-8)', () => {
     })
     expect(form().getByRole('textbox', { name: 'Amount' })).toHaveValue('5600')
     await userEvent.click(screen.getByRole('button', { name: 'Back to the trip run' }))
-    expect(push).toHaveBeenCalledWith(`/admin/trip-runs/${RUN_ID}?tab=expenses`)
+    expect(push).toHaveBeenCalledWith('/admin/trip-runs/TR-2026-0004?tab=expenses')
   })
 
   it('marks the expense, its run figures and lists as stale after a save', async () => {
@@ -155,7 +155,7 @@ describe('EditExpenseForm, Archive (spec M6-04b AC-9)', () => {
 
     expect(await screen.findByText('Expense archived')).toBeInTheDocument()
     expect(archive.requests).toHaveLength(1)
-    expect(push).toHaveBeenCalledWith(`/admin/trip-runs/${RUN_ID}?tab=expenses`)
+    expect(push).toHaveBeenCalledWith('/admin/trip-runs/TR-2026-0004?tab=expenses')
   })
 
   it('gives operations no Archive', () => {

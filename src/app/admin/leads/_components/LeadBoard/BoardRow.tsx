@@ -40,7 +40,7 @@ const BoardRow = ({ lead, canAssign, isChosen, isBusy, onPreview, onMove }: Boar
   const nameId = `board-lead-${lead.id}`
   const open = () => {
     if (window.matchMedia(PREVIEW_WIDTH).matches) onPreview(lead.id)
-    else router.push(leadPageLink(lead.id))
+    else router.push(leadPageLink(lead))
   }
 
   return (
@@ -84,7 +84,7 @@ const BoardRow = ({ lead, canAssign, isChosen, isBusy, onPreview, onMove }: Boar
         <MoveMenu lead={lead} isBusy={isBusy} onMove={(status) => onMove(lead, status)} />
       </div>
       <Link
-        href={leadPageLink(lead.id)}
+        href={leadPageLink(lead)}
         draggable={false}
         className="grid min-h-11 w-11 shrink-0 place-items-center text-muted-foreground hover:text-foreground xl:hidden"
       >

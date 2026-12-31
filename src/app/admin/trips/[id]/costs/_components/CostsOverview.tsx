@@ -33,7 +33,7 @@ const CostsOverview = ({ costs, hasMoved, onOpen }: CostsOverviewProps) => {
   return (
     <div className="transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
       <Link
-        href={`${TRIPS_PAGE_LINK}/${tripId}`}
+        href={`${TRIPS_PAGE_LINK}/${costs.tripSlug}`}
         className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />

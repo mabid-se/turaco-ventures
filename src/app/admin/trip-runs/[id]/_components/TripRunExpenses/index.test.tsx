@@ -16,7 +16,7 @@ import {
   expenseRows,
   USMAN_ID,
 } from '@/test/handlers/expenses'
-import { apiFailure, RUN_ID, tripRun } from '@/test/handlers/trip-runs'
+import { apiFailure, tripRun } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
 import { holdAnswer, renderWithQuery } from '@/test/render'
 
@@ -251,27 +251,29 @@ describe('TripRunExpenses, the row menu (spec M6-04b AC-1)', () => {
       .getAllByRole('menuitem')
       .map((item) => [item.textContent, item.getAttribute('href')])
   }
-  const view = (id: string) => [`View`, `/admin/trip-runs/${RUN_ID}/expenses/${id}`]
-  const edit = (id: string) => [`Edit`, `/admin/trip-runs/${RUN_ID}/expenses/${id}/edit`]
+  const LUNCH = 'EX-2026-0010'
+  const FUEL = 'EX-2026-0009'
+  const view = (id: string) => [`View`, `/admin/trip-runs/TR-2026-0004/expenses/${id}`]
+  const edit = (id: string) => [`Edit`, `/admin/trip-runs/TR-2026-0004/expenses/${id}/edit`]
 
   it.each(['super_admin', 'accounts'] as const)('gives %s View, Edit and Archive on every row', async (role) => {
     showExpenses({ role })
 
-    expect(await menuOf('Meals, PKR 3,200')).toEqual([view('ex-lunch'), edit('ex-lunch'), ['Archive', null]])
+    expect(await menuOf('Meals, PKR 3,200')).toEqual([view(LUNCH), edit(LUNCH), ['Archive', null]])
   })
 
   it('gives admin View only', async () => {
     showExpenses({ role: 'admin' })
 
-    expect(await menuOf('Fuel, PKR 5,400')).toEqual([view('ex-fuel')])
+    expect(await menuOf('Fuel, PKR 5,400')).toEqual([view(FUEL)])
   })
 
   it('gives operations Edit only on the rows it added (Q3 A)', async () => {
     showExpenses({ role: 'operations' })
 
-    expect(await menuOf('Fuel, PKR 5,400')).toEqual([view('ex-fuel'), edit('ex-fuel')])
+    expect(await menuOf('Fuel, PKR 5,400')).toEqual([view(FUEL), edit(FUEL)])
     await userEvent.keyboard('{Escape}')
-    expect(await menuOf('Meals, PKR 3,200')).toEqual([view('ex-lunch')])
+    expect(await menuOf('Meals, PKR 3,200')).toEqual([view(LUNCH)])
   })
 })
 
@@ -298,7 +300,7 @@ describe('TripRunExpenses, loading, empty and error (spec M6-04 Error behavior)'
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Add expense' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}/expenses/new`,
+      '/admin/trip-runs/TR-2026-0004/expenses/new',
     )
   })
 

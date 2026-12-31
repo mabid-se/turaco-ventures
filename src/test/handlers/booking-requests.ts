@@ -13,6 +13,7 @@ export const BOOKING_ID = '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e'
 /** Bilal's pending request for Lake View Lodge, sent December 10th, 2026 at 9:42 AM (mockup `m5-06`). */
 export const adminBooking = (overrides: Partial<AdminBookingRequest> = {}): AdminBookingRequest => ({
   id: BOOKING_ID,
+  number: 'BR-2026-0012',
   status: 'pending',
   kind: 'hotel',
   item: { id: 'h-lake', slug: 'lake-view-lodge', name: 'Lake View Lodge', coverImageUrl: null },
@@ -39,6 +40,7 @@ export const adminBooking = (overrides: Partial<AdminBookingRequest> = {}): Admi
 /** Amna's confirmed trip request, linked to QT-2026-0019 (mockup `m5-06`). */
 export const confirmedBooking = adminBooking({
   id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f',
+  number: 'BR-2026-0003',
   status: 'confirmed',
   kind: 'trip',
   item: {

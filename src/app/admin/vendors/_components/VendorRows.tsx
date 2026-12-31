@@ -12,7 +12,7 @@ import { Archive, Pencil } from 'lucide-react'
 import Link from 'next/link'
 import { type ReactNode, useMemo } from 'react'
 
-const vendorLink = (vendor: VendorRow) => `${VENDORS_PAGE_LINK}/${vendor.id}`
+const vendorLink = (vendor: VendorRow) => `${VENDORS_PAGE_LINK}/${vendor.code}`
 
 /** The vendor's name as a link to its page, with its code under it. */
 const NameCell = ({ vendor }: { vendor: VendorRow }) => (

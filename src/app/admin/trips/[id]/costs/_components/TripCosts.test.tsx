@@ -50,7 +50,7 @@ describe('the cost page (spec M9-01 AC-1, AC-2)', () => {
     expect(screen.getByText(`${NARAN_TRIP.title} · 3 days · only the super admin sees this page`)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: NARAN_TRIP.title })).toHaveAttribute(
       'href',
-      `/admin/trips/${NARAN_TRIP.id}`,
+      `/admin/trips/${NARAN_TRIP.slug}`,
     )
     expect(screen.getByText('PKR 16,500')).toBeInTheDocument()
     const names = within(screen.getByRole('list', { name: 'Cost versions' }))

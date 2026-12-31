@@ -86,7 +86,7 @@ describe('NewVendor (spec M3-02 AC-8)', () => {
 
     expect(await screen.findByText('Vendor added')).toBeInTheDocument()
     expect(screen.getByText('TVN-043 is ready.')).toBeInTheDocument()
-    expect(push).toHaveBeenCalledWith('/admin/vendors/new-vendor-id')
+    expect(push).toHaveBeenCalledWith('/admin/vendors/TVN-043')
     expect(create.requests).toHaveLength(1)
     expect(await create.requests[0]!.json()).toEqual({
       name: 'Karim Jeeps Skardu',

@@ -15,12 +15,12 @@ import MyQuotePage, { generateMetadata } from './page'
 vi.mock('next/headers', () => import('@/test/server-request'))
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
-  usePathname: () => '/account/quotes/3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
+  usePathname: () => '/account/quotes/QT-2026-0031',
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
 }))
 
-const ID = '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f'
-const params = (id = ID) => ({ params: Promise.resolve({ id }) })
+const NUMBER = 'QT-2026-0031'
+const params = (id = NUMBER) => ({ params: Promise.resolve({ id }) })
 const signedInCustomer = () => server.use(meHandler(() => HttpResponse.json(customerUser)).handler)
 
 beforeEach(() => setRequestCookie(SESSION_COOKIE))
@@ -52,9 +52,19 @@ describe('/account/quotes/[id] (spec M5-02)', () => {
     expect(trip.getByText('Amna Siddiqui')).toBeInTheDocument()
     expect(within(screen.getByRole('complementary', { name: 'Total' })).getByText('PKR 186,500')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    expect(new URL(quote.requests[0]!.url).pathname).toBe(`/api/v1/me/quotes/${ID}`)
+    expect(new URL(quote.requests[0]!.url).pathname).toBe(`/api/v1/me/quotes/${NUMBER}`)
     expect(quote.requests[0]!.headers.get('cookie')).toBe(SESSION_COOKIE)
   })
+
+  it.each(['3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f', 'qt-2026-0031'])(
+    'sends the address %s on to the one with the quote number (M9-02 AC-3, AC-4)',
+    async (address) => {
+      signedInCustomer()
+      server.use(myQuoteHandler().handler)
+
+      expect(await redirectTarget(MyQuotePage(params(address)))).toBe('/account/quotes/QT-2026-0031')
+    },
+  )
 
   it('shows the same content as the share page (M9-10 AC-9)', async () => {
     signedInCustomer()
@@ -71,9 +81,9 @@ describe('/account/quotes/[id] (spec M5-02)', () => {
 
   it('shows an older quotation by its number, with its services under Included (M9-10 AC-10)', async () => {
     signedInCustomer()
-    server.use(myQuoteHandler({ ...olderQuote, id: ID }).handler)
+    server.use(myQuoteHandler({ ...olderQuote, id: 'older' }).handler)
 
-    renderWithQuery((await MyQuotePage(params()))!)
+    renderWithQuery((await MyQuotePage(params('QT-2026-0001')))!)
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quotation QT-2026-0001')
     expect(screen.queryByRole('region', { name: 'Day by day' })).not.toBeInTheDocument()

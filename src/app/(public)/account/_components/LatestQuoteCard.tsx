@@ -31,7 +31,7 @@ const LatestQuoteCard = ({ quote }: { quote: MyQuoteRow }) => (
         All quotes
       </Link>
     </div>
-    <Link href={myQuoteLink(quote.id)} className={cn(ROW_LINK, 'block p-4')}>
+    <Link href={myQuoteLink(quote)} className={cn(ROW_LINK, 'block p-4')}>
       <span className="flex items-center justify-between gap-2">
         <span className="font-semibold tabular-nums">{quote.number}</span>
         <QuoteStatusBadge status={quote.status} />

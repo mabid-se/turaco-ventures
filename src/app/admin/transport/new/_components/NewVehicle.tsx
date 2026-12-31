@@ -29,7 +29,7 @@ const NewVehicle = () => {
       next: 'Add photos and a day rate, then publish it.',
       withPhotos: (count) => `${count} saved. Add a day rate, then publish it.`,
     })
-    router.push(`${TRANSPORT_PAGE_LINK}/${vehicle.id}`)
+    router.push(`${TRANSPORT_PAGE_LINK}/${vehicle.slug}`)
   })
 
   return (

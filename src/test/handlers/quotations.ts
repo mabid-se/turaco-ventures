@@ -37,10 +37,10 @@ export const quotationLead = (overrides: Parameters<typeof leadDetail>[0] = {}) 
     items: [
       {
         ...lead.items[0]!,
-        hotel: { id: KARIM_HOTEL.id, name: KARIM_HOTEL.name },
+        hotel: { id: KARIM_HOTEL.id, name: KARIM_HOTEL.name, slug: KARIM_HOTEL.slug },
         roomType: { id: 'rt-deluxe', name: 'Deluxe double' },
       },
-      { ...lead.items[1]!, vehicle: { id: PRADO.id, name: PRADO.name } },
+      { ...lead.items[1]!, vehicle: { id: PRADO.id, name: PRADO.name, slug: PRADO.slug } },
     ],
     ...overrides,
   })

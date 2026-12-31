@@ -1,3 +1,4 @@
+import { leadAddress } from '@/lib/readable-address'
 import type { Metadata } from 'next'
 
 import type { components } from '@/lib/api/generated/schema'
@@ -24,17 +25,20 @@ export const NEW_DESTINATION_PAGE_LINK = '/admin/destinations/new'
 export const TRIPS_PAGE_LINK = '/admin/trips'
 export const NEW_TRIP_PAGE_LINK = '/admin/trips/new'
 /** What a trip costs (spec M9-01 AC-1): `?version=` opens one version, or a new one. */
-export const tripCostsLink = (tripId: string) => `${TRIPS_PAGE_LINK}/${encodeURIComponent(tripId)}/costs`
+export const tripCostsLink = (tripSlug: string) => `${TRIPS_PAGE_LINK}/${encodeURIComponent(tripSlug)}/costs`
 export const HOTELS_PAGE_LINK = '/admin/hotels'
 export const NEW_HOTEL_PAGE_LINK = '/admin/hotels/new'
 export const TRANSPORT_PAGE_LINK = '/admin/transport'
 export const NEW_TRANSPORT_PAGE_LINK = '/admin/transport/new'
 
-/** One lead's page (spec M2-05 AC-8). */
-export const leadPageLink = (id: string) => `${LEADS_PAGE_LINK}/${encodeURIComponent(id)}`
+/** What names an item in its address: the readable number, never the long id (spec M9-02 AC-1). */
+type Lead = { leadNumber: string }
+type Numbered = { number: string }
+/** One lead's page (spec M2-05 AC-8): `/admin/leads/TV-2611-58`. */
+export const leadPageLink = (lead: Lead) => `${LEADS_PAGE_LINK}/${encodeURIComponent(leadAddress(lead))}`
 /** Add lead and a lead's Edit details (spec M4-02 AC-1, AC-7). */
 export const NEW_LEAD_PAGE_LINK = `${LEADS_PAGE_LINK}/new`
-export const leadEditLink = (id: string) => `${leadPageLink(id)}/edit`
+export const leadEditLink = (lead: Lead) => `${leadPageLink(lead)}/edit`
 
 /** The quotations list (spec M4-11 AC-1), a quotation's page, and the builder for a lead (spec M4-03 AC-1, AC-9). */
 export const QUOTATIONS_PAGE_LINK = '/admin/quotations'
@@ -50,18 +54,20 @@ export const IP_BLOCKS_PAGE_LINK = '/admin/ip-blocks'
 /** The trip runs list, "New trip run" and a run's page (spec M6-01 AC-1, AC-4, AC-7). */
 export const TRIP_RUNS_PAGE_LINK = '/admin/trip-runs'
 export const NEW_TRIP_RUN_PAGE_LINK = `${TRIP_RUNS_PAGE_LINK}/new`
-export const tripRunPageLink = (id: string) => `${TRIP_RUNS_PAGE_LINK}/${encodeURIComponent(id)}`
+export const tripRunPageLink = (run: Numbered) => `${TRIP_RUNS_PAGE_LINK}/${encodeURIComponent(run.number)}`
 /** A run's "Add expense" (spec M6-03 AC-1). */
-export const addExpenseLink = (id: string) => `${tripRunPageLink(id)}/expenses/new`
+export const addExpenseLink = (run: Numbered) => `${tripRunPageLink(run)}/expenses/new`
 /** The run's Expenses tab, where one expense's pages go back to (spec M6-04b AC-2). */
-export const tripRunExpensesLink = (id: string) => `${tripRunPageLink(id)}?tab=expenses`
+export const tripRunExpensesLink = (run: Numbered) => `${tripRunPageLink(run)}?tab=expenses`
 /** One expense's read page and its edit page (spec M6-04b Q1 A). */
-export const expensePageLink = (runId: string, id: string) =>
-  `${tripRunPageLink(runId)}/expenses/${encodeURIComponent(id)}`
-export const editExpenseLink = (runId: string, id: string) => `${expensePageLink(runId, id)}/edit`
+export const expensePageLink = (expense: Numbered & { tripRun: Numbered }) =>
+  `${tripRunPageLink(expense.tripRun)}/expenses/${encodeURIComponent(expense.number)}`
+export const editExpenseLink = (expense: Numbered & { tripRun: Numbered }) => `${expensePageLink(expense)}/edit`
 
-export const quotationPageLink = (id: string) => `${QUOTATIONS_PAGE_LINK}/${encodeURIComponent(id)}`
-export const newQuotationLink = (leadId: string) => `${QUOTATIONS_PAGE_LINK}/new?leadId=${encodeURIComponent(leadId)}`
+export const quotationPageLink = (quotation: Numbered) =>
+  `${QUOTATIONS_PAGE_LINK}/${encodeURIComponent(quotation.number)}`
+export const newQuotationLink = (lead: Lead) =>
+  `${QUOTATIONS_PAGE_LINK}/new?leadId=${encodeURIComponent(leadAddress(lead))}`
 
 export const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Super admin',

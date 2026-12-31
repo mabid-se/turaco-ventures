@@ -14,12 +14,17 @@ type Day = components['schemas']['AdminTripDayDto']
 
 const CHANGED = '2026-11-26T09:30:00.000Z'
 
-export const NARAN_DESTINATION = { id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', name: 'Naran & Kaghan' }
-export const HUNZA_DESTINATION = { id: 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', name: 'Hunza Valley' }
-export const KUMRAT_DESTINATION = { id: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f', name: 'Kumrat Valley' }
+export const NARAN_DESTINATION = {
+  id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+  name: 'Naran & Kaghan',
+  slug: 'naran-kaghan',
+}
+export const HUNZA_DESTINATION = { id: 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', name: 'Hunza Valley', slug: 'hunza' }
+export const KUMRAT_DESTINATION = { id: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f', name: 'Kumrat Valley', slug: 'kumrat' }
 
 export const departure = (overrides: Partial<Departure> & Pick<Departure, 'id' | 'startDate'>): Departure => ({
   tripId: '7f6e5d4c-3b2a-4190-8f7e-6d5c4b3a2f1e',
+  tripSlug: 'naran-kaghan-babusar-top',
   seatsTotal: 25,
   seatsTaken: 0,
   priceOverride: null,
@@ -138,6 +143,7 @@ export const tripRow = (overrides: Partial<TripRow> & Pick<TripRow, 'id' | 'titl
 export const tripRows: TripRow[] = [
   tripRow({
     id: NARAN_TRIP.id,
+    slug: NARAN_TRIP.slug,
     title: NARAN_TRIP.title,
     categories: NARAN_TRIP.categories,
     type: 'both',

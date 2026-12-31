@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -59,10 +60,13 @@ export function useTripOptions() {
 }
 
 /** One trip with its photos and departures (spec M3-06 AC-7). */
-export function useTrip(id: string) {
-  const trip = useQuery({
-    queryKey: tripDetailKey(id),
-    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/trips/{id}', { params: { path: { id } } })),
+export function useTrip(address: string) {
+  const trip = useItemByAddress({
+    address,
+    keyOf: tripDetailKey,
+    fetchItem: (id) => apiRequest(() => sessionApiClient.GET('/api/v1/admin/trips/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.slug,
   })
   useSignInOn([trip.error])
   return trip

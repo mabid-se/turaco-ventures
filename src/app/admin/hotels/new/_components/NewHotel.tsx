@@ -30,7 +30,7 @@ const NewHotel = () => {
       next: 'Add photos and a room type with a rate, then publish it.',
       withPhotos: (count) => `${count} saved. Add a room type with a rate, then publish it.`,
     })
-    router.push(`${HOTELS_PAGE_LINK}/${hotel.id}`)
+    router.push(`${HOTELS_PAGE_LINK}/${hotel.slug}`)
   })
 
   return (

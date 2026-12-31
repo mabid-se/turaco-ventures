@@ -32,6 +32,7 @@ export const KARIM_PRADO_VENDOR = {
 /** The Toyota Prado as the super admin reads it, as the mockup `m3-05` shows it. */
 export const PRADO: VehicleDetail = {
   id: '9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b',
+  slug: 'toyota-prado',
   name: 'Toyota Prado',
   type: 'jeep',
   capacity: 6,
@@ -83,6 +84,7 @@ export const withoutVehicleCost = (vehicle: VehicleDetail): VehicleDetail => ({
 })
 
 export const vehicleRow = (overrides: Partial<VehicleRow> & Pick<VehicleRow, 'id' | 'name'>): VehicleRow => ({
+  slug: overrides.name.toLowerCase().replaceAll(' ', '-'),
   type: 'car',
   capacity: 4,
   isPublished: true,
@@ -104,14 +106,14 @@ export const vehicleRows: VehicleRow[] = [
     name: 'Toyota Hiace',
     type: 'van',
     capacity: 14,
-    vendor: { id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', name: 'Margalla Coaster Service' },
+    vendor: { id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', name: 'Margalla Coaster Service', code: 'TVN-004' },
   }),
   vehicleRow({
     id: PRADO.id,
     name: PRADO.name,
     type: 'jeep',
     capacity: 6,
-    vendor: { id: KARIM_PRADO_VENDOR.id, name: KARIM_PRADO_VENDOR.name },
+    vendor: KARIM_PRADO_VENDOR,
   }),
   vehicleRow({
     id: 'v-yutong',

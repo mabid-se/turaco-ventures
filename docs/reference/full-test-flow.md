@@ -215,6 +215,10 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **12.5** Owner: **Deactivate** the sales person. **Pass:** they are signed out and cannot sign in. Then **Reactivate**.
 - [ ] **12.6** Admin: type `/admin/staff` in the address. **Pass:** access is refused.
 - [ ] **12.7** Owner: Dashboard. **Pass:** the leads and figures match what you did today.
+- [ ] **12.8** Admin: open a lead, a trip, a hotel and a trip run from their lists. **Pass:** each address ends in a name or number,
+      such as `/admin/leads/TV-2611-58`, and still opens after a reload.
+- [ ] **12.9** Admin: search Trip runs for its `TR-` number and Booking requests for its `BR-` number. **Pass:** both are found.
+- [ ] **12.10** Open an address with a long id that you saved before this change. **Pass:** the page opens and the address becomes short.
 
 There is no Audit log page yet, so it is not in this test.
 

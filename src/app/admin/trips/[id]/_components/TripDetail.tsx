@@ -120,7 +120,7 @@ const TripPage = ({ trip, canEdit, canSeeCosts }: TripPageProps) => {
         <div className="flex flex-wrap gap-2">
           {canSeeCosts && (
             <Button asChild variant="outline">
-              <Link href={tripCostsLink(trip.id)}>
+              <Link href={tripCostsLink(trip.slug)}>
                 <Wallet aria-hidden="true" />
                 Costs
               </Link>

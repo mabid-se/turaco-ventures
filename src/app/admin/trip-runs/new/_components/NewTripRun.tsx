@@ -41,7 +41,7 @@ const NewTripRun = () => {
   const router = useRouter()
   const create = useNewTripRunForm((run) => {
     toast.success('Trip run created', { description: run.title })
-    router.push(tripRunPageLink(run.id))
+    router.push(tripRunPageLink(run))
   })
   const fill = useTripRunFill(create.form)
   const words = WORDS[fill.source]

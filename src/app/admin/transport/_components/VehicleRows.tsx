@@ -15,7 +15,7 @@ import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import { seatsText, VEHICLE_TYPE_LABELS, type VehicleRow } from '@/lib/vehicles'
 
-const pageOf = (vehicle: VehicleRow) => `${TRANSPORT_PAGE_LINK}/${vehicle.id}`
+const pageOf = (vehicle: VehicleRow) => `${TRANSPORT_PAGE_LINK}/${vehicle.slug}`
 const typeOf = (vehicle: VehicleRow) => VEHICLE_TYPE_LABELS[vehicle.type]
 const archivedOn = (vehicle: VehicleRow) =>
   vehicle.archivedAt ? `Archived ${formatDate(vehicle.archivedAt)}` : 'Archived'

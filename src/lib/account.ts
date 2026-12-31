@@ -12,12 +12,13 @@ export const MY_REVIEWS_PAGE_LINK = '/account/reviews'
 /** Every signed-in person's profile (spec M2-07); `@/lib/auth` re-exports it. */
 export const PROFILE_PAGE_LINK = '/account/profile'
 
-export const myQuoteLink = (id: string) => `${MY_QUOTES_PAGE_LINK}/${id}`
-export const myBookingLink = (id: string) => `${MY_BOOKINGS_PAGE_LINK}/${id}`
+/** Addresses name a quotation or a request by its number, never the long id (spec M9-02 AC-1). */
+export const myQuoteLink = (quote: { number: string }) => `${MY_QUOTES_PAGE_LINK}/${quote.number}`
+export const myBookingLink = (request: { number: string }) => `${MY_BOOKINGS_PAGE_LINK}/${request.number}`
 /** One booked trip's plan (spec M5-03 Q1 A): a quotation can hold two trips, so the key has both parts. */
-export const itineraryKey = (quotationId: string, tripSlug: string) => `${quotationId}-${tripSlug}`
-export const myItineraryLink = (quotationId: string, tripSlug: string) =>
-  `${MY_ITINERARIES_PAGE_LINK}?trip=${itineraryKey(quotationId, tripSlug)}`
+type BookedTrip = { quotationNumber: string; trip: { slug: string } }
+export const itineraryKey = ({ quotationNumber, trip }: BookedTrip) => `${quotationNumber}-${trip.slug}`
+export const myItineraryLink = (booked: BookedTrip) => `${MY_ITINERARIES_PAGE_LINK}?trip=${itineraryKey(booked)}`
 
 /** A quotation's type in the customer's words (mockups m5-01, m5-02). */
 export const QUOTE_TYPE_NAMES = { trip: 'Trip', hotel: 'Hotel', transport: 'Transport', custom: 'Custom' } as const
@@ -37,6 +38,9 @@ export const BOOKING_STATUS_BADGES = {
   confirmed: { label: 'Confirmed', tone: 'success' },
   cancelled: { label: 'Cancelled', tone: 'secondary' },
 } as const
+
+export type BookingStatus = keyof typeof BOOKING_STATUS_BADGES
+export const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled'] as const satisfies readonly BookingStatus[]
 
 export type AccountNavItem = { name: string; link: string; icon: LucideIcon; menuName?: string }
 

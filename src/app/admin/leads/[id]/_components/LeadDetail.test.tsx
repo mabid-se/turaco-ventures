@@ -396,11 +396,13 @@ describe('LeadDetail, states (spec M2-05 AC-16, AC-17)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })).toBeInTheDocument()
   })
 
-  it('sends a signed-out person to sign in, back to this lead after', async () => {
+  it('sends a signed-out person to sign in, back to this address after (M9-02 AC-8)', async () => {
+    window.history.replaceState(null, '', '/admin/leads/TV-2611-58')
     server.use(leadHandler(() => apiError(401, 'Please sign in to continue')).handler)
-    renderWithQuery(<LeadDetail id={LEAD_ID} me={ME} />)
+    renderWithQuery(<LeadDetail id="TV-2611-58" me={ME} />)
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/login?next=%2Fadmin%2Fleads%2F${LEAD_ID}`))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?next=%2Fadmin%2Fleads%2FTV-2611-58'))
+    window.history.replaceState(null, '', '/')
   })
 
   it('fades the loaded lead in, with no motion under reduced motion (AC-17)', async () => {
@@ -422,7 +424,7 @@ describe('LeadDetail, edit details and archive (spec M4-02 AC-7, AC-9, AC-10)', 
 
     expect(await screen.findByRole('link', { name: 'Edit details' })).toHaveAttribute(
       'href',
-      `/admin/leads/${LEAD_ID}/edit`,
+      '/admin/leads/TV-2611-58/edit',
     )
   })
 

@@ -433,6 +433,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/leads/{id}/google-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lead's contact card, read from Google now */
+        get: operations["getLeadGoogleContact"];
+        put?: never;
+        /** Add the lead to Google Contacts, or show the contact that has its phone */
+        post: operations["addLeadToGoogleContacts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Give the contact the lead's name, and add its new phone or email */
+        patch: operations["updateLeadGoogleContact"];
+        trace?: never;
+    };
     "/api/v1/admin/quotations": {
         parameters: {
             query?: never;
@@ -3084,6 +3103,8 @@ export interface components {
             id: string;
             /** @example Pine Park Shogran */
             name: string;
+            /** @example pine-park-shogran */
+            slug: string;
         };
         LeadRoomTypeRefDto: {
             /** Format: uuid */
@@ -3096,6 +3117,8 @@ export interface components {
             id: string;
             /** @example Toyota Hiace */
             name: string;
+            /** @example toyota-hiace */
+            slug: string;
         };
         LeadItemDto: {
             /** Format: uuid */
@@ -3426,6 +3449,76 @@ export interface components {
              * @description The customer account to link (from the matches)
              */
             userId: string;
+        };
+        /**
+         * @description `off`: Google Contacts is not set up, so hide the button
+         * @enum {string}
+         */
+        GoogleContactStatus: "off" | "not_added" | "saved";
+        GoogleContactDto: {
+            /** @example Ayesha Khan */
+            name: string | null;
+            /**
+             * @description As typed in Google
+             * @example [
+             *       "0300 1234567"
+             *     ]
+             */
+            phones: string[];
+            /**
+             * @example [
+             *       "ayesha@example.com"
+             *     ]
+             */
+            emails: string[];
+        };
+        /** @enum {string} */
+        GoogleContactField: "name" | "phone" | "email";
+        GoogleContactDifferenceDto: {
+            /** @example email */
+            field: components["schemas"]["GoogleContactField"];
+            /** @example ayesha@new.com */
+            leadValue: string;
+            /**
+             * @description Several phones or emails are separated by a comma; null when Google has none
+             * @example ayesha@old.com
+             */
+            googleValue: string | null;
+        };
+        GoogleContactCardDto: {
+            /**
+             * @description `off`: Google Contacts is not set up, so hide the button
+             * @example saved
+             */
+            status: components["schemas"]["GoogleContactStatus"];
+            /** @description Only when `saved` */
+            contact: components["schemas"]["GoogleContactDto"] | null;
+            differences: components["schemas"]["GoogleContactDifferenceDto"][];
+            /**
+             * @description Super admin only; null for everyone else
+             * @example https://contacts.google.com/person/c123
+             */
+            openUrl: string | null;
+        };
+        AddedGoogleContactCardDto: {
+            /**
+             * @description `off`: Google Contacts is not set up, so hide the button
+             * @example saved
+             */
+            status: components["schemas"]["GoogleContactStatus"];
+            /** @description Only when `saved` */
+            contact: components["schemas"]["GoogleContactDto"] | null;
+            differences: components["schemas"]["GoogleContactDifferenceDto"][];
+            /**
+             * @description Super admin only; null for everyone else
+             * @example https://contacts.google.com/person/c123
+             */
+            openUrl: string | null;
+            /**
+             * @description false when the contact was already in Google
+             * @example true
+             */
+            added: boolean;
         };
         QuotationLeadRefDto: {
             /** Format: uuid */
@@ -4195,6 +4288,11 @@ export interface components {
              * @description null for leads with no trip and for the other row
              */
             tripId: string | null;
+            /**
+             * @description null whenever tripId is null
+             * @example hunza-valley-escape
+             */
+            tripSlug: string | null;
             /** @example Hunza Valley Escape */
             title: string | null;
             /** @description true for the one row that sums every trip after the top 10 */
@@ -4232,6 +4330,8 @@ export interface components {
         TopTripDto: {
             /** Format: uuid */
             tripId: string;
+            /** @example hunza-valley-escape */
+            tripSlug: string;
             /** @example Hunza Valley Escape */
             title: string;
             confirmed: number;
@@ -4308,11 +4408,8 @@ export interface components {
         BookingItemDto: {
             /** Format: uuid */
             id: string;
-            /**
-             * @description Trips only
-             * @example hunza-explorer
-             */
-            slug: string | null;
+            /** @example hunza-explorer */
+            slug: string;
             /** @example Hunza Explorer */
             name: string;
             coverImageUrl: string | null;
@@ -4326,6 +4423,11 @@ export interface components {
         BookingRequestDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; never reused
+             * @example BR-2026-0001
+             */
+            number: string;
             /**
              * @example pending
              * @enum {string}
@@ -4380,6 +4482,11 @@ export interface components {
         AdminBookingRequestDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; never reused
+             * @example BR-2026-0001
+             */
+            number: string;
             /**
              * @example pending
              * @enum {string}
@@ -4643,6 +4750,8 @@ export interface components {
             id: string;
             /** @example Karim Inn Skardu */
             name: string;
+            /** @example karim-inn-skardu */
+            slug: string;
         };
         VendorDetailResponseDto: {
             /** Format: uuid */
@@ -4676,7 +4785,8 @@ export interface components {
              * @example [
              *       {
              *         "id": "uuid",
-             *         "name": "Karim Inn Skardu"
+             *         "name": "Karim Inn Skardu",
+             *         "slug": "karim-inn-skardu"
              *       }
              *     ]
              */
@@ -5106,16 +5216,25 @@ export interface components {
             id: string;
             /** @example Gilgit */
             name: string;
+            /** @example gilgit */
+            slug: string;
         };
         HotelVendorRefDto: {
             /** Format: uuid */
             id: string;
             /** @example Serena Hotels */
             name: string;
+            /** @example TVN-007 */
+            code: string;
         };
         AdminHotelListItemDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; made from the first name, never changes
+             * @example pine-park-shogran
+             */
+            slug: string;
             /** @example Serena Gilgit */
             name: string;
             /** @example Jutial, Gilgit */
@@ -5145,14 +5264,6 @@ export interface components {
         AdminHotelListResponseDto: {
             data: components["schemas"]["AdminHotelListItemDto"][];
             meta: components["schemas"]["PaginationMetaDto"];
-        };
-        HotelVendorDetailDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Serena Hotels */
-            name: string;
-            /** @example TVN-007 */
-            code: string;
         };
         AdminHotelImageDto: {
             /** Format: uuid */
@@ -5214,6 +5325,11 @@ export interface components {
         AdminHotelDetailDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; made from the first name, never changes
+             * @example pine-park-shogran
+             */
+            slug: string;
             /** @example Serena Gilgit */
             name: string;
             /** @example Jutial, Gilgit */
@@ -5238,7 +5354,7 @@ export interface components {
              *     ]
              */
             amenities: string[];
-            vendor: components["schemas"]["HotelVendorDetailDto"] | null;
+            vendor: components["schemas"]["HotelVendorRefDto"] | null;
             /** @description Active images; the first is the cover */
             images: components["schemas"]["AdminHotelImageDto"][];
             /** @description Active room types by name */
@@ -5379,6 +5495,8 @@ export interface components {
             id: string;
             /** @example Naran & Kaghan */
             name: string;
+            /** @example naran-kaghan */
+            slug: string;
         };
         AdminTripListItemDto: {
             /** Format: uuid */
@@ -5497,6 +5615,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             tripId: string;
+            /** @example naran-kaghan-explorer */
+            tripSlug: string;
             /**
              * Format: date
              * @example 2027-04-10
@@ -5899,6 +6019,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             tripId: string;
+            /** @example neelum-valley */
+            tripSlug: string;
             /** @example Summer 2025, coaster */
             name: string;
             /** @example 3 */
@@ -5950,6 +6072,8 @@ export interface components {
         TripCostListDto: {
             /** Format: uuid */
             tripId: string;
+            /** @example neelum-valley */
+            tripSlug: string;
             /** @example Neelum Valley */
             tripTitle: string;
             /** @example 3 */
@@ -6170,10 +6294,17 @@ export interface components {
             id: string;
             /** @example Northern Wheels */
             name: string;
+            /** @example TVN-007 */
+            code: string;
         };
         AdminVehicleListItemDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; made from the first name, never changes
+             * @example toyota-prado
+             */
+            slug: string;
             /** @example Toyota Prado */
             name: string;
             /** @example jeep */
@@ -6205,14 +6336,6 @@ export interface components {
         AdminVehicleListResponseDto: {
             data: components["schemas"]["AdminVehicleListItemDto"][];
             meta: components["schemas"]["PaginationMetaDto"];
-        };
-        VehicleVendorDetailDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Northern Wheels */
-            name: string;
-            /** @example TVN-007 */
-            code: string;
         };
         AdminVehicleImageDto: {
             /** Format: uuid */
@@ -6257,6 +6380,11 @@ export interface components {
         AdminVehicleDetailDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; made from the first name, never changes
+             * @example toyota-prado
+             */
+            slug: string;
             /** @example Toyota Prado */
             name: string;
             /** @example jeep */
@@ -6285,7 +6413,7 @@ export interface components {
              *     ]
              */
             features: string[];
-            vendor: components["schemas"]["VehicleVendorDetailDto"] | null;
+            vendor: components["schemas"]["VehicleVendorRefDto"] | null;
             /** @description Active images; the first is the cover */
             images: components["schemas"]["AdminVehicleImageDto"][];
             /** @description Active rates: always-valid first, then by start date */
@@ -6449,6 +6577,8 @@ export interface components {
             id: string;
             /** @example Hunza Valley */
             title: string;
+            /** @example hunza-valley */
+            slug: string;
         };
         TripRunDepartureDto: {
             /** Format: uuid */
@@ -6487,6 +6617,11 @@ export interface components {
         TripRunDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Its readable id in addresses; never reused
+             * @example TR-2026-0001
+             */
+            number: string;
             /** @example Hunza Valley */
             title: string;
             /** @example 2027-02-01 */
@@ -6605,11 +6740,24 @@ export interface components {
         };
         /** @enum {string} */
         ExpensePaymentMethod: "cash" | "transaction";
+        TripRunRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example TR-2026-0001 */
+            number: string;
+            /** @example Hunza Valley */
+            title: string;
+        };
         ExpenseDto: {
             /** Format: uuid */
             id: string;
-            /** @description The trip run (id and title) */
-            tripRun: components["schemas"]["TripRunTripDto"];
+            /**
+             * @description Its readable id in addresses; never reused
+             * @example EX-2026-0001
+             */
+            number: string;
+            /** @description The trip run (id, number and title) */
+            tripRun: components["schemas"]["TripRunRefDto"];
             /**
              * @description Whole PKR
              * @example 4500
@@ -6718,8 +6866,8 @@ export interface components {
              * @example RC-2026-0001
              */
             receiptNumber: string;
-            /** @description The trip run (id and title) */
-            tripRun: components["schemas"]["TripRunTripDto"];
+            /** @description The trip run (id, number and title) */
+            tripRun: components["schemas"]["TripRunRefDto"];
             /**
              * @description Whole PKR
              * @example 50000
@@ -6852,6 +7000,8 @@ export interface components {
         TripRunSummaryRunDto: {
             /** Format: uuid */
             id: string;
+            /** @example TR-2026-0001 */
+            number: string;
             /** @example Hunza Valley */
             title: string;
             status: components["schemas"]["TripRunStatus"];
@@ -6922,6 +7072,8 @@ export interface components {
         TripRunsReportRowDto: {
             /** Format: uuid */
             id: string;
+            /** @example TR-2026-0001 */
+            number: string;
             /** @example Hunza Valley */
             title: string;
             status: components["schemas"]["TripRunStatus"];
@@ -8425,13 +8577,6 @@ export interface operations {
                     "application/json": components["schemas"]["LeadDetailResponseDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -8502,13 +8647,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LeadDetailResponseDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -8585,7 +8723,7 @@ export interface operations {
                     "application/json": components["schemas"]["LeadDetailResponseDto"];
                 };
             };
-            /** @description Empty body, a wrong field, an ineligible assignee or a non-UUID id */
+            /** @description Empty body, a wrong field or an ineligible assignee */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8671,7 +8809,7 @@ export interface operations {
                     "application/json": components["schemas"]["LeadNoteResponseDto"];
                 };
             };
-            /** @description Empty or too long text, or a non-UUID id */
+            /** @description Empty or too long text */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8748,13 +8886,6 @@ export interface operations {
                     "application/json": components["schemas"]["LeadAccountMatchListDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -8830,7 +8961,7 @@ export interface operations {
                     "application/json": components["schemas"]["LeadDetailResponseDto"];
                 };
             };
-            /** @description A non-UUID id or userId */
+            /** @description A non-UUID userId */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8895,6 +9026,244 @@ export interface operations {
             };
             /** @description This account does not match the lead's phone or email */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getLeadGoogleContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleContactCardDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google Contacts is not answering. The lead is saved; try again later */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addLeadToGoogleContacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedGoogleContactCardDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateLeadGoogleContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleContactCardDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Lead not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This contact is no longer in Google. Add it again */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9166,13 +9535,6 @@ export interface operations {
                     "application/json": components["schemas"]["QuotationDetailDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -9419,13 +9781,6 @@ export interface operations {
                     "application/json": components["schemas"]["QuotationDetailDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -9497,13 +9852,6 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -9573,13 +9921,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QuotationShareLinkDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -9653,7 +9994,7 @@ export interface operations {
                     "application/json": components["schemas"]["QuotationWhatsappTextDto"];
                 };
             };
-            /** @description A non-UUID id, or lang not en or ur */
+            /** @description lang not en or ur */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -9803,13 +10144,6 @@ export interface operations {
                     "application/json": components["schemas"]["MyQuoteDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -9880,13 +10214,6 @@ export interface operations {
                 content: {
                     "application/pdf": string;
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -10397,13 +10724,6 @@ export interface operations {
                     "application/json": components["schemas"]["BookingRequestDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -10473,13 +10793,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BookingRequestDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -10554,7 +10867,7 @@ export interface operations {
                 kind?: components["schemas"]["BookingItemKind"][];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 kindMode?: "include" | "exclude";
-                /** @description Customer's name, email or phone */
+                /** @description Customer's name, email or phone, or the request's number */
                 q?: string;
             };
             header?: never;
@@ -10641,13 +10954,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminBookingRequestDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -10722,7 +11028,7 @@ export interface operations {
                     "application/json": components["schemas"]["AdminBookingRequestDto"];
                 };
             };
-            /** @description Empty body, no cancel reason, or a non-UUID id */
+            /** @description Empty body or no cancel reason */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11552,13 +11858,6 @@ export interface operations {
                     "application/json": components["schemas"]["VendorDetailResponseDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -11629,13 +11928,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VendorDetailResponseDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -11712,7 +12004,7 @@ export interface operations {
                     "application/json": components["schemas"]["VendorDetailResponseDto"];
                 };
             };
-            /** @description Empty body, a value that cannot be cleared, or a non-UUID id */
+            /** @description Empty body or a value that cannot be cleared */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11789,13 +12081,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VendorBankAccountListResponseDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -12179,13 +12464,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminDestinationDetailDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -12256,13 +12534,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminDestinationDetailDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -12812,13 +13083,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminHotelDetailDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -12889,13 +13153,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminHotelDetailDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -13880,13 +14137,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminTripDetailDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -13957,13 +14207,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminTripDetailDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -14205,13 +14448,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TripQuotationPlanDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -14624,13 +14860,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TripCostListDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -15561,13 +15790,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminVehicleDetailDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -15638,13 +15860,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminVehicleDetailDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
@@ -16216,7 +16431,7 @@ export interface operations {
                 status?: components["schemas"]["TripRunStatus"][];
                 /** @description `include` (default) or `exclude` the values sent for this filter */
                 statusMode?: "include" | "exclude";
-                /** @description Title or customer name */
+                /** @description Title, customer name or number */
                 q?: string;
                 /** @description Runs starting on or after */
                 from?: string;
@@ -16458,13 +16673,6 @@ export interface operations {
                     "application/json": components["schemas"]["TripRunDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -16529,13 +16737,6 @@ export interface operations {
         responses: {
             /** @description Archived */
             204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A non-UUID id */
-            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16615,7 +16816,7 @@ export interface operations {
                     "application/json": components["schemas"]["TripRunDto"];
                 };
             };
-            /** @description Empty body, a reversed date range or a non-UUID id */
+            /** @description Empty body or a reversed date range */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -17033,7 +17234,7 @@ export interface operations {
                     "application/json": components["schemas"]["ExpenseListDto"];
                 };
             };
-            /** @description Invalid query parameter or a non-UUID id */
+            /** @description Invalid query parameter */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -17270,13 +17471,6 @@ export interface operations {
                     "application/json": components["schemas"]["ExpenseDto"];
                 };
             };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {
                 headers: {
@@ -17341,13 +17535,6 @@ export interface operations {
         responses: {
             /** @description Archived */
             204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A non-UUID id */
-            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17509,7 +17696,7 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentListDto"];
                 };
             };
-            /** @description Invalid query parameter or a non-UUID id */
+            /** @description Invalid query parameter */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18291,13 +18478,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TripRunSummaryDto"];
                 };
-            };
-            /** @description A non-UUID id */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
             401: {

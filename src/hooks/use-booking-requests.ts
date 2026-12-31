@@ -2,13 +2,13 @@
 
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { MY_BOOKING_REQUESTS_KEY, type MyBookingRequest } from '@/hooks/use-account-overview'
+import { MY_BOOKING_REQUESTS_KEY } from '@/hooks/use-account-overview'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
+import { BOOKING_STATUSES, type BookingStatus } from '@/lib/account'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { BookingRequestBody } from '@/lib/booking-request'
 
-export type BookingStatus = MyBookingRequest['status']
-export const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled'] as const satisfies readonly BookingStatus[]
 const PAGE_SIZE = 20
 
 /** Create and cancel refresh every list, count, detail and the overview's "Waiting for us" (spec M5-05 data). */
@@ -61,11 +61,14 @@ export function useMyBookings(status: BookingStatus | null, page: number) {
 }
 
 /** One request for its page (spec M5-05 AC-7); a 404 or a bad id is "not found" (AC-10). */
-export function useMyBooking(id: string) {
-  const request = useQuery({
-    queryKey: [...MY_BOOKING_REQUESTS_KEY, 'detail', id],
-    queryFn: () =>
+export function useMyBooking(address: string) {
+  const request = useItemByAddress({
+    address,
+    keyOf: (id) => [...MY_BOOKING_REQUESTS_KEY, 'detail', id],
+    fetchItem: (id) =>
       apiRequest(() => sessionApiClient.GET('/api/v1/me/booking-requests/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.number,
     retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
   })
   useSignInOn([request.error])

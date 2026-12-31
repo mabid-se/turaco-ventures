@@ -28,7 +28,7 @@ const LeadSummary = ({ lead }: { lead: LeadDetail }) => {
   return (
     <aside aria-label="Lead" className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm">
       <Link
-        href={leadPageLink(lead.id)}
+        href={leadPageLink(lead)}
         className="font-semibold underline-offset-4 hover:underline"
       >{`${lead.leadNumber} ${lead.name}`}</Link>
       <p className="mt-3 text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">The lead asked for</p>

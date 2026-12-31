@@ -76,16 +76,20 @@ describe('TripRunView, the header and Details (spec M6-01 AC-7)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Hunza and Skardu family trip' })).toBeInTheDocument()
     expect(screen.getByText('Ongoing')).toHaveAttribute('data-tone', 'warning')
     expect(screen.getByText('December 6th to 11th, 2026 · Farhan Malik · 6 people')).toBeInTheDocument()
+    expect(screen.getByText('TR-2026-0004')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Trip runs' })).toHaveAttribute('href', '/admin/trip-runs')
   })
 
   it('lists the details, with links to the quotation and the trip', async () => {
-    showRun({ run: tripRun({ trip: { id: 'trip-hunza', title: 'Hunza Valley' } }) })
+    showRun({ run: tripRun({ trip: { id: 'trip-hunza', title: 'Hunza Valley', slug: 'hunza' } }) })
 
     await screen.findByRole('region', { name: 'Details' })
     expect(details().getByText('Has an account')).toBeInTheDocument()
-    expect(details().getByRole('link', { name: 'QT-2026-0031' })).toHaveAttribute('href', '/admin/quotations/q-31')
-    expect(details().getByRole('link', { name: 'Hunza Valley' })).toHaveAttribute('href', '/admin/trips/trip-hunza')
+    expect(details().getByRole('link', { name: 'QT-2026-0031' })).toHaveAttribute(
+      'href',
+      '/admin/quotations/QT-2026-0031',
+    )
+    expect(details().getByRole('link', { name: 'Hunza Valley' })).toHaveAttribute('href', '/admin/trips/hunza')
     expect(details().getByText('Jeep from Skardu booked for the Deosai day.')).toBeInTheDocument()
     expect(details().getByText('Usman Tariq on November 28th, 2026')).toBeInTheDocument()
   })
@@ -316,7 +320,7 @@ describe('TripRunView, Add expense (spec M6-03 AC-1)', () => {
 
     expect(await screen.findByRole('link', { name: 'Add expense' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}/expenses/new`,
+      '/admin/trip-runs/TR-2026-0004/expenses/new',
     )
   })
 

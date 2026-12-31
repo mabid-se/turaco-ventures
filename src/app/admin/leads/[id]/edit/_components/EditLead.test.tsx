@@ -99,7 +99,7 @@ describe('EditLead, saving (spec M4-02 AC-8, AC-10)', () => {
     await userEvent.click(save())
 
     expect(await screen.findByText('Lead updated')).toBeInTheDocument()
-    expect(push).toHaveBeenCalledWith(`/admin/leads/${LEAD_ID}`)
+    expect(push).toHaveBeenCalledWith('/admin/leads/TV-2611-58')
     expect(update.requests).toHaveLength(1)
     expect(await update.requests[0]!.json()).toEqual({ city: 'Karachi', email: null })
   })
@@ -110,7 +110,7 @@ describe('EditLead, saving (spec M4-02 AC-8, AC-10)', () => {
     await nameField()
     await userEvent.click(save())
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith(`/admin/leads/${LEAD_ID}`))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/leads/TV-2611-58'))
     expect(update.requests).toHaveLength(0)
   })
 

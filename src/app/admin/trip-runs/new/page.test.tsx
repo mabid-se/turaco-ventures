@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { tripListHandler } from '@/test/handlers/admin-trips'
 import { meHandler, staffUser } from '@/test/handlers/me'
-import { acceptedQuotationsHandler } from '@/test/handlers/trip-runs'
+import { acceptedQuotationsHandler } from '@/test/handlers/accepted-quotations'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { redirectTarget, SESSION_COOKIE, setRequestCookie } from '@/test/server-request'

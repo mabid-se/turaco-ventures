@@ -7,7 +7,7 @@ import type { Role } from '@/lib/auth'
 import { parseContentList } from '@/lib/content-list'
 import { TRIP_RUN_CHIPS } from '@/lib/trip-runs'
 import { page } from '@/test/handlers/staff'
-import { KAMRAN, RUN_ID, staffOptionsHandler, tripRunListHandler, tripRunRows } from '@/test/handlers/trip-runs'
+import { KAMRAN, staffOptionsHandler, tripRunListHandler, tripRunRows } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
@@ -37,6 +37,12 @@ const table = () => screen.getByRole('table', { name: 'Trip runs' })
 const rowOf = (name: string) => within(table()).getByRole('row', { name: new RegExp(name) })
 
 describe('TripRunsList, the list (spec M6-01 AC-2)', () => {
+  it('says the search finds numbers too (M9-02 AC-9)', () => {
+    showList()
+
+    expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Number, title or customer')
+  })
+
   it('shows the heading, the count and the columns, latest start first as the API sends them', async () => {
     const list = showList()
 
@@ -58,8 +64,9 @@ describe('TripRunsList, the list (spec M6-01 AC-2)', () => {
     const ongoing = within(rowOf('Hunza and Skardu family trip'))
     expect(ongoing.getByRole('link', { name: 'Hunza and Skardu family trip' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}`,
+      '/admin/trip-runs/TR-2026-0004',
     )
+    expect(ongoing.getByText('TR-2026-0004')).toBeInTheDocument()
     expect(ongoing.getByText('December 6th to 11th, 2026')).toBeInTheDocument()
     expect(ongoing.getByText('Ongoing')).toHaveAttribute('data-tone', 'warning')
     expect(ongoing.getByText('QT-2026-0031')).toBeInTheDocument()
@@ -73,7 +80,7 @@ describe('TripRunsList, the list (spec M6-01 AC-2)', () => {
 
     const cards = screen.getByRole('list', { name: 'Trip runs' })
     const card = await within(cards).findByRole('link', { name: /Malam Jabba team retreat/ })
-    expect(card).toHaveAttribute('href', '/admin/trip-runs/run-malam')
+    expect(card).toHaveAttribute('href', '/admin/trip-runs/TR-2026-0003')
     expect(card).toHaveTextContent('Systems Ltd, HR team · 22 people')
     expect(card).toHaveTextContent('January 15th to 17th, 2027 · from scratch')
   })

@@ -79,7 +79,7 @@ const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanTod
   const run = useTripRun(id)
   const view = useTripRunTabs(initial)
   const showsSummary = canSee(role, 'trip-run-summary')
-  const summary = useTripRunSummary(id, showsSummary)
+  const summary = useTripRunSummary(run.status === 'ready' ? run.run.id : null, showsSummary)
 
   if (run.status === 'not-found' || summary.status === 'not-found') return <NotFound />
   if (run.status === 'error') {
@@ -120,11 +120,12 @@ const TripRunView = ({ id, role, userId, initial = OVERVIEW, today = pakistanTod
             )}
           </div>
           <p className="mt-2 text-muted-foreground">{headerLine(run.run)}</p>
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">{run.run.number}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canAdd && (
             <Button asChild>
-              <Link href={addExpenseLink(id)}>
+              <Link href={addExpenseLink(run.run)}>
                 <Plus aria-hidden="true" />
                 Add expense
               </Link>

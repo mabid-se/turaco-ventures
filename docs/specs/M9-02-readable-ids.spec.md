@@ -1,6 +1,6 @@
 # M9-02 Readable ids in addresses
 
-Status: approved
+Status: implemented (December 31st, 2026)
 Approved: December 31st, 2026 (owner, in chat: "keep suggestions, approved", the recommended answer to every question)
 Repo: web
 Related spec: API `M9-02-readable-ids` (merged December 31st, 2026, API pull request #112)
@@ -112,9 +112,18 @@ Owner, December 31st, 2026:
 | --- | --- | --- | --- |
 | AC-1 | unit | `src/lib/auth/index.test.ts`, `src/lib/account.test.ts` | each kind of address, the lead's dashes |
 | AC-1, AC-2 | component | each list's, detail page's and form's test | the link or new page has the readable id |
-| AC-3, AC-6 | component | detail page tests | long id opens; the address after a slug change |
-| AC-4, AC-5 | component | quotation, trip cost, lead and trip run tests | opened by readable id, long id in the body |
-| AC-7 | component | `ExpensePage` test | both kinds of id; another run's expense |
+| AC-3, AC-4 | hook | `src/hooks/pages-by-address.test.tsx` | 13 pages, by the old long id and by the readable id in small letters |
+| AC-4 to AC-7 | hook | `src/hooks/use-item-by-address.test.ts` | data under the long id; a slug change; another run's expense |
+| AC-3 | component | `quotes/[id]/page.test.tsx`, `MyTrips.test.tsx` | the customer's old links change to the number |
 | AC-8 | unit | `src/proxy.test.ts` | readable addresses go to sign-in and back |
 | AC-9, AC-10 | component | trip run, booking request and expense tests | search text, numbers shown |
 | all | browser | 375 and 1280 px | each page in the table opened from its list |
+
+Red: 33 of 77 tests in the hook and link files failed first, because the address and the links kept the long id; then 2 for
+the customer's quote page. Green: see `docs/PROGRESS.md` for the full run.
+
+Browser: the built site with a stand-in API that holds the test data. All 22 staff and 4 customer addresses, a slug change with
+reload, list clicks and sign-in passed; the changed pages were looked at in 375 and 1280 px. The real API was not used.
+
+Found on the way: My bookings (`/account/bookings`) answered 500 on the built site since M5-05, because the server page read a
+list from a browser-only file. Fixed here; `src/app/server-pages.test.ts` guards every server page.

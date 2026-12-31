@@ -25,7 +25,7 @@ const WaitingCard = ({ requests }: { requests: MyBookingRequest[] }) => (
     <ul className="grid gap-2">
       {requests.map((request) => (
         <li key={request.id}>
-          <Link href={myBookingLink(request.id)} className={cn(ROW_LINK, 'flex items-center gap-4 p-3')}>
+          <Link href={myBookingLink(request)} className={cn(ROW_LINK, 'flex items-center gap-4 p-3')}>
             <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">
               <RemotePhoto src={request.item.coverImageUrl} alt="" sizes="64px" />
             </span>

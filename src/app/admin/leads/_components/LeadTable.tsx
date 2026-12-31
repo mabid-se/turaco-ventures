@@ -19,7 +19,7 @@ const COLUMNS: DataTableColumn<LeadListItem>[] = [
       <span className="block">
         <span className="flex flex-wrap items-center gap-2">
           <Link
-            href={leadPageLink(lead.id)}
+            href={leadPageLink(lead)}
             onClick={(event) => event.stopPropagation()}
             className="font-semibold hover:underline focus-visible:underline"
           >
@@ -70,7 +70,7 @@ const LeadTable = ({ leads, isLoading, isRefreshing, canAssign, sort, onSortChan
       getRowId={(lead) => lead.id}
       isLoading={isLoading}
       isRefreshing={isRefreshing}
-      onRowClick={(lead) => router.push(leadPageLink(lead.id))}
+      onRowClick={(lead) => router.push(leadPageLink(lead))}
       empty={{ title: '', description: '' }}
       sorting={shown}
       onSortingChange={pressSort}

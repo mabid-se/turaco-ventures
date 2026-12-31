@@ -72,7 +72,7 @@ describe('TripsManager, the list (spec M3-06 AC-1)', () => {
 
     await screen.findByRole('row', { name: /Naran/ })
     const naran = within(rowOf('Naran'))
-    expect(naran.getByRole('link', { name: NARAN })).toHaveAttribute('href', `/admin/trips/${NARAN_TRIP.id}`)
+    expect(naran.getByRole('link', { name: NARAN })).toHaveAttribute('href', `/admin/trips/${NARAN_TRIP.slug}`)
     expect(naran.getByText('Both · 3 days')).toBeInTheDocument()
     for (const category of ['Students', 'Families', 'Friends and solo']) {
       expect(naran.getByText(category)).toBeInTheDocument()

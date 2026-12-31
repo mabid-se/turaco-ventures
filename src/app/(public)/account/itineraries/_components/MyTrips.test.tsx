@@ -28,7 +28,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const MURREE_KEY = '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d-murree-nathia-gali-winter'
+const MURREE_KEY = 'QT-2026-0019-murree-nathia-gali-winter'
+const OLD_MURREE_KEY = '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d-murree-nathia-gali-winter'
 const answer = (...trips: ReturnType<typeof murreeItinerary>[]) =>
   myItinerariesHandler(() => HttpResponse.json(page(trips)))
 const renderTrips = (planKey: string | null = null) =>
@@ -87,6 +88,21 @@ describe('MyTrips (spec M5-03)', () => {
     expect(screen.getByRole('link', { name: 'All trips' })).toHaveAttribute('href', '/account/itineraries')
     expect(screen.getByRole('heading', { name: 'Day by day' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Your trips' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['an old link', OLD_MURREE_KEY],
+    ['a number in small letters', 'qt-2026-0019-murree-nathia-gali-winter'],
+  ])('opens the plan from %s, and the address changes to the number (M9-02 AC-3, AC-4)', async (_case, key) => {
+    window.history.replaceState(null, '', `/account/itineraries?trip=${key}`)
+    server.use(answer(murreeItinerary()).handler)
+
+    renderTrips(key)
+
+    expect(await screen.findByRole('heading', { name: 'Day by day' })).toBeInTheDocument()
+    expect(window.location.search).toBe(`?trip=${MURREE_KEY}`)
+    expect(replace).not.toHaveBeenCalled()
+    window.history.replaceState(null, '', '/')
   })
 
   it('shows the list with a toast for a plan that is not theirs, and drops the key (AC-8)', async () => {

@@ -4,7 +4,7 @@ import { HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { emptyReport, reportRows, tripRunsReport, tripRunsReportHandler } from '@/test/handlers/reports'
-import { apiFailure, RUN_ID } from '@/test/handlers/trip-runs'
+import { apiFailure } from '@/test/handlers/trip-runs'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 
@@ -113,7 +113,7 @@ describe('TripRunsReport, the rows (spec M6-06 AC-5, AC-6)', () => {
     const hunza = within(rows.getByRole('row', { name: /Hunza and Skardu family trip/ }))
     expect(hunza.getByRole('link', { name: 'Hunza and Skardu family trip' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}`,
+      '/admin/trip-runs/TR-2026-0004',
     )
     expect(hunza.getByText('Farhan Malik · December 6th to 11th, 2026')).toBeInTheDocument()
     expect(hunza.getByText('Ongoing')).toBeInTheDocument()

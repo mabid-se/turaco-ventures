@@ -147,7 +147,7 @@ describe('LeadBoard rows (spec M4-01 AC-4, AC-6, AC-7)', () => {
     expect(preview).toHaveTextContent('Bilal Ahmed')
     expect(within(preview).getByRole('link', { name: 'Open lead' })).toHaveAttribute(
       'href',
-      `/admin/leads/${mehwish.id}`,
+      `/admin/leads/${mehwish.leadNumber.replace(/[ .]/g, '-')}`,
     )
     expect(push).not.toHaveBeenCalled()
     expect(leads.requests).toHaveLength(asked)
@@ -159,7 +159,7 @@ describe('LeadBoard rows (spec M4-01 AC-4, AC-6, AC-7)', () => {
     const row = await screen.findByRole('button', { name: 'Hamza Iqbal' })
 
     await userEvent.click(row)
-    expect(push).toHaveBeenCalledWith(`/admin/leads/${hamza.id}`)
+    expect(push).toHaveBeenCalledWith(`/admin/leads/${hamza.leadNumber.replace(/[ .]/g, '-')}`)
     row.focus()
     await userEvent.keyboard('{Enter}')
     expect(push).toHaveBeenCalledTimes(2)

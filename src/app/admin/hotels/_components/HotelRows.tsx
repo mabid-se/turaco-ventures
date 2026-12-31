@@ -15,7 +15,7 @@ import { addedByLine } from '@/lib/content-list'
 import { formatDate } from '@/lib/format/formatDate'
 import { type HotelRow, starsText } from '@/lib/hotels'
 
-const pageOf = (hotel: HotelRow) => `${HOTELS_PAGE_LINK}/${hotel.id}`
+const pageOf = (hotel: HotelRow) => `${HOTELS_PAGE_LINK}/${hotel.slug}`
 const archivedOn = (hotel: HotelRow) => (hotel.archivedAt ? `Archived ${formatDate(hotel.archivedAt)}` : 'Archived')
 
 /** The star rating as stars, read as "3 stars"; "No rating" without one. */

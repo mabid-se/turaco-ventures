@@ -84,7 +84,10 @@ describe('VendorLinks, link a hotel (spec M3-02b AC-1 to AC-3)', () => {
     await loaded()
     await pick('Link a hotel', 'Apricot Garden Hotel · Hunza Valley')
 
-    state.vendor = { ...KARIM, hotels: [...KARIM.hotels, { id: 'h-apricot', name: 'Apricot Garden Hotel' }] }
+    state.vendor = {
+      ...KARIM,
+      hotels: [...KARIM.hotels, { id: 'h-apricot', name: 'Apricot Garden Hotel', slug: 'apricot-garden-hotel' }],
+    }
     await userEvent.click(within(linked()).getByRole('button', { name: 'Link hotel' }))
 
     expect(await screen.findByText('Hotel linked')).toBeInTheDocument()
@@ -162,7 +165,7 @@ describe('VendorLinks, vehicles (spec M3-02b AC-5)', () => {
     await loaded()
     await pick('Link a vehicle', 'Toyota Prado · 4x4 jeep')
 
-    state.vendor = { ...transport, vehicles: [{ id: 'c-prado', name: 'Toyota Prado' }] }
+    state.vendor = { ...transport, vehicles: [{ id: 'c-prado', name: 'Toyota Prado', slug: 'toyota-prado' }] }
     await userEvent.click(within(linked()).getByRole('button', { name: 'Link vehicle' }))
 
     expect(await screen.findByText('Vehicle linked')).toBeInTheDocument()

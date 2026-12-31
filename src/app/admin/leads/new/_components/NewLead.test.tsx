@@ -109,7 +109,7 @@ describe('NewLead, adding (spec M4-02 AC-4, AC-5)', () => {
     await userEvent.click(addButton())
 
     expect(await screen.findByText('Lead TV 2611.59 added')).toBeInTheDocument()
-    expect(push).toHaveBeenCalledWith(`/admin/leads/${NEW_LEAD_ID}`)
+    expect(push).toHaveBeenCalledWith('/admin/leads/TV-2611-59')
     expect(create.requests).toHaveLength(1)
     expect(await bodyOf(create.requests[0]!)).toEqual({
       requestType: 'trip',

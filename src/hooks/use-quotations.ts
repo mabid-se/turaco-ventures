@@ -1,7 +1,8 @@
 'use client'
 
 import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
-import { leadDetailQueryKey } from '@/hooks/use-lead-detail'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
+import { useLeadByAddress } from '@/hooks/use-lead-detail'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { operations } from '@/lib/api/generated/schema'
@@ -52,11 +53,14 @@ export function useLeadQuotations(leadId: string) {
  * One quotation (spec M4-03 AC-10): a 404 or 403 is "not found"; any other failure can be asked again. A failure after
  * it has loaded keeps it on screen, so the builder never loses what is typed (spec M9-05 AC-10).
  */
-export function useQuotation(id: string) {
-  const quotation = useQuery({
-    queryKey: quotationKey(id),
-    queryFn: () =>
+export function useQuotation(address: string) {
+  const quotation = useItemByAddress({
+    address,
+    keyOf: quotationKey,
+    fetchItem: (id) =>
       apiRequest(() => sessionApiClient.GET('/api/v1/admin/quotations/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.number,
   })
   useSignInOn([quotation.error])
   const retry = () => void quotation.refetch()
@@ -139,12 +143,7 @@ export function useDuplicateQuotation(id: string) {
  * builder. A missing id, a 404 or a 403 is "not found" (Error behavior); sign-in comes back to this page.
  */
 export function useQuotationLead(leadId: string) {
-  const lead = useQuery({
-    queryKey: leadDetailQueryKey(leadId),
-    queryFn: () =>
-      apiRequest(() => sessionApiClient.GET('/api/v1/admin/leads/{id}', { params: { path: { id: leadId } } })),
-    enabled: Boolean(leadId),
-  })
+  const lead = useLeadByAddress(leadId)
   useSignInOn([lead.error])
   const retry = () => void lead.refetch()
   const error = lead.error

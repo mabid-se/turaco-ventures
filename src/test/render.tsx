@@ -40,8 +40,8 @@ export function getAllJsonLd(): Record<string, unknown>[] {
     .map((script) => JSON.parse(script.textContent ?? '') as Record<string, unknown>)
 }
 
-export function renderHookWithQuery<Result>(hook: () => Result) {
-  const client = createTestQueryClient()
+/** Pass a client to start with the data of screens opened earlier. */
+export function renderHookWithQuery<Result>(hook: () => Result, client = createTestQueryClient()) {
   return { client, ...renderHook(hook, { wrapper: wrapperFor(client) }) }
 }
 

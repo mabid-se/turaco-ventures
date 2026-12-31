@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Role } from '@/lib/auth'
 import { fuelExpense, USMAN_ID } from '@/test/handlers/expenses'
-import { RUN_ID } from '@/test/handlers/trip-runs'
 
 import ExpenseReadView from './ExpenseReadView'
 
@@ -19,7 +18,7 @@ const CLOSED = 'Expenses can be edited until 24 hours after the trip ends'
 const ALWAYS = 'Super admins and accounts can always change an expense.'
 
 function show(role: Role, expense = fuelExpense()) {
-  render(<ExpenseReadView runId={RUN_ID} expense={expense} role={role} userId={USMAN_ID} />)
+  render(<ExpenseReadView expense={expense} role={role} userId={USMAN_ID} />)
 }
 
 describe('ExpenseReadView, the details (spec M6-04b AC-2)', () => {
@@ -38,7 +37,7 @@ describe('ExpenseReadView, the details (spec M6-04b AC-2)', () => {
     ])
     expect(screen.getByRole('link', { name: 'Back to the trip run' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}?tab=expenses`,
+      '/admin/trip-runs/TR-2026-0004?tab=expenses',
     )
   })
 
@@ -56,7 +55,7 @@ describe('ExpenseReadView, by role (spec M6-04b AC-3)', () => {
     expect(screen.getByText(ALWAYS)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}/expenses/${fuelExpense().id}/edit`,
+      `/admin/trip-runs/TR-2026-0004/expenses/${fuelExpense().number}/edit`,
     )
   })
 
@@ -77,7 +76,7 @@ describe('ExpenseReadView, by role (spec M6-04b AC-3)', () => {
     ['admin', USMAN_ID],
     ['operations', 'hina'],
   ] as const)('shows %s the details only', (role, userId) => {
-    render(<ExpenseReadView runId={RUN_ID} expense={fuelExpense()} role={role} userId={userId} />)
+    render(<ExpenseReadView expense={fuelExpense()} role={role} userId={userId} />)
 
     expect(screen.queryByText(ALWAYS)).not.toBeInTheDocument()
     expect(screen.queryByText(CLOSED)).not.toBeInTheDocument()

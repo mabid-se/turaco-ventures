@@ -86,7 +86,7 @@ describe('VendorsManager, the list (spec M3-02 AC-1)', () => {
     }
     expect(within(karim).getByRole('link', { name: 'Open and edit Karim Hotel Skardu' })).toHaveAttribute(
       'href',
-      '/admin/vendors/6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+      '/admin/vendors/TVN-001',
     )
     expect(within(karim).getByRole('button', { name: 'Archive Karim Hotel Skardu' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Add vendor' })).toHaveAttribute('href', '/admin/vendors/new')
@@ -252,7 +252,7 @@ describe('VendorsManager, read only (spec M3-02 AC-12)', () => {
     expect(screen.queryByRole('button', { name: /^Archive/ })).not.toBeInTheDocument()
     expect(within(rowOf('Karim Hotel Skardu')).getByRole('link', { name: 'Karim Hotel Skardu' })).toHaveAttribute(
       'href',
-      '/admin/vendors/6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+      '/admin/vendors/TVN-001',
     )
   })
 })

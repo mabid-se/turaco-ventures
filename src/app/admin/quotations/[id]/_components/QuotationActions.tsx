@@ -66,7 +66,7 @@ const QuotationActions = ({ quotation, role, hasUnsavedChanges = false }: Action
         toast.success(`Copied to a new draft, ${copied.number}`, {
           description: 'Same lead, lines and prices. It opens now.',
         })
-        router.push(quotationPageLink(copied.id))
+        router.push(quotationPageLink(copied))
       },
       onError: showFailure,
     })

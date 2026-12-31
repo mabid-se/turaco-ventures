@@ -13,11 +13,8 @@ import {
   ACCEPTED_QUOTATION_ID,
   acceptedQuotationHandler,
   acceptedQuotationsHandler,
-  apiFailure,
-  createTripRunHandler,
-  NEW_RUN_ID,
-  tripRun,
-} from '@/test/handlers/trip-runs'
+} from '@/test/handlers/accepted-quotations'
+import { apiFailure, createTripRunHandler, NEW_RUN_ID, tripRun } from '@/test/handlers/trip-runs'
 
 import NewTripRun from './NewTripRun'
 
@@ -109,7 +106,7 @@ describe('NewTripRun, from scratch (spec M6-01 AC-4, AC-5)', () => {
     const answer = holdAnswer()
     const create = showForm(async () => {
       await answer.held
-      return HttpResponse.json(tripRun({ id: NEW_RUN_ID, status: 'planned' }), { status: 201 })
+      return HttpResponse.json(tripRun({ id: NEW_RUN_ID, number: 'TR-2026-0006', status: 'planned' }), { status: 201 })
     })
     await fillFromScratch()
 
@@ -117,7 +114,7 @@ describe('NewTripRun, from scratch (spec M6-01 AC-4, AC-5)', () => {
     expect(await form().findByRole('button', { name: 'Creating…' })).toBeDisabled()
     answer.release()
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith(`/admin/trip-runs/${NEW_RUN_ID}`))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/trip-runs/TR-2026-0006'))
     expect(await screen.findByText('Trip run created')).toBeInTheDocument()
     expect(create.requests).toHaveLength(1)
     expect(await bodyOf(create.requests)).toEqual({

@@ -61,7 +61,7 @@ const NextTripCard = ({ trip }: { trip: MyItinerary }) => {
             </dt>
             <dd>
               <Link
-                href={myQuoteLink(trip.quotationId)}
+                href={myQuoteLink({ number: trip.quotationNumber })}
                 className="inline-flex min-h-11 items-center font-semibold tabular-nums underline underline-offset-4"
               >
                 {trip.quotationNumber}
@@ -71,7 +71,7 @@ const NextTripCard = ({ trip }: { trip: MyItinerary }) => {
         </dl>
         <div className="mt-auto flex flex-wrap gap-2 pt-4">
           <Button asChild>
-            <Link href={myItineraryLink(trip.quotationId, trip.trip.slug)}>
+            <Link href={myItineraryLink(trip)}>
               See the day-by-day plan
               <ArrowRight aria-hidden="true" />
             </Link>

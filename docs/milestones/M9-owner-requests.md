@@ -59,7 +59,7 @@ How the sheet works out a trip:
 - **Decided (owner, December 27th, 2026):** only the super admin sees and edits costs.
 - **API part:** merged December 31st, 2026 (`api: docs/specs/M9-01-trip-cost-calculator.spec.md`, pull request #109).
 - **Web part:** spec approved December 31st, 2026 (`web: docs/specs/M9-01-trip-cost-calculator.spec.md`), mockup approved
-  and code built the same day on web branch `M9-01-TripCostCalculator`; not merged yet.
+  and code built the same day on web branch `M9-01-TripCostCalculator`; merged December 31st, 2026 (pull request #102).
 
 ## M9-02 Readable ids in addresses
 
@@ -76,6 +76,8 @@ How the sheet works out a trip:
 
 - Public destination and trip pages already use slugs. Old addresses with the long id must keep working.
 - Readable ids are easy to guess, so the ownership checks stay on every request.
+- **API part:** merged December 31st, 2026 (pull request #112). **Web part:** built December 31st, 2026
+  (`web: docs/specs/M9-02-readable-ids.spec.md`) on web branch `M9-02-ReadableIds`; not merged yet.
 
 ## M9-03 Add a lead to Google Contacts
 
@@ -254,7 +256,7 @@ How the sheet works out a trip:
 - **API part: live** since December 30th, 2026 (`api: docs/specs/M9-11-booking-receipt-pdf.spec.md`), with the signed stamp. The table
   above shows how it was before. The receipt download in the web app needs no change.
 - **Web part:** one slice, `M9-11-lead-profession`, built December 31st, 2026 (`web: docs/specs/M9-11-lead-profession.spec.md`),
-  not merged yet.
+  merged December 31st, 2026 (pull request #102).
   - Sync `openapi.json` and generate the client.
   - Staff lead form (add and edit): an optional "Profession" field, up to 80 characters; emptying it removes the saved value.
   - Lead page: show the profession with the customer's other details when there is one.

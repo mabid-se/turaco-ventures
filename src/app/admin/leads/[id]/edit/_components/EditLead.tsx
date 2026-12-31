@@ -22,7 +22,7 @@ const EditForm = ({ lead, options, me }: { lead: LeadDetail; options: QuoteOptio
   return (
     <div className="transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
       <Link
-        href={leadPageLink(lead.id)}
+        href={leadPageLink(lead)}
         className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
@@ -39,7 +39,7 @@ const EditForm = ({ lead, options, me }: { lead: LeadDetail; options: QuoteOptio
         mode="edit"
         me={{ id: me.id, name: me.name, canAssign: false }}
         isWebsite={lead.source === 'website'}
-        cancelHref={leadPageLink(lead.id)}
+        cancelHref={leadPageLink(lead)}
       />
     </div>
   )

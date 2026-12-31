@@ -41,7 +41,7 @@ describe('ExpensePage, the header (spec M6-04b AC-2, AC-5)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Expense Read only' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Hunza and Skardu family trip' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}?tab=expenses`,
+      '/admin/trip-runs/TR-2026-0004?tab=expenses',
     )
     expect(screen.getByText('Added by Usman Tariq on December 10th, 2026, 7:52 AM')).toBeInTheDocument()
   })
@@ -115,7 +115,10 @@ describe('ExpensePage, loading and errors (spec M6-04b Error behavior)', () => {
 
   it.each([
     ['a 404', () => apiFailure(404, 'Expense not found')],
-    ["another run's expense", () => HttpResponse.json(fuelExpense({ tripRun: { id: 'other-run', title: 'Swat' } }))],
+    [
+      "another run's expense",
+      () => HttpResponse.json(fuelExpense({ tripRun: { id: 'other-run', number: 'TR-2026-0009', title: 'Swat' } })),
+    ],
   ])('says the expense is not found for %s', async (_case, answer) => {
     show({ answer })
 

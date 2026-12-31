@@ -50,6 +50,7 @@ let website: ReturnType<typeof publicSiteHandler>
 
 const row = () => ({
   id: 'row-1',
+  leadNumber: 'TV 1.1',
   name: words,
   title: words,
   number: words,
@@ -440,7 +441,7 @@ describe('an archived item (AC-10)', () => {
       http.get(pageUrl('/api/v1/admin/:area/x-1'), () => {
         asked += 1
         if (words === 'after') return HttpResponse.json({ statusCode: 404, message: 'No', errors: [] }, { status: 404 })
-        return HttpResponse.json({ ...row(), tripRun: { id: 'run-1' } })
+        return HttpResponse.json({ ...row(), id: 'x-1', tripRun: { id: 'run-1', number: 'TR-1' } })
       }),
     )
     const admin = openAdmin()

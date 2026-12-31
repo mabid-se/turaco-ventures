@@ -43,10 +43,7 @@ describe('TripPlan (spec M5-03 AC-4 to AC-6)', () => {
     const facts = within(screen.getByRole('region', { name: 'Trip facts' }))
     expect(facts.getByText('December 18th to 20th, 2026')).toBeInTheDocument()
     expect(facts.getByText('3')).toBeInTheDocument()
-    expect(facts.getByRole('link', { name: 'QT-2026-0019' })).toHaveAttribute(
-      'href',
-      '/account/quotes/7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
-    )
+    expect(facts.getByRole('link', { name: 'QT-2026-0019' })).toHaveAttribute('href', '/account/quotes/QT-2026-0019')
     expect(facts.getByRole('link', { name: 'See the trip page' })).toHaveAttribute(
       'href',
       '/trips/murree-nathia-gali-winter',

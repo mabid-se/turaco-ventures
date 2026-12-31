@@ -3,11 +3,11 @@ import QuoteContent from '@/app/(public)/_components/quote/QuoteContent'
 import QuoteStatusBadge from '@/app/_components/shared/QuoteStatusBadge'
 import { getMyQuote } from '@/lib/api/me'
 import { requireCustomer } from '@/lib/auth/signed-in'
-import { QUOTE_TYPE_NAMES } from '@/lib/account'
+import { myQuoteLink, QUOTE_TYPE_NAMES } from '@/lib/account'
 import { SITE_NAME } from '@/lib/constants'
 import { formatCalendarDate } from '@/lib/format/formatCalendarDate'
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 import AccountBand from '../../_components/AccountBand'
 import AllQuotesLink from '../_components/AllQuotesLink'
@@ -21,12 +21,15 @@ export async function generateMetadata({ params }: MyQuotePageProps): Promise<Me
 
 /**
  * One of the customer's quotations (spec M5-02 AC-4 to AC-7, mockup `m5-02` detail): the public quote's content in the
- * account frame, with Download PDF. Not theirs, a draft or unknown shows "Quote not found" (AC-10).
+ * account frame, with Download PDF. Not theirs, a draft or unknown shows "Quote not found" (AC-10). An
+ * older long-id link goes on to the quote's number (spec M9-02 AC-3).
  */
 const MyQuotePage = async ({ params }: MyQuotePageProps) => {
   await requireCustomer()
-  const quote = await getMyQuote((await params).id)
+  const { id } = await params
+  const quote = await getMyQuote(id)
   if (!quote) notFound()
+  if (id !== quote.number) redirect(myQuoteLink(quote))
 
   return (
     <>

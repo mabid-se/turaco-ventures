@@ -1,6 +1,7 @@
 'use client'
 
 import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -39,11 +40,14 @@ export function useBookingRequestList(initial: ContentListState<typeof BOOKING_R
 }
 
 /** One request for the side sheet (spec M5-06 AC-4); a 404 is "not found". */
-export function useAdminBookingRequest(id: string) {
-  const request = useQuery({
-    queryKey: detailKey(id),
-    queryFn: () =>
+export function useAdminBookingRequest(address: string) {
+  const request = useItemByAddress({
+    address,
+    keyOf: detailKey,
+    fetchItem: (id) =>
       apiRequest(() => sessionApiClient.GET('/api/v1/admin/booking-requests/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.number,
   })
   useSignInOn([request.error])
   return request

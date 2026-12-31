@@ -26,6 +26,7 @@ type Item = components['schemas']['QuotationItemDto']
 
 const run = (overrides: Partial<Run> = {}): Run => ({
   id: 'run-1',
+  number: 'TR-2026-0001',
   title: 'Hunza and Skardu family trip',
   startDate: '2026-12-06',
   endDate: '2026-12-11',
