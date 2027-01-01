@@ -31,7 +31,9 @@ type ContentResultsProps<Chips extends ContentChips, Row> = {
   content: ContentList<Chips, Row>
   texts: ContentTexts
   canEdit: boolean
-  add: { label: string; href: string }
+  add?: { label: string; href: string }
+  /** What an empty list offers instead of the `add` link, such as the gallery's Upload (spec M9-04). */
+  emptyAction?: ReactNode
   children: (args: ContentRowsArgs<Row>) => ReactNode
 }
 
@@ -42,7 +44,7 @@ const NETWORK_LINE = 'We could not reach the server. Please try again in a minut
  * and error states. The archived tab starts with its note.
  */
 const ContentResults = <Chips extends ContentChips, Row>(props: ContentResultsProps<Chips, Row>) => {
-  const { content, texts, canEdit, add, children } = props
+  const { content, texts, canEdit, add, emptyAction, children } = props
   const { state, update, list, retry } = content
   const archived = state.tab === 'archived'
 
@@ -61,7 +63,7 @@ const ContentResults = <Chips extends ContentChips, Row>(props: ContentResultsPr
           texts={texts}
           filtered={isContentFiltered(state)}
           archived={archived}
-          action={canEdit && <AddButton {...add} />}
+          action={emptyAction ?? (canEdit && add && <AddButton {...add} />)}
           onClear={() => update(clearedContentList(state))}
         />
       </div>

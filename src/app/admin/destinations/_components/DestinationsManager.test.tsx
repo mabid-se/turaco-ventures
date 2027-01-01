@@ -87,7 +87,7 @@ describe('DestinationsManager, the list (spec M3-03 AC-1)', () => {
     const naran = within(rowOf('Naran & Kaghan'))
     expect(naran.getByRole('link', { name: 'Naran & Kaghan' })).toHaveAttribute(
       'href',
-      '/admin/destinations/9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+      '/admin/destinations/naran-kaghan',
     )
     for (const text of [
       '/destinations/naran-kaghan',

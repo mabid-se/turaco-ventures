@@ -4,10 +4,12 @@ import ErrorState from '@/app/_components/shared/ErrorState'
 import { Button } from '@/app/_components/ui/button'
 import { Skeleton } from '@/app/_components/ui/skeleton'
 import type { MyItinerary } from '@/hooks/use-account-overview'
+import { useReadableAddress } from '@/hooks/use-item-by-address'
 import { useMyTrips } from '@/hooks/use-my-trips'
 import { itineraryKey, MY_ITINERARIES_PAGE_LINK } from '@/lib/account'
 import { TRIPS_PAGE_LINK } from '@/lib/constants'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
+import { isSameAddress } from '@/lib/readable-address'
 import { peopleLabel } from '@/lib/utils'
 import { ArrowLeft, Route } from 'lucide-react'
 import Link from 'next/link'
@@ -58,6 +60,10 @@ const Body = ({ children }: { children: React.ReactNode }) => (
   <div className="mx-auto w-full max-w-page px-gutter pt-8 pb-20">{children}</div>
 )
 
+/** `?trip=` names the plan by its quotation's number, or by the long id of an older link (spec M9-02 AC-3). */
+const isPlanOf = (trip: MyItinerary, key: string) =>
+  [itineraryKey(trip), `${trip.quotationId}-${trip.trip.slug}`].some((name) => isSameAddress(name, key))
+
 /**
  * `/account/itineraries` (spec M5-03, mockup `m5-03`): the booked trips as cards, or one trip's plan when `?trip=`
  * names it (Q1 A), in the same page. A key that is none of theirs shows the list with a toast (AC-8).
@@ -66,7 +72,8 @@ const MyTrips = ({ planKey }: { planKey: string | null }) => {
   const router = useRouter()
   const trips = useMyTrips()
   const rows = trips.data?.data
-  const plan = rows?.find((trip) => itineraryKey(trip.quotationId, trip.trip.slug) === planKey)
+  const plan = rows?.find((trip) => isPlanOf(trip, planKey ?? ''))
+  useReadableAddress(planKey ?? '', plan && itineraryKey(plan))
   const unknownKey = Boolean(planKey && rows && !plan)
 
   useEffect(() => {

@@ -448,7 +448,7 @@ const AcceptStaffInviteResponseDto = z
   .passthrough()
 const UserRole = z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'])
 const AuditActorDto = z.object({ id: z.string().uuid(), name: z.string(), role: UserRole }).strict().passthrough()
-const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block'])
+const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block', 'media_file'])
 const AuditAction = z.enum([
   'created',
   'updated',
@@ -458,6 +458,9 @@ const AuditAction = z.enum([
   'deactivated',
   'reactivated',
   'ended',
+  'hidden',
+  'shown',
+  'removed',
 ])
 const AuditEntryDto = z
   .object({
@@ -516,9 +519,9 @@ const LeadDestinationRefDto = z
   .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
   .strict()
   .passthrough()
-const LeadHotelRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadHotelRefDto = z.object({ id: z.string().uuid(), name: z.string(), slug: z.string() }).strict().passthrough()
 const LeadRoomTypeRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
-const LeadVehicleRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const LeadVehicleRefDto = z.object({ id: z.string().uuid(), name: z.string(), slug: z.string() }).strict().passthrough()
 const LeadItemDto = z
   .object({
     id: z.string().uuid(),
@@ -708,6 +711,35 @@ const LeadAccountMatchListDto = z
   .strict()
   .passthrough()
 const LinkLeadUserDto = z.object({ userId: z.string().uuid() }).strict().passthrough()
+const GoogleContactStatus = z.enum(['off', 'not_added', 'saved'])
+const GoogleContactDto = z
+  .object({ name: z.string().nullable(), phones: z.array(z.string()), emails: z.array(z.string()) })
+  .strict()
+  .passthrough()
+const GoogleContactField = z.enum(['name', 'phone', 'email'])
+const GoogleContactDifferenceDto = z
+  .object({ field: GoogleContactField, leadValue: z.string(), googleValue: z.string().nullable() })
+  .strict()
+  .passthrough()
+const GoogleContactCardDto = z
+  .object({
+    status: GoogleContactStatus,
+    contact: GoogleContactDto.nullable(),
+    differences: z.array(GoogleContactDifferenceDto),
+    openUrl: z.string().nullable(),
+  })
+  .strict()
+  .passthrough()
+const AddedGoogleContactCardDto = z
+  .object({
+    status: GoogleContactStatus,
+    contact: GoogleContactDto.nullable(),
+    differences: z.array(GoogleContactDifferenceDto),
+    openUrl: z.string().nullable(),
+    added: z.boolean(),
+  })
+  .strict()
+  .passthrough()
 const QuotationLeadRefDto = z
   .object({ id: z.string().uuid(), leadNumber: z.string(), name: z.string() })
   .strict()
@@ -1053,6 +1085,7 @@ const TripInsightsDto = z
     confirmed: z.number().int().gte(0),
     successRate: z.number().int().gte(0).lte(100).nullable(),
     tripId: z.string().uuid().nullable(),
+    tripSlug: z.string().nullable(),
     title: z.string().nullable(),
     isOther: z.boolean(),
   })
@@ -1073,7 +1106,7 @@ const BestMonthDto = z
   .strict()
   .passthrough()
 const TopTripDto = z
-  .object({ tripId: z.string().uuid(), title: z.string(), confirmed: z.number().int().gte(1) })
+  .object({ tripId: z.string().uuid(), tripSlug: z.string(), title: z.string(), confirmed: z.number().int().gte(1) })
   .strict()
   .passthrough()
 const TopSourceDto = z
@@ -1122,18 +1155,14 @@ const CreateBookingRequestDto = z
   .strict()
   .passthrough()
 const BookingItemDto = z
-  .object({
-    id: z.string().uuid(),
-    slug: z.string().nullable(),
-    name: z.string(),
-    coverImageUrl: z.string().nullable(),
-  })
+  .object({ id: z.string().uuid(), slug: z.string(), name: z.string(), coverImageUrl: z.string().nullable() })
   .strict()
   .passthrough()
 const BookingQuotationRefDto = z.object({ id: z.string().uuid(), number: z.string() }).strict().passthrough()
 const BookingRequestDto = z
   .object({
     id: z.string().uuid(),
+    number: z.string(),
     status: z.enum(['pending', 'confirmed', 'cancelled']),
     kind: z.enum(['trip', 'hotel', 'vehicle']),
     item: BookingItemDto,
@@ -1171,6 +1200,7 @@ const BookingStaffRefDto = z
 const AdminBookingRequestDto = z
   .object({
     id: z.string().uuid(),
+    number: z.string(),
     status: z.enum(['pending', 'confirmed', 'cancelled']),
     kind: z.enum(['trip', 'hotel', 'vehicle']),
     item: BookingItemDto,
@@ -1342,7 +1372,7 @@ const CreateVendorDto = z
   .partial()
   .strict()
   .passthrough()
-const VendorLinkDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const VendorLinkDto = z.object({ id: z.string().uuid(), name: z.string(), slug: z.string() }).strict().passthrough()
 const VendorDetailResponseDto = z
   .object({
     id: z.string().uuid(),
@@ -1552,11 +1582,15 @@ const DestinationImageListResponseDto = z
   .object({ data: z.array(AdminDestinationImageDto) })
   .strict()
   .passthrough()
-const HotelDestinationRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
-const HotelVendorRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const HotelDestinationRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
+  .strict()
+  .passthrough()
+const HotelVendorRefDto = z.object({ id: z.string().uuid(), name: z.string(), code: z.string() }).strict().passthrough()
 const AdminHotelListItemDto = z
   .object({
     id: z.string().uuid(),
+    slug: z.string(),
     name: z.string(),
     address: z.string(),
     starRating: z.number().nullable(),
@@ -1587,10 +1621,6 @@ const CreateHotelDto = z
     isPublished: z.boolean().optional().default(false),
     isPricePublic: z.boolean().optional().default(false),
   })
-  .strict()
-  .passthrough()
-const HotelVendorDetailDto = z
-  .object({ id: z.string().uuid(), name: z.string(), code: z.string() })
   .strict()
   .passthrough()
 const AdminHotelImageDto = z
@@ -1624,6 +1654,7 @@ const AdminHotelRoomTypeDto = z
 const AdminHotelDetailDto = z
   .object({
     id: z.string().uuid(),
+    slug: z.string(),
     name: z.string(),
     address: z.string(),
     starRating: z.number().nullable(),
@@ -1634,7 +1665,7 @@ const AdminHotelDetailDto = z
     archivedAt: z.string().nullable(),
     updatedAt: z.string(),
     amenities: z.array(z.string()),
-    vendor: HotelVendorDetailDto.nullable(),
+    vendor: HotelVendorRefDto.nullable(),
     images: z.array(AdminHotelImageDto),
     roomTypes: z.array(AdminHotelRoomTypeDto),
     createdAt: z.string(),
@@ -1703,7 +1734,10 @@ const TripCategory = z.enum([
   'custom',
 ])
 const TripType = z.enum(['scheduled', 'flexible', 'both'])
-const TripDestinationRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const TripDestinationRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), slug: z.string() })
+  .strict()
+  .passthrough()
 const AdminTripListItemDto = z
   .object({
     id: z.string().uuid(),
@@ -1786,6 +1820,7 @@ const AdminDepartureDto = z
   .object({
     id: z.string().uuid(),
     tripId: z.string().uuid(),
+    tripSlug: z.string(),
     startDate: z.string(),
     seatsTotal: z.number(),
     seatsTaken: z.number(),
@@ -1968,6 +2003,7 @@ const TripCostDto = z
     lines: z.array(TripCostLineDto),
     id: z.string().uuid(),
     tripId: z.string().uuid(),
+    tripSlug: z.string(),
     name: z.string(),
     days: z.number(),
     payingGuests: z.number(),
@@ -1994,6 +2030,7 @@ const CompanyPriceListDto = z
 const TripCostListDto = z
   .object({
     tripId: z.string().uuid(),
+    tripSlug: z.string(),
     tripTitle: z.string(),
     tripDays: z.number(),
     tripPrice: z.number(),
@@ -2107,10 +2144,14 @@ const UpdateTripCostDto = z
 const UseTripCostPriceDto = z.object({ cityId: z.string().uuid() }).strict().passthrough()
 const UsedTripCostPriceDto = z.object({ version: TripCostDto, tripPrice: z.number() }).strict().passthrough()
 const VehicleType = z.enum(['car', 'van', 'jeep', 'coaster', 'bus'])
-const VehicleVendorRefDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const VehicleVendorRefDto = z
+  .object({ id: z.string().uuid(), name: z.string(), code: z.string() })
+  .strict()
+  .passthrough()
 const AdminVehicleListItemDto = z
   .object({
     id: z.string().uuid(),
+    slug: z.string(),
     name: z.string(),
     type: VehicleType,
     capacity: z.number(),
@@ -2142,10 +2183,6 @@ const CreateVehicleDto = z
   })
   .strict()
   .passthrough()
-const VehicleVendorDetailDto = z
-  .object({ id: z.string().uuid(), name: z.string(), code: z.string() })
-  .strict()
-  .passthrough()
 const AdminVehicleImageDto = z
   .object({ id: z.string().uuid(), url: z.string(), caption: z.string().nullable(), sortOrder: z.number() })
   .strict()
@@ -2166,6 +2203,7 @@ const AdminVehicleRateDto = z
 const AdminVehicleDetailDto = z
   .object({
     id: z.string().uuid(),
+    slug: z.string(),
     name: z.string(),
     type: VehicleType,
     capacity: z.number(),
@@ -2176,7 +2214,7 @@ const AdminVehicleDetailDto = z
     updatedAt: z.string(),
     description: z.string(),
     features: z.array(z.string()),
-    vendor: VehicleVendorDetailDto.nullable(),
+    vendor: VehicleVendorRefDto.nullable(),
     images: z.array(AdminVehicleImageDto),
     rates: z.array(AdminVehicleRateDto),
     createdAt: z.string(),
@@ -2238,8 +2276,63 @@ const PresignUploadResponseDto = z
   .object({ uploadUrl: z.string(), fileUrl: z.string(), expiresAt: z.string().datetime({ offset: true }) })
   .strict()
   .passthrough()
+const MediaType = z.enum(['photo', 'video'])
+const MediaUploaderDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const MediaFileDto = z
+  .object({
+    id: z.string().uuid(),
+    url: z.string(),
+    type: MediaType,
+    sizeBytes: z.number(),
+    caption: z.string().nullable(),
+    uploadedAt: z.string().datetime({ offset: true }),
+    uploadedBy: MediaUploaderDto.nullable(),
+    hidden: z.boolean(),
+    usedCount: z.number(),
+  })
+  .strict()
+  .passthrough()
+const MediaListDto = z
+  .object({ data: z.array(MediaFileDto), meta: StaffPaginationMetaDto })
+  .strict()
+  .passthrough()
+const SaveMediaDto = z
+  .object({ url: z.string(), caption: z.string().max(200).nullish() })
+  .strict()
+  .passthrough()
+const PresignMediaDto = z
+  .object({
+    contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4']),
+    sizeBytes: z.number().gte(1).lte(52428800),
+  })
+  .strict()
+  .passthrough()
+const MediaUseKind = z.enum(['destination', 'trip', 'hotel', 'vehicle', 'quotation'])
+const MediaUseDto = z
+  .object({ kind: MediaUseKind, name: z.string(), path: z.string(), isArchived: z.boolean() })
+  .strict()
+  .passthrough()
+const MediaFileDetailDto = z
+  .object({
+    id: z.string().uuid(),
+    url: z.string(),
+    type: MediaType,
+    sizeBytes: z.number(),
+    caption: z.string().nullable(),
+    uploadedAt: z.string().datetime({ offset: true }),
+    uploadedBy: MediaUploaderDto.nullable(),
+    hidden: z.boolean(),
+    usedCount: z.number(),
+    uses: z.array(MediaUseDto),
+  })
+  .strict()
+  .passthrough()
+const UpdateMediaDto = z
+  .object({ caption: z.string().max(200).nullable() })
+  .strict()
+  .passthrough()
 const TripRunStatus = z.enum(['planned', 'ongoing', 'completed', 'cancelled'])
-const TripRunTripDto = z.object({ id: z.string().uuid(), title: z.string() }).strict().passthrough()
+const TripRunTripDto = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }).strict().passthrough()
 const TripRunDepartureDto = z.object({ id: z.string().uuid(), startDate: z.string() }).strict().passthrough()
 const TripRunQuotationDto = z.object({ id: z.string().uuid(), number: z.string() }).strict().passthrough()
 const TripRunCustomerDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
@@ -2254,6 +2347,7 @@ const TripRunStaffMemberDto = z
 const TripRunDto = z
   .object({
     id: z.string().uuid(),
+    number: z.string(),
     title: z.string(),
     startDate: z.string(),
     endDate: z.string(),
@@ -2328,11 +2422,13 @@ const UpdateExpenseCategoryDto = z
   .partial()
   .strict()
   .passthrough()
+const TripRunRefDto = z.object({ id: z.string().uuid(), number: z.string(), title: z.string() }).strict().passthrough()
 const ExpensePaymentMethod = z.enum(['cash', 'transaction'])
 const ExpenseDto = z
   .object({
     id: z.string().uuid(),
-    tripRun: TripRunTripDto,
+    number: z.string(),
+    tripRun: TripRunRefDto,
     amount: z.number(),
     category: ExpenseCategoryDto,
     paymentMethod: ExpensePaymentMethod,
@@ -2378,13 +2474,17 @@ const UpdateExpenseDto = z
   .partial()
   .strict()
   .passthrough()
+const FileLinkDto = z
+  .object({ url: z.string(), expiresAt: z.string().datetime({ offset: true }) })
+  .strict()
+  .passthrough()
 const PaymentMethod = z.enum(['cash', 'bank_transfer', 'mobile_wallet', 'cheque', 'other'])
 const PaymentReceiverDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
 const PaymentDto = z
   .object({
     id: z.string().uuid(),
     receiptNumber: z.string(),
-    tripRun: TripRunTripDto,
+    tripRun: TripRunRefDto,
     amount: z.number(),
     method: PaymentMethod,
     paidAt: z.string().datetime({ offset: true }),
@@ -2454,6 +2554,7 @@ const MyPaymentListDto = z
 const TripRunSummaryRunDto = z
   .object({
     id: z.string().uuid(),
+    number: z.string(),
     title: z.string(),
     status: TripRunStatus,
     startDate: z.string(),
@@ -2485,6 +2586,7 @@ const TripRunSummaryDto = z
 const TripRunsReportRowDto = z
   .object({
     id: z.string().uuid(),
+    number: z.string(),
     title: z.string(),
     status: TripRunStatus,
     startDate: z.string(),
@@ -2705,6 +2807,12 @@ export const schemas = {
   LeadAccountMatchDto,
   LeadAccountMatchListDto,
   LinkLeadUserDto,
+  GoogleContactStatus,
+  GoogleContactDto,
+  GoogleContactField,
+  GoogleContactDifferenceDto,
+  GoogleContactCardDto,
+  AddedGoogleContactCardDto,
   QuotationLeadRefDto,
   QuotationListItemDto,
   QuotationListResponseDto,
@@ -2805,7 +2913,6 @@ export const schemas = {
   AdminHotelListItemDto,
   AdminHotelListResponseDto,
   CreateHotelDto,
-  HotelVendorDetailDto,
   AdminHotelImageDto,
   AdminHotelRateDto,
   AdminHotelRoomTypeDto,
@@ -2867,7 +2974,6 @@ export const schemas = {
   AdminVehicleListItemDto,
   AdminVehicleListResponseDto,
   CreateVehicleDto,
-  VehicleVendorDetailDto,
   AdminVehicleImageDto,
   AdminVehicleRateDto,
   AdminVehicleDetailDto,
@@ -2878,6 +2984,16 @@ export const schemas = {
   UpdateVehicleRateDto,
   PresignUploadDto,
   PresignUploadResponseDto,
+  MediaType,
+  MediaUploaderDto,
+  MediaFileDto,
+  MediaListDto,
+  SaveMediaDto,
+  PresignMediaDto,
+  MediaUseKind,
+  MediaUseDto,
+  MediaFileDetailDto,
+  UpdateMediaDto,
   TripRunStatus,
   TripRunTripDto,
   TripRunDepartureDto,
@@ -2895,6 +3011,7 @@ export const schemas = {
   ExpenseCategoryListDto,
   CreateExpenseCategoryDto,
   UpdateExpenseCategoryDto,
+  TripRunRefDto,
   ExpensePaymentMethod,
   ExpenseDto,
   ExpenseDayTotalDto,
@@ -2902,6 +3019,7 @@ export const schemas = {
   CreateExpenseDto,
   PresignReceiptDto,
   UpdateExpenseDto,
+  FileLinkDto,
   PaymentMethod,
   PaymentReceiverDto,
   PaymentDto,
@@ -2959,7 +3077,7 @@ export const endpoints = [
       {
         name: 'entity',
         type: 'Query',
-        schema: z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block']).optional(),
+        schema: z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block', 'media_file']).optional(),
       },
       {
         name: 'entityId',
@@ -3105,11 +3223,6 @@ export const endpoints = [
     response: AdminBookingRequestDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -3161,7 +3274,7 @@ export const endpoints = [
     errors: [
       {
         status: 400,
-        description: `Empty body, no cancel reason, or a non-UUID id`,
+        description: `Empty body or no cancel reason`,
         schema: z.void(),
       },
       {
@@ -3503,11 +3616,6 @@ export const endpoints = [
     response: AdminDestinationDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -3612,11 +3720,6 @@ export const endpoints = [
     ],
     response: AdminDestinationDetailDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -3964,11 +4067,6 @@ export const endpoints = [
     response: ExpenseDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -4069,11 +4167,6 @@ export const endpoints = [
     response: z.void(),
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -4100,6 +4193,56 @@ export const endpoints = [
       {
         status: 404,
         description: `Expense not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/expenses/:id/receipt',
+    alias: 'getExpenseReceipt',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: FileLinkDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Expense not found, or: This expense has no receipt photo`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `File storage is not set up on this server`,
         schema: z.void(),
       },
     ],
@@ -4419,11 +4562,6 @@ export const endpoints = [
     response: AdminHotelDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -4523,11 +4661,6 @@ export const endpoints = [
     ],
     response: AdminHotelDetailDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -5103,11 +5236,6 @@ You do not have permission to do this`,
     response: LeadDetailResponseDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -5159,7 +5287,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Empty body, a wrong field, an ineligible assignee or a non-UUID id`,
+        description: `Empty body, a wrong field or an ineligible assignee`,
         schema: z.void(),
       },
       {
@@ -5210,11 +5338,6 @@ You do not have permission to do this`,
     response: LeadDetailResponseDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -5260,11 +5383,6 @@ You do not have permission to do this`,
     response: LeadAccountMatchListDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -5296,6 +5414,161 @@ You do not have permission to do this`,
     ],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/leads/:id/google-contact',
+    alias: 'getLeadGoogleContact',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: GoogleContactCardDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `Google Contacts is not answering. The lead is saved; try again later`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/leads/:id/google-contact',
+    alias: 'addLeadToGoogleContacts',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: AddedGoogleContactCardDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/leads/:id/google-contact',
+    alias: 'updateLeadGoogleContact',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: GoogleContactCardDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Lead not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `This contact is no longer in Google. Add it again`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
     method: 'post',
     path: '/api/v1/admin/leads/:id/link-user',
     alias: 'linkLeadToUser',
@@ -5316,7 +5589,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `A non-UUID id or userId`,
+        description: `A non-UUID userId`,
         schema: z.void(),
       },
       {
@@ -5384,7 +5657,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Empty or too long text, or a non-UUID id`,
+        description: `Empty or too long text`,
         schema: z.void(),
       },
       {
@@ -5414,6 +5687,414 @@ You do not have permission to do this`,
       {
         status: 404,
         description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/media',
+    alias: 'listMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'search',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.enum(['photo', 'video']).optional(),
+      },
+      {
+        name: 'used',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'hidden',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: MediaListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media',
+    alias: 'saveMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: SaveMediaDto,
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 400,
+        description: `Upload the file first`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/media/:id',
+    alias: 'getMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDetailDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/media/:id',
+    alias: 'updateMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: z
+          .object({ caption: z.string().max(200).nullable() })
+          .strict()
+          .passthrough(),
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/media/:id',
+    alias: 'removeMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `A page uses the file; the message names the pages`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `The file was not removed. Try again later`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media/:id/hide',
+    alias: 'hideMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media/:id/show',
+    alias: 'showMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media/upload',
+    alias: 'presignMediaUpload',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: PresignMediaDto,
+      },
+    ],
+    response: PresignUploadResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Another type, or over 5 MB (photo) or 50 MB (video)`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 503,
+        description: `File storage is not set up on this server`,
         schema: z.void(),
       },
     ],
@@ -5828,11 +6509,6 @@ You do not have permission to do this`,
     response: QuotationDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -5938,11 +6614,6 @@ You do not have permission to do this`,
     response: QuotationDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -5988,11 +6659,6 @@ You do not have permission to do this`,
     response: z.void(),
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -6037,11 +6703,6 @@ You do not have permission to do this`,
     ],
     response: z.object({ shareUrl: z.string() }).strict().passthrough(),
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -6154,7 +6815,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `A non-UUID id, or lang not en or ur`,
+        description: `lang not en or ur`,
         schema: z.void(),
       },
       {
@@ -7548,11 +8209,6 @@ You do not have permission to do this`,
     response: TripRunDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -7604,7 +8260,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Empty body, a reversed date range or a non-UUID id`,
+        description: `Empty body or a reversed date range`,
         schema: z.void(),
       },
       {
@@ -7657,11 +8313,6 @@ You do not have permission to do this`,
     ],
     response: z.void(),
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -7739,7 +8390,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Invalid query parameter or a non-UUID id`,
+        description: `Invalid query parameter`,
         schema: z.void(),
       },
       {
@@ -7854,7 +8505,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Invalid query parameter or a non-UUID id`,
+        description: `Invalid query parameter`,
         schema: z.void(),
       },
       {
@@ -8014,11 +8665,6 @@ You do not have permission to do this`,
     ],
     response: TripRunSummaryDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -8253,11 +8899,6 @@ You do not have permission to do this`,
     response: AdminTripDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -8363,11 +9004,6 @@ You do not have permission to do this`,
     response: AdminTripDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -8467,11 +9103,6 @@ You do not have permission to do this`,
     ],
     response: TripCostListDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -8797,11 +9428,6 @@ You do not have permission to do this`,
     ],
     response: TripQuotationPlanDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -9185,11 +9811,6 @@ You do not have permission to do this`,
     response: AdminVehicleDetailDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -9289,11 +9910,6 @@ You do not have permission to do this`,
     ],
     response: AdminVehicleDetailDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -9627,11 +10243,6 @@ You do not have permission to do this`,
     response: VendorDetailResponseDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -9683,7 +10294,7 @@ You do not have permission to do this`,
     errors: [
       {
         status: 400,
-        description: `Empty body, a value that cannot be cleared, or a non-UUID id`,
+        description: `Empty body or a value that cannot be cleared`,
         schema: z.void(),
       },
       {
@@ -9732,11 +10343,6 @@ You do not have permission to do this`,
     response: VendorDetailResponseDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -9781,11 +10387,6 @@ You do not have permission to do this`,
     ],
     response: VendorBankAccountListResponseDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -10204,11 +10805,6 @@ You do not have permission to do this`,
     response: BookingRequestDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -10253,11 +10849,6 @@ You do not have permission to do this`,
     ],
     response: BookingRequestDto,
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
@@ -10509,11 +11100,6 @@ You do not have permission to do this`,
     response: MyQuoteDto,
     errors: [
       {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
-      {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
         schema: z
@@ -10558,11 +11144,6 @@ You do not have permission to do this`,
     ],
     response: z.void(),
     errors: [
-      {
-        status: 400,
-        description: `A non-UUID id`,
-        schema: z.void(),
-      },
       {
         status: 401,
         description: `Not signed in, or the account is deactivated (Please sign in to continue)`,

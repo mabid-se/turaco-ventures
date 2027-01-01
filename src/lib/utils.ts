@@ -267,6 +267,10 @@ export const toSearchParams = (record: Record<string, string | string[] | undefi
 export const SHEET_DIALOG =
   'top-auto bottom-4 flex max-h-viewport-lg max-w-none translate-y-0 flex-col gap-4 overflow-y-auto rounded-2xl border bg-card p-5 text-base text-card-foreground shadow-lg ring-0 duration-300 ease-out motion-reduce:animate-none sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2'
 
+/** "Choose from gallery" (spec M9-04): tall, with its photos scrolling inside, in a dialog of its own or in another's place. */
+export const PICKER_DIALOG =
+  'top-1/2 bottom-auto flex h-dvh max-h-viewport-lg max-w-3xl -translate-y-1/2 flex-col gap-0 overflow-hidden p-0 sm:top-1/2 sm:bottom-auto sm:max-w-3xl sm:p-0'
+
 /** Saves a file the browser holds under a name, through a short-lived object URL. */
 export function saveFile(file: Blob, name: string) {
   const url = URL.createObjectURL(file)

@@ -4,7 +4,8 @@ import { toast } from 'sonner'
 
 import FormAlert from '@/app/_components/shared/FormAlert'
 import { Button } from '@/app/_components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { Dialog, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { PickerDialogContent } from '@/app/admin/_components/GalleryPicker/PickerHost'
 import TripFields from '@/app/admin/trips/_components/TripFields'
 import { useEditTripForm } from '@/hooks/use-trip-form'
 import type { TripDetail } from '@/lib/trips-admin'
@@ -20,9 +21,9 @@ const STATUS_LINE = { unchanged: 'No changes yet', changed: 'You have unsaved ch
  */
 const DetailsDialog = ({ trip, open, onOpenChange }: DetailsDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-3xl">
+    <PickerDialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-3xl">
       {open && <DetailsForm trip={trip} onOpenChange={onOpenChange} />}
-    </DialogContent>
+    </PickerDialogContent>
   </Dialog>
 )
 

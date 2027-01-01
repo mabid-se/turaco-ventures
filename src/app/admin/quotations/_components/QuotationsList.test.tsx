@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '@/lib/auth'
 import { parseContentList } from '@/lib/content-list'
 import { QUOTATION_CHIPS } from '@/lib/quotation-builder'
-import { leadQuotationRows, listQuotationsHandler, QUOTATION_ID, quotationRow } from '@/test/handlers/quotations'
+import { leadQuotationRows, listQuotationsHandler, quotationRow } from '@/test/handlers/quotations'
 import { page } from '@/test/handlers/staff'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -68,10 +68,7 @@ describe('QuotationsList, the list (spec M4-11 AC-1)', () => {
 
     await screen.findByRole('row', { name: /QT-2026-0014/ })
     const draft = within(rowOf('QT-2026-0014'))
-    expect(draft.getByRole('link', { name: 'QT-2026-0014' })).toHaveAttribute(
-      'href',
-      `/admin/quotations/${QUOTATION_ID}`,
-    )
+    expect(draft.getByRole('link', { name: 'QT-2026-0014' })).toHaveAttribute('href', '/admin/quotations/QT-2026-0014')
     expect(draft.getByText('Hamza Iqbal')).toBeInTheDocument()
     expect(draft.getByText('TV 2611.58')).toBeInTheDocument()
     expect(draft.getByText('Trip')).toBeInTheDocument()
@@ -91,7 +88,7 @@ describe('QuotationsList, the list (spec M4-11 AC-1)', () => {
     const cards = screen.getByRole('list', { name: 'Quotations' })
     expect(within(cards).getByRole('link', { name: /QT-2026-0012/ })).toHaveAttribute(
       'href',
-      `/admin/quotations/${leadQuotationRows[1]!.id}`,
+      '/admin/quotations/QT-2026-0012',
     )
   })
 

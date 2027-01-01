@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
 import { type Answer, recorded } from './admin-trips'
-import { RUN_ID } from './trip-runs'
+import { RUN_ID, RUN_NUMBER } from './trip-runs'
 
 // A trip run's payments (spec M6-05, mockup `m6-02` Payments; API M6-03, M6-04). Each handler records its requests.
 
@@ -19,7 +19,7 @@ const HINA = { id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', name: 'Hina Raza' }
 export const payment = (overrides: Partial<Payment> = {}): Payment => ({
   id: PAYMENT_ID,
   receiptNumber: 'RC-2026-0052',
-  tripRun: { id: RUN_ID, title: 'Hunza and Skardu family trip' },
+  tripRun: { id: RUN_ID, number: RUN_NUMBER, title: 'Hunza and Skardu family trip' },
   amount: 100000,
   method: 'cash',
   paidAt: '2026-12-06T06:30:00.000Z',

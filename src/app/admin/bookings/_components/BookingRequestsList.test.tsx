@@ -8,7 +8,6 @@ import { BOOKING_REQUEST_CHIPS } from '@/lib/booking-request'
 import { parseContentList } from '@/lib/content-list'
 import {
   adminBooking,
-  BOOKING_ID,
   bookingRequestHandler,
   confirmedBooking,
   listBookingRequestsHandler,
@@ -72,6 +71,7 @@ describe('BookingRequestsList, the list (spec M5-06 AC-2)', () => {
     showList()
 
     const bilal = within(await screen.findByRole('row', { name: /Bilal Ahmed/ }))
+    expect(bilal.getByText('BR-2026-0012')).toBeInTheDocument()
     expect(bilal.getByText('December 10th, 2026')).toBeInTheDocument()
     expect(bilal.getByText('9:42 AM')).toBeInTheDocument()
     expect(bilal.getByText('+92 321 5550147')).toBeInTheDocument()
@@ -94,7 +94,7 @@ describe('BookingRequestsList, the list (spec M5-06 AC-2)', () => {
     await userEvent.click(within(table()).getByRole('button', { name: 'Bilal Ahmed' }))
 
     expect(await screen.findByRole('dialog', { name: /Booking request/ })).toBeInTheDocument()
-    expect(window.location.search).toBe(`?id=${BOOKING_ID}`)
+    expect(window.location.search).toBe('?id=BR-2026-0012')
   })
 
   it('marks the title "Read only" for accounts (AC-9)', async () => {
@@ -121,10 +121,12 @@ describe('BookingRequestsList, search, chips and pages (spec M5-06 AC-3)', () =>
     expect(window.location.search).toBe('?q=bilal&status=cancelled&statusMode=exclude&kind=vehicle')
   })
 
-  it('searches by name, email or phone', async () => {
+  it('searches by number, name, email or phone (M9-02 AC-9)', async () => {
     const { list } = showList()
 
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search booking requests' }), '0321')
+    const search = screen.getByRole('searchbox', { name: 'Search booking requests' })
+    expect(search).toHaveAttribute('placeholder', 'Number, name, email or phone')
+    await userEvent.type(search, '0321')
     await waitFor(() => expect(listQueries(list.requests).at(-1)?.get('q')).toBe('0321'))
   })
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { Input } from '@/app/_components/ui/input'
+import { cn } from '@/lib/utils'
 import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -15,13 +16,15 @@ type SearchBoxProps = {
   value: string
   /** The trimmed text; `replace` while typing, `push` on Enter, so Back skips the half-typed words. */
   onSearch: (q: string, how: 'push' | 'replace') => void
+  /** Another width than the usual 18rem from 640 px. */
+  className?: string
 }
 
 /**
  * A list's search box (spec M2-05 AC-4, M2-06 AC-3): it asks once typing stops for a moment, or at once on Enter,
  * never on each key.
  */
-const SearchBox = ({ label, placeholder, value, onSearch }: SearchBoxProps) => {
+const SearchBox = ({ label, placeholder, value, onSearch, className }: SearchBoxProps) => {
   const [text, setText] = useState(value)
   const [seen, setSeen] = useState(value)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -43,7 +46,7 @@ const SearchBox = ({ label, placeholder, value, onSearch }: SearchBoxProps) => {
   }
 
   return (
-    <div className="relative w-full sm:w-72">
+    <div className={cn('relative w-full sm:w-72', className)}>
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"

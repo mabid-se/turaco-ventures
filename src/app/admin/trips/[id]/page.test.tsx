@@ -58,7 +58,7 @@ describe('/admin/trips/[id] (spec M3-06 AC-7, AC-9)', () => {
     const { unmount } = renderWithQuery((await open())!)
     expect(await screen.findByRole('link', { name: 'Costs' })).toHaveAttribute(
       'href',
-      `/admin/trips/${NARAN_TRIP.id}/costs`,
+      `/admin/trips/${NARAN_TRIP.slug}/costs`,
     )
     unmount()
 

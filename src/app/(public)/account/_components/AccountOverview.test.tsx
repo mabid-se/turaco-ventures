@@ -4,7 +4,6 @@ import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  hunzaRequest,
   murreeItinerary,
   myBookingRequestsHandler,
   myItinerariesHandler,
@@ -40,11 +39,11 @@ describe('AccountOverview (spec M5-01)', () => {
     expect(within(card).getByText('3 people')).toBeInTheDocument()
     expect(within(card).getByRole('link', { name: 'QT-2026-0019' })).toHaveAttribute(
       'href',
-      '/account/quotes/7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      '/account/quotes/QT-2026-0019',
     )
     expect(within(card).getByRole('link', { name: 'See the day-by-day plan' })).toHaveAttribute(
       'href',
-      '/account/itineraries?trip=7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d-murree-nathia-gali-winter',
+      '/account/itineraries?trip=QT-2026-0019-murree-nathia-gali-winter',
     )
     expect(within(card).getByRole('link', { name: 'Ask on WhatsApp' }).getAttribute('href')).toContain(
       encodeURIComponent('about my trip QT-2026-0019'),
@@ -59,7 +58,7 @@ describe('AccountOverview (spec M5-01)', () => {
     const card = await screen.findByRole('region', { name: 'Latest quote' })
     expect(within(card).getByRole('link', { name: 'All quotes' })).toHaveAttribute('href', '/account/quotes')
     const quote = within(card).getByRole('link', { name: /QT-2026-0031/ })
-    expect(quote).toHaveAttribute('href', '/account/quotes/3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f')
+    expect(quote).toHaveAttribute('href', '/account/quotes/QT-2026-0031')
     expect(quote).toHaveTextContent('Valid')
     expect(quote).toHaveTextContent('Trip · travel December 24th, 2026')
     expect(quote).toHaveTextContent('Valid until December 15th, 2026')
@@ -73,7 +72,7 @@ describe('AccountOverview (spec M5-01)', () => {
 
     const card = await screen.findByRole('region', { name: 'Waiting for us' })
     const request = within(card).getByRole('link', { name: /Hunza & Attabad Lake in winter/ })
-    expect(request).toHaveAttribute('href', `/account/bookings/${hunzaRequest().id}`)
+    expect(request).toHaveAttribute('href', '/account/bookings/BR-2026-0007')
     expect(request).toHaveTextContent('December 24th, 2026 · 2 people')
     expect(request).toHaveTextContent('Pending')
     expect(

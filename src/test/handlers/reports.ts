@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 
 import type { components } from '@/lib/api/generated/schema'
 import { type Answer, recorded } from './admin-trips'
-import { RUN_ID, spend } from './trip-runs'
+import { RUN_ID, RUN_NUMBER, spend } from './trip-runs'
 
 // The trip runs report and its CSV (spec M6-06, mockup `m6-04`; API M6-06). Each handler records its requests.
 
@@ -11,6 +11,7 @@ type Report = Schemas['TripRunsReportDto']
 type Row = Schemas['TripRunsReportRowDto']
 
 const row = (overrides: Partial<Row> & Pick<Row, 'id' | 'title'>): Row => ({
+  number: 'TR-2026-0001',
   status: 'planned',
   startDate: '2026-12-01',
   endDate: '2026-12-01',
@@ -39,6 +40,7 @@ export const reportRows: Row[] = [
   }),
   row({
     id: RUN_ID,
+    number: RUN_NUMBER,
     title: 'Hunza and Skardu family trip',
     status: 'ongoing',
     startDate: '2026-12-06',

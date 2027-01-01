@@ -2400,9 +2400,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -2535,7 +2532,7 @@
             }
           },
           "400": {
-            "description": "Empty body, a wrong field, an ineligible assignee or a non-UUID id"
+            "description": "Empty body, a wrong field or an ineligible assignee"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2657,9 +2654,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2795,7 +2789,7 @@
             }
           },
           "400": {
-            "description": "Empty or too long text, or a non-UUID id"
+            "description": "Empty or too long text"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -2919,9 +2913,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -3057,7 +3048,7 @@
             }
           },
           "400": {
-            "description": "A non-UUID id or userId"
+            "description": "A non-UUID userId"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -3159,6 +3150,383 @@
           }
         ],
         "summary": "Link the lead and its quotations to a matching customer account",
+        "tags": [
+          "Admin Leads"
+        ]
+      }
+    },
+    "/api/v1/admin/leads/{id}/google-contact": {
+      "get": {
+        "operationId": "getLeadGoogleContact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleContactCardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          },
+          "503": {
+            "description": "Google Contacts is not answering. The lead is saved; try again later"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "The lead's contact card, read from Google now",
+        "tags": [
+          "Admin Leads"
+        ]
+      },
+      "post": {
+        "operationId": "addLeadToGoogleContacts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedGoogleContactCardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          },
+          "503": {
+            "description": "Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Add the lead to Google Contacts, or show the contact that has its phone",
+        "tags": [
+          "Admin Leads"
+        ]
+      },
+      "patch": {
+        "operationId": "updateLeadGoogleContact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleContactCardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lead not found"
+          },
+          "409": {
+            "description": "This contact is no longer in Google. Add it again"
+          },
+          "503": {
+            "description": "Google Contacts is not answering. The lead is saved; try again later, or Google Contacts is not set up"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Give the contact the lead's name, and add its new phone or email",
         "tags": [
           "Admin Leads"
         ]
@@ -3672,9 +4040,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4074,9 +4439,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4201,9 +4563,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4326,9 +4685,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -4467,7 +4823,7 @@
             }
           },
           "400": {
-            "description": "A non-UUID id, or lang not en or ur"
+            "description": "lang not en or ur"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -4730,9 +5086,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -4856,9 +5209,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -5747,9 +6097,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -5872,9 +6219,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -6067,7 +6411,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Customer's name, email or phone",
+            "description": "Customer's name, email or phone, or the request's number",
             "schema": {
               "example": "ayesha",
               "type": "string"
@@ -6208,9 +6552,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -6343,7 +6684,7 @@
             }
           },
           "400": {
-            "description": "Empty body, no cancel reason, or a non-UUID id"
+            "description": "Empty body or no cancel reason"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -7822,9 +8163,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -7957,7 +8295,7 @@
             }
           },
           "400": {
-            "description": "Empty body, a value that cannot be cleared, or a non-UUID id"
+            "description": "Empty body or a value that cannot be cleared"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -8079,9 +8417,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -8205,9 +8540,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -8958,9 +9290,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -9218,9 +9547,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -10108,9 +10434,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -10365,9 +10688,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -11958,9 +12278,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -12218,9 +12535,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -12480,9 +12794,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -13156,9 +13467,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -14820,9 +15128,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -15077,9 +15382,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -15845,6 +16147,1050 @@
         ]
       }
     },
+    "/api/v1/admin/media": {
+      "get": {
+        "operationId": "listMedia",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, starting at 1",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Part of a caption, or of the name of a page that uses the file",
+            "schema": {
+              "maxLength": 100,
+              "example": "Hunza",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MediaType"
+            }
+          },
+          {
+            "name": "used",
+            "required": false,
+            "in": "query",
+            "description": "true: used on a page; false: used nowhere",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "in": "query",
+            "description": "true lists only hidden files (admins only)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Photos and videos, newest first",
+        "tags": [
+          "Admin Gallery"
+        ]
+      },
+      "post": {
+        "operationId": "saveMedia",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMediaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFileDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Upload the file first"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "List a file after its upload",
+        "tags": [
+          "Admin Gallery"
+        ]
+      }
+    },
+    "/api/v1/admin/media/upload": {
+      "post": {
+        "operationId": "presignMediaUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignMediaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Another type, or over 5 MB (photo) or 50 MB (video)"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "File storage is not set up on this server"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Get a link to upload one photo (5 minutes) or video (30 minutes)",
+        "tags": [
+          "Admin Gallery"
+        ]
+      }
+    },
+    "/api/v1/admin/media/{id}": {
+      "get": {
+        "operationId": "getMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFileDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "One file and the pages that use it",
+        "tags": [
+          "Admin Gallery"
+        ]
+      },
+      "patch": {
+        "operationId": "updateMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMediaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Change the caption",
+        "tags": [
+          "Admin Gallery"
+        ]
+      },
+      "delete": {
+        "operationId": "removeMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed; this cannot be undone"
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found"
+          },
+          "409": {
+            "description": "A page uses the file; the message names the pages"
+          },
+          "503": {
+            "description": "The file was not removed. Try again later"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Delete an unused file for good",
+        "tags": [
+          "Admin Gallery"
+        ]
+      }
+    },
+    "/api/v1/admin/media/{id}/hide": {
+      "post": {
+        "operationId": "hideMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Hide a file in the gallery; pages keep it",
+        "tags": [
+          "Admin Gallery"
+        ]
+      }
+    },
+    "/api/v1/admin/media/{id}/show": {
+      "post": {
+        "operationId": "showMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "Show a hidden file again",
+        "tags": [
+          "Admin Gallery"
+        ]
+      }
+    },
     "/api/v1/admin/trip-runs": {
       "get": {
         "operationId": "listTripRuns",
@@ -15905,7 +17251,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Title or customer name",
+            "description": "Title, customer name or number",
             "schema": {
               "example": "hunza",
               "type": "string"
@@ -16334,9 +17680,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -16469,7 +17812,7 @@
             }
           },
           "400": {
-            "description": "Empty body, a reversed date range or a non-UUID id"
+            "description": "Empty body or a reversed date range"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -16587,9 +17930,6 @@
         "responses": {
           "204": {
             "description": "Archived"
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -17299,7 +18639,7 @@
             }
           },
           "400": {
-            "description": "Invalid query parameter or a non-UUID id"
+            "description": "Invalid query parameter"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -17685,9 +19025,6 @@
               }
             }
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -17936,9 +19273,6 @@
           "204": {
             "description": "Archived"
           },
-          "400": {
-            "description": "A non-UUID id"
-          },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
             "content": {
@@ -18038,6 +19372,132 @@
         ]
       }
     },
+    "/api/v1/admin/expenses/{id}/receipt": {
+      "get": {
+        "operationId": "getExpenseReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileLinkDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You do not have permission to do this"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "email"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "email must be an email"
+                          }
+                        }
+                      },
+                      "example": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expense not found, or: This expense has no receipt photo"
+          },
+          "503": {
+            "description": "File storage is not set up on this server"
+          }
+        },
+        "security": [
+          {
+            "better-auth-session": []
+          }
+        ],
+        "summary": "A 5-minute link that shows the receipt photo, for whoever may open the expense",
+        "tags": [
+          "Admin Expenses"
+        ]
+      }
+    },
     "/api/v1/admin/trip-runs/{id}/payments": {
       "get": {
         "operationId": "listTripRunPayments",
@@ -18086,7 +19546,7 @@
             }
           },
           "400": {
-            "description": "Invalid query parameter or a non-UUID id"
+            "description": "Invalid query parameter"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -19369,9 +20829,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "A non-UUID id"
           },
           "401": {
             "description": "Not signed in, or the account is deactivated (Please sign in to continue)",
@@ -22944,7 +24401,8 @@
           "payment",
           "expense",
           "quotation",
-          "ip_block"
+          "ip_block",
+          "media_file"
         ]
       },
       "UserRole": {
@@ -22995,7 +24453,10 @@
           "role_changed",
           "deactivated",
           "reactivated",
-          "ended"
+          "ended",
+          "hidden",
+          "shown",
+          "removed"
         ]
       },
       "AuditEntryDto": {
@@ -23331,11 +24792,16 @@
           "name": {
             "type": "string",
             "example": "Pine Park Shogran"
+          },
+          "slug": {
+            "type": "string",
+            "example": "pine-park-shogran"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "LeadRoomTypeRefDto": {
@@ -23365,11 +24831,16 @@
           "name": {
             "type": "string",
             "example": "Toyota Hiace"
+          },
+          "slug": {
+            "type": "string",
+            "example": "toyota-hiace"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "LeadItemDto": {
@@ -24237,6 +25708,175 @@
         },
         "required": [
           "userId"
+        ]
+      },
+      "GoogleContactStatus": {
+        "type": "string",
+        "enum": [
+          "off",
+          "not_added",
+          "saved"
+        ],
+        "description": "`off`: Google Contacts is not set up, so hide the button"
+      },
+      "GoogleContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ayesha Khan"
+          },
+          "phones": {
+            "example": [
+              "0300 1234567"
+            ],
+            "description": "As typed in Google",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "emails": {
+            "example": [
+              "ayesha@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "phones",
+          "emails"
+        ]
+      },
+      "GoogleContactField": {
+        "type": "string",
+        "enum": [
+          "name",
+          "phone",
+          "email"
+        ]
+      },
+      "GoogleContactDifferenceDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "example": "email",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactField"
+              }
+            ]
+          },
+          "leadValue": {
+            "type": "string",
+            "example": "ayesha@new.com"
+          },
+          "googleValue": {
+            "type": "string",
+            "nullable": true,
+            "example": "ayesha@old.com",
+            "description": "Several phones or emails are separated by a comma; null when Google has none"
+          }
+        },
+        "required": [
+          "field",
+          "leadValue",
+          "googleValue"
+        ]
+      },
+      "GoogleContactCardDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "saved",
+            "description": "`off`: Google Contacts is not set up, so hide the button",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactStatus"
+              }
+            ]
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Only when `saved`",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactDto"
+              }
+            ]
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoogleContactDifferenceDto"
+            }
+          },
+          "openUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://contacts.google.com/person/c123",
+            "description": "Super admin only; null for everyone else"
+          }
+        },
+        "required": [
+          "status",
+          "contact",
+          "differences",
+          "openUrl"
+        ]
+      },
+      "AddedGoogleContactCardDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "saved",
+            "description": "`off`: Google Contacts is not set up, so hide the button",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactStatus"
+              }
+            ]
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Only when `saved`",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoogleContactDto"
+              }
+            ]
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoogleContactDifferenceDto"
+            }
+          },
+          "openUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://contacts.google.com/person/c123",
+            "description": "Super admin only; null for everyone else"
+          },
+          "added": {
+            "type": "boolean",
+            "example": true,
+            "description": "false when the contact was already in Google"
+          }
+        },
+        "required": [
+          "status",
+          "contact",
+          "differences",
+          "openUrl",
+          "added"
         ]
       },
       "QuotationLeadRefDto": {
@@ -25931,6 +27571,12 @@
             "nullable": true,
             "description": "null for leads with no trip and for the other row"
           },
+          "tripSlug": {
+            "type": "string",
+            "nullable": true,
+            "example": "hunza-valley-escape",
+            "description": "null whenever tripId is null"
+          },
           "title": {
             "type": "string",
             "nullable": true,
@@ -25946,6 +27592,7 @@
           "confirmed",
           "successRate",
           "tripId",
+          "tripSlug",
           "title",
           "isOther"
         ]
@@ -26016,6 +27663,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "hunza-valley-escape"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley Escape"
@@ -26027,6 +27678,7 @@
         },
         "required": [
           "tripId",
+          "tripSlug",
           "title",
           "confirmed"
         ]
@@ -26246,8 +27898,6 @@
           },
           "slug": {
             "type": "string",
-            "nullable": true,
-            "description": "Trips only",
             "example": "hunza-explorer"
           },
           "name": {
@@ -26289,6 +27939,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "BR-2026-0001",
+            "description": "Its readable id in addresses; never reused"
           },
           "status": {
             "type": "string",
@@ -26354,6 +28009,7 @@
         },
         "required": [
           "id",
+          "number",
           "status",
           "kind",
           "item",
@@ -26464,6 +28120,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "BR-2026-0001",
+            "description": "Its readable id in addresses; never reused"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -26545,6 +28206,7 @@
         },
         "required": [
           "id",
+          "number",
           "status",
           "kind",
           "item",
@@ -27227,11 +28889,16 @@
           "name": {
             "type": "string",
             "example": "Karim Inn Skardu"
+          },
+          "slug": {
+            "type": "string",
+            "example": "karim-inn-skardu"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "VendorDetailResponseDto": {
@@ -27308,7 +28975,8 @@
             "example": [
               {
                 "id": "uuid",
-                "name": "Karim Inn Skardu"
+                "name": "Karim Inn Skardu",
+                "slug": "karim-inn-skardu"
               }
             ],
             "type": "array",
@@ -28298,11 +29966,16 @@
           "name": {
             "type": "string",
             "example": "Gilgit"
+          },
+          "slug": {
+            "type": "string",
+            "example": "gilgit"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "HotelVendorRefDto": {
@@ -28315,11 +29988,16 @@
           "name": {
             "type": "string",
             "example": "Serena Hotels"
+          },
+          "code": {
+            "type": "string",
+            "example": "TVN-007"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "code"
         ]
       },
       "AdminHotelListItemDto": {
@@ -28328,6 +30006,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "pine-park-shogran",
+            "description": "Its readable id in addresses; made from the first name, never changes"
           },
           "name": {
             "type": "string",
@@ -28394,6 +30077,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "address",
           "starRating",
@@ -28424,28 +30108,6 @@
         "required": [
           "data",
           "meta"
-        ]
-      },
-      "HotelVendorDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Serena Hotels"
-          },
-          "code": {
-            "type": "string",
-            "example": "TVN-007"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "code"
         ]
       },
       "AdminHotelImageDto": {
@@ -28580,6 +30242,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "slug": {
+            "type": "string",
+            "example": "pine-park-shogran",
+            "description": "Its readable id in addresses; made from the first name, never changes"
+          },
           "name": {
             "type": "string",
             "example": "Serena Gilgit"
@@ -28638,7 +30305,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/HotelVendorDetailDto"
+                "$ref": "#/components/schemas/HotelVendorRefDto"
               }
             ]
           },
@@ -28663,6 +30330,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "address",
           "starRating",
@@ -28970,11 +30638,16 @@
           "name": {
             "type": "string",
             "example": "Naran & Kaghan"
+          },
+          "slug": {
+            "type": "string",
+            "example": "naran-kaghan"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ]
       },
       "AdminTripListItemDto": {
@@ -29297,6 +30970,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "naran-kaghan-explorer"
+          },
           "startDate": {
             "type": "string",
             "format": "date",
@@ -29333,6 +31010,7 @@
         "required": [
           "id",
           "tripId",
+          "tripSlug",
           "startDate",
           "seatsTotal",
           "seatsTaken",
@@ -30251,6 +31929,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "neelum-valley"
+          },
           "name": {
             "type": "string",
             "example": "Summer 2025, coaster"
@@ -30314,6 +31996,7 @@
           "lines",
           "id",
           "tripId",
+          "tripSlug",
           "name",
           "days",
           "payingGuests",
@@ -30385,6 +32068,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "tripSlug": {
+            "type": "string",
+            "example": "neelum-valley"
+          },
           "tripTitle": {
             "type": "string",
             "example": "Neelum Valley"
@@ -30411,6 +32098,7 @@
         },
         "required": [
           "tripId",
+          "tripSlug",
           "tripTitle",
           "tripDays",
           "tripPrice",
@@ -30931,11 +32619,16 @@
           "name": {
             "type": "string",
             "example": "Northern Wheels"
+          },
+          "code": {
+            "type": "string",
+            "example": "TVN-007"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "code"
         ]
       },
       "AdminVehicleListItemDto": {
@@ -30944,6 +32637,11 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "toyota-prado",
+            "description": "Its readable id in addresses; made from the first name, never changes"
           },
           "name": {
             "type": "string",
@@ -31011,6 +32709,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "type",
           "capacity",
@@ -31040,28 +32739,6 @@
         "required": [
           "data",
           "meta"
-        ]
-      },
-      "VehicleVendorDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Northern Wheels"
-          },
-          "code": {
-            "type": "string",
-            "example": "TVN-007"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "code"
         ]
       },
       "AdminVehicleImageDto": {
@@ -31154,6 +32831,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "slug": {
+            "type": "string",
+            "example": "toyota-prado",
+            "description": "Its readable id in addresses; made from the first name, never changes"
+          },
           "name": {
             "type": "string",
             "example": "Toyota Prado"
@@ -31217,7 +32899,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/VehicleVendorDetailDto"
+                "$ref": "#/components/schemas/VehicleVendorRefDto"
               }
             ]
           },
@@ -31242,6 +32924,7 @@
         },
         "required": [
           "id",
+          "slug",
           "name",
           "type",
           "capacity",
@@ -31552,6 +33235,277 @@
           "expiresAt"
         ]
       },
+      "MediaType": {
+        "type": "string",
+        "enum": [
+          "photo",
+          "video"
+        ]
+      },
+      "MediaUploaderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bilal Ahmed"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "MediaFileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "description": "The public address; send it to a photo list to use the photo"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaType"
+              }
+            ]
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 812000
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploadedBy": {
+            "description": "Only known for files uploaded in the gallery",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaUploaderDto"
+              }
+            ]
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hidden files are listed only for admins"
+          },
+          "usedCount": {
+            "type": "number",
+            "description": "How many pages use it, archived pages included",
+            "example": 2
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "type",
+          "sizeBytes",
+          "caption",
+          "uploadedAt",
+          "uploadedBy",
+          "hidden",
+          "usedCount"
+        ]
+      },
+      "MediaListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaFileDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/StaffPaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PresignMediaDto": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "video/mp4"
+            ],
+            "example": "video/mp4"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "The exact size: up to 5 MB for a photo, 50 MB for a video",
+            "minimum": 1,
+            "maximum": 52428800,
+            "example": 812000
+          }
+        },
+        "required": [
+          "contentType",
+          "sizeBytes"
+        ]
+      },
+      "SaveMediaDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The fileUrl from POST /admin/media/upload, after the upload"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "MediaUseKind": {
+        "type": "string",
+        "enum": [
+          "destination",
+          "trip",
+          "hotel",
+          "vehicle",
+          "quotation"
+        ]
+      },
+      "MediaUseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaUseKind"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Hunza Valley"
+          },
+          "path": {
+            "type": "string",
+            "description": "The page in the admin",
+            "example": "/admin/destinations/hunza"
+          },
+          "isArchived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "path",
+          "isArchived"
+        ]
+      },
+      "MediaFileDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "description": "The public address; send it to a photo list to use the photo"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaType"
+              }
+            ]
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 812000
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploadedBy": {
+            "description": "Only known for files uploaded in the gallery",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaUploaderDto"
+              }
+            ]
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hidden files are listed only for admins"
+          },
+          "usedCount": {
+            "type": "number",
+            "description": "How many pages use it, archived pages included",
+            "example": 2
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaUseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "type",
+          "sizeBytes",
+          "caption",
+          "uploadedAt",
+          "uploadedBy",
+          "hidden",
+          "usedCount",
+          "uses"
+        ]
+      },
+      "UpdateMediaDto": {
+        "type": "object",
+        "properties": {
+          "caption": {
+            "type": "string",
+            "description": "null or an empty text clears it",
+            "nullable": true,
+            "maxLength": 200,
+            "example": "Sunrise over Hunza"
+          }
+        },
+        "required": [
+          "caption"
+        ]
+      },
       "TripRunStatus": {
         "type": "string",
         "enum": [
@@ -31571,11 +33525,16 @@
           "title": {
             "type": "string",
             "example": "Hunza Valley"
+          },
+          "slug": {
+            "type": "string",
+            "example": "hunza-valley"
           }
         },
         "required": [
           "id",
-          "title"
+          "title",
+          "slug"
         ]
       },
       "TripRunDepartureDto": {
@@ -31685,6 +33644,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001",
+            "description": "Its readable id in addresses; never reused"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley"
@@ -31774,6 +33738,7 @@
         },
         "required": [
           "id",
+          "number",
           "title",
           "startDate",
           "endDate",
@@ -32006,6 +33971,28 @@
           "transaction"
         ]
       },
+      "TripRunRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001"
+          },
+          "title": {
+            "type": "string",
+            "example": "Hunza Valley"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title"
+        ]
+      },
       "ExpenseDto": {
         "type": "object",
         "properties": {
@@ -32013,11 +34000,16 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "EX-2026-0001",
+            "description": "Its readable id in addresses; never reused"
+          },
           "tripRun": {
-            "description": "The trip run (id and title)",
+            "description": "The trip run (id, number and title)",
             "allOf": [
               {
-                "$ref": "#/components/schemas/TripRunTripDto"
+                "$ref": "#/components/schemas/TripRunRefDto"
               }
             ]
           },
@@ -32067,6 +34059,7 @@
         },
         "required": [
           "id",
+          "number",
           "tripRun",
           "amount",
           "category",
@@ -32201,6 +34194,24 @@
           "sizeBytes"
         ]
       },
+      "FileLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Opens the file until `expiresAt`, without signing in"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "UTC ISO time, 5 minutes from now",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
       "UpdateExpenseDto": {
         "type": "object",
         "properties": {
@@ -32278,10 +34289,10 @@
             "description": "Never changes and is never reused"
           },
           "tripRun": {
-            "description": "The trip run (id and title)",
+            "description": "The trip run (id, number and title)",
             "allOf": [
               {
-                "$ref": "#/components/schemas/TripRunTripDto"
+                "$ref": "#/components/schemas/TripRunRefDto"
               }
             ]
           },
@@ -32591,6 +34602,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley"
@@ -32621,6 +34636,7 @@
         },
         "required": [
           "id",
+          "number",
           "title",
           "status",
           "startDate",
@@ -32731,6 +34747,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "number": {
+            "type": "string",
+            "example": "TR-2026-0001"
+          },
           "title": {
             "type": "string",
             "example": "Hunza Valley"
@@ -32790,6 +34810,7 @@
         },
         "required": [
           "id",
+          "number",
           "title",
           "status",
           "startDate",

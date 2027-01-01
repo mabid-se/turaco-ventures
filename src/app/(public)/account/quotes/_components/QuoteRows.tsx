@@ -46,7 +46,7 @@ const QuoteRows = ({ quotes }: { quotes: MyQuoteRow[] }) => (
             <TableRow key={quote.id}>
               <TableHead scope="row">
                 <Link
-                  href={myQuoteLink(quote.id)}
+                  href={myQuoteLink(quote)}
                   className="inline-flex min-h-11 items-center font-semibold tabular-nums underline-offset-4 hover:underline"
                 >
                   {quote.number}
@@ -71,7 +71,7 @@ const QuoteRows = ({ quotes }: { quotes: MyQuoteRow[] }) => (
       {quotes.map((quote) => (
         <li key={quote.id}>
           <Link
-            href={myQuoteLink(quote.id)}
+            href={myQuoteLink(quote)}
             className="block rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition duration-150 hover:bg-accent active:scale-98 motion-reduce:transition-none"
           >
             <span className="flex items-center justify-between gap-2">

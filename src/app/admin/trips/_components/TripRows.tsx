@@ -22,7 +22,7 @@ import {
   tripTypeAndDays,
 } from '@/lib/trips-admin'
 
-const pageOf = (trip: TripRow) => `${TRIPS_PAGE_LINK}/${trip.id}`
+const pageOf = (trip: TripRow) => `${TRIPS_PAGE_LINK}/${trip.slug}`
 const archivedOn = (trip: TripRow) => (trip.archivedAt ? `Archived ${formatDate(trip.archivedAt)}` : 'Archived')
 
 /** The cover photo, the title as a link to the trip's page, and "Both · 3 days" under it. */

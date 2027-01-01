@@ -264,15 +264,12 @@ describe('LeadsInbox, links (spec M2-05 AC-8)', () => {
     await screen.findByText('134 leads')
 
     await userEvent.click(within(within(table()).getAllByRole('row')[1]!).getAllByRole('cell')[0]!)
-    expect(push).toHaveBeenCalledWith('/admin/leads/7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f')
+    expect(push).toHaveBeenCalledWith('/admin/leads/TV-2611-58')
     expect(within(table()).getAllByRole('link', { name: 'Hamza Iqbal' })[0]).toHaveAttribute(
       'href',
-      '/admin/leads/7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+      '/admin/leads/TV-2611-58',
     )
-    expect(within(cards()).getAllByRole('link')[0]).toHaveAttribute(
-      'href',
-      '/admin/leads/7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
-    )
+    expect(within(cards()).getAllByRole('link')[0]).toHaveAttribute('href', '/admin/leads/TV-2611-58')
     const callLinks = screen
       .getAllByRole('link')
       .filter((link) => /^(tel:|https:\/\/wa\.me)/.test(link.getAttribute('href') ?? ''))

@@ -86,7 +86,7 @@ const Preview = ({ lead, canAssign, isBusy, onMove }: LeadPreviewProps & { lead:
         <h3 className="text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">Move to</h3>
         <MoveButtons lead={lead} isBusy={isBusy} onMove={(next) => onMove(lead, next)} />
         <Button asChild className="mt-5 w-full">
-          <Link href={leadPageLink(lead.id)}>
+          <Link href={leadPageLink(lead)}>
             Open lead
             <ArrowRight aria-hidden="true" />
           </Link>

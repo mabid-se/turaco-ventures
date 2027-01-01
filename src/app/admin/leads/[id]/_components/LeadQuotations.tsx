@@ -17,7 +17,7 @@ const QuotationLink = ({ quotation }: { quotation: QuotationRow }) => {
   return (
     <li>
       <Link
-        href={quotationPageLink(quotation.id)}
+        href={quotationPageLink(quotation)}
         className="flex items-center gap-4 px-5 py-3 transition duration-150 hover:bg-accent active:scale-98 motion-reduce:transition-none"
       >
         <span className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ const QuotationRows = ({ leadId }: { leadId: string }) => {
 }
 
 /** The lead's quotations, newest first, and "Create quotation" (spec M4-03 AC-1, mockup `m2-10`). */
-const LeadQuotations = ({ leadId }: { leadId: string }) => (
+const LeadQuotations = ({ lead }: { lead: { id: string; leadNumber: string } }) => (
   <section
     aria-labelledby="lead-quotations-title"
     className="rounded-2xl border bg-card text-card-foreground shadow-sm"
@@ -101,13 +101,13 @@ const LeadQuotations = ({ leadId }: { leadId: string }) => (
         Quotations
       </h2>
       <Button asChild variant="outline" size="sm">
-        <Link href={newQuotationLink(leadId)}>
+        <Link href={newQuotationLink(lead)}>
           <Plus aria-hidden="true" />
           Create quotation
         </Link>
       </Button>
     </div>
-    <QuotationRows leadId={leadId} />
+    <QuotationRows leadId={lead.id} />
   </section>
 )
 

@@ -118,7 +118,7 @@ const TripPlan = ({ trip }: { trip: MyItinerary }) => (
             <dt className="text-muted-foreground">Quotation</dt>
             <dd>
               <Link
-                href={myQuoteLink(trip.quotationId)}
+                href={myQuoteLink({ number: trip.quotationNumber })}
                 className="inline-flex min-h-11 items-center font-semibold tabular-nums underline underline-offset-4"
               >
                 {trip.quotationNumber}

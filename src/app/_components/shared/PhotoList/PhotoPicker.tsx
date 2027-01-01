@@ -23,13 +23,14 @@ type PhotoPickerProps = {
   rejected: { name: string; reason: string }[]
   notSetUp: boolean
   onPick: (files: File[]) => void
+  galleryButton?: ReactNode
 }
 
 /**
  * The drop area with "Choose photos" (spec M3-01 AC-2), the alert for files that were not added (AC-3) and the "not set
  * up" alert that turns adding off (AC-5).
  */
-const PhotoPicker = ({ rejected, notSetUp, onPick }: PhotoPickerProps) => {
+const PhotoPicker = ({ rejected, notSetUp, onPick, galleryButton }: PhotoPickerProps) => {
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     onPick(Array.from(event.currentTarget.files ?? []))
     event.currentTarget.value = ''
@@ -55,7 +56,7 @@ const PhotoPicker = ({ rejected, notSetUp, onPick }: PhotoPickerProps) => {
         data-disabled={notSetUp || undefined}
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
-        className="flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed border-input p-4 transition-colors has-focus-visible:border-ring data-disabled:opacity-50"
+        className="flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed border-input p-4 transition-colors has-focus-visible:border-ring"
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
           <Upload className="size-5" aria-hidden="true" />
@@ -66,24 +67,27 @@ const PhotoPicker = ({ rejected, notSetUp, onPick }: PhotoPickerProps) => {
             JPG, PNG or WebP, up to 5 MB each. Up to 20 photos.
           </p>
         </div>
-        <label
-          className={cn(
-            buttonVariants({ variant: 'outline' }),
-            'cursor-pointer has-focus-visible:ring-3 has-focus-visible:ring-ring/35 has-disabled:cursor-not-allowed',
-          )}
-        >
-          <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            disabled={notSetUp}
-            aria-describedby="photo-rules"
-            onChange={onChange}
-            className="sr-only"
-          />
-          <ImageIcon aria-hidden="true" />
-          Choose photos
-        </label>
+        <div className="flex flex-wrap gap-2">
+          <label
+            className={cn(
+              buttonVariants({ variant: 'outline' }),
+              'cursor-pointer has-focus-visible:ring-3 has-focus-visible:ring-ring/35 has-disabled:cursor-not-allowed has-disabled:opacity-50',
+            )}
+          >
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              disabled={notSetUp}
+              aria-describedby="photo-rules"
+              onChange={onChange}
+              className="sr-only"
+            />
+            <ImageIcon aria-hidden="true" />
+            Choose photos
+          </label>
+          {galleryButton}
+        </div>
       </div>
       {count > 0 && (
         <TitledAlert title={`${count} ${count === 1 ? 'photo was' : 'photos were'} not added`}>

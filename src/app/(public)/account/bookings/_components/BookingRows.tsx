@@ -15,7 +15,7 @@ const BookingRows = ({ requests }: { requests: MyBookingRequest[] }) => (
       return (
         <li key={request.id} className="transition duration-300 motion-reduce:transition-none starting:opacity-0">
           <Link
-            href={myBookingLink(request.id)}
+            href={myBookingLink(request)}
             className="flex items-center gap-4 rounded-2xl border bg-card p-3 text-card-foreground shadow-sm transition duration-150 hover:bg-accent active:scale-98 motion-reduce:transition-none sm:p-4"
           >
             <span className="relative size-20 shrink-0 overflow-hidden rounded-xl">
@@ -33,7 +33,7 @@ const BookingRows = ({ requests }: { requests: MyBookingRequest[] }) => (
                 {requestDates(request)} · {peopleLabel(request.people)}
               </span>
               <span className="block text-sm text-muted-foreground">
-                Sent {formatDate(request.createdAt)}
+                <span className="tabular-nums">{request.number}</span> · Sent {formatDate(request.createdAt)}
                 {request.quotation && <span className="tabular-nums"> · {request.quotation.number}</span>}
               </span>
             </span>

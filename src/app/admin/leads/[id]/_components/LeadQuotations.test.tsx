@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 
-import { LEAD_ID } from '@/test/handlers/lead-detail'
-import { leadQuotationRows, listQuotationsHandler, QUOTATION_ID } from '@/test/handlers/quotations'
+import { LEAD_ID, leadDetail } from '@/test/handlers/lead-detail'
+import { leadQuotationRows, listQuotationsHandler } from '@/test/handlers/quotations'
 import { page } from '@/test/handlers/staff'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push: 
 
 function showCard(list = listQuotationsHandler()) {
   server.use(list.handler)
-  renderWithQuery(<LeadQuotations leadId={LEAD_ID} />)
+  renderWithQuery(<LeadQuotations lead={leadDetail()} />)
   return list
 }
 
@@ -28,8 +28,8 @@ describe('LeadQuotations, the lead page card (spec M4-03 AC-1)', () => {
 
     const rows = await screen.findAllByRole('link', { name: /^QT-/ })
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
-      `/admin/quotations/${QUOTATION_ID}`,
-      `/admin/quotations/${leadQuotationRows[1]!.id}`,
+      '/admin/quotations/QT-2026-0014',
+      '/admin/quotations/QT-2026-0012',
     ])
     expect(rows[0]).toHaveTextContent('QT-2026-0014')
     expect(rows[0]).toHaveTextContent('Draft')
@@ -46,7 +46,7 @@ describe('LeadQuotations, the lead page card (spec M4-03 AC-1)', () => {
 
     expect(within(card()).getByRole('link', { name: 'Create quotation' })).toHaveAttribute(
       'href',
-      `/admin/quotations/new?leadId=${LEAD_ID}`,
+      '/admin/quotations/new?leadId=TV-2611-58',
     )
   })
 

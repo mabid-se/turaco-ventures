@@ -103,7 +103,7 @@ const QuotationLink = ({ request, onConflict }: QuotationLinkProps) => {
       </h3>
       {request.quotation && (
         <div className="flex items-center justify-between gap-3">
-          <Link href={quotationPageLink(request.quotation.id)} className="font-semibold tabular-nums hover:underline">
+          <Link href={quotationPageLink(request.quotation)} className="font-semibold tabular-nums hover:underline">
             {request.quotation.number}
           </Link>
           <Button type="button" variant="outline" size="sm" disabled={update.isPending} onClick={() => link(null)}>

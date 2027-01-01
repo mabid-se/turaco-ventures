@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/app/_components/ui/sonner'
 import { parseContentList } from '@/lib/content-list'
 import { VEHICLE_CHIPS } from '@/lib/vehicles'
-import { archiveVehicleHandler, PRADO, vehicleListHandler } from '@/test/handlers/admin-vehicles'
+import { archiveVehicleHandler, vehicleListHandler } from '@/test/handlers/admin-vehicles'
 import { page } from '@/test/handlers/staff'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -71,7 +71,7 @@ describe('VehiclesManager, the list (spec M3-05 AC-1)', () => {
 
     await screen.findByRole('row', { name: /Toyota Prado/ })
     const prado = within(rowOf('Toyota Prado'))
-    expect(prado.getByRole('link', { name: 'Toyota Prado' })).toHaveAttribute('href', `/admin/transport/${PRADO.id}`)
+    expect(prado.getByRole('link', { name: 'Toyota Prado' })).toHaveAttribute('href', '/admin/transport/toyota-prado')
     expect(prado.getByText('4x4 jeep')).toBeInTheDocument()
     expect(prado.getByText('6')).toBeInTheDocument()
     expect(prado.getByText('Karim Prado Skardu')).toBeInTheDocument()

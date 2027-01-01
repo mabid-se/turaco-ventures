@@ -1,18 +1,22 @@
-import { CircleAlert, ImagePlus, LoaderCircle } from 'lucide-react'
+import { CircleAlert, ImagePlus, Images, LoaderCircle, Upload } from 'lucide-react'
 import { type ChangeEvent, type FormEvent, useId, useRef, useState } from 'react'
 
 import { Button } from '@/app/_components/ui/button'
+import { DropdownMenuItem } from '@/app/_components/ui/dropdown-menu'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
 import { Popover, PopoverAnchor, PopoverContent } from '@/app/_components/ui/popover'
+import { useGalleryPicker } from '@/app/admin/_components/GalleryPicker/PickerHost'
 import type { PendingPhoto, TextPhotos } from '@/hooks/use-text-photos'
 import { PHOTO_TYPES } from '@/lib/photos'
+import { MAX_TEXT_PHOTOS } from '@/lib/rich-text'
 
 import ToolButton from './ToolButton'
+import { ITEM, ToolMenu } from './ToolMenus'
 
 /** "Describe this photo" (AC-5): the short description is read aloud and shown if the photo cannot load. */
 const Describe = ({ pending, photos }: { pending: PendingPhoto; photos: TextPhotos }) => {
-  const [alt, setAlt] = useState('')
+  const [alt, setAlt] = useState(pending.caption)
   const inputId = useId()
   const titleId = useId()
   const onSubmit = (event: FormEvent) => {
@@ -25,11 +29,14 @@ const Describe = ({ pending, photos }: { pending: PendingPhoto; photos: TextPhot
       <p id={titleId} className="text-sm font-semibold">
         Describe this photo
       </p>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a local preview (blob address), not a page photo */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small preview (a blob address, or the gallery's), not a page photo */}
       <img src={pending.preview} alt="" className="aspect-video w-full rounded-lg object-cover" />
       <Label htmlFor={inputId}>Short description</Label>
       <Input id={inputId} maxLength={200} value={alt} onChange={(event) => setAlt(event.currentTarget.value)} />
-      <p className="text-sm text-muted-foreground">Read aloud by screen readers and shown if the photo cannot load.</p>
+      <p className="text-sm text-muted-foreground">
+        {!pending.file && 'Filled from the gallery caption. '}
+        Read aloud by screen readers and shown if the photo cannot load.
+      </p>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={photos.close}>
           Cancel
@@ -40,8 +47,40 @@ const Describe = ({ pending, photos }: { pending: PendingPhoto; photos: TextPhot
   )
 }
 
-/** The Photo button: picks one JPG, PNG or WebP, then asks for its description (AC-5). */
-const PhotoTool = ({ photos }: { photos: TextPhotos }) => {
+type PhotoButtonProps = { photos: TextPhotos; label: string; onUpload: () => void }
+
+/** Uploads at once, or asks "Upload a photo" or "Choose from gallery" when the person may open the gallery (M9-04). */
+const PhotoButton = ({ photos, label, onUpload }: PhotoButtonProps) => {
+  const openPicker = useGalleryPicker()
+  if (!openPicker) {
+    return <ToolButton name="Photo" icon={ImagePlus} disabled={photos.notSetUp || photos.isBusy} onClick={onUpload} />
+  }
+  const choose = () =>
+    openPicker({
+      place: label,
+      backLabel: 'Back to the text',
+      added: [],
+      room: photos.room(),
+      limit: MAX_TEXT_PHOTOS,
+      single: true,
+      onPick: ([file]) => file && photos.pickFromGallery(file),
+    })
+  return (
+    <ToolMenu name="Photo" width="w-60" trigger={<ImagePlus aria-hidden="true" />} disabled={photos.isBusy}>
+      <DropdownMenuItem className={ITEM} disabled={photos.notSetUp} onSelect={onUpload}>
+        <Upload aria-hidden="true" />
+        Upload a photo
+      </DropdownMenuItem>
+      <DropdownMenuItem className={ITEM} onSelect={choose}>
+        <Images aria-hidden="true" />
+        Choose from gallery
+      </DropdownMenuItem>
+    </ToolMenu>
+  )
+}
+
+/** The Photo button: takes one JPG, PNG or WebP, or a gallery photo, then asks for its description (AC-5). */
+const PhotoTool = ({ photos, label }: { photos: TextPhotos; label: string }) => {
   const input = useRef<HTMLInputElement>(null)
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     photos.pick(event.currentTarget.files?.[0])
@@ -50,12 +89,9 @@ const PhotoTool = ({ photos }: { photos: TextPhotos }) => {
   return (
     <Popover open={photos.pending !== null} onOpenChange={(open) => !open && photos.close()}>
       <PopoverAnchor asChild>
-        <ToolButton
-          name="Photo"
-          icon={ImagePlus}
-          disabled={photos.notSetUp || photos.isBusy}
-          onClick={() => input.current?.click()}
-        />
+        <span className="inline-flex">
+          <PhotoButton photos={photos} label={label} onUpload={() => input.current?.click()} />
+        </span>
       </PopoverAnchor>
       <input
         ref={input}

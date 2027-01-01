@@ -75,7 +75,7 @@ const TripRunFilters = ({ state, role, today, onChange }: FiltersProps) => {
     >
       <SearchBox
         label="Search trip runs"
-        placeholder="Title or customer"
+        placeholder="Number, title or customer"
         value={state.q}
         onSearch={(q, how) => change({ q }, how)}
       />

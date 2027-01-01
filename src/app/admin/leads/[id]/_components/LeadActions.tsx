@@ -49,7 +49,7 @@ const LeadActions = ({ lead }: { lead: LeadDetail }) => {
   return (
     <>
       <Button asChild variant="outline">
-        <Link href={leadEditLink(lead.id)}>
+        <Link href={leadEditLink(lead)}>
           <Pencil aria-hidden="true" />
           Edit details
         </Link>

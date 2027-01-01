@@ -59,7 +59,7 @@ describe('NewestLeads (spec M2-04)', () => {
 
     expect(within(rows()[0]!).getByRole('link', { name: /Hamza Iqbal/ })).toHaveAttribute(
       'href',
-      `/admin/leads/${newestLeads[0]!.id}`,
+      '/admin/leads/TV-2611-58',
     )
     expect(screen.getByRole('link', { name: 'View all leads' })).toHaveAttribute('href', '/admin/leads')
   })

@@ -48,7 +48,7 @@ const StatusLine = ({ quotation }: { quotation: QuotationDetail }) => {
 /** Lead roles go back to the lead; operations and accounts, who have no lead pages, to the list. */
 const BackLink = ({ quotation, canOpenLead }: { quotation: QuotationDetail; canOpenLead: boolean }) => {
   const [href, label] = canOpenLead
-    ? [leadPageLink(quotation.lead.id), `Back to ${quotation.lead.leadNumber}`]
+    ? [leadPageLink(quotation.lead), `Back to ${quotation.lead.leadNumber}`]
     : [QUOTATIONS_PAGE_LINK, 'Quotations']
   return (
     <Link
@@ -80,7 +80,7 @@ const LeadCard = ({ quotation, canOpenLead }: { quotation: QuotationDetail; canO
   return (
     <aside aria-label="Lead" className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm">
       {canOpenLead && (
-        <Link href={leadPageLink(quotation.lead.id)} className="font-semibold underline-offset-4 hover:underline">
+        <Link href={leadPageLink(quotation.lead)} className="font-semibold underline-offset-4 hover:underline">
           {name}
         </Link>
       )}

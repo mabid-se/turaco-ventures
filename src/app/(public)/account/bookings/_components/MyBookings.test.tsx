@@ -63,9 +63,9 @@ describe('MyBookings (spec M5-05 AC-6, AC-10)', () => {
     expect(chips.getByRole('button', { name: 'Confirmed 1' })).toBeInTheDocument()
     expect(chips.getByRole('button', { name: 'Cancelled 1' })).toBeInTheDocument()
     const rows = within(screen.getByRole('list', { name: 'Your booking requests' })).getAllByRole('link')
-    expect(rows[0]).toHaveAttribute('href', '/account/bookings/9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b')
+    expect(rows[0]).toHaveAttribute('href', '/account/bookings/BR-2026-0007')
     expect(rows[0]).toHaveTextContent(
-      'TripPendingHunza & Attabad Lake in winterDecember 24th to 28th, 2026 · 2 peopleSent December 9th, 2026',
+      'TripPendingHunza & Attabad Lake in winterDecember 24th to 28th, 2026 · 2 peopleBR-2026-0007 · Sent December 9th, 2026',
     )
     expect(rows[1]).toHaveTextContent('Confirmed')
     expect(rows[1]).toHaveTextContent('Sent November 18th, 2026 · QT-2026-0019')

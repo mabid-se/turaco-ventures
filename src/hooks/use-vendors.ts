@@ -1,5 +1,6 @@
 'use client'
 
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import { LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
 import {
@@ -87,10 +88,14 @@ export function useVendorList(initial: VendorListState) {
 export const vendorDetailKey = (id: string) => [...VENDORS_QUERY_KEY, 'detail', id]
 
 /** One vendor with its linked hotels and vehicles (spec M3-02 AC-9, AC-11). */
-export function useVendor(id: string) {
-  const vendor = useQuery({
-    queryKey: vendorDetailKey(id),
-    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/vendors/{id}', { params: { path: { id } } })),
+export function useVendor(address: string) {
+  const vendor = useItemByAddress({
+    address,
+    keyOf: vendorDetailKey,
+    fetchItem: (id) =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/vendors/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.code,
   })
   useSignInOn([vendor.error])
   return vendor

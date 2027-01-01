@@ -49,7 +49,9 @@ const RequestDetails = ({ request, showQuotation }: RequestDetailsProps) => {
   return (
     <>
       <section aria-label="Item" className="grid gap-1">
-        <p className={EYEBROW}>{BOOKING_KIND_NAMES[request.kind]}</p>
+        <p className={EYEBROW}>
+          <span>{BOOKING_KIND_NAMES[request.kind]}</span> · <span className="tabular-nums">{request.number}</span>
+        </p>
         <p className="text-lg font-semibold">{request.item.name}</p>
         <Link
           href={publicItemLink(request.kind, request.item.slug)}

@@ -19,7 +19,7 @@ type Props = { id: string; role: Role }
 
 const BackToLead = ({ quotation }: { quotation: QuotationDetail }) => (
   <Link
-    href={leadPageLink(quotation.lead.id)}
+    href={leadPageLink(quotation.lead)}
     className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
   >
     <ArrowLeft aria-hidden="true" className="size-4" />
@@ -67,7 +67,7 @@ const EditForm = ({ quotation, role }: { quotation: QuotationDetail; role: Role 
         busyLabel: 'Saving',
         isSaving: form.isSaving,
         canSave: form.canSave,
-        cancelHref: leadPageLink(quotation.lead.id),
+        cancelHref: leadPageLink(quotation.lead),
       }}
       onSubmit={form.submit}
     />

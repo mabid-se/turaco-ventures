@@ -157,7 +157,7 @@ const Toolbar = ({ editor, label, photos }: ToolbarProps) => {
       <ToolDivider />
       <LinkTool editor={editor} href={state.href} />
       <TableMenu editor={editor} inTable={state.inTable} />
-      <PhotoTool photos={photos} />
+      <PhotoTool photos={photos} label={label} />
     </div>
   )
 }

@@ -58,7 +58,7 @@ describe('NewQuotation, filled in from the lead (spec M4-03 AC-2)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'New quotation' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'TV 2611.58 Hamza Iqbal' })).toHaveAttribute(
       'href',
-      `/admin/leads/${LEAD_ID}`,
+      '/admin/leads/TV-2611-58',
     )
     expect(screen.getByText('The lead asked for')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Trip' })).toBeChecked()
@@ -87,7 +87,7 @@ describe('NewQuotation, filled in from the lead (spec M4-03 AC-2)', () => {
   it('goes back to the lead page with Cancel (Assumptions)', async () => {
     showNew()
 
-    expect(await screen.findByRole('link', { name: 'Cancel' })).toHaveAttribute('href', `/admin/leads/${LEAD_ID}`)
+    expect(await screen.findByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/admin/leads/TV-2611-58')
   })
 
   it('says when the lead is not found, with Back to leads', async () => {
@@ -130,7 +130,7 @@ describe('NewQuotation, Create quotation (spec M4-03 AC-9, Error behavior)', () 
 
     expect(await screen.findByText('Quotation QT-2026-0015 created')).toBeInTheDocument()
     expect(screen.getByText('TV 2611.58 is now Quoted.')).toBeInTheDocument()
-    expect(push).toHaveBeenCalledWith(`/admin/quotations/${NEW_QUOTATION_ID}`)
+    expect(push).toHaveBeenCalledWith('/admin/quotations/QT-2026-0015')
     expect(create.requests).toHaveLength(1)
   })
 

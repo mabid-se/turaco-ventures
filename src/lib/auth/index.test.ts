@@ -12,6 +12,8 @@ import {
   isAdminLinkActive,
   isStaff,
   landingPath,
+  leadEditLink,
+  leadPageLink,
   newQuotationLink,
   quotationPageLink,
   tripCostsLink,
@@ -28,6 +30,9 @@ import {
 } from '.'
 
 const STAFF_ROLE_LIST = ['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'] as const
+
+const RUN = { number: 'TR-2026-0004' }
+const EXPENSE = { number: 'EX-2026-0009', tripRun: RUN }
 
 afterEach(() => sessionStorage.clear())
 
@@ -204,7 +209,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
   it('shows what a trip costs to the super admin only (spec M9-01 AC-10)', () => {
     expect(STAFF_ROLE_LIST.filter((role) => canSee(role, 'trip-costs'))).toEqual(['super_admin'])
     expect(canSee('customer', 'trip-costs')).toBe(false)
-    expect(tripCostsLink('t 1')).toBe('/admin/trips/t%201/costs')
+    expect(tripCostsLink('naran-kaghan')).toBe('/admin/trips/naran-kaghan/costs')
   })
 
   it('lets every staff role read quotations, and the super admin, admins and sales build and share them (spec M4-03, M4-11 AC-10, M4-04 AC-8)', () => {
@@ -237,7 +242,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
 
     expect(rolesFor('trip-runs')).toEqual(['super_admin', 'admin', 'sales', 'operations', 'accounts'])
     expect(rolesFor('trip-run-editing')).toEqual(['super_admin', 'operations'])
-    expect(tripRunPageLink('run 1')).toBe('/admin/trip-runs/run%201')
+    expect(tripRunPageLink(RUN)).toBe('/admin/trip-runs/TR-2026-0004')
   })
 
   it('lets all but sales read a trip run summary (spec M6-02 Authorization behavior, API M6-05 AC-9)', () => {
@@ -251,12 +256,12 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
 
     expect(rolesFor('expense-adding')).toEqual(['super_admin', 'operations', 'accounts'])
-    expect(addExpenseLink('run 1')).toBe('/admin/trip-runs/run%201/expenses/new')
+    expect(addExpenseLink(RUN)).toBe('/admin/trip-runs/TR-2026-0004/expenses/new')
   })
 
   it("links one expense's read and edit pages (spec M6-04b Q1 A)", () => {
-    expect(expensePageLink('run 1', 'ex 2')).toBe('/admin/trip-runs/run%201/expenses/ex%202')
-    expect(editExpenseLink('run 1', 'ex 2')).toBe('/admin/trip-runs/run%201/expenses/ex%202/edit')
+    expect(expensePageLink(EXPENSE)).toBe('/admin/trip-runs/TR-2026-0004/expenses/EX-2026-0009')
+    expect(editExpenseLink(EXPENSE)).toBe('/admin/trip-runs/TR-2026-0004/expenses/EX-2026-0009/edit')
   })
 
   it('lets every staff role but sales read expenses, and only the super admin and accounts keep the books (spec M6-04)', () => {
@@ -293,9 +298,22 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('reports')).toEqual(['super_admin', 'admin', 'accounts'])
   })
 
+  it('opens the gallery for operations and admins, hides files for admins, removes them for the super admin (spec M9-04 AC-6, AC-7, AC-10)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('gallery')).toEqual(['super_admin', 'admin', 'operations'])
+    expect(rolesFor('gallery-hiding')).toEqual(['super_admin', 'admin'])
+    expect(rolesFor('gallery-removing')).toEqual(['super_admin'])
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
-    expect(quotationPageLink('q 1')).toBe('/admin/quotations/q%201')
-    expect(newQuotationLink('lead-1')).toBe('/admin/quotations/new?leadId=lead-1')
+    expect(quotationPageLink({ number: 'QT-2026-0014' })).toBe('/admin/quotations/QT-2026-0014')
+    expect(newQuotationLink({ leadNumber: 'TV 2611.58' })).toBe('/admin/quotations/new?leadId=TV-2611-58')
+  })
+
+  it('writes a lead number in an address with dashes, because the site skips addresses with a dot (spec M9-02 AC-1)', () => {
+    expect(leadPageLink({ leadNumber: 'TV 2611.58' })).toBe('/admin/leads/TV-2611-58')
+    expect(leadEditLink({ leadNumber: 'TV 2611.58' })).toBe('/admin/leads/TV-2611-58/edit')
   })
 
   it('lists Staff, under Admin, for the super admin only (M2-06 AC-1)', () => {
@@ -308,6 +326,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Trips', '/admin/trips', 'Content'],
       ['Hotels', '/admin/hotels', 'Content'],
       ['Transport', '/admin/transport', 'Content'],
+      ['Gallery', '/admin/gallery', 'Content'],
       ['Vendors', '/admin/vendors', 'Content'],
       ['Trip runs', '/admin/trip-runs', 'Operations'],
       ['Reports', '/admin/reports', 'Operations'],
@@ -334,8 +353,11 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     const navOf = (role: Role) => adminNavFor(role).map((item) => [item.name, item.link, item.section])
     expect(navOf('sales')).toEqual([...salesItems, ['Reviews', '/admin/reviews', 'Admin']])
     // Spec M6-06 AC-1: Reports after Trip runs for admin and accounts, never for sales or operations.
+    // Spec M9-04 AC-10: Gallery after Transport for admin and operations, never for sales or accounts.
     expect(navOf('admin')).toEqual([
-      ...salesItems,
+      ...salesItems.slice(0, 8),
+      ['Gallery', '/admin/gallery', 'Content'],
+      ...salesItems.slice(8),
       ['Reports', '/admin/reports', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Visitors', '/admin/visitors', 'Admin'],
@@ -345,6 +367,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(adminNavFor('operations').map((item) => item.name)).toEqual([
       ...contentAndSales,
       'Transport',
+      'Gallery',
       'Vendors',
       'Trip runs',
       'Reviews',

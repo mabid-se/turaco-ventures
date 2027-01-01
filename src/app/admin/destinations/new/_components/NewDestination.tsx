@@ -29,7 +29,7 @@ const NewDestination = () => {
       next: 'It is a draft. Add photos, then publish it.',
       withPhotos: (count) => `It is a draft with ${count}. Publish it when ready.`,
     })
-    router.push(`${DESTINATIONS_PAGE_LINK}/${destination.id}`)
+    router.push(`${DESTINATIONS_PAGE_LINK}/${destination.slug}`)
   })
 
   return (

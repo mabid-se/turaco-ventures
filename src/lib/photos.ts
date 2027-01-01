@@ -25,17 +25,49 @@ function reasonAgainst(file: File, room: number, limit: number) {
   return null
 }
 
-/**
- * Splits a pick into files to upload and files that break a rule, each with its reason (spec M3-01 AC-3). `room` is
- * how many photos still fit in the list; `limit` names the list's size in the message (10 inside a text, M7-15).
- */
-export function checkPhotoFiles(files: File[], room: number, limit: number = PHOTO_LIMIT) {
+function splitFiles(files: File[], room: number, reasonOf: (file: File, room: number) => string | null) {
   const accepted: File[] = []
   const rejected: RejectedFile[] = []
   for (const file of files) {
-    const reason = reasonAgainst(file, room - accepted.length, limit)
+    const reason = reasonOf(file, room - accepted.length)
     if (reason) rejected.push({ name: file.name, reason })
     else accepted.push(file)
   }
   return { accepted, rejected }
+}
+
+/**
+ * Splits a pick into files to upload and files that break a rule, each with its reason (spec M3-01 AC-3). `room` is
+ * how many photos still fit in the list; `limit` names the list's size in the message (10 inside a text, M7-15).
+ */
+export const checkPhotoFiles = (files: File[], room: number, limit: number = PHOTO_LIMIT) =>
+  splitFiles(files, room, (file, left) => reasonAgainst(file, left, limit))
+
+// The gallery also takes videos (spec M9-04 AC-3; API M9-04 `PresignMediaDto`).
+const VIDEO_TYPE = 'video/mp4'
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024
+export const GALLERY_TYPES = [...PHOTO_TYPES, VIDEO_TYPE] as const
+/** How many files can be on their way to the gallery at once. */
+export const GALLERY_UPLOAD_LIMIT = 20
+
+export const isVideoFile = (file: File) => file.type === VIDEO_TYPE
+
+function galleryReasonAgainst(file: File, room: number) {
+  if (!(GALLERY_TYPES as readonly string[]).includes(file.type)) return 'Only JPG, PNG, WebP or MP4'
+  if (isVideoFile(file) && file.size > VIDEO_MAX_BYTES) return 'Each video must be 50 MB or less'
+  if (!isVideoFile(file) && file.size > PHOTO_MAX_BYTES) return 'Each photo must be 5 MB or less'
+  if (room < 1) return `Only ${GALLERY_UPLOAD_LIMIT} files at once`
+  return null
+}
+
+/** `checkPhotoFiles` for the gallery: photos and videos, `room` is how many more may upload now. */
+export const checkGalleryFiles = (files: File[], room: number) => splitFiles(files, room, galleryReasonAgainst)
+
+/** Names a stored photo whatever host its address has, to tell whether a list already holds it (spec M9-04 AC-9). */
+export function photoKey(url: string) {
+  try {
+    return decodeURIComponent(new URL(url).pathname)
+  } catch {
+    return url
+  }
 }

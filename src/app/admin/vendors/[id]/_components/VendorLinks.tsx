@@ -133,7 +133,7 @@ const LinkGroup = ({ kind, vendor, canEdit }: GroupProps) => {
               className="flex min-h-11 items-center justify-between gap-2 rounded-lg border py-1 pr-1 pl-3"
             >
               <Link
-                href={`${words.page}/${item.id}`}
+                href={`${words.page}/${item.slug}`}
                 className="min-w-0 truncate text-sm font-semibold hover:underline"
               >
                 {item.name}

@@ -171,7 +171,7 @@ describe('QuotationActions, Duplicate (spec M4-11 AC-8)', () => {
     expect(await screen.findByText('Copied to a new draft, QT-2026-0015')).toBeInTheDocument()
     expect(screen.getByText('Same lead, lines and prices. It opens now.')).toBeInTheDocument()
     expect(duplicate.requests).toHaveLength(1)
-    expect(push).toHaveBeenCalledWith(`/admin/quotations/${NEW_QUOTATION_ID}`)
+    expect(push).toHaveBeenCalledWith('/admin/quotations/QT-2026-0015')
   })
 
   it('turns Duplicate off while it runs', async () => {

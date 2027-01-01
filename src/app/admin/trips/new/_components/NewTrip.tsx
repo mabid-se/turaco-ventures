@@ -29,7 +29,7 @@ const NewTrip = () => {
       next: 'Add photos, the itinerary and departures, then publish it.',
       withPhotos: (count) => `${count} saved. Add the itinerary and departures, then publish it.`,
     })
-    router.push(`${TRIPS_PAGE_LINK}/${trip.id}`)
+    router.push(`${TRIPS_PAGE_LINK}/${trip.slug}`)
   })
 
   return (

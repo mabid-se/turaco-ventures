@@ -19,7 +19,6 @@ import { formatCalendarDate, formatCalendarWeekday } from '@/lib/format/formatCa
 import { formatTime } from '@/lib/format/formatDate'
 
 type RowActions = {
-  runId: string
   onView: (expense: Expense) => void
   /** Edit for those who may change the row (spec M6-04b AC-1, Q3 A). */
   canEdit: (expense: Expense) => boolean
@@ -28,7 +27,7 @@ type RowActions = {
 }
 
 /** The row menu (mockup `m6-02`, spec M6-04b AC-1): View for everyone, then Edit and Archive for who may. */
-const RowMenu = ({ expense, runId, canEdit, onArchive }: { expense: Expense } & Omit<RowActions, 'onView'>) => (
+const RowMenu = ({ expense, canEdit, onArchive }: { expense: Expense } & Omit<RowActions, 'onView'>) => (
   <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
       <Button type="button" variant="ghost" size="icon" aria-label={`Actions for ${expenseName(expense)}`}>
@@ -37,14 +36,14 @@ const RowMenu = ({ expense, runId, canEdit, onArchive }: { expense: Expense } & 
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" className="w-48">
       <DropdownMenuItem asChild className="min-h-11">
-        <Link href={expensePageLink(runId, expense.id)}>
+        <Link href={expensePageLink(expense)}>
           <Eye aria-hidden="true" />
           View
         </Link>
       </DropdownMenuItem>
       {canEdit(expense) && (
         <DropdownMenuItem asChild className="min-h-11">
-          <Link href={editExpenseLink(runId, expense.id)}>
+          <Link href={editExpenseLink(expense)}>
             <Pencil aria-hidden="true" />
             Edit
           </Link>
@@ -72,7 +71,9 @@ const ExpenseRow = ({ expense, onView, ...actions }: { expense: Expense } & RowA
         <Badge variant="secondary">{PAYMENT_METHOD_LABELS[expense.paymentMethod]}</Badge>
       </p>
       {expense.note && <p className="mt-0.5 text-sm wrap-break-word">{expense.note}</p>}
-      <p className="mt-0.5 text-sm text-muted-foreground">{expense.addedBy.name}</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">
+        <span>{expense.addedBy.name}</span> · <span className="tabular-nums">{expense.number}</span>
+      </p>
     </div>
     <div className="flex shrink-0 items-center gap-1">
       <MoneyText amount={expense.amount} className="pr-1 font-semibold" />

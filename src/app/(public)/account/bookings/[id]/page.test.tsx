@@ -84,7 +84,7 @@ describe('/account/bookings/[id] (spec M5-05 AC-7 to AC-10)', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'We confirmed this requestYour quotation QT-2026-0031 has the price and the advance payment.',
     )
-    expect(screen.getByRole('link', { name: 'QT-2026-0031' })).toHaveAttribute('href', '/account/quotes/q31')
+    expect(screen.getByRole('link', { name: 'QT-2026-0031' })).toHaveAttribute('href', '/account/quotes/QT-2026-0031')
     expect(screen.queryByRole('button', { name: 'Cancel request' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'What happens next' })).not.toBeInTheDocument()
   })

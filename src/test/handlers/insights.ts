@@ -41,10 +41,22 @@ export const insightsAnswer = (overrides: Partial<InsightsAnswer> = {}): Insight
     { source: 'instagram', ...counts(2, 1) },
   ],
   byTrip: [
-    { tripId: NARAN_TRIP_ID, title: 'Naran, Kaghan & Babusar Top', isOther: false, ...counts(16, 5) },
-    { tripId: HUNZA_TRIP_ID, title: 'Hunza Valley Escape', isOther: false, ...counts(12, 3) },
-    { tripId: null, title: null, isOther: false, ...counts(14, 3) },
-    { tripId: null, title: null, isOther: true, ...counts(6, 1) },
+    {
+      tripId: NARAN_TRIP_ID,
+      tripSlug: 'naran-kaghan-babusar-top',
+      title: 'Naran, Kaghan & Babusar Top',
+      isOther: false,
+      ...counts(16, 5),
+    },
+    {
+      tripId: HUNZA_TRIP_ID,
+      tripSlug: 'hunza-valley-escape',
+      title: 'Hunza Valley Escape',
+      isOther: false,
+      ...counts(12, 3),
+    },
+    { tripId: null, tripSlug: null, title: null, isOther: false, ...counts(14, 3) },
+    { tripId: null, tripSlug: null, title: null, isOther: true, ...counts(6, 1) },
   ],
   byCity: [
     { city: 'Lahore', isOther: false, ...counts(20, 6) },
@@ -54,7 +66,12 @@ export const insightsAnswer = (overrides: Partial<InsightsAnswer> = {}): Insight
   ],
   highlights: {
     bestMonth: { month: '2026-11', confirmed: 12 },
-    topTrip: { tripId: NARAN_TRIP_ID, title: 'Naran, Kaghan & Babusar Top', confirmed: 5 },
+    topTrip: {
+      tripId: NARAN_TRIP_ID,
+      tripSlug: 'naran-kaghan-babusar-top',
+      title: 'Naran, Kaghan & Babusar Top',
+      confirmed: 5,
+    },
     topSource: { source: 'whatsapp', confirmed: 4 },
     topPerson: { userId: BILAL_ID, name: 'Bilal Ahmed', confirmed: 5 },
   },

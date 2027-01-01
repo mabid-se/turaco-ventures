@@ -1,36 +1,34 @@
 'use client'
 
+import { useItemByAddress } from '@/hooks/use-item-by-address'
+import { useSignInOn } from '@/hooks/use-vendors'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
-import { leadPageLink, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { leadAddress } from '@/lib/readable-address'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 export type LeadDetail = components['schemas']['LeadDetailResponseDto']
 export type LeadUpdate = components['schemas']['UpdateLeadDto']
 
 export const leadDetailQueryKey = (id: string) => ['admin', 'leads', 'detail', id] as const
 
-/** Sends a signed-out person to sign in, back to this lead after (spec M2-05 Error behavior). */
-function useSignInOn(error: unknown, id: string) {
-  const router = useRouter()
-  const signedOut = error instanceof ApiError && error.isUnauthorized
-  useEffect(() => {
-    if (signedOut) router.replace(withNext(LOGIN_PAGE_LINK, leadPageLink(id)))
-  }, [signedOut, router, id])
-}
+/** A lead by its long id or its number, for its own page and for a quotation's (spec M9-02 AC-4). */
+export const useLeadByAddress = (address: string) =>
+  useItemByAddress({
+    address,
+    keyOf: leadDetailQueryKey,
+    fetchItem: (id) => apiRequest(() => sessionApiClient.GET('/api/v1/admin/leads/{id}', { params: { path: { id } } })),
+    idOf: (lead) => lead.id,
+    readableOf: leadAddress,
+  })
 
 /**
  * One lead with its items, account and notes, oldest first (spec M2-05 AC-10, AC-14, AC-16). A 404, or a 403 for a
  * lead that is not the sales person's, is "not found"; any other failure can be asked again.
  */
-export function useLeadDetail(id: string) {
-  const lead = useQuery({
-    queryKey: leadDetailQueryKey(id),
-    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/leads/{id}', { params: { path: { id } } })),
-  })
-  useSignInOn(lead.error, id)
+export function useLeadDetail(address: string) {
+  const lead = useLeadByAddress(address)
+  useSignInOn([lead.error])
 
   const retry = () => void lead.refetch()
   if (lead.error instanceof ApiError && (lead.error.status === 404 || lead.error.isForbidden)) {
@@ -52,7 +50,7 @@ export function useLeadUpdate(id: string) {
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/leads/{id}', { params: { path: { id } }, body })),
     onSuccess: (lead) => client.setQueryData(leadDetailQueryKey(id), lead),
   })
-  useSignInOn(update.error, id)
+  useSignInOn([update.error])
   return update
 }
 
@@ -65,7 +63,7 @@ export function useAddLeadNote(id: string) {
         sessionApiClient.POST('/api/v1/admin/leads/{id}/notes', { params: { path: { id } }, body: { text } }),
       ),
   })
-  useSignInOn(add.error, id)
+  useSignInOn([add.error])
   return add
 }
 
@@ -84,7 +82,7 @@ export function useArchiveLead(id: string) {
         void client.invalidateQueries({ queryKey: leadDetailQueryKey(id) })
     },
   })
-  useSignInOn(archive.error, id)
+  useSignInOn([archive.error])
   const forget = () => client.removeQueries({ queryKey: leadDetailQueryKey(id) })
   return { ...archive, forget }
 }

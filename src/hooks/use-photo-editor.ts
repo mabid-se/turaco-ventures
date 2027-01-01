@@ -74,10 +74,11 @@ function usePhotoList(images: SavedImage[]) {
         return next
       }),
     remove: (key: string) => setPhotos((list) => list.filter((photo) => photo.key !== key)),
-    append: (url: string) => {
+    /** An upload starts without a caption; a gallery photo brings its own (spec M9-04 Q2 A). */
+    append: (url: string, caption = '') => {
       added.current += 1
       const key = `added-${added.current}`
-      setPhotos((list) => [...list, { key, url, caption: '' }])
+      setPhotos((list) => [...list, { key, url, caption }])
     },
   }
 }

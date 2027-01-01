@@ -46,7 +46,7 @@ const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           <RequestCard lead={lead} />
-          <LeadQuotations leadId={lead.id} />
+          <LeadQuotations lead={lead} />
           <LeadNotes lead={lead} />
         </div>
         <div className="flex flex-col gap-6">

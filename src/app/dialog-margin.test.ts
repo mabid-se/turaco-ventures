@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { parts, relative, SOURCE_FILES } from '@/test/tailwind-sources'
-import { SHEET_DIALOG } from '@/lib/utils'
+import { PICKER_DIALOG, SHEET_DIALOG } from '@/lib/utils'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -19,6 +19,9 @@ const ALLOWED: Record<string, string> = {
   'src/app/admin/_components/FormPage/FormSection.tsx': 'form section, full screen below 1280 px',
   'src/app/admin/bookings/_components/BookingRequestSheet.tsx': 'booking request, side panel',
   'src/app/admin/reviews/_components/ReviewSheet.tsx': 'review, side panel',
+  'src/app/admin/gallery/_components/FileSheet.tsx': 'gallery file, side panel',
+  'src/app/admin/_components/GalleryPicker/PickerHost.tsx':
+    'PickerDialogContent takes its classes from each dialog that uses it; those tags are checked here',
 }
 
 /** Utilities that take a dialog to a side edge, at any screen size. */
@@ -38,16 +41,20 @@ function problems(classes: string): string[] {
 
 type Tag = { file: string; name: string; classes: string | null }
 
-/** Each dialog's opening tag with its classes: a plain string, SHEET_DIALOG, or null when this test cannot read them. */
+const SHARED: Record<string, string> = { SHEET_DIALOG, PICKER_DIALOG }
+
+/** Each dialog's opening tag with its classes: a plain string, a shared constant, or null when this test cannot read them. */
 function tagsIn(source: string, file: string): Tag[] {
-  return [...source.matchAll(/<(DialogContent|AlertDialogContent|SheetContent)\b/g)].map((match) => {
-    const rest = source.slice(match.index)
-    const className = /\bclassName=(?:"([^"]*)"|\{(SHEET_DIALOG)\}|\{cn\(\s*'([^']*)')/.exec(rest)
-    // The next tag starts after "<": classes found past it belong to a child, not to this dialog.
-    const isOwn = className && !/<[A-Za-z]/.test(rest.slice(1, className.index))
-    const classes = className?.[2] ? SHEET_DIALOG : (className?.[1] ?? className?.[3] ?? null)
-    return { file, name: match[1] ?? '', classes: isOwn ? classes : null }
-  })
+  return [...source.matchAll(/<(DialogContent|PickerDialogContent|AlertDialogContent|SheetContent)\b/g)].map(
+    (match) => {
+      const rest = source.slice(match.index)
+      const className = /\bclassName=(?:"([^"]*)"|\{(SHEET_DIALOG|PICKER_DIALOG)\}|\{cn\(\s*'([^']*)')/.exec(rest)
+      // The next tag starts after "<": classes found past it belong to a child, not to this dialog.
+      const isOwn = className && !/<[A-Za-z]/.test(rest.slice(1, className.index))
+      const classes = className?.[2] ? SHARED[className[2]]! : (className?.[1] ?? className?.[3] ?? null)
+      return { file, name: match[1] ?? '', classes: isOwn ? classes : null }
+    },
+  )
 }
 
 const files = SOURCE_FILES.filter((file) => file.endsWith('.tsx')).map((file) => ({
@@ -87,6 +94,10 @@ describe('Dialog margin (spec M9-06 AC-8)', () => {
         /import[^;]*\b(?:Alert)?Dialog\b[^;]*from ['"](?:radix-ui|@radix-ui)/.test(source),
     )
     expect(raw.map(({ file }) => file)).toEqual([])
+  })
+
+  it('keeps the gap when "Choose from gallery" takes a dialog\'s place (spec M9-04)', () => {
+    expect(problems(PICKER_DIALOG)).toEqual([])
   })
 
   it('knows a dialog that touches the edges from one that does not', () => {

@@ -12,9 +12,9 @@ const QUOTE_LINK = 'inline-flex min-h-11 items-center font-semibold tabular-nums
 
 /** The quotation the payment was for, as a link; the trip title when it has none (spec M5-04 AC-2). */
 const PaidFor = ({ payment }: { payment: MyPayment }) => {
-  if (!payment.quotationId || !payment.quotationNumber) return <>{payment.tripTitle}</>
+  if (!payment.quotationNumber) return <>{payment.tripTitle}</>
   return (
-    <Link href={myQuoteLink(payment.quotationId)} className={QUOTE_LINK}>
+    <Link href={myQuoteLink({ number: payment.quotationNumber })} className={QUOTE_LINK}>
       {payment.quotationNumber}
     </Link>
   )

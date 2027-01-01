@@ -1,6 +1,7 @@
 'use client'
 
 import { type ContentQuery, useContentList } from '@/hooks/use-content-list'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { usePickedTrip } from '@/hooks/use-quotation-pickers'
 import { quotationKey } from '@/hooks/use-quotations'
 import { useSignInOn } from '@/hooks/use-vendors'
@@ -32,10 +33,14 @@ export const useTripRunList = (initial: ContentListState<typeof TRIP_RUN_CHIPS>)
   })
 
 /** One run (AC-7): a 404 is "not found"; any other failure can be asked again. */
-export function useTripRun(id: string) {
-  const run = useQuery({
-    queryKey: tripRunKey(id),
-    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/trip-runs/{id}', { params: { path: { id } } })),
+export function useTripRun(address: string) {
+  const run = useItemByAddress({
+    address,
+    keyOf: tripRunKey,
+    fetchItem: (id) =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/trip-runs/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.number,
   })
   useSignInOn([run.error])
   const retry = () => void run.refetch()
@@ -46,15 +51,17 @@ export function useTripRun(id: string) {
 }
 
 /**
- * One run's Overview figures (spec M6-02): never asked for a role without the summary (sales, AC-10). A 404 is "not
+ * One run's Overview figures (spec M6-02), once its page knows the run's long id (`null` until then): never asked for a role without the summary (sales, AC-10). A 404 is "not
  * found"; a 403 keeps the API's message ("You are not assigned to this trip run", AC-9).
  */
-export function useTripRunSummary(id: string, enabled: boolean) {
+export function useTripRunSummary(id: string | null, enabled: boolean) {
   const summary = useQuery({
-    queryKey: tripRunSummaryKey(id),
+    queryKey: tripRunSummaryKey(id ?? ''),
     queryFn: () =>
-      apiRequest(() => sessionApiClient.GET('/api/v1/admin/trip-runs/{id}/summary', { params: { path: { id } } })),
-    enabled,
+      apiRequest(() =>
+        sessionApiClient.GET('/api/v1/admin/trip-runs/{id}/summary', { params: { path: { id: id ?? '' } } }),
+      ),
+    enabled: enabled && id !== null,
   })
   useSignInOn([summary.error])
   const retry = () => void summary.refetch()

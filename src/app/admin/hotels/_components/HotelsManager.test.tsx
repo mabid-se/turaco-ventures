@@ -8,13 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/app/_components/ui/sonner'
 import { parseContentList } from '@/lib/content-list'
 import { HOTEL_CHIPS } from '@/lib/hotels'
-import {
-  archiveHotelHandler,
-  hotelDestinationsHandler,
-  hotelListHandler,
-  KARIM_HOTEL,
-  SKARDU,
-} from '@/test/handlers/admin-hotels'
+import { archiveHotelHandler, hotelDestinationsHandler, hotelListHandler, SKARDU } from '@/test/handlers/admin-hotels'
 import { page } from '@/test/handlers/staff'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
@@ -79,7 +73,7 @@ describe('HotelsManager, the list (spec M3-04 AC-1)', () => {
     const karim = within(rowOf('Karim Hotel Skardu'))
     expect(karim.getByRole('link', { name: 'Karim Hotel Skardu' })).toHaveAttribute(
       'href',
-      `/admin/hotels/${KARIM_HOTEL.id}`,
+      '/admin/hotels/karim-hotel-skardu',
     )
     expect(karim.getByText('Skardu')).toBeInTheDocument()
     expect(karim.getByRole('img', { name: '3 stars' })).toBeInTheDocument()

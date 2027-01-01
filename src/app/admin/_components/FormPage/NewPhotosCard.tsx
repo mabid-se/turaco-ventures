@@ -1,6 +1,7 @@
 'use client'
 
 import PhotoList, { type PhotoListActions } from '@/app/_components/shared/PhotoList'
+import GalleryButton from '@/app/admin/_components/GalleryPicker/GalleryButton'
 import type { NewPhotos } from '@/hooks/use-photo-editor'
 import type { PhotoKind } from '@/hooks/use-photo-uploads'
 import { PHOTO_LIMIT } from '@/lib/photos'
@@ -13,8 +14,9 @@ type NewPhotosCardProps = { kind: PhotoKind; photos: NewPhotos }
  */
 const NewPhotosCard = ({ kind, photos }: NewPhotosCardProps) => {
   const { uploads } = photos
+  const room = PHOTO_LIMIT - photos.photos.length - uploads.uploads.length
   const actions: PhotoListActions = {
-    pick: (files) => uploads.add(files, PHOTO_LIMIT - photos.photos.length - uploads.uploads.length),
+    pick: (files) => uploads.add(files, room),
     caption: photos.caption,
     cover: photos.cover,
     move: photos.move,
@@ -41,6 +43,16 @@ const NewPhotosCard = ({ kind, photos }: NewPhotosCardProps) => {
           rejected={uploads.rejected}
           notSetUp={uploads.notSetUp}
           actions={actions}
+          galleryButton={
+            <GalleryButton
+              place={`New ${kind}`}
+              backLabel={`Back to the new ${kind}`}
+              added={photos.photos.map((photo) => photo.url)}
+              room={room}
+              limit={PHOTO_LIMIT}
+              onPick={(files) => files.forEach((file) => photos.append(file.url, file.caption ?? ''))}
+            />
+          }
         />
         {uploads.problem && <p className="text-sm text-destructive">{uploads.problem}</p>}
       </div>

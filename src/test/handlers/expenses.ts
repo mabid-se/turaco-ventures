@@ -3,7 +3,7 @@ import { HttpResponse } from 'msw'
 import type { components } from '@/lib/api/generated/schema'
 import { type Answer, recorded } from './admin-trips'
 import { PHOTO_HOST, STORAGE_URL } from './photos'
-import { RUN_ID } from './trip-runs'
+import { RUN_ID, RUN_NUMBER } from './trip-runs'
 
 type Schemas = components['schemas']
 type Category = Schemas['ExpenseCategoryDto']
@@ -44,7 +44,8 @@ export const expenseCategoriesHandler = (answer: Answer = () => HttpResponse.jso
 /** The expense the API saves from a create body. */
 export const savedExpense = (body: CreateExpense): Expense => ({
   id: EXPENSE_ID,
-  tripRun: { id: RUN_ID, title: 'Hunza and Skardu family trip' },
+  number: 'EX-2026-0009',
+  tripRun: { id: RUN_ID, number: RUN_NUMBER, title: 'Hunza and Skardu family trip' },
   amount: body.amount,
   category: expenseCategories.find((item) => item.id === body.categoryId) ?? category('Fuel'),
   paymentMethod: body.paymentMethod,
@@ -91,6 +92,7 @@ export const expense = (overrides: Partial<Expense> = {}): Expense => ({
 export const expenseRows: Expense[] = [
   expense({
     id: 'ex-lunch',
+    number: 'EX-2026-0010',
     amount: 3200,
     category: byName('Meals'),
     spentAt: '2026-12-10T08:15:00.000Z',

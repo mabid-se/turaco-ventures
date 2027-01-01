@@ -10,7 +10,9 @@ import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
 import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Button } from '@/app/_components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { Dialog, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import GalleryButton from '@/app/admin/_components/GalleryPicker/GalleryButton'
+import { PickerDialogContent } from '@/app/admin/_components/GalleryPicker/PickerHost'
 import { usePhotoUploads } from '@/hooks/use-photo-uploads'
 import { type AttractionDraft, attractionSchema } from '@/lib/destination-form'
 import { PHOTO_TYPES } from '@/lib/photos'
@@ -27,9 +29,9 @@ type AttractionDialogProps = {
 /** One attraction's name, optional photo and description (spec M3-03 AC-10, mockup `m3-03` "Attraction"). */
 const AttractionDialog = ({ draft, destinationName, onDone, onClose }: AttractionDialogProps) => (
   <Dialog open={draft !== undefined} onOpenChange={(open) => !open && onClose()}>
-    <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-lg">
+    <PickerDialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-lg">
       {draft && <AttractionForm draft={draft} destinationName={destinationName} onDone={onDone} onClose={onClose} />}
-    </DialogContent>
+    </PickerDialogContent>
   </Dialog>
 )
 
@@ -87,11 +89,22 @@ const AttractionForm = ({ draft, destinationName, onDone, onClose }: AttractionF
             </Button>
           </div>
         )}
-        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/35">
-          <ImagePlus aria-hidden="true" className="size-4" />
-          {uploads.isUploading ? 'Uploading' : 'Choose a photo'}
-          <input type="file" accept={PHOTO_TYPES.join(',')} className="sr-only" onChange={pick} />
-        </label>
+        <div className="flex flex-wrap gap-2">
+          <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/35">
+            <ImagePlus aria-hidden="true" className="size-4" />
+            {uploads.isUploading ? 'Uploading' : 'Choose a photo'}
+            <input type="file" accept={PHOTO_TYPES.join(',')} className="sr-only" onChange={pick} />
+          </label>
+          <GalleryButton
+            place={`Attraction: ${draft.name || 'new'}`}
+            backLabel="Back to the attraction"
+            added={[]}
+            room={1}
+            limit={1}
+            single
+            onPick={([file]) => file && form.setValue('imageUrl', file.url, { shouldDirty: true })}
+          />
+        </div>
         <p className="text-sm text-muted-foreground">JPG, PNG or WebP, up to 5 MB.</p>
         {problem && <FormAlert>{problem}</FormAlert>}
       </div>

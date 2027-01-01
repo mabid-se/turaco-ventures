@@ -45,7 +45,7 @@ describe('MyQuotes (spec M5-02)', () => {
     const first = within(table).getAllByRole('row')[1]!
     expect(within(first).getByRole('link', { name: 'QT-2026-0031' })).toHaveAttribute(
       'href',
-      '/account/quotes/3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
+      '/account/quotes/QT-2026-0031',
     )
     expect(first).toHaveTextContent(
       'QT-2026-0031TripValidDecember 8th, 2026December 24th, 2026December 15th, 2026PKR 98,000',
@@ -65,7 +65,7 @@ describe('MyQuotes (spec M5-02)', () => {
 
     const cards = within(await screen.findByRole('list', { name: 'Your quotations' }))
     const card = cards.getByRole('link', { name: /QT-2026-0027/ })
-    expect(card).toHaveAttribute('href', '/account/quotes/b2')
+    expect(card).toHaveAttribute('href', '/account/quotes/QT-2026-0027')
     expect(card).toHaveTextContent('Hotel · travel December 24th, 2026')
     expect(card).toHaveTextContent('Valid until December 15th, 2026')
     expect(card).toHaveTextContent('PKR 42,000')

@@ -36,7 +36,7 @@ const TEXTS: ContentTexts = {
 
 type FiltersProps = { state: State; onChange: (state: State, how?: 'push' | 'replace') => void }
 
-/** The search (name, email or phone) and the Status and Kind chips, each including or excluding (AC-3). */
+/** The search (number, name, email or phone) and the Status and Kind chips, each including or excluding (AC-3). */
 const BookingFilters = ({ state, onChange }: FiltersProps) => {
   const change = (patch: Partial<State>, how?: 'push' | 'replace') => onChange({ ...state, ...patch, page: 1 }, how)
   const { status, kind } = state.chips
@@ -49,7 +49,7 @@ const BookingFilters = ({ state, onChange }: FiltersProps) => {
     >
       <SearchBox
         label="Search booking requests"
-        placeholder="Name, email or phone"
+        placeholder="Number, name, email or phone"
         value={state.q}
         onSearch={(q, how) => change({ q }, how)}
       />

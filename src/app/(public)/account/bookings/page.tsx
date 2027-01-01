@@ -1,4 +1,4 @@
-import { BOOKING_STATUSES, type BookingStatus } from '@/hooks/use-booking-requests'
+import { BOOKING_STATUSES, type BookingStatus } from '@/lib/account'
 import { requireCustomer } from '@/lib/auth/signed-in'
 import { SITE_NAME } from '@/lib/constants'
 import { pageFrom } from '@/lib/utils'

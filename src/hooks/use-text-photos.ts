@@ -4,11 +4,15 @@ import type { Editor } from '@tiptap/react'
 import { useRef, useState } from 'react'
 
 import { type PhotoKind, usePhotoUploads } from '@/hooks/use-photo-uploads'
+import type { MediaFile } from '@/lib/gallery'
 import { checkPhotoFiles, type RejectedFile } from '@/lib/photos'
 import { MAX_TEXT_PHOTOS, countImages } from '@/lib/rich-text'
 
-/** A picked photo waiting for its short description, and where the cursor was. */
-export type PendingPhoto = { name: string; preview: string; file: File; position: number }
+/**
+ * A picked photo waiting for its short description, and where the cursor was. A gallery photo (spec M9-04 AC-9) has no
+ * file to upload: `preview` is its address, and its caption starts the description.
+ */
+export type PendingPhoto = { preview: string; file?: File; position: number; caption: string }
 
 /**
  * A photo inside the text (spec M7-15 AC-5): pick one, check it with the M3-01 rules and the 10-photo limit, describe
@@ -20,22 +24,25 @@ export function useTextPhotos(editor: Editor, kind: PhotoKind) {
   const [refused, setRefused] = useState<RejectedFile[]>([])
   const waiting = useRef<{ alt: string; position: number } | null>(null)
 
-  const uploads = usePhotoUploads(kind, (url) => {
-    const place = waiting.current
-    waiting.current = null
-    if (!place) return
+  const insert = (url: string, place: { alt: string; position: number }) => {
     const position = Math.min(place.position, editor.state.doc.content.size)
     editor
       .chain()
       .focus()
       .insertContentAt(position, { type: 'image', attrs: { src: url, alt: place.alt } })
       .run()
+  }
+
+  const uploads = usePhotoUploads(kind, (url) => {
+    const place = waiting.current
+    waiting.current = null
+    if (place) insert(url, place)
   })
 
   const room = () => MAX_TEXT_PHOTOS - countImages(editor.getHTML())
 
   const close = () => {
-    if (pending) URL.revokeObjectURL(pending.preview)
+    if (pending?.file) URL.revokeObjectURL(pending.preview)
     setPending(null)
   }
 
@@ -45,13 +52,19 @@ export function useTextPhotos(editor: Editor, kind: PhotoKind) {
     setRefused(rejected)
     if (accepted.length === 0) return
     const position = editor.state.selection.from
-    setPending({ name: file.name, preview: URL.createObjectURL(file), file, position })
+    setPending({ preview: URL.createObjectURL(file), file, position, caption: '' })
   }
+
+  const pickFromGallery = (file: MediaFile) =>
+    setPending({ preview: file.url, position: editor.state.selection.from, caption: file.caption ?? '' })
 
   const confirm = (alt: string) => {
     if (!pending) return
-    waiting.current = { alt: alt.trim(), position: pending.position }
-    uploads.add([pending.file], room(), MAX_TEXT_PHOTOS)
+    const place = { alt: alt.trim(), position: pending.position }
+    if (pending.file) {
+      waiting.current = place
+      uploads.add([pending.file], room(), MAX_TEXT_PHOTOS)
+    } else insert(pending.preview, place)
     close()
   }
 
@@ -67,7 +80,9 @@ export function useTextPhotos(editor: Editor, kind: PhotoKind) {
     notSetUp: uploads.notSetUp,
     problem: uploads.problem,
     isBusy: uploads.uploads.length > 0 || pending !== null,
+    room,
     pick,
+    pickFromGallery,
     confirm,
     close,
     cancel,

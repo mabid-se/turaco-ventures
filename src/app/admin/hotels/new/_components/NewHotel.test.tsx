@@ -98,7 +98,7 @@ describe('NewHotel, "Add hotel" (spec M3-04 AC-3)', () => {
       isPublished: false,
       isPricePublic: false,
     })
-    expect(push).toHaveBeenCalledWith('/admin/hotels/new-hotel-id')
+    expect(push).toHaveBeenCalledWith('/admin/hotels/karim-hotel-skardu')
   })
 })
 
@@ -151,7 +151,7 @@ describe('NewHotel, photos on the Add page (spec M7-14)', () => {
         ],
       },
     ])
-    expect(push).toHaveBeenCalledWith('/admin/hotels/new-hotel-id')
+    expect(push).toHaveBeenCalledWith('/admin/hotels/karim-hotel-skardu')
   })
 
   it('sends no photo call when there are no photos (AC-5)', async () => {
@@ -221,7 +221,7 @@ describe('NewHotel, photos on the Add page (spec M7-14)', () => {
     expect(
       screen.getByText('Lake View Lodge is saved, but its photos are not. Add them again from its page.'),
     ).toBeInTheDocument()
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/hotels/new-hotel-id'))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/hotels/karim-hotel-skardu'))
   })
 
   it('asks before Cancel drops added photos (AC-8)', async () => {

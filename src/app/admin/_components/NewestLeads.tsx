@@ -48,7 +48,7 @@ const LeadRow = ({ lead, showAssignee }: { lead: LeadListItem; showAssignee: boo
   return (
     <li>
       <Link
-        href={leadPageLink(lead.id)}
+        href={leadPageLink(lead)}
         className="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-4"
       >
         <span className="flex min-w-0 flex-1 items-center gap-3">

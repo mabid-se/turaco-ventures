@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
@@ -13,11 +14,14 @@ const TRIP_COSTS_KEY = ['admin', 'trip-costs'] as const
 const listKey = (tripId: string) => [...TRIP_COSTS_KEY, 'trip', tripId]
 
 /** A trip's price now, its cost versions and other companies' prices (spec M9-01 AC-1). */
-export function useTripCosts(tripId: string) {
-  const costs = useQuery({
-    queryKey: listKey(tripId),
-    queryFn: () =>
-      apiRequest(() => sessionApiClient.GET('/api/v1/admin/trips/{id}/costs', { params: { path: { id: tripId } } })),
+export function useTripCosts(address: string) {
+  const costs = useItemByAddress({
+    address,
+    keyOf: listKey,
+    fetchItem: (id) =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/trips/{id}/costs', { params: { path: { id } } })),
+    idOf: (item) => item.tripId,
+    readableOf: (item) => item.tripSlug,
   })
   useSignInOn([costs.error])
   return costs

@@ -28,6 +28,7 @@ const Loading = () => (
   </section>
 )
 
+/** The run as this address names it: the page has no expense to take it from. */
 const NotFound = ({ runId }: { runId: string }) => (
   <EmptyState
     icon={<SearchX />}
@@ -35,7 +36,7 @@ const NotFound = ({ runId }: { runId: string }) => (
     description="It may have been archived, or the link is wrong."
     action={
       <Button asChild variant="outline">
-        <Link href={tripRunExpensesLink(runId)}>Back to the trip run</Link>
+        <Link href={tripRunExpensesLink({ number: runId })}>Back to the trip run</Link>
       </Button>
     }
   />
@@ -58,10 +59,10 @@ const Title = ({ editing }: { editing: boolean }) => {
 }
 
 /** The run's back link, the title and who added the expense when (AC-2, AC-5). */
-const Header = ({ runId, expense, editing }: { runId: string; expense: Expense; editing: boolean }) => (
+const Header = ({ expense, editing }: { expense: Expense; editing: boolean }) => (
   <>
     <Link
-      href={tripRunExpensesLink(runId)}
+      href={tripRunExpensesLink(expense.tripRun)}
       className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
@@ -69,7 +70,8 @@ const Header = ({ runId, expense, editing }: { runId: string; expense: Expense; 
     </Link>
     <Title editing={editing} />
     <p className="mt-1 text-sm text-muted-foreground">
-      {`Added by ${expense.addedBy.name} on ${formatDateTime(expense.createdAt)}`}
+      <span className="tabular-nums">{expense.number}</span> ·{' '}
+      <span>{`Added by ${expense.addedBy.name} on ${formatDateTime(expense.createdAt)}`}</span>
     </p>
   </>
 )
@@ -93,9 +95,9 @@ const LoadedExpense = ({ runId, expenseId, role, userId, mode }: ExpensePageProp
   const editing = mode === 'edit' && (window === 'always' || window === 'open')
   return (
     <div className="mx-auto w-full max-w-xl">
-      <Header runId={runId} expense={expense} editing={editing} />
-      {editing && <EditExpenseForm runId={runId} expense={expense} role={role} />}
-      {!editing && <ExpenseReadView runId={runId} expense={expense} role={role} userId={userId} />}
+      <Header expense={expense} editing={editing} />
+      {editing && <EditExpenseForm expense={expense} role={role} />}
+      {!editing && <ExpenseReadView expense={expense} role={role} userId={userId} />}
     </div>
   )
 }

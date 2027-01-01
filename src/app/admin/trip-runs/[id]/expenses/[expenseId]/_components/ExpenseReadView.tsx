@@ -21,7 +21,7 @@ import {
 import { formatDateTime } from '@/lib/format/formatDate'
 import { cn } from '@/lib/utils'
 
-type NoteProps = { runId: string; expense: Expense }
+type NoteProps = { expense: Expense }
 
 const NOTE = 'flex items-start gap-3 rounded-2xl border bg-card p-4 text-sm text-card-foreground'
 
@@ -39,11 +39,11 @@ const Closed = ({ expense }: NoteProps) => (
 )
 
 /** The super admin and accounts (AC-3). */
-const Always = ({ runId, expense }: NoteProps) => (
+const Always = ({ expense }: NoteProps) => (
   <div className={cn(NOTE, 'flex-wrap items-center justify-between')}>
     <p>Super admins and accounts can always change an expense.</p>
     <Button asChild variant="outline">
-      <Link href={editExpenseLink(runId, expense.id)}>
+      <Link href={editExpenseLink(expense)}>
         <Pencil aria-hidden="true" />
         Edit
       </Link>
@@ -85,7 +85,7 @@ type ExpenseReadViewProps = NoteProps & { role: Role; userId: string }
  * One expense, read only (spec M6-04b AC-2 to AC-4, mockup `m6-03` read view): the note for who may change it, the
  * amount and details, the receipt and the way back to the Expenses tab.
  */
-const ExpenseReadView = ({ runId, expense, role, userId }: ExpenseReadViewProps) => {
+const ExpenseReadView = ({ expense, role, userId }: ExpenseReadViewProps) => {
   const Note = NOTES[editWindowOf(role, userId, expense)]
   const rows: [string, ReactNode][] = [
     ['Category', expense.category.name],
@@ -97,7 +97,7 @@ const ExpenseReadView = ({ runId, expense, role, userId }: ExpenseReadViewProps)
   ]
   return (
     <div className="mt-6 grid gap-5 transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
-      {Note && <Note runId={runId} expense={expense} />}
+      {Note && <Note expense={expense} />}
       <div className="rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6">
         <MoneyText amount={expense.amount} className="text-h2 font-semibold" />
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -110,7 +110,7 @@ const ExpenseReadView = ({ runId, expense, role, userId }: ExpenseReadViewProps)
         </dl>
       </div>
       <Button asChild variant="outline" className="justify-self-start">
-        <Link href={tripRunExpensesLink(runId)}>Back to the trip run</Link>
+        <Link href={tripRunExpensesLink(expense.tripRun)}>Back to the trip run</Link>
       </Button>
     </div>
   )

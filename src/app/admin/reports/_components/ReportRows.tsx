@@ -45,7 +45,7 @@ const Amount = ({ amount }: { amount: number | null }) => {
 
 const RunLink = ({ row }: { row: ReportRow }) => (
   <Link
-    href={tripRunPageLink(row.id)}
+    href={tripRunPageLink(row)}
     className="font-semibold underline-offset-4 transition-colors hover:underline motion-reduce:transition-none"
   >
     {row.title}

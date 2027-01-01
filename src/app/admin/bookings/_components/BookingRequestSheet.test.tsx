@@ -54,6 +54,7 @@ describe('BookingRequestSheet, the request (spec M5-06 AC-4)', () => {
 
     const view = within(await sheet())
     expect(await view.findByText('Received December 10th, 2026, 9:42 AM')).toBeInTheDocument()
+    expect(view.getByText('BR-2026-0012')).toBeInTheDocument()
     expect(view.getByText('Pending')).toBeInTheDocument()
     expect(view.getByText('Hotel')).toBeInTheDocument()
     expect(view.getByText('Lake View Lodge')).toBeInTheDocument()

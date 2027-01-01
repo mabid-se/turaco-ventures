@@ -20,7 +20,7 @@ export const KARIM: VendorDetail = {
   city: 'Skardu',
   address: 'Main Bazaar, near Yadgar Chowk, Skardu',
   notes: 'Prefers WhatsApp.',
-  hotels: [{ id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', name: 'Karim Hotel Skardu' }],
+  hotels: [{ id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', name: 'Karim Hotel Skardu', slug: 'karim-hotel-skardu' }],
   vehicles: [],
   archivedAt: null,
   createdAt: '2026-11-15T09:30:00.000Z',
@@ -125,9 +125,10 @@ type VehicleRow = components['schemas']['AdminVehicleListItemDto']
 type BankAccountRow = components['schemas']['VendorBankAccountDto']
 
 const hotelRow = (overrides: Partial<HotelRow> & Pick<HotelRow, 'id' | 'name'>): HotelRow => ({
+  slug: overrides.name.toLowerCase().replaceAll(' ', '-'),
   address: 'Main road',
   starRating: null,
-  destination: { id: 'd-hunza', name: 'Hunza Valley' },
+  destination: { id: 'd-hunza', name: 'Hunza Valley', slug: 'hunza' },
   isPublished: true,
   isPricePublic: true,
   archivedAt: null,
@@ -145,17 +146,18 @@ export const hotelRows: HotelRow[] = [
   hotelRow({
     id: 'h-attabad',
     name: 'Attabad Lakeside Huts',
-    vendor: { id: 'v-apricot', name: 'Hunza Apricot Guest House' },
+    vendor: { id: 'v-apricot', name: 'Hunza Apricot Guest House', code: 'TVN-002' },
   }),
   hotelRow({
     id: KARIM.hotels[0]!.id,
     name: 'Karim Hotel Skardu',
-    destination: { id: 'd-skardu', name: 'Skardu' },
-    vendor: { id: KARIM.id, name: KARIM.name },
+    destination: { id: 'd-skardu', name: 'Skardu', slug: 'skardu' },
+    vendor: { id: KARIM.id, name: KARIM.name, code: KARIM.code },
   }),
 ]
 
 const vehicleRow = (overrides: Partial<VehicleRow> & Pick<VehicleRow, 'id' | 'name'>): VehicleRow => ({
+  slug: overrides.name.toLowerCase().replaceAll(' ', '-'),
   type: 'jeep',
   capacity: 6,
   isPublished: true,

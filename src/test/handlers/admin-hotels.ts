@@ -15,8 +15,8 @@ type VendorRow = components['schemas']['VendorListItemDto']
 
 const CHANGED = '2026-11-28T09:30:00.000Z'
 
-export const SKARDU = { id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a', name: 'Skardu' }
-export const HUNZA = { id: 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', name: 'Hunza Valley' }
+export const SKARDU = { id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a', name: 'Skardu', slug: 'skardu' }
+export const HUNZA = { id: 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', name: 'Hunza Valley', slug: 'hunza' }
 
 const rate = (overrides: Partial<Rate> & Pick<Rate, 'id' | 'pricePerNight'>): Rate => ({
   costPrice: null,
@@ -39,6 +39,7 @@ const roomType = (overrides: Partial<RoomType> & Pick<RoomType, 'id' | 'name'>):
 /** Karim Hotel Skardu as the super admin reads it, as the mockup `m3-04` shows it (design C rooms). */
 export const KARIM_HOTEL: HotelDetail = {
   id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+  slug: 'karim-hotel-skardu',
   name: 'Karim Hotel Skardu',
   address: 'Main Bazaar, near Yadgar Chowk, Skardu',
   starRating: 3,
@@ -95,6 +96,7 @@ export const withoutCost = (hotel: HotelDetail): HotelDetail => ({
 })
 
 export const hotelRow = (overrides: Partial<HotelRow> & Pick<HotelRow, 'id' | 'name'>): HotelRow => ({
+  slug: overrides.name.toLowerCase().replaceAll(' ', '-'),
   address: 'Karimabad',
   starRating: 3,
   destination: HUNZA,
@@ -124,7 +126,7 @@ export const hotelRows: HotelRow[] = [
     id: KARIM_HOTEL.id,
     name: KARIM_HOTEL.name,
     destination: SKARDU,
-    vendor: { id: KARIM_HOTEL.vendor!.id, name: KARIM_HOTEL.vendor!.name },
+    vendor: KARIM_HOTEL.vendor,
   }),
 ]
 

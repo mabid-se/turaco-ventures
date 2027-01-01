@@ -20,6 +20,7 @@ const costLine = (overrides: Partial<Line> & Pick<Line, 'type' | 'label' | 'tota
 export const SUMMER_2027: TripCost = {
   id: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
   tripId: NARAN_TRIP.id,
+  tripSlug: NARAN_TRIP.slug,
   name: 'Summer 2027, coaster',
   days: 3,
   payingGuests: 21,
@@ -87,6 +88,7 @@ export const COMPANY_PRICES: Schemas['CompanyPriceListDto'] = {
 
 export const NARAN_COSTS: Schemas['TripCostListDto'] = {
   tripId: NARAN_TRIP.id,
+  tripSlug: NARAN_TRIP.slug,
   tripTitle: NARAN_TRIP.title,
   tripDays: 3,
   tripPrice: 16500,

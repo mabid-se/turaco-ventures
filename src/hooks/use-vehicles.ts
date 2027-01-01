@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -47,10 +48,14 @@ export function useVehicleVendors() {
 }
 
 /** One vehicle with its photos and day rates (spec M3-05 AC-8). */
-export function useVehicle(id: string) {
-  const vehicle = useQuery({
-    queryKey: vehicleDetailKey(id),
-    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/vehicles/{id}', { params: { path: { id } } })),
+export function useVehicle(address: string) {
+  const vehicle = useItemByAddress({
+    address,
+    keyOf: vehicleDetailKey,
+    fetchItem: (id) =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/vehicles/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.slug,
   })
   useSignInOn([vehicle.error])
   return vehicle

@@ -25,7 +25,7 @@ import TripCosts from './TripCosts'
 const push = vi.hoisted(() => vi.fn())
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push }) }))
 
-const PAGE = `/admin/trips/${NARAN_TRIP.id}/costs`
+const PAGE = `/admin/trips/${NARAN_TRIP.slug}/costs`
 beforeEach(() => {
   push.mockReset()
   window.history.replaceState(null, '', PAGE)

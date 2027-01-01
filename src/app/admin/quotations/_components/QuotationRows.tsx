@@ -18,10 +18,7 @@ const Status = ({ row }: { row: QuotationRow }) => {
 }
 
 const NumberCell = ({ row }: { row: QuotationRow }) => (
-  <Link
-    href={quotationPageLink(row.id)}
-    className="font-semibold tabular-nums hover:underline hover:underline-offset-4"
-  >
+  <Link href={quotationPageLink(row)} className="font-semibold tabular-nums hover:underline hover:underline-offset-4">
     {row.number}
   </Link>
 )
@@ -68,7 +65,7 @@ const Cards = ({ rows, isLoading, isRefreshing }: CardsProps) => {
       {rows.map((row) => (
         <li key={row.id} className="transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
           <Link
-            href={quotationPageLink(row.id)}
+            href={quotationPageLink(row)}
             className="grid gap-1.5 px-4 py-4 transition-colors hover:bg-accent motion-reduce:transition-none"
           >
             <span className="flex flex-wrap items-center justify-between gap-2">

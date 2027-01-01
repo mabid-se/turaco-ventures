@@ -17,12 +17,12 @@ import { cn } from '@/lib/utils'
 
 import { HIGHLIGHT_MARK, TEXT_COLOR_MARK } from './extensions'
 
-const ITEM = 'min-h-11 gap-3 px-3'
+export const ITEM = 'min-h-11 gap-3 px-3'
 
-type MenuProps = { name: string; trigger: ReactNode; width: string; children: ReactNode }
+type MenuProps = { name: string; trigger: ReactNode; width: string; disabled?: boolean; children: ReactNode }
 
 /** A toolbar button that opens a menu; the menu portals out, so it opens above a dialog too (AC-2). */
-const ToolMenu = ({ name, trigger, width, children }: MenuProps) => (
+export const ToolMenu = ({ name, trigger, width, disabled, children }: MenuProps) => (
   <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
       <Button
@@ -30,6 +30,7 @@ const ToolMenu = ({ name, trigger, width, children }: MenuProps) => (
         variant="ghost"
         title={name}
         aria-label={name}
+        disabled={disabled}
         className="gap-0.5 px-1.5 aria-expanded:bg-accent"
       >
         {trigger}

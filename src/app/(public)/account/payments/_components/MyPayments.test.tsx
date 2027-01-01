@@ -50,7 +50,7 @@ describe('MyPayments (spec M5-04)', () => {
     expect(rows[1]).toHaveTextContent('RC-2026-0047December 9th, 2026QT-2026-0019Mobile walletJC-552190PKR 31,500')
     expect(within(rows[1]!).getByRole('link', { name: 'QT-2026-0019' })).toHaveAttribute(
       'href',
-      '/account/quotes/7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      '/account/quotes/QT-2026-0019',
     )
     expect(rows[2]).toHaveTextContent('Bank transfer')
     expect(rows[3]).toHaveTextContent('Skardu & ShangrilaCashNone')

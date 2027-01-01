@@ -18,7 +18,7 @@ const Row = ({ term, children }: { term: string; children: ReactNode }) => (
 const StartedFrom = ({ run }: { run: TripRun }) => {
   if (!run.quotation) return startedFrom(run)
   return (
-    <Link href={quotationPageLink(run.quotation.id)} className={LINK}>
+    <Link href={quotationPageLink(run.quotation)} className={LINK}>
       {run.quotation.number}
     </Link>
   )
@@ -27,7 +27,7 @@ const StartedFrom = ({ run }: { run: TripRun }) => {
 const Trip = ({ run }: { run: TripRun }) => {
   if (!run.trip) return 'None'
   return (
-    <Link href={`${TRIPS_PAGE_LINK}/${encodeURIComponent(run.trip.id)}`} className={LINK}>
+    <Link href={`${TRIPS_PAGE_LINK}/${encodeURIComponent(run.trip.slug)}`} className={LINK}>
       {run.trip.title}
     </Link>
   )

@@ -20,7 +20,7 @@ const LeadCards = ({ leads, isLoading, isRefreshing, canAssign }: LeadCardsProps
       {leads.map((lead) => (
         <li key={lead.id}>
           <Link
-            href={leadPageLink(lead.id)}
+            href={leadPageLink(lead)}
             className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 active:scale-98 motion-reduce:transition-none"
           >
             <span className="flex items-start justify-between gap-3">

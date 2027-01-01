@@ -60,7 +60,7 @@ export const leadDetail = (overrides: Partial<LeadDetail> = {}): LeadDetail => (
     {
       id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e70',
       kind: 'hotel',
-      hotel: { id: '4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80', name: 'Pine Park Shogran' },
+      hotel: { id: '4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80', name: 'Pine Park Shogran', slug: 'pine-park-shogran' },
       roomType: { id: '5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8a90', name: 'Deluxe Double' },
       rooms: 2,
       vehicle: null,
@@ -72,7 +72,7 @@ export const leadDetail = (overrides: Partial<LeadDetail> = {}): LeadDetail => (
       hotel: null,
       roomType: null,
       rooms: null,
-      vehicle: { id: '7a8b9c0d-1e2f-4a3b-8c4d-6e7f8a9b0c12', name: 'Toyota Hiace' },
+      vehicle: { id: '7a8b9c0d-1e2f-4a3b-8c4d-6e7f8a9b0c12', name: 'Toyota Hiace', slug: 'toyota-hiace' },
       vehicles: 1,
     },
   ],

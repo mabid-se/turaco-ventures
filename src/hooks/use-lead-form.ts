@@ -3,7 +3,7 @@
 import { type LeadDetail, leadDetailQueryKey, type LeadUpdate } from '@/hooks/use-lead-detail'
 import { useTripDepartures } from '@/hooks/use-trip-departures'
 import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
-import { leadPageLink, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
+import { leadEditLink, leadPageLink, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import {
   changedLeadFields,
@@ -95,7 +95,7 @@ export function useNewLeadForm(options: QuoteOptions, me: Me) {
       {
         onSuccess: (lead) => {
           toast.success(`Lead ${lead.leadNumber} added`, { description: 'Opening its page.' })
-          router.push(leadPageLink(lead.id))
+          router.push(leadPageLink(lead))
         },
         onError,
       },
@@ -115,17 +115,17 @@ export function useEditLeadForm(lead: LeadDetail, options: QuoteOptions) {
     mutationFn: (body: LeadUpdate) =>
       apiRequest(() => sessionApiClient.PATCH('/api/v1/admin/leads/{id}', { params: { path: { id: lead.id } }, body })),
   })
-  const onError = useSaveFailure(fields.form, `${leadPageLink(lead.id)}/edit`, () => setGone(true))
+  const onError = useSaveFailure(fields.form, leadEditLink(lead), () => setGone(true))
 
   const submit = fields.form.handleSubmit((values) => {
     if (update.isPending) return
     const body = changedLeadFields(leadBodyOf(initial, options), leadBodyOf(values, options)) as LeadUpdate
-    if (Object.keys(body).length === 0) return router.push(leadPageLink(lead.id))
+    if (Object.keys(body).length === 0) return router.push(leadPageLink(lead))
     update.mutate(body, {
       onSuccess: (saved) => {
         client.setQueryData(leadDetailQueryKey(lead.id), saved)
         toast.success('Lead updated', { description: "The change is in the lead's history." })
-        router.push(leadPageLink(lead.id))
+        router.push(leadPageLink(lead))
       },
       onError,
     })

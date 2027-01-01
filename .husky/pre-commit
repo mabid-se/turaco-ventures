@@ -1,2 +1,2 @@
-npx lint-staged --relative
+npx lint-staged --relative --max-arg-length=5000
 npm run typecheck

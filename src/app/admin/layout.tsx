@@ -1,4 +1,5 @@
 import AdminShell from '@/app/_components/layout/AdminShell'
+import { GalleryPickerProvider } from '@/app/admin/_components/GalleryPicker/PickerHost'
 import { ADMIN_RAIL_COOKIE } from '@/lib/auth'
 import { requireUser } from '@/lib/auth/signed-in'
 import type { Metadata } from 'next'
@@ -18,7 +19,7 @@ const AdminLayout = async ({ children }: { children: ReactNode }) => {
   const railOpen = (await cookies()).get(ADMIN_RAIL_COOKIE)?.value === 'open'
   return (
     <AdminShell user={user} railOpen={railOpen}>
-      {children}
+      <GalleryPickerProvider role={user.role}>{children}</GalleryPickerProvider>
     </AdminShell>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { type ContentQuery, useContentCreators, useContentList } from '@/hooks/use-content-list'
+import { useItemByAddress } from '@/hooks/use-item-by-address'
 import { useSignInOn } from '@/hooks/use-vendors'
 import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components, operations } from '@/lib/api/generated/schema'
@@ -59,10 +60,14 @@ export function useHotelVendors() {
 }
 
 /** One hotel with its photos, room types and rates (spec M3-04 AC-10). */
-export function useHotel(id: string) {
-  const hotel = useQuery({
-    queryKey: hotelDetailKey(id),
-    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/admin/hotels/{id}', { params: { path: { id } } })),
+export function useHotel(address: string) {
+  const hotel = useItemByAddress({
+    address,
+    keyOf: hotelDetailKey,
+    fetchItem: (id) =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/admin/hotels/{id}', { params: { path: { id } } })),
+    idOf: (item) => item.id,
+    readableOf: (item) => item.slug,
   })
   useSignInOn([hotel.error])
   return hotel

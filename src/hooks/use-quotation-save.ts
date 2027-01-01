@@ -61,7 +61,7 @@ export function useNewQuotation(lead: LeadDetail, role: Role) {
       const quotation = await create.mutateAsync(quotationBodyOf(values, lead.id))
       const quoted = MOVES_TO_QUOTED.includes(lead.status) ? { description: `${lead.leadNumber} is now Quoted.` } : {}
       toast.success(`Quotation ${quotation.number} created`, quoted)
-      router.push(quotationPageLink(quotation.id))
+      router.push(quotationPageLink(quotation))
     } catch (error) {
       showSaveFailure(builder, error)
     }

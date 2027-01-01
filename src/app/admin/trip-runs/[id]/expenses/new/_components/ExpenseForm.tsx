@@ -20,16 +20,16 @@ import ReceiptPhoto from '@/app/admin/trip-runs/[id]/_components/ReceiptPhoto'
  * thumb reach. Save waits for a photo still uploading (Q1 A); saved, the form clears and a toast offers "Add another"
  * and "Back to the trip run". A failure keeps what was typed.
  */
-const ExpenseForm = ({ runId }: { runId: string }) => {
+const ExpenseForm = ({ run }: { run: { id: string; number: string } }) => {
   const router = useRouter()
   const waitId = useId()
   const form = useExpenseFormState()
   const receipt = useReceiptUpload((url) => form.setValue('receiptUrl', url))
-  const add = useAddExpenseForm(runId, form, (expense) => {
+  const add = useAddExpenseForm(run.id, form, (expense) => {
     receipt.remove()
     toast.success('Expense saved', {
       description: expenseLine(expense),
-      action: { label: 'Back to the trip run', onClick: () => router.push(tripRunPageLink(runId)) },
+      action: { label: 'Back to the trip run', onClick: () => router.push(tripRunPageLink(run)) },
       cancel: { label: 'Add another', onClick: () => form.setFocus('amount') },
     })
   })

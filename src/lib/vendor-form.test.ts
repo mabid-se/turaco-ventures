@@ -22,7 +22,7 @@ const karim: VendorDetail = {
   city: 'Skardu',
   address: 'Main Bazaar, near Yadgar Chowk, Skardu',
   notes: 'Prefers WhatsApp.',
-  hotels: [{ id: 'h1', name: 'Karim Hotel Skardu' }],
+  hotels: [{ id: 'h1', name: 'Karim Hotel Skardu', slug: 'karim-hotel-skardu' }],
   vehicles: [],
   archivedAt: null,
   createdAt: '2026-11-15T09:30:00.000Z',

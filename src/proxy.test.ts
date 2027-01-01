@@ -46,6 +46,18 @@ describe('proxy cookie check (spec M2-00 AC-7)', () => {
     expect(response.headers.get('x-middleware-request-x-turaco-path')).toBe('/admin/leads?status=new')
   })
 
+  it('brings a signed-out person back to a readable address after sign-in (spec M9-02 AC-8)', () => {
+    for (const path of [
+      '/admin/leads/TV-2611-58',
+      '/admin/trip-runs/TR-2026-0004/expenses/EX-2026-0009',
+      '/account/quotes/QT-2026-0031',
+    ]) {
+      const redirect = new URL(getRedirectUrl(visit(path)) ?? '')
+      expect(redirect.searchParams.get('next')).toBe(path)
+      expect(unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${path}` })).toBe(true)
+    }
+  })
+
   it('checks the cookie on /admin and /account only, not on /administrator or public pages', () => {
     for (const path of ['/', '/trips', '/administrator', '/login']) {
       const response = visit(path)

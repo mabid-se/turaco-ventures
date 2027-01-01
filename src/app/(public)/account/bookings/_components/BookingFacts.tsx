@@ -34,7 +34,7 @@ export const RequestFacts = ({ request }: { request: MyBookingRequest }) => {
         </span>
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-eyebrow text-muted-foreground uppercase">
-            {BOOKING_KIND_NAMES[request.kind]}
+            <span>{BOOKING_KIND_NAMES[request.kind]}</span> · <span className="tabular-nums">{request.number}</span>
           </p>
           <h2 id="request-item" className="text-h3">
             {request.item.name}
@@ -50,7 +50,7 @@ export const RequestFacts = ({ request }: { request: MyBookingRequest }) => {
         <Fact term="Sent">{formatDate(request.createdAt)}</Fact>
         <Fact term="Quotation">
           {request.quotation ? (
-            <Link href={myQuoteLink(request.quotation.id)} className={`tabular-nums ${LINK}`}>
+            <Link href={myQuoteLink(request.quotation)} className={`tabular-nums ${LINK}`}>
               {request.quotation.number}
             </Link>
           ) : (

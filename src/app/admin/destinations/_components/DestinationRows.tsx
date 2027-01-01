@@ -15,7 +15,7 @@ import { addedByLine } from '@/lib/content-list'
 import type { DestinationRow } from '@/lib/destinations'
 import { formatDate } from '@/lib/format/formatDate'
 
-const pageOf = (destination: DestinationRow) => `${DESTINATIONS_PAGE_LINK}/${destination.id}`
+const pageOf = (destination: DestinationRow) => `${DESTINATIONS_PAGE_LINK}/${destination.slug}`
 const webAddress = (destination: DestinationRow) => `/destinations/${destination.slug}`
 const archivedOn = (destination: DestinationRow) =>
   destination.archivedAt ? `Archived ${formatDate(destination.archivedAt)}` : 'Archived'

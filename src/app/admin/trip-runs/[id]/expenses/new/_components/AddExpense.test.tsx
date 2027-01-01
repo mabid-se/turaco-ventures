@@ -86,7 +86,7 @@ describe('AddExpense, the header and defaults (spec M6-03 AC-2)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Add expense' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Hunza and Skardu family trip' })).toHaveAttribute(
       'href',
-      `/admin/trip-runs/${RUN_ID}`,
+      '/admin/trip-runs/TR-2026-0004',
     )
     expect(screen.getByText('Ongoing')).toBeInTheDocument()
     expect(screen.getByText('December 6th to 11th, 2026 · 6 people')).toBeInTheDocument()
@@ -227,7 +227,7 @@ describe('AddExpense, Save (spec M6-03 AC-10)', () => {
     await userEvent.click(form().getByRole('button', { name: 'Save expense' }))
 
     await userEvent.click(await screen.findByRole('button', { name: 'Back to the trip run' }))
-    expect(push).toHaveBeenCalledWith(`/admin/trip-runs/${RUN_ID}`)
+    expect(push).toHaveBeenCalledWith('/admin/trip-runs/TR-2026-0004')
   })
 })
 

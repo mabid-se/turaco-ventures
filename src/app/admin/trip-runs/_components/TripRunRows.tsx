@@ -17,9 +17,12 @@ export const TripRunStatus = ({ run }: { run: Pick<TripRun, 'status'> }) => {
 }
 
 const TitleCell = ({ run }: { run: TripRun }) => (
-  <Link href={tripRunPageLink(run.id)} className="font-semibold hover:underline hover:underline-offset-4">
-    {run.title}
-  </Link>
+  <span className="flex flex-col items-start">
+    <Link href={tripRunPageLink(run)} className="font-semibold hover:underline hover:underline-offset-4">
+      {run.title}
+    </Link>
+    <span className="text-sm text-muted-foreground tabular-nums">{run.number}</span>
+  </span>
 )
 
 /**
@@ -83,13 +86,14 @@ const Cards = ({ rows, isLoading, isRefreshing }: CardsProps) => {
       {rows.map((run) => (
         <li key={run.id} className="transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
           <Link
-            href={tripRunPageLink(run.id)}
+            href={tripRunPageLink(run)}
             className="grid gap-1.5 px-4 py-4 transition-colors hover:bg-accent motion-reduce:transition-none"
           >
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">{run.title}</span>
               <TripRunStatus run={run} />
             </span>
+            <span className="text-sm text-muted-foreground tabular-nums">{run.number}</span>
             <span className="text-sm text-muted-foreground">{`${run.customerName} · ${run.peopleCount} people`}</span>
             <span className="text-sm text-muted-foreground">{`${tripRunDates(run)} · ${startedFromNote(run)}`}</span>
             <span className="flex items-center gap-2 text-sm">

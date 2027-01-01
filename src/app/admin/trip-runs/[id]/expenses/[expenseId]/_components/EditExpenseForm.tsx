@@ -24,19 +24,20 @@ const WindowNote = ({ expense }: { expense: Expense }) => (
   </p>
 )
 
-type EditExpenseFormProps = { runId: string; expense: Expense; role: Role }
+type EditExpenseFormProps = { expense: Expense; role: Role }
 
 /**
  * The add form filled in to edit (spec M6-04b AC-5 to AC-10, mockup `m6-03` edit view): no quick add, the saved photo,
  * "Save changes" once, and Archive for the super admin and accounts. A failure keeps what was typed.
  */
-const EditExpenseForm = ({ runId, expense, role }: EditExpenseFormProps) => {
+const EditExpenseForm = ({ expense, role }: EditExpenseFormProps) => {
   const router = useRouter()
+  const runId = expense.tripRun.id
   const waitId = useId()
   const [archiving, setArchiving] = useState<Expense | null>(null)
   const form = useExpenseFormState(expenseFormValues(expense))
   const receipt = useReceiptUpload((url) => form.setValue('receiptUrl', url), expense.receiptUrl ?? '')
-  const back = () => router.push(tripRunExpensesLink(runId))
+  const back = () => router.push(tripRunExpensesLink(expense.tripRun))
   const edit = useEditExpenseForm(runId, expense, form, (saved) => {
     toast.success('Expense updated', {
       description: expenseLine(saved),

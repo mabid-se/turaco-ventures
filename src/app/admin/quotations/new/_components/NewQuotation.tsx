@@ -23,7 +23,7 @@ const NewQuotationForm = ({ lead, role }: { lead: LeadDetail; role: Role }) => {
         busyLabel: 'Creating',
         isSaving: form.isSaving,
         canSave: form.canSave,
-        cancelHref: leadPageLink(lead.id),
+        cancelHref: leadPageLink(lead),
       }}
       onSubmit={form.submit}
     />

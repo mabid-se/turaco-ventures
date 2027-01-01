@@ -104,7 +104,7 @@ export function clearedContentList<State extends ContentListState>(state: State)
 }
 
 /**
- * Puts a list's open record in the URL (`?id=`, spec M5-06 AC-4, M5-08 AC-4) or takes it out, keeping the filters.
+ * Puts a list's open record in the URL (`?id=`, a review's id or a booking request's number) or takes it out, keeping the filters.
  * Opening adds a history entry; closing replaces it.
  */
 export function setOpenIdInUrl(id: string | null) {

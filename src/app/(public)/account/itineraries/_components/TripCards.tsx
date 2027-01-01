@@ -56,10 +56,7 @@ const TripCards = ({ trips, today }: { trips: MyItinerary[]; today: string }) =>
               </dl>
               <div className="mt-auto pt-5">
                 <Button asChild variant="outline" className="w-full">
-                  <Link
-                    href={myItineraryLink(trip.quotationId, trip.trip.slug)}
-                    aria-label={`Open the plan for ${trip.trip.title}`}
-                  >
+                  <Link href={myItineraryLink(trip)} aria-label={`Open the plan for ${trip.trip.title}`}>
                     Open the plan
                   </Link>
                 </Button>

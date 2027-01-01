@@ -19,7 +19,7 @@ const NewVendor = () => {
   const router = useRouter()
   const add = useNewVendorForm((vendor) => {
     toast.success('Vendor added', { description: `${vendor.code} is ready.` })
-    router.push(`${VENDORS_PAGE_LINK}/${vendor.id}`)
+    router.push(`${VENDORS_PAGE_LINK}/${vendor.code}`)
   })
 
   return (
