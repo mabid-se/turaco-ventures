@@ -1,7 +1,6 @@
 'use client'
 
-import { usePublicApi } from '@/hooks/use-me'
-import { ApiError, apiRequest } from '@/lib/api'
+import { ApiError, apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import type { QuoteRequestBody } from '@/lib/quote-form'
 import { useMutation } from '@tanstack/react-query'
@@ -37,12 +36,9 @@ function toResult(error: unknown): QuoteResult {
 export function useQuoteRequest() {
   const submissionKey = useRef<string>(null)
   const inFlight = useRef(false)
-  const publicApi = usePublicApi()
   const mutation = useMutation({
-    mutationFn: async (body: QuoteRequest) => {
-      const api = await publicApi()
-      return apiRequest(() => api.POST('/api/v1/public/quote-requests', { body }))
-    },
+    mutationFn: (body: QuoteRequest) =>
+      apiRequest(() => sessionApiClient.POST('/api/v1/public/quote-requests', { body })),
   })
 
   const send = async (body: QuoteRequestBody): Promise<QuoteResult | null> => {

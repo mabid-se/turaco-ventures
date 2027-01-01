@@ -103,7 +103,7 @@
 
 **Build order (owner, January 1st, 2027), all three in one session,** starting from branch `M9-03-07-09-Specs` (specs approved the same day):
 
-- [ ] 1. `M9-09-private-receipts` (spec `docs/specs/M9-09-private-receipts.spec.md`), branch `M9-09-PrivateReceipts`.
+- [x] 1. `M9-09-private-receipts` (web part; implemented January 1st, 2027; spec `docs/specs/M9-09-private-receipts.spec.md`; branch `M9-09-PrivateReceipts`): receipts open through a 5-minute link with a "View receipt" button, every browser call goes through the website's address, and `npm run check:bundles` fails if a browser file holds the API's address.
 - [ ] 2. `M9-03-google-contacts` (spec `docs/specs/M9-03-google-contacts.spec.md`), branch `M9-03-GoogleContacts`.
 - [ ] 3. `M9-07-block-copying` (spec `docs/specs/M9-07-block-copying.spec.md`), branch `M9-07-BlockCopying`; it holds all three.
 

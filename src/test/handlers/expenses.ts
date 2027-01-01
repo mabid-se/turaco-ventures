@@ -162,3 +162,11 @@ export const updateExpenseHandler = (
     return HttpResponse.json({ ...fuelExpense(), ...body, ...(found && { category: found }) })
   },
 ) => recorded('patch', '/api/v1/admin/expenses/:id', answer)
+
+/** Where the signed link points: the private bucket, which the website's photo resizing does not know (spec M9-09). */
+export const PRIVATE_RECEIPT_LINK = 'https://private-bucket.example.test/receipt.jpg?signature=one'
+
+/** `GET /admin/expenses/:id/receipt`: the 5-minute link (spec M9-09). */
+export const openReceiptHandler = (
+  answer: Answer = () => HttpResponse.json({ url: PRIVATE_RECEIPT_LINK, expiresAt: '2026-12-10T10:25:00.000Z' }),
+) => recorded('get', '/api/v1/admin/expenses/:id/receipt', answer)

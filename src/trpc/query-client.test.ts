@@ -2,7 +2,7 @@ import { MutationObserver, type MutationObserverOptions, QueryObserver } from '@
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { apiClient } from '@/lib/api/client'
+import { apiClient } from '@/lib/api/server-client'
 import { apiRequest } from '@/lib/api/request'
 import { shouldRetryQuery } from '@/lib/api/retry'
 import { apiUrl } from '@/test/handlers/api-url'

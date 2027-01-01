@@ -1,6 +1,6 @@
 # M9-09 Private receipt photos, and no direct calls to the API
 
-Status: approved
+Status: implemented
 Approved: January 1st, 2027 (owner, in chat)
 Repo: web
 Related spec: API `M9-09-private-receipts` (on `main`); changes web `M6-03`, `M6-04` and `M6-04b`
@@ -83,6 +83,13 @@ Owner, January 1st, 2027:
 
 - Q1 A: a "View receipt" button in place of the small picture, on the edit form too. The photo loads only when it is pressed.
 
+## Build notes
+
+- Guests' quote and contact forms also went straight to the API. They now use the website's address too; the API still links
+  a lead to the customer when they are signed in.
+- On phones the add and edit expense forms were about 18 px wider than their card (the Amount field). Fixed here too.
+- Looked at in 320, 375 and 1280 px with test data in place of the API: a new link at each opening, no console errors.
+
 ## Test evidence
 
 | AC | Level | File | Test |
@@ -95,3 +102,8 @@ Owner, January 1st, 2027:
 | AC-9 | unit | the four public hooks' tests, `use-api-status.test.ts` | own address |
 | AC-10 | build | the built files | searched for the API's address |
 | AC-1, AC-4, AC-5 | browser | 375 and 1280 px | looked at, with test data |
+
+AC-9 is in `src/hooks/own-address.test.ts` and `use-me.test.ts`; AC-10 in `browser-bundle.test.ts` and `npm run check:bundles`.
+
+- Red (January 1st, 2027): the link route was never asked, the photo button did not exist, and five browser calls went to the API.
+- Green: see `docs/PROGRESS.md`.

@@ -7,9 +7,8 @@ import { customerUser, pageUrl, sessionMeHandler } from '@/test/handlers/me'
 import { quoteRequestBody as BODY } from '@/test/handlers/listings'
 import { server } from '@/test/msw/server'
 import { renderHookWithQuery } from '@/test/render'
-import { apiClient, sessionApiClient } from '@/lib/api'
 import { useQuoteRequest } from './use-quote-request'
-import { usePublicApi, useMe } from './use-me'
+import { useMe } from './use-me'
 
 describe('useMe (spec M2-01 AC-9)', () => {
   it("reads the signed-in user from GET /me on the page's own origin", async () => {
@@ -59,14 +58,7 @@ describe('useMe (spec M2-01 AC-9)', () => {
   })
 })
 
-describe('usePublicApi (spec M5-02 AC-8)', () => {
-  it("sends a signed-in customer's public form through the page's origin, with the session", async () => {
-    server.use(sessionHandler(true).handler, sessionMeHandler(() => HttpResponse.json(customerUser)).handler)
-    const { result } = renderHookWithQuery(() => usePublicApi())
-
-    expect(await result.current()).toBe(sessionApiClient)
-  })
-
+describe('a public form (spec M5-02 AC-8)', () => {
   it("lets useQuoteRequest send a signed-in customer's request through the page's origin", async () => {
     const sent: Request[] = []
     server.use(
@@ -91,16 +83,23 @@ describe('usePublicApi (spec M5-02 AC-8)', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it('sends a guest straight to the API, as before', async () => {
-    const { result } = renderHookWithQuery(() => usePublicApi())
+  it('sends a guest the same way, without asking who they are (spec M9-09 AC-9)', async () => {
+    const sent: string[] = []
+    server.use(
+      http.post('*/api/v1/public/quote-requests', ({ request }) => {
+        sent.push(request.url)
+        return HttpResponse.json(
+          { data: { leadId: '0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b', requestType: 'transport' } },
+          { status: 201 },
+        )
+      }),
+    )
+    const { result } = renderHookWithQuery(() => useQuoteRequest())
 
-    expect(await result.current()).toBe(apiClient)
-  })
+    await act(async () => {
+      await result.current.send(BODY)
+    })
 
-  it('sends as a guest when the session cannot be read', async () => {
-    server.use(http.get(pageUrl('/api/auth/get-session'), () => HttpResponse.error()))
-    const { result } = renderHookWithQuery(() => usePublicApi())
-
-    expect(await result.current()).toBe(apiClient)
+    expect(sent).toEqual([pageUrl('/api/v1/public/quote-requests')])
   })
 })

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { apiUrl } from '@/test/handlers/api-url'
 import { healthDownHandler, healthNetworkErrorHandler, healthyResponse } from '@/test/handlers/health'
 import { server } from '@/test/msw/server'
-import { apiClient } from './client'
+import { apiClient } from './server-client'
 import { ApiError, FALLBACK_MESSAGE, NETWORK_MESSAGE } from './errors'
 import { apiRequest } from './request'
 

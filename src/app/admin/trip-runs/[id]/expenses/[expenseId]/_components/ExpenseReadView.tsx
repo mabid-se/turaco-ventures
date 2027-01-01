@@ -1,11 +1,10 @@
 'use client'
 
-import { Lock, Pencil } from 'lucide-react'
+import { Eye, Lock, Pencil } from 'lucide-react'
 import Link from 'next/link'
 import { type ReactNode, useState } from 'react'
 
 import MoneyText from '@/app/_components/shared/MoneyText'
-import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Button } from '@/app/_components/ui/button'
 import ReceiptViewer from '@/app/admin/trip-runs/[id]/_components/ReceiptViewer'
 import { editExpenseLink, type Role, tripRunExpensesLink } from '@/lib/auth'
@@ -53,25 +52,20 @@ const Always = ({ expense }: NoteProps) => (
 
 const NOTES: Partial<Record<EditWindow, (props: NoteProps) => ReactNode>> = { always: Always, closed: Closed }
 
-/** The receipt's thumbnail opens the M6-03 viewer (AC-4). */
+/** "View receipt" opens the M6-03 viewer (AC-4); the photo loads only then (spec M9-09 Q1 A). */
 const Receipt = ({ expense }: { expense: Expense }) => {
   const [isViewing, setViewing] = useState(false)
   if (!expense.receiptUrl) return <span className="text-muted-foreground">No receipt photo</span>
   return (
     <>
-      <button
-        type="button"
-        aria-label="View the receipt photo"
-        aria-haspopup="dialog"
-        onClick={() => setViewing(true)}
-        className="relative block size-20 cursor-pointer overflow-hidden rounded-lg bg-muted transition duration-150 active:scale-98 motion-reduce:transition-none"
-      >
-        <RemotePhoto src={expense.receiptUrl} alt="" sizes="5rem" />
-      </button>
+      <Button type="button" variant="outline" aria-haspopup="dialog" onClick={() => setViewing(true)}>
+        <Eye aria-hidden="true" />
+        View receipt
+      </Button>
       <ReceiptViewer
         title={`Receipt: ${expenseName(expense)}`}
         details={receiptDetails(expense)}
-        url={expense.receiptUrl}
+        source={{ expenseId: expense.id }}
         open={isViewing}
         onClose={() => setViewing(false)}
       />

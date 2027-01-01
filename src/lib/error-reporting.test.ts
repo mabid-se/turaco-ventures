@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/nextjs'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { apiClient } from '@/lib/api/client'
+import { apiClient } from '@/lib/api/server-client'
 import { ApiError } from '@/lib/api/errors'
 import { apiRequest } from '@/lib/api/request'
 import { apiUrl } from '@/test/handlers/api-url'

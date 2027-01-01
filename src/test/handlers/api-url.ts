@@ -1,6 +1,7 @@
-import { env } from '@/env'
-
-/** Absolute API URL for MSW handlers, built from the same origin as the client. */
+/**
+ * A public API address for MSW handlers, on any host: the server asks the API itself, the browser asks through the
+ * website's own address (spec M9-09 AC-9).
+ */
 export function apiUrl(path: string) {
-  return new URL(path, env.NEXT_PUBLIC_API_URL).toString()
+  return `*${path}`
 }

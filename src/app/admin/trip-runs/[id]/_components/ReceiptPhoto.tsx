@@ -1,9 +1,8 @@
 'use client'
 
-import { Camera, CircleAlert, ImageIcon, RotateCcw, Trash2, X } from 'lucide-react'
+import { Camera, CircleAlert, Eye, ImageIcon, RotateCcw, Trash2, X } from 'lucide-react'
 import { type ChangeEvent, type ReactNode, useId, useState } from 'react'
 
-import RemotePhoto from '@/app/_components/shared/RemotePhoto'
 import { Button, buttonVariants } from '@/app/_components/ui/button'
 import ReceiptViewer from '@/app/admin/trip-runs/[id]/_components/ReceiptViewer'
 import type { ReceiptStatus, ReceiptUpload } from '@/hooks/use-receipt-upload'
@@ -25,6 +24,8 @@ type PartProps = {
   takeLabel?: string
   /** A saved photo's line, "Added December 10th, 2026, 7:52 AM" (spec M6-04b AC-5). */
   savedLine?: string
+  /** The expense whose saved photo this is, until another one is added (spec M9-09 AC-6). */
+  expenseId?: string
 }
 
 /** "Take photo" opens the back camera on phones; "From gallery" picks a saved photo (AC-7). */
@@ -37,7 +38,7 @@ const Pickers = ({ upload, takeLabel = 'Take photo' }: PartProps) => {
   }
   return (
     <>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <label className={PICKER}>
           <input
             type="file"
@@ -94,24 +95,19 @@ const Uploading = ({ upload }: PartProps) => (
   </div>
 )
 
-/** The added photo: a thumbnail that opens the receipt viewer (AC-9, Q4 A), and "Remove the receipt photo". */
-const Added = ({ upload, savedLine }: PartProps) => {
+/** The added photo: "View receipt" opens the viewer (AC-9, Q4 A; spec M9-09 Q1 A), and "Remove the receipt photo". */
+const Added = ({ upload, savedLine, expenseId = '' }: PartProps) => {
   const [isViewing, setViewing] = useState(false)
   return (
-    <div className={CARD}>
-      <button
-        type="button"
-        aria-label="View the receipt photo"
-        aria-haspopup="dialog"
-        onClick={() => setViewing(true)}
-        className="relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-muted transition duration-150 active:scale-98 motion-reduce:transition-none"
-      >
-        <RemotePhoto src={upload.url} alt="" sizes="4rem" />
-      </button>
-      <div className="grid min-w-0 flex-1 gap-0.5 text-sm">
+    <div className={cn(CARD, 'flex-wrap justify-between')}>
+      <div className="grid w-full min-w-0 gap-0.5 text-sm sm:w-auto sm:flex-1">
         <p className="font-semibold">Receipt added</p>
         <p className="truncate text-muted-foreground">{fileLine(upload) || savedLine}</p>
       </div>
+      <Button type="button" variant="outline" aria-haspopup="dialog" onClick={() => setViewing(true)}>
+        <Eye aria-hidden="true" />
+        View receipt
+      </Button>
       <Button
         type="button"
         variant="ghost"
@@ -122,7 +118,12 @@ const Added = ({ upload, savedLine }: PartProps) => {
       >
         <Trash2 aria-hidden="true" />
       </Button>
-      <ReceiptViewer title="Receipt photo" url={upload.url} open={isViewing} onClose={() => setViewing(false)} />
+      <ReceiptViewer
+        title="Receipt photo"
+        source={upload.preview ? { url: upload.preview } : { expenseId }}
+        open={isViewing}
+        onClose={() => setViewing(false)}
+      />
     </div>
   )
 }
@@ -163,7 +164,7 @@ const ReceiptPhoto = ({ error, ...part }: ReceiptPhotoProps) => {
   const labelId = useId()
   const Part = PARTS[part.upload.status]
   return (
-    <div role="group" aria-labelledby={labelId} className="grid gap-2">
+    <div role="group" aria-labelledby={labelId} className="grid min-w-0 grid-cols-1 gap-2">
       <p id={labelId} className="text-sm font-medium">
         <LabelText text="Receipt photo (optional)" />
       </p>

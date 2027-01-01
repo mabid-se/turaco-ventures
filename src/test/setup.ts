@@ -45,3 +45,7 @@ afterEach(() => {
   connectReporter(null)
 })
 afterAll(() => server.close())
+
+// jsdom has no object URLs; a receipt photo is shown from the device until it is saved (spec M9-09 AC-5).
+URL.createObjectURL ??= () => 'blob:preview'
+URL.revokeObjectURL ??= () => {}

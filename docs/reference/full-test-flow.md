@@ -177,7 +177,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **9.1** Trip runs → **New trip run** → **An accepted quotation** → pick the number from 7.2 → **Create trip run**.
       **Pass:** "Trip run created", status Planned, this person is on the staff list.
 - [ ] **9.2** **Change status** → **Mark as ongoing**. **Pass:** the status is Ongoing.
-- [ ] **9.3** **Add expense**: `4500`, **Fuel**, with a receipt photo. **Pass:** "Expense saved" and the photo opens.
+- [ ] **9.3** **Add expense**: `4500`, **Fuel**, with a receipt photo. **Pass:** "Expense saved".
+      Open its receipt from the Expenses list, wait 6 minutes and open it again. **Pass:** the photo shows both times.
 - [ ] **9.4** **Add expense**: `6000`, **Meals**. **Pass:** spent is PKR 10,500.
 - [ ] **9.5** Look for a **Payments** tab. **Pass:** there is none (operations never sees payments).
 - [ ] **9.6** On your phone, open the trip run and add an expense of `500`. **Pass:** spent is PKR 11,000.

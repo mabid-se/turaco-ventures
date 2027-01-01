@@ -15,7 +15,7 @@ type ReceiptState = {
   status: ReceiptStatus
   file: { name: string; size: number } | null
   percent: number
-  /** The photo's public address once uploaded, else ''. */
+  /** The photo's saved address once uploaded, else ''. It may open nothing by itself (spec M9-09). */
   url: string
 }
 
@@ -25,7 +25,8 @@ const EMPTY: ReceiptState = { status: 'none', file: null, percent: 0, url: '' }
  * One receipt photo (spec M6-03 AC-7, AC-8; skill image-upload): checked, then a link from the API's receipt route
  * and a `PUT` straight to storage with its progress. `onChange` gets the address once uploaded, and '' when the photo
  * goes. A failed upload keeps its file for "Try again"; Cancel and Remove drop it, and nothing late comes back. An
- * expense's saved photo (`savedUrl`, spec M6-04b AC-5) starts as added.
+ * expense's saved photo (`savedUrl`, spec M6-04b AC-5) starts as added. `preview` is the picked photo on this device, ''
+ * for a saved one (spec M9-09 AC-5).
  */
 export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '') {
   const [state, setState] = useState<ReceiptState>(
@@ -33,6 +34,7 @@ export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '')
   )
   const [problem, setProblem] = useState<string | null>(null)
   const [signInError, setSignInError] = useState<unknown>(null)
+  const [preview, setPreview] = useState('')
   const picked = useRef<File | null>(null)
   const request = useRef<XMLHttpRequest | null>(null)
   const job = useRef(0)
@@ -42,6 +44,7 @@ export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '')
     changed.current = onChange
   })
   useEffect(() => () => request.current?.abort(), [])
+  useEffect(() => () => URL.revokeObjectURL(preview), [preview])
   useSignInOn([signInError])
 
   const fail = (run: number) => {
@@ -84,6 +87,7 @@ export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '')
     setProblem(reason)
     if (reason) return
     picked.current = file
+    setPreview(URL.createObjectURL(file))
     void start(file)
   }
 
@@ -93,6 +97,7 @@ export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '')
     request.current?.abort()
     request.current = null
     picked.current = null
+    setPreview('')
     setProblem(null)
     setState(EMPTY)
     changed.current('')
@@ -102,7 +107,7 @@ export function useReceiptUpload(onChange: (url: string) => void, savedUrl = '')
     if (picked.current) void start(picked.current)
   }
 
-  return { ...state, problem, pick, cancel: remove, remove, retry }
+  return { ...state, preview, problem, pick, cancel: remove, remove, retry }
 }
 
 export type ReceiptUpload = ReturnType<typeof useReceiptUpload>

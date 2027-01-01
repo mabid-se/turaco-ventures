@@ -1,6 +1,6 @@
 'use client'
 
-import { apiClient, apiRequest } from '@/lib/api'
+import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { QuoteDeparture, QuoteTrip } from '@/lib/quote-page'
 import { useQuery } from '@tanstack/react-query'
 
@@ -18,7 +18,7 @@ export function useTripDepartures(trip: Pick<QuoteTrip, 'slug' | 'type'> | null)
     queryKey: ['public-trip', trip?.slug],
     queryFn: async () => {
       const result = await apiRequest(() =>
-        apiClient.GET('/api/v1/public/trips/{slug}', { params: { path: { slug: trip!.slug } } }),
+        sessionApiClient.GET('/api/v1/public/trips/{slug}', { params: { path: { slug: trip!.slug } } }),
       )
       return result.data.departures
     },

@@ -24,6 +24,14 @@ const HEAVY = ['zod', '@/env', '@sentry/nextjs']
 const valueImports = (source: string) =>
   [...source.matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?\sfrom\s+'([^']+)'/gm)].map((match) => match[1])
 
+describe("the API's own address (spec M9-09 AC-10)", () => {
+  it('is read only by server code', () => {
+    expect(readFileSync('src/lib/api/server-client.ts', 'utf8')).toContain("import 'server-only'")
+    for (const file of ['src/lib/constants.ts', 'src/lib/api/client.ts', 'src/lib/api/index.ts'])
+      expect(readFileSync(file, 'utf8')).not.toMatch(/NEXT_PUBLIC_API_URL|server-client/)
+  })
+})
+
 describe('first-load browser modules (spec M7-12)', () => {
   it('load no zod, no validated env and no Sentry SDK up front', () => {
     const report = BROWSER_MODULES.flatMap((file) =>

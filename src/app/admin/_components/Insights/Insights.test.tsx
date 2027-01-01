@@ -243,11 +243,11 @@ describe('Insights, states (spec M4-08 AC-7, AC-8, Error behavior)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Dates' }))
     const calendar = await screen.findByRole('dialog', { name: 'Choose the period' })
-    for (let step = 0; step < 25; step += 1)
-      await userEvent.click(within(calendar).getByRole('button', { name: /Previous month/i }))
+    const previous = within(calendar).getByRole('button', { name: /Previous month/i })
+    for (let step = 0; step < 25; step += 1) await userEvent.click(previous)
     await userEvent.click(within(calendar).getByRole('button', { name: /October 1st, 2024/ }))
-    for (let step = 0; step < 25; step += 1)
-      await userEvent.click(within(calendar).getByRole('button', { name: /Next month/i }))
+    const next = within(calendar).getByRole('button', { name: /Next month/i })
+    for (let step = 0; step < 25; step += 1) await userEvent.click(next)
     await userEvent.click(within(calendar).getByRole('button', { name: /November 15th, 2026/ }))
 
     expect(await screen.findByText('A period can be up to 24 months. Choose a shorter one.')).toBeInTheDocument()

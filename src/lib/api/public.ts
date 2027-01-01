@@ -3,10 +3,10 @@ import { cache } from 'react'
 import { TRIPS_API_MODE_FROM, TRIPS_API_PAGE_SIZE } from '@/lib/constants'
 import { TRIP_REVIEWS_PAGE_SIZE } from '@/lib/review'
 import { summarizeTripsByDestination } from '@/lib/utils'
-import { apiClient } from './client'
 import { ApiError } from './errors'
 import type { components } from './generated/schema'
 import { apiRequest } from './request'
+import { apiClient } from './server-client'
 
 /**
  * Server-side loaders for the public pages (spec M1-01). A failed call returns null, so the section shows its error

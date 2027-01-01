@@ -4,10 +4,10 @@ import { getSessionCookie } from 'better-auth/cookies'
 import { headers } from 'next/headers'
 import { cache } from 'react'
 
-import { apiClient } from './client'
 import { ApiError } from './errors'
 import type { components } from './generated/schema'
 import { apiRequest } from './request'
+import { apiClient } from './server-client'
 
 /** The signed-in user from `GET /me`, with the role the layouts read (spec M2-00). */
 export type CurrentUser = components['schemas']['MeResponseDto']
