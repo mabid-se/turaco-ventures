@@ -112,6 +112,13 @@ Owner, January 1st, 2027:
 - Q2 A: a chosen photo brings its gallery caption, which can be changed on that page.
 - Q3 A: new files upload at once; captions are added afterwards by opening a file.
 
+Mockup `m9-04-gallery`, approved by the owner January 1st, 2027:
+
+- In an open dialog ("Edit photos", attraction, details) the picker takes the dialog's place, and Back returns with nothing lost.
+- A photo already in the list shows faded with "Already added" and cannot be picked; the API refuses the same photo twice.
+- A video's card shows its first frame, or a film icon when the browser gives none.
+- There is no separate "place" field: the caption holds the place.
+
 ## Test evidence
 
 Mockup: `Tests: n/a (HTML mockup)`. Plan for the code; test files sit beside the new files.

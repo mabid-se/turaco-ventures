@@ -95,10 +95,10 @@
 
 **Build order (owner, January 1st, 2027), one new session each, starting from branch `M9-04-Specs`** (spec `docs/specs/M9-04-gallery.spec.md`, approved, Q1 A to Q3 A; `M9-04-Specs` started from `M9-02-ReadableIds`, so it holds M9-02 too):
 
-- [ ] 1. The M9-04 mockup `m9-04-gallery.html`, with the owner.
+- [x] 1. The M9-04 mockup `m9-04-gallery.html`, with the owner. Approved January 1st, 2027; the three choices are in the spec under Decisions.
 - [ ] 2. The M9-04 code: `M9-04-gallery`, after the mockup is approved.
 
-**Next:** the M9-04 mockup.
+**Next:** the M9-04 code.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 
