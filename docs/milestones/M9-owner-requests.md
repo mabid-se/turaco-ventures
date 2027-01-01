@@ -102,6 +102,7 @@ How the sheet works out a trip:
 - **Setup guide:** `docs/reference/google-contacts-setup.md` (in both repos).
 - **Needs:** the owner's one-time permission on that account; a check so the same phone is not added twice; a line in the
   privacy policy. If Google fails, the lead is still saved.
+- **Built (web, January 1st, 2027):** the card on the lead page (`docs/specs/M9-03-google-contacts.spec.md`). It stays hidden until Google Contacts is set up.
 
 ## M9-04 Gallery
 
@@ -164,6 +165,7 @@ How the sheet works out a trip:
 - **Must keep working:** typing and selecting in form fields, the text editor, the Copy buttons, and screen readers.
 - **Decided (owner, December 27th, 2026):** public website only. Not in the admin area, and not on phone numbers, emails or quotations,
   because staff and customers need to copy those.
+- **Built (web, January 1st, 2027):** `docs/specs/M9-07-block-copying.spec.md`. The office address, Terms, Privacy and My account stay copyable too.
 
 ## M9-08 Block scripts in the browser console (web)
 
@@ -187,7 +189,8 @@ How the sheet works out a trip:
 - **To check:** receipt photos are in publicly readable storage, protected only by a long random address. Decide whether they
   should need a sign-in.
 - **Decided (owner, December 31st, 2026):** yes. Receipts move to a private bucket and open with a 5-minute link for staff who may see
-  the expense. API part built the same day (`api: docs/specs/M9-09-private-receipts.spec.md`). The web part needs its spec.
+  the expense. API part built the same day (`api: docs/specs/M9-09-private-receipts.spec.md`).
+- **Built (web, January 1st, 2027):** the web part (`docs/specs/M9-09-private-receipts.spec.md`). Every browser call now uses the website's address too.
 
 ## M9-10 New quotation PDF design
 

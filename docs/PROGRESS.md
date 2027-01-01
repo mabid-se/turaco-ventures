@@ -105,9 +105,21 @@
 
 - [x] 1. `M9-09-private-receipts` (web part; implemented January 1st, 2027; spec `docs/specs/M9-09-private-receipts.spec.md`; branch `M9-09-PrivateReceipts`): receipts open through a 5-minute link with a "View receipt" button, every browser call goes through the website's address, and `npm run check:bundles` fails if a browser file holds the API's address.
 - [x] 2. `M9-03-google-contacts` (web part; implemented January 1st, 2027; spec `docs/specs/M9-03-google-contacts.spec.md`; branch `M9-03-GoogleContacts`): a "Google Contacts" card on the lead page for sales, admin and super admin (add, see, update), and the privacy page says so.
-- [ ] 3. `M9-07-block-copying` (spec `docs/specs/M9-07-block-copying.spec.md`), branch `M9-07-BlockCopying`; it holds all three.
+- [x] 3. `M9-07-block-copying` (implemented January 1st, 2027; spec `docs/specs/M9-07-block-copying.spec.md`; branch `M9-07-BlockCopying`, which holds all three): text on the public pages cannot be selected and photos cannot be dragged or saved from the menu, except contact details, Terms, Privacy, My account and shared quotations.
 
-**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). Then the next M9 item in `docs/milestones/M9-owner-requests.md`: the build order above, then M9-08 (web only).
+Also in these branches: screen tests now wait up to 5 seconds for a page instead of 1 (`src/test/setup.ts`), because the full run at
+each push sometimes failed on a busy computer. The add and edit expense forms no longer stick out of their card on phones.
+
+**Owner's steps for M9-09, M9-03 and M9-07 (web):**
+
+- [ ] Open one pull request from `M9-07-BlockCopying` to `main`; it holds all three. Merge it when CI passes.
+- [ ] When it is live: in the API repo, follow `docs/reference/storage-setup.md`, section 10 (the private bucket, then move the old receipts).
+- [ ] When it is live: in the API repo, follow `docs/reference/google-contacts-setup.md` (about 20 minutes).
+- [ ] Then do steps 4.2b, 6.9 and 9.3 of `docs/reference/full-test-flow.md`.
+- [ ] Copy the changes in `docs/reference/full-test-flow.md` and `docs/milestones/M9-owner-requests.md` to the API repo. Both files
+      there have your own uncommitted edits, so they were not touched.
+
+**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). After the steps above: M9-08 (web only).
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

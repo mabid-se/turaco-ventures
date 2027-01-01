@@ -107,6 +107,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
       **Pass:** each page opens with no error.
 - [ ] **4.2** Open `TEST Valley` and `TEST Trip`. **Pass:** photo, price PKR 20,000, 5 days, included list and both
       departures show.
+- [ ] **4.2b** On `TEST Trip`, try to select a paragraph, drag a photo, and right-click a big photo. **Pass:** none of them works;
+      the phone number at the bottom can still be selected.
 - [ ] **4.3** Try one filter on Trips and one on Destinations. **Pass:** the list changes to match.
 - [ ] **4.4 Quote.** On `TEST Trip` ask for a quote: 2 adults, first departure, name `TEST Customer`, a phone, the
       customer's email, city, WhatsApp. Send. **Pass:** "Thank you, we have your request".

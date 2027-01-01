@@ -72,7 +72,7 @@ const PriceCard = ({ trip }: { trip: Trip }) => {
           <Button asChild variant="whatsapp" size="lg" className="h-auto min-h-13 w-full py-2 whitespace-normal">
             <a href={WHATSAPP_LINK}>
               <WhatsAppIcon />
-              {`WhatsApp ${WHATSAPP_NUMBER}`}
+              <span className="select-text">{`WhatsApp ${WHATSAPP_NUMBER}`}</span>
             </a>
           </Button>
         </div>

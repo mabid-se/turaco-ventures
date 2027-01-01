@@ -60,13 +60,13 @@ const SiteFooter = () => {
                     aria-label={`${contact.label} ${contact.display}`}
                   >
                     {CONTACT_ICONS[contact.kind]}
-                    {contact.display}
+                    <span className="select-text">{contact.display}</span>
                   </a>
                 </li>
               ))}
               <li className="flex min-h-11 items-start gap-2 py-3">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>{OFFICE_ADDRESS}</span>
+                <span className="select-text">{OFFICE_ADDRESS}</span>
               </li>
             </ul>
             <div className="mt-3 flex gap-2">

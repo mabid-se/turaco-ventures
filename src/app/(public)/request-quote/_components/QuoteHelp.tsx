@@ -39,13 +39,13 @@ const QuoteHelp = () => (
         <Button asChild variant="whatsapp" className="w-full">
           <a href={WHATSAPP_LINK}>
             <WhatsAppIcon className="size-4" />
-            {`WhatsApp ${WHATSAPP_NUMBER}`}
+            <span className="select-text">{`WhatsApp ${WHATSAPP_NUMBER}`}</span>
           </a>
         </Button>
         <Button asChild variant="outline" className="w-full">
           <a href={CALL_LINK}>
             <Phone aria-hidden="true" />
-            {`Call ${CALL_NUMBER}`}
+            <span className="select-text">{`Call ${CALL_NUMBER}`}</span>
           </a>
         </Button>
       </div>

@@ -1,6 +1,6 @@
 # M9-07 Discourage copying of text and photos
 
-Status: approved
+Status: implemented
 Approved: January 1st, 2027 (owner, in chat)
 Repo: web
 Related spec: none (no API change)

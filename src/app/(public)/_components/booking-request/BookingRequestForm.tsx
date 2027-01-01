@@ -43,7 +43,7 @@ const ReplyLine = ({ user }: { user: Pick<Me, 'name' | 'phone' | 'email'> }) => 
   return (
     <p className="text-sm text-muted-foreground">
       We reply to <span className="font-semibold text-foreground">{user.name}</span> on{' '}
-      <span className="font-semibold text-foreground tabular-nums">{displayPhone(user.phone)}</span>.{' '}
+      <span className="font-semibold text-foreground tabular-nums select-text">{displayPhone(user.phone)}</span>.{' '}
       <Link href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
         Change in your profile
       </Link>

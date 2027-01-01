@@ -428,6 +428,17 @@
     background-color: var(--primary);
     color: var(--primary-foreground);
   }
+  /* Discourages copying on the public website (spec M9-07). Mark text that must stay copyable with `select-text`. */
+  body:has([data-copying='blocked']) {
+    @apply select-none;
+  }
+  :is(input, textarea, [contenteditable='true']) {
+    @apply select-text;
+  }
+  /* No "Save image" on a long press on iPhones; a photo that is a link keeps its menu. */
+  body:has([data-copying='blocked']) :is(img, video):not(a *) {
+    -webkit-touch-callout: none;
+  }
   /*
     Thin brand scrollbars (spec M7-16). Chrome, Edge and Safari draw a 6 px pill inside a 10 px bar, with no arrows,
     kept clear of rounded corners (not on the page itself). Firefox cannot shape the bar: it gets the thin width and

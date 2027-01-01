@@ -52,7 +52,7 @@ const ContactStrip = () => (
               {channel.icon}
               <span>
                 <span className="block text-xs text-inverse-muted">{channel.label}</span>{' '}
-                <span className="block font-semibold tabular-nums">{channel.value}</span>
+                <span className="block font-semibold tabular-nums select-text">{channel.value}</span>
               </span>
             </a>
           </li>
