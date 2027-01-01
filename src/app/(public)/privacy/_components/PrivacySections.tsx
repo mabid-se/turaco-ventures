@@ -2,15 +2,16 @@ import { LEGAL_LINK, LEGAL_LIST, type LegalSection } from '@/app/(public)/_compo
 import { CONTACT_EMAIL, OFFICE_ADDRESS, TERMS_PAGE_LINK } from '@/lib/constants'
 import Link from 'next/link'
 
+import WhoSees from './WhoSees'
+
 /** The day the owner approved the privacy text, shown as "Last updated" (spec M2-10-11 AC-7). */
-export const PRIVACY_UPDATED_ON = '2026-12-18'
+export const PRIVACY_UPDATED_ON = '2027-01-01'
 
 /**
  * The privacy policy text (spec M1-07 AC-9, privacy outline; Decisions Q1 and Q3), drafted in plain English for the
  * owner to approve; accounts, account emails and social sign-in added by spec M2-10-11; the visitor log by spec M7-08
  * and refused requests by spec M7-09 (`docs/reference/privacy-policy-drafts.md` section 2); the privacy choice by spec
- * M7-10 (section 3). Change PRIVACY_UPDATED_ON
- * whenever this text changes.
+ * M7-10 (section 3); Google Contacts by spec M9-03. Change PRIVACY_UPDATED_ON whenever this text changes.
  */
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
@@ -97,34 +98,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     id: 'who-sees',
     heading: 'Who sees your details',
-    content: (
-      <>
-        <ul className={LEGAL_LIST}>
-          <li>our own team, to answer you and run your trip;</li>
-          <li>
-            visit records and blocked addresses: only our admins. We look up the location on our own server, so your
-            internet address is not sent to anyone for this;
-          </li>
-          <li>
-            the hotel or transport company of a booking you confirm, and only what they need, for example the names of
-            the guests for a hotel check-in;
-          </li>
-          <li>the police or other authorities, when the law requires it;</li>
-          <li>
-            the services that run this website: Vercel (the website), Render (our server), Neon (our database) and
-            Cloudflare Turnstile (the spam check on our forms);
-          </li>
-          <li>
-            WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your
-            account, such as confirming your email or resetting your password.
-          </li>
-        </ul>
-        <p>
-          When a page on this website fails, we send a technical error report to Sentry, our error-tracking service. It
-          holds the page and the error, never your name, phone number or email.
-        </p>
-      </>
-    ),
+    content: <WhoSees />,
   },
   {
     id: 'cookies',
@@ -163,6 +137,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
           need them;
         </li>
         <li>your account and its sign-in records: until you ask us to delete it;</li>
+        <li>your entry in our Google Contacts: until you ask us to delete it;</li>
         <li>
           records of visits and of refused requests: kept permanently, for long-term visitor numbers and security;
         </li>

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { googleContactHandler } from '@/test/handlers/google-contact'
 import {
   accountMatch,
   accountMatchesHandler,
@@ -27,7 +28,7 @@ import LeadDetail from './LeadDetail'
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
 beforeEach(() => {
   vi.mocked(useRouter).mockReturnValue({ replace: vi.fn(), push: vi.fn() } as unknown as ReturnType<typeof useRouter>)
-  server.use(listQuotationsHandler().handler, staffOptionsHandler().handler)
+  server.use(listQuotationsHandler().handler, staffOptionsHandler().handler, googleContactHandler().handler)
 })
 afterEach(() => toast.dismiss())
 

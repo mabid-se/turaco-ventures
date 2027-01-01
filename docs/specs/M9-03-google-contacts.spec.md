@@ -1,6 +1,6 @@
 # M9-03 Add a lead to Google Contacts
 
-Status: approved
+Status: implemented
 Approved: January 1st, 2027 (owner, in chat)
 Repo: web
 Related spec: API `M9-03-google-contacts` (on `main`); adds to web `M2-05` (lead page) and `M1-07` (privacy policy)

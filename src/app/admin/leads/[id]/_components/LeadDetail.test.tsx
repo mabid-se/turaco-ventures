@@ -5,6 +5,7 @@ import { delay, HttpResponse } from 'msw'
 import { useRouter } from 'next/navigation'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { addGoogleContactHandler, googleContactHandler, notAddedCard } from '@/test/handlers/google-contact'
 import {
   accountMatchesHandler,
   archiveLeadHandler,
@@ -22,7 +23,7 @@ import { listQuotationsHandler } from '@/test/handlers/quotations'
 import { apiError } from '@/test/handlers/staff-invites'
 import { server } from '@/test/msw/server'
 import { rememberSave } from '@/test/remember-save'
-import { openedEarlier, renderWithQuery } from '@/test/render'
+import { holdAnswer, openedEarlier, renderWithQuery } from '@/test/render'
 
 import LeadDetail from './LeadDetail'
 import { axeViolations } from '@/test/axe'
@@ -33,7 +34,7 @@ const push = vi.fn()
 
 beforeEach(() => {
   // The Quotations card (spec M4-03 AC-1) asks for the lead's quotations on every render of the page.
-  server.use(listQuotationsHandler().handler, accountMatchesHandler().handler)
+  server.use(listQuotationsHandler().handler, accountMatchesHandler().handler, googleContactHandler().handler)
   replace.mockReset()
   push.mockReset()
   vi.mocked(useRouter).mockReturnValue({ replace, push } as unknown as ReturnType<typeof useRouter>)
@@ -509,5 +510,62 @@ describe('LeadDetail accessibility (spec M7-01 AC-1, AC-7, AC-11)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
 
     expect(await axeViolations(container)).toEqual([])
+  })
+})
+
+describe('LeadDetail, Google Contacts (spec M9-03 AC-7)', () => {
+  it('opens before Google answers', async () => {
+    const { held, release } = holdAnswer()
+    server.use(
+      googleContactHandler(async () => {
+        await held
+        return HttpResponse.json(notAddedCard)
+      }).handler,
+    )
+    renderDetail()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading the Google contact' })).toBeInTheDocument()
+    release()
+    expect(await screen.findByRole('button', { name: 'Add to Google Contacts' })).toBeInTheDocument()
+  })
+
+  it('shows the new history line after adding', async () => {
+    const google = googleContactHandler(() => HttpResponse.json(notAddedCard))
+    const added = leadDetail({
+      notes: [...leadDetail().notes, leadNote({ id: 'note-google', text: 'Added to Google', kind: 'history' })],
+    })
+    const add = addGoogleContactHandler()
+    const lead = leadHandler(() => HttpResponse.json(add.requests.length > 0 ? added : leadDetail()))
+    server.use(google.handler, add.handler)
+    renderDetail()
+    server.use(lead.handler)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to Google Contacts' }))
+
+    expect(await screen.findByText(/^Added to Google ·/)).toBeInTheDocument()
+  })
+
+  it('shows no card to operations, and does not ask Google', async () => {
+    const google = googleContactHandler(() => HttpResponse.json(notAddedCard))
+    server.use(google.handler)
+    renderDetail({ me: { ...ME, role: 'operations' } as unknown as typeof ME })
+
+    await screen.findByRole('heading', { level: 1, name: 'Hamza Iqbal' })
+    expect(screen.queryByRole('region', { name: 'Google Contacts' })).not.toBeInTheDocument()
+    expect(google.requests).toHaveLength(0)
+  })
+
+  it('does not ask Google again after a typed note', async () => {
+    const google = googleContactHandler(() => HttpResponse.json(notAddedCard))
+    server.use(google.handler)
+    const { note } = renderDetail()
+    await screen.findByRole('button', { name: 'Add to Google Contacts' })
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Add a note' }), 'Called, no answer')
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
+
+    await waitFor(() => expect(note.requests).toHaveLength(1))
+    expect(google.requests).toHaveLength(1)
   })
 })

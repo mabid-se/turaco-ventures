@@ -134,6 +134,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **6.7** Sales: **Add lead** by hand: `TEST Walk-in`, a phone, source Walk-in. **Pass:** it is saved and assigned to them.
 - [ ] **6.8** Sales: switch the leads page to **Board** and move `TEST Walk-in` to another status.
       **Pass:** the new status is still there after a reload.
+- [ ] **6.9** (Once Google Contacts is set up) Admin: open `TEST Customer` and press **Add to Google Contacts**. **Pass:** the card
+      shows the contact, and the person is in Google Contacts. Delete the contact there when you clean up.
 - [ ] **6.9** Sales: open `TEST Customer` → **Edit details** → Profession `Teacher`, save.
       **Pass:** the Contact card shows Profession: Teacher (the receipt in 10.2 prints it too).
 
