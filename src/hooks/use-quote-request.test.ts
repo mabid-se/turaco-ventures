@@ -1,6 +1,6 @@
 import { act, waitFor } from '@testing-library/react'
 import { delay, http, HttpResponse } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import type { components } from '@/lib/api/generated/schema'
 import {
@@ -126,6 +126,23 @@ describe('useQuoteRequest (spec M1-05 AC-9, AC-10; reused by M1-06)', () => {
     })
 
     expect(outcome).toEqual(expected)
+  })
+
+  it('prints nothing in the console when sending fails (spec M9-08 AC-9)', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const print = vi.spyOn(console, 'error')
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+      print.mockRestore()
+    })
+    server.use(quoteServerErrorHandler)
+    const { result } = renderHookWithQuery(() => useQuoteRequest())
+
+    await act(async () => {
+      await result.current.send(BODY)
+    })
+
+    expect(print).not.toHaveBeenCalled()
   })
 
   it('hands a 400 with field errors back by API field name', async () => {

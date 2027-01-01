@@ -199,6 +199,25 @@ preview checks: `docs/specs/M7-03-error-tracking-and-analytics-sentry-setup.md`.
 staff included, with `503` and a one-hour `Retry-After`. Anything else, or no value, means off. Steps to switch it on
 and off, and how to check the site on a preview meanwhile: `docs/specs/M7-04-error-pages-maintenance-guide.md`.
 
+## What the browser may load (M9-08)
+
+Every page carries a Content Security Policy: the list of what the browser may load. A service that is not listed is
+blocked, and the browser's console says "violates the following Content Security Policy directive". The list is in
+`src/lib/content-security-policy.ts`; `src/proxy.ts` sends it.
+
+To add a new outside service (for example a chat or a payment page):
+
+1. Open the service's own guide and search for "CSP". It names the addresses it needs.
+2. Add each address to the right line: `script-src` (its script), `frame-src` (its window), `connect-src` (calls and
+   uploads), `media-src` (videos). Photos from any https address are allowed already.
+3. Add it to the test beside the file, and to the table in `docs/specs/M9-08-block-injected-scripts.spec.md`.
+4. Try it on a preview: one public page and one admin page.
+
+Two rules for new pages:
+
+- A new page that holds private data goes into `STRICT_PAGE` in that file, and must be built per request (not cached).
+- A link from a public page to a strict page uses `FreshLink`, not `<Link>`. A test fails otherwise.
+
 ## Page size check (M7-02)
 
 After `npm run build`, `npm run check:bundles` lists every page's JavaScript (before compression) and fails when a

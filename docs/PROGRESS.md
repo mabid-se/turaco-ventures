@@ -123,7 +123,17 @@ each push sometimes failed on a busy computer. The add and edit expense forms no
 
 **Build order (owner, January 1st, 2027),** starting from branch `M9-08-Specs` (spec approved the same day):
 
-- [ ] 1. `M9-08-block-injected-scripts` (spec `docs/specs/M9-08-block-injected-scripts.spec.md`; branch `M9-08-BlockInjectedScripts`): the browser refuses scripts that are not ours, strictly on admin, My account, sign-in and shared quotation pages, and our own code prints nothing in the live console. Last slice of M9 on the web.
+- [x] 1. `M9-08-block-injected-scripts` (implemented January 1st, 2027; spec `docs/specs/M9-08-block-injected-scripts.spec.md`; branch `M9-08-BlockInjectedScripts`): the browser refuses scripts that are not ours, strictly on admin, My account, sign-in and shared quotation pages, and our own code prints nothing in the live console. 433 test files, 3,377 tests. Last slice of M9 on the web.
+
+**Owner's steps for M9-08 (web):**
+
+- [ ] Open one pull request from `M9-08-BlockInjectedScripts` to `main`. Do not merge it yet.
+- [ ] On its Vercel preview, do step 12.14 of `docs/reference/full-test-flow.md`. Also add a receipt to an expense and open it,
+      download a quotation PDF and a report CSV, and send the contact form.
+- [ ] If something does not show, copy the console line that says "Content Security Policy" and send it to the agent.
+- [ ] When all work and CI passes, merge it.
+- [ ] Copy the changes in `docs/reference/full-test-flow.md` and `docs/milestones/M9-owner-requests.md` to the API repo. Both files
+      there have your own uncommitted edits, so they were not touched.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

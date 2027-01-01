@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionHandler } from '@/test/handlers/auth'
 import { customerUser, sessionMeHandler } from '@/test/handlers/me'
+import { InsideApp, loadsFresh } from '@/test/loads-fresh'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import SiteHeader from '.'
@@ -107,6 +108,16 @@ describe('SiteHeader', () => {
 
     expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fstatus')
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument()
+  })
+
+  it('opens Sign in as a fresh page (spec M9-08 AC-4)', async () => {
+    renderWithQuery(
+      <InsideApp>
+        <SiteHeader />
+      </InsideApp>,
+    )
+
+    expect(loadsFresh(await screen.findByRole('link', { name: 'Sign in' }))).toBe(true)
   })
 
   it('has Sign in in the mobile menu while signed out', async () => {

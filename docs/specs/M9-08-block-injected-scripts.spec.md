@@ -1,6 +1,6 @@
 # M9-08 Block injected scripts
 
-Status: approved
+Status: implemented
 Approved: January 1st, 2027 (owner, in chat)
 Repo: web
 Related spec: none (no API change)
@@ -99,6 +99,24 @@ Owner, January 1st, 2027 (the questions are in the notes file):
 - Q3 A: no warning text in the console.
 
 ## Test evidence
+
+January 1st, 2027. 433 test files, 3,377 tests; lint, typecheck, format check, build and `npm run check:bundles` clean. The new
+tests failed first (no rule sent, links stayed inside the app, console messages printed).
+
+- **Browser, production build and real local API:** on 14 addresses a script file from another website never ran; a script
+  written into the page ran on no strict page. Public pages came from cache. Another website could not frame `/` or
+  `/login`. Light, dark and system mode were right at the first paint. Turnstile loaded; a wrong sign-in showed its message.
+- **Browser, signed in, with a stand-in API (no test account on this computer):** dashboard, `/403`, My account, profile and both
+  404 pages worked. A script inside a destination's description did not run. Map, text editor and photo upload worked, also
+  with `npm run dev`. The storage address was a stand-in too.
+- **Left for the preview site (owner):** real uploads and receipts, PDF and CSV downloads, and an error report in Sentry.
+
+Found while building:
+
+- `/403` is strict too: it shows the admin menu, and from a normal page its links would carry the normal level into admin.
+- `/account` got its own "page not found" page: the shared one is built once, so its menu would not work at the strict level.
+- zod tests whether it may build code from text, and the browser prints the refusal. It is switched off (AC-9).
+- Links to strict pages are `FreshLink`. A plain `<a>` made every page's JavaScript 40 KB bigger.
 
 Plan:
 

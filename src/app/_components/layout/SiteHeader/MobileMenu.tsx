@@ -1,4 +1,5 @@
 import QuoteLink from '@/app/(public)/_components/quick-quote/QuoteLink'
+import FreshLink from '@/app/_components/shared/FreshLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/app/_components/ui/sheet'
@@ -61,10 +62,10 @@ const MobileMenu = ({ currentPath, isOpen, onOpenChange, signInLink }: MobileMen
           {signInLink && (
             <SheetClose asChild>
               <Button asChild variant="outline" size="lg" className="w-full">
-                <Link href={signInLink}>
+                <FreshLink href={signInLink}>
                   <LogIn aria-hidden="true" />
                   Sign in
-                </Link>
+                </FreshLink>
               </Button>
             </SheetClose>
           )}

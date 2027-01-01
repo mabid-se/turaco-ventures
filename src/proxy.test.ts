@@ -231,3 +231,50 @@ describe('proxy region for the privacy choice (spec M7-10 AC-1)', () => {
     expect(regionCookie(page('/api/v1/me', { 'x-vercel-ip-country': 'DE' }))).toBeUndefined()
   })
 })
+
+describe('proxy script rule (spec M9-08)', () => {
+  const COOKIE = 'better-auth.session_token=abc.signed'
+  const RULE = 'content-security-policy'
+  const nonceOf = (policy: string | null) => policy?.match(/'nonce-([^']+)'/)?.[1]
+
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('AC-1 sends the normal rule on public pages, and leaves the request alone so they stay cached (AC-8)', () => {
+    for (const path of ['/', '/trips/naran', '/contact', '/status']) {
+      const response = visit(path)
+
+      expect(response.headers.get(RULE), path).toMatch(/script-src [^;]*'unsafe-inline'/)
+      expect(nonceOf(response.headers.get(RULE)), path).toBeUndefined()
+      expect(response.headers.get('x-middleware-override-headers'), path).toBeNull()
+    }
+  })
+
+  it('AC-1, AC-3 sends the strict rule with a new code each time, and hands it to Next for our own scripts', () => {
+    const codes = ['/admin/leads', '/account', '/login', '/q/3q2Y5x0mWkzv1pQ8', '/403'].map((path) => {
+      const response = visit(path, COOKIE)
+      const policy = response.headers.get(RULE)
+
+      expect(nonceOf(policy), path).toMatch(/^[\w+/=-]{20,}$/)
+      expect(response.headers.get(`x-middleware-request-${RULE}`), path).toBe(policy)
+      return nonceOf(policy)
+    })
+
+    expect(new Set(codes).size).toBe(codes.length)
+  })
+
+  it('AC-1 sends the normal rule with the maintenance page', () => {
+    vi.stubEnv('MAINTENANCE_MODE', 'on')
+
+    expect(visit('/admin').headers.get(RULE)).toContain("frame-ancestors 'none'")
+  })
+
+  it('AC-1 also runs on strict addresses with a dot', () => {
+    for (const path of ['/admin/leads/a.b', '/account/quotes/a.b', '/q/a.b']) {
+      expect(unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${path}` }), path).toBe(true)
+    }
+  })
+
+  it('sends no rule on API calls', () => {
+    expect(visit('/api/v1/me').headers.get(RULE)).toBeNull()
+  })
+})

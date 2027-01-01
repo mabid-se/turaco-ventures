@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
+import { InsideApp, loadsFresh } from '@/test/loads-fresh'
 import MobileMenu from './MobileMenu'
 
 // The header holds the open state; the test holds it the same way.
@@ -75,6 +76,13 @@ describe('MobileMenu', () => {
   })
 
   // Spec M2-01 AC-9.
+  it('opens Sign in as a fresh page (spec M9-08 AC-4)', async () => {
+    render(<Harness signInLink="/login?next=%2Fhotels" />, { wrapper: InsideApp })
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+
+    expect(loadsFresh(mobileNav().getByRole('link', { name: 'Sign in' }))).toBe(true)
+  })
+
   it('lists Sign in only when the header passes its link', async () => {
     const { unmount } = render(<Harness signInLink="/login?next=%2Fhotels" />)
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }))

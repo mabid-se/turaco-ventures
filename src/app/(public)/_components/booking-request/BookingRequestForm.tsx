@@ -1,5 +1,6 @@
 'use client'
 
+import FreshLink from '@/app/_components/shared/FreshLink'
 import DateField from '@/app/_components/shared/form/DateField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import TextField from '@/app/_components/shared/form/TextField'
@@ -14,7 +15,6 @@ import { bookingRequestSchema, type BookingRequestValues, toBookingRequestBody }
 import { pakistanToday } from '@/lib/format/formatCalendarDate'
 import { displayPhone } from '@/lib/leads'
 import { zodResolver } from '@hookform/resolvers/zod'
-import Link from 'next/link'
 import { useState } from 'react'
 import { Controller, type FieldPath, useForm, useWatch } from 'react-hook-form'
 
@@ -33,9 +33,9 @@ const ReplyLine = ({ user }: { user: Pick<Me, 'name' | 'phone' | 'email'> }) => 
     return (
       <p className="text-sm text-muted-foreground">
         We reply by email to {user.email}.{' '}
-        <Link href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
+        <FreshLink href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
           Add a phone in your profile
-        </Link>{' '}
+        </FreshLink>{' '}
         for a faster answer.
       </p>
     )
@@ -44,9 +44,9 @@ const ReplyLine = ({ user }: { user: Pick<Me, 'name' | 'phone' | 'email'> }) => 
     <p className="text-sm text-muted-foreground">
       We reply to <span className="font-semibold text-foreground">{user.name}</span> on{' '}
       <span className="font-semibold text-foreground tabular-nums select-text">{displayPhone(user.phone)}</span>.{' '}
-      <Link href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
+      <FreshLink href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
         Change in your profile
-      </Link>
+      </FreshLink>
     </p>
   )
 }

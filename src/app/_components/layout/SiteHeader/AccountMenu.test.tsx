@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Me } from '@/hooks/use-me'
 import { authHandler, bareServerError } from '@/test/handlers/auth'
 import { customerUser, salesUser } from '@/test/handlers/me'
+import { InsideApp, loadsFresh } from '@/test/loads-fresh'
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import AccountMenu from './AccountMenu'
@@ -22,7 +23,9 @@ beforeEach(() => {
 async function openMenu(user: Me = customerUser) {
   renderWithQuery(
     <>
-      <AccountMenu user={user} />
+      <InsideApp>
+        <AccountMenu user={user} />
+      </InsideApp>
       <Toaster />
     </>,
   )
@@ -72,6 +75,16 @@ describe('AccountMenu (spec M2-01 AC-9)', () => {
 
     expect(screen.getByText('Sales')).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Admin' })).toHaveAttribute('href', '/admin')
+  })
+
+  it.each([
+    ['My account', customerUser],
+    ['Profile', customerUser],
+    ['Admin', salesUser],
+  ])('opens %s as a fresh page (spec M9-08 AC-4)', async (name, user) => {
+    await openMenu(user)
+
+    expect(loadsFresh(screen.getByRole('menuitem', { name }))).toBe(true)
   })
 
   it('signs out and says so', async () => {

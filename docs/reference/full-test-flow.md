@@ -236,6 +236,9 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **12.12** Owner: Gallery → open `TEST Lake`. **Pass:** "Remove for good" is off while a page uses it. Open the hidden test
       video → **Remove for good** → **Yes, remove it**. **Pass:** "File removed".
 - [ ] **12.13** Sales: type `/admin/gallery` in the address. **Pass:** access is refused.
+- [ ] **12.14** On a computer, press F12 and open the **Console** tab. Open the home page, a trip, sign in as Admin, then open the
+      dashboard, a destination with its map, and upload a test photo. **Pass:** everything shows, and no line says "Content
+      Security Policy".
 
 There is no Audit log page yet, so it is not in this test.
 

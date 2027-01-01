@@ -37,6 +37,8 @@ const send = () => userEvent.click(screen.getByRole('button', { name: 'Send mess
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  vi.restoreAllMocks()
 })
 
 describe('ContactForm fields (spec M1-02 AC-4)', () => {
@@ -210,6 +212,18 @@ describe('ContactForm failures (spec M1-02 AC-8)', () => {
     )
     expect(within(alert).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', 'https://wa.me/923053554532')
     expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveValue('300 1234567')
+  })
+
+  it('prints nothing in the console when sending fails (spec M9-08 AC-9)', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const print = vi.spyOn(console, 'error')
+    server.use(contactNetworkErrorHandler)
+    renderForm()
+    await fillRequired()
+    await send()
+
+    expect(await screen.findByText('We could not send your message')).toBeInTheDocument()
+    expect(print).not.toHaveBeenCalled()
   })
 
   it('shows the failure toast on a network error and keeps the values', async () => {

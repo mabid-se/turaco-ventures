@@ -1,5 +1,6 @@
 'use client'
 
+import FreshLink from '@/app/_components/shared/FreshLink'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import {
@@ -16,7 +17,6 @@ import { ADMIN_PAGE_LINK, isStaff, PROFILE_PAGE_LINK, ROLE_LABELS } from '@/lib/
 import { ACCOUNT_NAV_ITEMS } from '@/lib/account'
 import { initialsOf } from '@/lib/utils'
 import { LayoutDashboard, LogOut, User } from 'lucide-react'
-import Link from 'next/link'
 
 const ITEM = 'min-h-11 cursor-pointer gap-3 rounded-lg px-3 font-semibold'
 /** The customer's account pages before Profile (spec M5-01 AC-2); staff get none (the `/me` routes answer 403). */
@@ -50,24 +50,24 @@ const AccountMenu = ({ user }: { user: Me }) => {
         {!staff &&
           CUSTOMER_ITEMS.map(({ name, menuName, link, icon: Icon }) => (
             <DropdownMenuItem key={link} asChild className={ITEM}>
-              <Link href={link}>
+              <FreshLink href={link}>
                 <Icon aria-hidden="true" />
                 {menuName ?? name}
-              </Link>
+              </FreshLink>
             </DropdownMenuItem>
           ))}
         <DropdownMenuItem asChild className={ITEM}>
-          <Link href={PROFILE_PAGE_LINK}>
+          <FreshLink href={PROFILE_PAGE_LINK}>
             <User aria-hidden="true" />
             Profile
-          </Link>
+          </FreshLink>
         </DropdownMenuItem>
         {staff && (
           <DropdownMenuItem asChild className={ITEM}>
-            <Link href={ADMIN_PAGE_LINK}>
+            <FreshLink href={ADMIN_PAGE_LINK}>
               <LayoutDashboard aria-hidden="true" />
               Admin
-            </Link>
+            </FreshLink>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem className={ITEM} onSelect={() => void signOut()}>
