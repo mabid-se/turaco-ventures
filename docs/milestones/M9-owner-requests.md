@@ -77,7 +77,7 @@ How the sheet works out a trip:
 - Public destination and trip pages already use slugs. Old addresses with the long id must keep working.
 - Readable ids are easy to guess, so the ownership checks stay on every request.
 - **API part:** merged December 31st, 2026 (pull request #112). **Web part:** built December 31st, 2026
-  (`web: docs/specs/M9-02-readable-ids.spec.md`) on web branch `M9-02-ReadableIds`; not merged yet.
+  (`web: docs/specs/M9-02-readable-ids.spec.md`), merged January 1st, 2027 in web pull request #103.
 
 ## M9-03 Add a lead to Google Contacts
 
@@ -120,7 +120,7 @@ How the sheet works out a trip:
 - **Decided (owner, December 31st, 2026):** hiding never changes a page; videos stay in the gallery for now; sales and accounts do not
   open it; receipts are never in it.
 - **API part:** merged (`api: docs/specs/M9-04-gallery.spec.md`, pull request #113).
-- **Web part:** built January 1st, 2027 on branch `M9-04-Gallery` (`web: docs/specs/M9-04-gallery.spec.md`).
+- **Web part:** merged January 1st, 2027, pull request #103 (`web: docs/specs/M9-04-gallery.spec.md`).
 
 ## M9-05 Lists show old data after a change (web)
 
@@ -186,6 +186,8 @@ How the sheet works out a trip:
   address; serve photos from our own domain once there is one.
 - **To check:** receipt photos are in publicly readable storage, protected only by a long random address. Decide whether they
   should need a sign-in.
+- **Decided (owner, December 31st, 2026):** yes. Receipts move to a private bucket and open with a 5-minute link for staff who may see
+  the expense. API part built the same day (`api: docs/specs/M9-09-private-receipts.spec.md`). The web part needs its spec.
 
 ## M9-10 New quotation PDF design
 

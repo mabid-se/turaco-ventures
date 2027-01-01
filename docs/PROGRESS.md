@@ -95,13 +95,19 @@
 
 **Owner's steps for M9-04 and M9-02 (web):**
 
-- [ ] Check that the API's M9-02 and M9-04 are live on Render before merging.
-- [ ] Check that the storage bucket's CORS rule allows `PUT` from the website's address: videos use the same upload as photos.
-- [ ] Open one pull request from `M9-04-Gallery` to `main`; it holds M9-02 and M9-04, so none is needed from `M9-02-ReadableIds`. Merge it when CI passes.
-- [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
-- [ ] When it is live: do steps 2.15 to 2.17 and 12.8 to 12.13 of `docs/reference/full-test-flow.md`. Step 2.15 is the first real video upload.
+- [x] Check that the API's M9-02 and M9-04 are live on Render before merging.
+- [x] Check that the storage bucket's CORS rule allows `PUT` from the website's address: videos use the same upload as photos.
+- [x] Open one pull request from `M9-04-Gallery` to `main`; it holds M9-02 and M9-04, so none is needed from `M9-02-ReadableIds`. Merge it when CI passes. (Pull request #103, merged January 1st, 2027.)
+- [x] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
+- [x] When it is live: do steps 2.15 to 2.17 and 12.8 to 12.13 of `docs/reference/full-test-flow.md`. Step 2.15 is the first real video upload.
 
-**Next:** the owner's steps above; then the next M9 item in `docs/milestones/M9-owner-requests.md`.
+**Build order (owner, January 1st, 2027), all three in one session,** starting from branch `M9-03-07-09-Specs` (specs approved the same day):
+
+- [ ] 1. `M9-09-private-receipts` (spec `docs/specs/M9-09-private-receipts.spec.md`), branch `M9-09-PrivateReceipts`.
+- [ ] 2. `M9-03-google-contacts` (spec `docs/specs/M9-03-google-contacts.spec.md`), branch `M9-03-GoogleContacts`.
+- [ ] 3. `M9-07-block-copying` (spec `docs/specs/M9-07-block-copying.spec.md`), branch `M9-07-BlockCopying`; it holds all three.
+
+**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). Then the next M9 item in `docs/milestones/M9-owner-requests.md`: the build order above, then M9-08 (web only).
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 
