@@ -112,14 +112,18 @@ each push sometimes failed on a busy computer. The add and edit expense forms no
 
 **Owner's steps for M9-09, M9-03 and M9-07 (web):**
 
-- [ ] Open one pull request from `M9-07-BlockCopying` to `main`; it holds all three. Merge it when CI passes.
+- [x] Open one pull request from `M9-07-BlockCopying` to `main`; it holds all three. Merge it when CI passes. (Pull request #104, merged.)
 - [ ] When it is live: in the API repo, follow `docs/reference/storage-setup.md`, section 10 (the private bucket, then move the old receipts).
 - [ ] When it is live: in the API repo, follow `docs/reference/google-contacts-setup.md` (about 20 minutes).
 - [ ] Then do steps 4.2b, 6.9 and 9.3 of `docs/reference/full-test-flow.md`.
 - [ ] Copy the changes in `docs/reference/full-test-flow.md` and `docs/milestones/M9-owner-requests.md` to the API repo. Both files
       there have your own uncommitted edits, so they were not touched.
 
-**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). After the steps above: M9-08 (web only).
+**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). M9-08 (web only) is next.
+
+**Build order (owner, January 1st, 2027),** starting from branch `M9-08-Specs` (spec approved the same day):
+
+- [ ] 1. `M9-08-block-injected-scripts` (spec `docs/specs/M9-08-block-injected-scripts.spec.md`; branch `M9-08-BlockInjectedScripts`): the browser refuses scripts that are not ours, strictly on admin, My account, sign-in and shared quotation pages, and our own code prints nothing in the live console. Last slice of M9 on the web.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 
