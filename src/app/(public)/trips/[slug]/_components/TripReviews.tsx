@@ -2,6 +2,7 @@
 
 import ReviewDialog from '@/app/(public)/_components/review/ReviewDialog'
 import ErrorState from '@/app/_components/shared/ErrorState'
+import FreshLink from '@/app/_components/shared/FreshLink'
 import ReviewQuote from '@/app/_components/shared/ReviewQuote'
 import Stars from '@/app/_components/shared/Stars'
 import { Button } from '@/app/_components/ui/button'
@@ -14,7 +15,6 @@ import { isStaff, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
 import { tripDetailLink } from '@/lib/constants'
 import { formatAverage, reviewCount } from '@/lib/review'
 import { ChevronDown, MessageSquareQuote, PenLine } from 'lucide-react'
-import Link from 'next/link'
 import { useState } from 'react'
 
 type ReviewTrip = { id: string; slug: string; title: string }
@@ -27,13 +27,13 @@ const WriteReview = ({ trip }: { trip: ReviewTrip }) => {
   if (!user) {
     return (
       <Button asChild variant="outline">
-        <Link
+        <FreshLink
           href={withNext(LOGIN_PAGE_LINK, `${tripDetailLink(trip.slug)}#reviews`)}
           aria-label="Write a review (sign in first)"
         >
           <PenLine aria-hidden="true" />
           Write a review
-        </Link>
+        </FreshLink>
       </Button>
     )
   }

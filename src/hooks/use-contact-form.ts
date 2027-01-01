@@ -96,12 +96,7 @@ export function useContactForm({ siteKey, isProduction }: { siteKey?: string; is
     if (error instanceof ApiError && error.status === 429) return setNotice('rate-limited')
     const fieldErrors = error instanceof ApiError && error.status === 400 ? Object.entries(error.fieldErrors) : []
     const known = fieldErrors.filter(([field]) => FIELD_FOR[field])
-    if (known.length === 0) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error(`[api] createPublicContactLead failed (status ${error instanceof ApiError ? error.status : 0})`)
-      }
-      return showFailureToast()
-    }
+    if (known.length === 0) return showFailureToast()
     known.forEach(([field, message], index) => {
       const target = FIELD_FOR[field] as FieldPath<ContactFormInput>
       form.setError(

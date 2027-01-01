@@ -112,14 +112,28 @@ each push sometimes failed on a busy computer. The add and edit expense forms no
 
 **Owner's steps for M9-09, M9-03 and M9-07 (web):**
 
-- [ ] Open one pull request from `M9-07-BlockCopying` to `main`; it holds all three. Merge it when CI passes.
+- [x] Open one pull request from `M9-07-BlockCopying` to `main`; it holds all three. Merge it when CI passes. (Pull request #104, merged.)
 - [ ] When it is live: in the API repo, follow `docs/reference/storage-setup.md`, section 10 (the private bucket, then move the old receipts).
 - [ ] When it is live: in the API repo, follow `docs/reference/google-contacts-setup.md` (about 20 minutes).
 - [ ] Then do steps 4.2b, 6.9 and 9.3 of `docs/reference/full-test-flow.md`.
 - [ ] Copy the changes in `docs/reference/full-test-flow.md` and `docs/milestones/M9-owner-requests.md` to the API repo. Both files
       there have your own uncommitted edits, so they were not touched.
 
-**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). After the steps above: M9-08 (web only).
+**Next:** M9-02 and M9-04 are closed (owner's checks passed January 1st, 2027). M9-08 (web only) is next.
+
+**Build order (owner, January 1st, 2027),** starting from branch `M9-08-Specs` (spec approved the same day):
+
+- [x] 1. `M9-08-block-injected-scripts` (implemented January 1st, 2027; spec `docs/specs/M9-08-block-injected-scripts.spec.md`; branch `M9-08-BlockInjectedScripts`): the browser refuses scripts that are not ours, strictly on admin, My account, sign-in and shared quotation pages, and our own code prints nothing in the live console. 433 test files, 3,377 tests. Last slice of M9 on the web.
+
+**Owner's steps for M9-08 (web):**
+
+- [ ] Open one pull request from `M9-08-BlockInjectedScripts` to `main`. Do not merge it yet.
+- [ ] On its Vercel preview, do step 12.14 of `docs/reference/full-test-flow.md`. Also add a receipt to an expense and open it,
+      download a quotation PDF and a report CSV, and send the contact form.
+- [ ] If something does not show, copy the console line that says "Content Security Policy" and send it to the agent.
+- [ ] When all work and CI passes, merge it.
+- [ ] Copy the changes in `docs/reference/full-test-flow.md` and `docs/milestones/M9-owner-requests.md` to the API repo. Both files
+      there have your own uncommitted edits, so they were not touched.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

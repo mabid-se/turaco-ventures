@@ -1,13 +1,13 @@
 'use client'
 
 import FormLoadStatus from '@/app/_components/shared/FormLoadStatus'
+import FreshLink from '@/app/_components/shared/FreshLink'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
 import { useLazyComponent } from '@/hooks/use-lazy-component'
 import type { MyReview } from '@/hooks/use-my-reviews'
 import { MY_REVIEWS_PAGE_LINK } from '@/lib/account'
 import { Heart } from 'lucide-react'
-import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -36,7 +36,7 @@ const ThankYou = ({ firstName }: { firstName: string }) => (
       Thanks, {firstName}. We read every review before it goes live; it shows under My reviews meanwhile.
     </p>
     <Button asChild className="mt-2">
-      <Link href={MY_REVIEWS_PAGE_LINK}>See My reviews</Link>
+      <FreshLink href={MY_REVIEWS_PAGE_LINK}>See My reviews</FreshLink>
     </Button>
   </div>
 )

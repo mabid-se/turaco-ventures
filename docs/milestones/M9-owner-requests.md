@@ -176,6 +176,9 @@ How the sheet works out a trip:
   signed-in person already may.
 - **Can be added:** a browser rule (Content Security Policy) that blocks harmful scripts injected from other sites, and a
   check that our own code prints nothing in the live console.
+- **Decided (owner, January 1st, 2027):** both are added (`web: docs/specs/M9-08-block-injected-scripts.spec.md`). Strict on admin, My account,
+  sign-in and shared quotation pages; other public pages block only scripts from other websites, so they stay fast. No warning text in the console.
+- **Built (web, January 1st, 2027):** the spec above, branch `M9-08-BlockInjectedScripts`.
 
 ## M9-09 Hide files and API addresses from browser tools
 

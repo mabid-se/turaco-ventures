@@ -1,5 +1,6 @@
 'use client'
 
+import FreshLink from '@/app/_components/shared/FreshLink'
 import ComboboxField from '@/app/_components/shared/form/ComboboxField'
 import TextareaField from '@/app/_components/shared/form/TextareaField'
 import FormAlert from '@/app/_components/shared/FormAlert'
@@ -12,7 +13,6 @@ import { formatMonth } from '@/lib/format/formatMonth'
 import { publicName, recentMonths } from '@/lib/review'
 import { type ReviewInput, reviewSchema, type ReviewValues } from '@/lib/review-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import Link from 'next/link'
 import { useState } from 'react'
 import { Controller, type FieldPath, useForm } from 'react-hook-form'
 
@@ -111,9 +111,9 @@ const ReviewForm = ({ user, trip, review, onDone }: ReviewFormProps) => {
           {alert.toMyReviews && (
             <>
               {' '}
-              <Link href={MY_REVIEWS_PAGE_LINK} className="font-semibold underline underline-offset-4">
+              <FreshLink href={MY_REVIEWS_PAGE_LINK} className="font-semibold underline underline-offset-4">
                 See My reviews
-              </Link>
+              </FreshLink>
             </>
           )}
         </FormAlert>
@@ -161,9 +161,9 @@ const ReviewForm = ({ user, trip, review, onDone }: ReviewFormProps) => {
         {user.city && (
           <>
             {' '}
-            <Link href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
+            <FreshLink href={PROFILE_PAGE_LINK} className="font-semibold underline underline-offset-4">
               Change your city
-            </Link>
+            </FreshLink>
           </>
         )}
       </p>

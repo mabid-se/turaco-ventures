@@ -98,6 +98,19 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // The live site's console stays empty (spec M9-08 AC-9). Server code may print: those lines go to Vercel's logs.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      ...GENERATED,
+      '**/*.test.{ts,tsx}',
+      'src/server/**',
+      'src/app/api/**',
+      'src/lib/api/me.ts',
+      'src/lib/api/public.ts',
+    ],
+    rules: { 'no-console': 'error' },
+  },
+  {
     // Shared components stay presentational (props in, JSX out). Layout and route _components may call hooks.
     files: ['src/app/_components/shared/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],

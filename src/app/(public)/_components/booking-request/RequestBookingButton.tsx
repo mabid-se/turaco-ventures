@@ -1,10 +1,10 @@
 'use client'
 
+import FreshLink from '@/app/_components/shared/FreshLink'
 import { Button } from '@/app/_components/ui/button'
 import { useMe } from '@/hooks/use-me'
 import { isStaff, LOGIN_PAGE_LINK, withNext } from '@/lib/auth'
 import type { BookingItem } from '@/lib/booking-request'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { type ComponentProps, useState } from 'react'
 
@@ -27,12 +27,12 @@ const RequestBookingButton = ({ item, variant = 'secondary', ...buttonProps }: R
   if (!user) {
     return (
       <Button asChild variant={variant} {...buttonProps}>
-        <Link
+        <FreshLink
           href={withNext(LOGIN_PAGE_LINK, pathname)}
           aria-label={`Request booking for ${item.name} (sign in first)`}
         >
           Request booking
-        </Link>
+        </FreshLink>
       </Button>
     )
   }

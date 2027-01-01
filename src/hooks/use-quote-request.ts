@@ -49,9 +49,6 @@ export function useQuoteRequest() {
       const { data } = await mutation.mutateAsync({ ...body, submissionKey: submissionKey.current })
       return { kind: 'sent', addOnNote: data.addOnNote ?? null }
     } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error(`[api] createPublicQuoteRequest failed (status ${error instanceof ApiError ? error.status : 0})`)
-      }
       return toResult(error)
     } finally {
       inFlight.current = false

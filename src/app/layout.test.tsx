@@ -2,13 +2,29 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { env } from '@/env'
 
-import { metadata } from './layout'
+import { THEME_SCRIPT } from '@/lib/content-security-policy'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import RootLayout, { metadata } from './layout'
 
 // next/font only works inside the Next compiler; the test needs the metadata object, not the fonts.
 vi.mock('next/font/google', () => ({
   Barlow: () => ({ variable: 'font-barlow' }),
   Fraunces: () => ({ variable: 'font-fraunces' }),
 }))
+
+vi.mock('@/app/_components/layout/VisitReporter', () => ({ default: () => null }))
+
+describe('theme script (spec M9-08 AC-7)', () => {
+  it('runs only our fixed script, which the strict rule knows; the one of next-themes is plain text', () => {
+    const view = renderToStaticMarkup(<RootLayout>page</RootLayout>)
+    const scripts = [...view.matchAll(/<script([^>]*)>(.*?)<\/script>/gs)]
+
+    expect(
+      scripts.filter(([, attributes]) => !attributes?.includes('type="text/plain"')).map((found) => found[2]),
+    ).toEqual([THEME_SCRIPT])
+  })
+})
 
 describe('root metadata', () => {
   it('names the site and points the browser at the brand icon, so /favicon.ico is not requested', () => {

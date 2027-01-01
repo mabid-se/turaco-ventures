@@ -1,6 +1,7 @@
 'use client'
 
 import FormLoadStatus from '@/app/_components/shared/FormLoadStatus'
+import FreshLink from '@/app/_components/shared/FreshLink'
 import { WhatsAppIcon } from '@/app/_components/shared/icons/BrandIcons'
 import { Button } from '@/app/_components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
@@ -10,7 +11,6 @@ import { MY_BOOKINGS_PAGE_LINK } from '@/lib/account'
 import type { BookingItem } from '@/lib/booking-request'
 import { WHATSAPP_LINK } from '@/lib/constants'
 import { CircleCheck, Clock } from 'lucide-react'
-import Link from 'next/link'
 import { type ReactNode, useState } from 'react'
 
 export type { BookingItem }
@@ -31,7 +31,7 @@ const Done = ({ icon, title, line, actions }: { icon: ReactNode; title: string; 
 
 const SeeMyBookings = ({ variant }: { variant?: 'outline' }) => (
   <Button asChild variant={variant}>
-    <Link href={MY_BOOKINGS_PAGE_LINK}>See my bookings</Link>
+    <FreshLink href={MY_BOOKINGS_PAGE_LINK}>See my bookings</FreshLink>
   </Button>
 )
 

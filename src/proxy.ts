@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { PROXY_SECRET_MIN_LENGTH } from '@/env'
 import { CURRENT_PATH_HEADER } from '@/lib/auth'
 import { MAINTENANCE_PAGE_LINK, MAINTENANCE_RETRY_AFTER_SECONDS } from '@/lib/constants'
+import { contentSecurityPolicy, isStrictPage } from '@/lib/content-security-policy'
 import { isMaintenanceOn } from '@/lib/utils'
 import { CONSENT_REGION_COUNTRIES, REGION_COOKIE } from '@/lib/visits'
 
@@ -11,6 +12,8 @@ import { CONSENT_REGION_COUNTRIES, REGION_COOKIE } from '@/lib/visits'
 const SIGNED_IN_AREA = /^\/(admin|account)(\/|$)/
 /** The calls the next.config rewrite passes to the API (`src/lib/api/rewrites.ts`). */
 const API_CALL = /^\/api\/(auth|v1)(\/|$)/
+const POLICY_HEADER = 'content-security-policy'
+const isDevelopment = process.env.NODE_ENV === 'development'
 /** The header contract of API spec M2-12. */
 const CLIENT_IP_HEADER = 'x-turaco-client-ip'
 const PROXY_SECRET_HEADER = 'x-turaco-proxy-secret'
@@ -50,6 +53,23 @@ function withRegion(request: NextRequest, response: NextResponse) {
 }
 
 /**
+ * The page's answer with its script rule (spec M9-08 AC-1). A strict page gets a new code per request; Next reads it
+ * from the request's own header and puts it on our scripts. A public page's request stays as it is: it is cached (AC-8).
+ */
+function withScriptRule(request: NextRequest, headers = new Headers(request.headers)) {
+  if (!isStrictPage(request.nextUrl.pathname)) {
+    const response = NextResponse.next()
+    response.headers.set(POLICY_HEADER, contentSecurityPolicy({ isDevelopment }))
+    return response
+  }
+  const policy = contentSecurityPolicy({ nonce: btoa(crypto.randomUUID()), isDevelopment })
+  headers.set(POLICY_HEADER, policy)
+  const response = NextResponse.next({ request: { headers } })
+  response.headers.set(POLICY_HEADER, policy)
+  return response
+}
+
+/**
  * Runs before every page and API call (Next.js 16 renamed middleware.ts to proxy.ts).
  * 1. Maintenance (spec M7-04 AC-6, AC-7, Q2 A): with `MAINTENANCE_MODE=on`, every request, staff included, gets the
  *    maintenance page with 503 and a one-hour Retry-After, so search engines keep the site listed.
@@ -59,23 +79,27 @@ function withRegion(request: NextRequest, response: NextResponse) {
  *    `/login?next=` (spec M2-03 AC-1).
  * 3. API calls carry the visitor's address to the API (spec M7-11).
  * 4. Pages mark a visitor the privacy choice asks (spec M7-10).
+ * 5. Every page carries the rule of what the browser may run (spec M9-08).
  */
 export function proxy(request: NextRequest) {
   if (isMaintenanceOn()) {
     return NextResponse.rewrite(new URL(MAINTENANCE_PAGE_LINK, request.url), {
       status: 503,
-      headers: { 'Retry-After': String(MAINTENANCE_RETRY_AFTER_SECONDS) },
+      headers: {
+        'Retry-After': String(MAINTENANCE_RETRY_AFTER_SECONDS),
+        [POLICY_HEADER]: contentSecurityPolicy({ isDevelopment }),
+      },
     })
   }
 
   const { pathname, search } = request.nextUrl
   if (API_CALL.test(pathname)) return withClientAddress(request)
-  if (!SIGNED_IN_AREA.test(pathname)) return withRegion(request, NextResponse.next())
+  if (!SIGNED_IN_AREA.test(pathname)) return withRegion(request, withScriptRule(request))
 
   if (getSessionCookie(request)) {
     const headers = new Headers(request.headers)
     headers.set(CURRENT_PATH_HEADER, `${pathname}${search}`)
-    return withRegion(request, NextResponse.next({ request: { headers } }))
+    return withRegion(request, withScriptRule(request, headers))
   }
 
   const login = new URL('/login', request.url)
@@ -84,4 +108,5 @@ export function proxy(request: NextRequest) {
 }
 
 // Every page and API call; never build files (`/_next/`) or public files (any path with a dot, such as /sw.js).
-export const config = { matcher: ['/((?!_next/|.*\\..*).*)'] }
+// The strict areas hold no files, so there a dot changes nothing (spec M9-08 AC-1).
+export const config = { matcher: ['/((?!_next/|.*\\..*).*)', '/admin/:path*', '/account/:path*', '/q/:path*'] }

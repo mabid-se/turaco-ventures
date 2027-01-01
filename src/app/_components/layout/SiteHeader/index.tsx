@@ -5,6 +5,7 @@ import AccountMenu from '@/app/_components/layout/SiteHeader/AccountMenu'
 import MainNav from '@/app/_components/layout/SiteHeader/MainNav'
 import MobileMenu from '@/app/_components/layout/SiteHeader/MobileMenu'
 import ThemeToggle from '@/app/_components/layout/SiteHeader/ThemeToggle'
+import FreshLink from '@/app/_components/shared/FreshLink'
 import { Button } from '@/app/_components/ui/button'
 import { useMe } from '@/hooks/use-me'
 import { useScrolled } from '@/hooks/use-scrolled'
@@ -75,10 +76,10 @@ const SiteHeader = () => {
           {isLoading && <span aria-hidden="true" className="hidden size-11 lg:block" />}
           {signInLink && (
             <Button asChild variant="ghost" size="icon" className="hidden lg:inline-flex xl:w-auto xl:px-4">
-              <Link href={signInLink}>
+              <FreshLink href={signInLink}>
                 <LogIn aria-hidden="true" />
                 <span className="sr-only xl:not-sr-only">Sign in</span>
-              </Link>
+              </FreshLink>
             </Button>
           )}
           <Button asChild className="hidden sm:inline-flex">
