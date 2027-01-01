@@ -78,12 +78,7 @@
 
 - [x] `M9-02-readable-ids` (web part; implemented December 31st, 2026; spec `docs/specs/M9-02-readable-ids.spec.md`; branch `M9-02-ReadableIds`, started from `M9-02-Specs`): every address uses the slug or number, old long-id links open and change by themselves, and the new `TR-`, `BR-` and `EX-` numbers show in lists and pages. Also fixes My bookings, which answered 500 on the built site. 416 test files, 3,218 tests; lint, typecheck, format check and build clean.
 
-**Owner's steps for M9-02 (web):**
-
-- [ ] Check that the API's M9-02 is live on Render before merging: an older API refuses every short address.
-- [ ] Open one pull request from `M9-02-ReadableIds` to `main`, and merge it when CI passes.
-- [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
-- [ ] When it is live: do steps 12.8 to 12.10 of `docs/reference/full-test-flow.md`.
+**Owner's steps for M9-02 (web):** now part of the M9-04 list below, because one pull request holds both.
 
 **Owner's steps for M9-11 and M9-01 (web):**
 
@@ -96,9 +91,17 @@
 **Build order (owner, January 1st, 2027), one new session each, starting from branch `M9-04-Specs`** (spec `docs/specs/M9-04-gallery.spec.md`, approved, Q1 A to Q3 A; `M9-04-Specs` started from `M9-02-ReadableIds`, so it holds M9-02 too):
 
 - [x] 1. The M9-04 mockup `m9-04-gallery.html`, with the owner. Approved January 1st, 2027; the three choices are in the spec under Decisions.
-- [ ] 2. The M9-04 code: `M9-04-gallery`, after the mockup is approved.
+- [x] 2. The M9-04 code: `M9-04-gallery` (web part; implemented January 1st, 2027; branch `M9-04-Gallery`, started from `M9-04-Specs`, so it holds M9-02 too): `/admin/gallery` for the super admin, admins and operations, with upload, search, filters, captions, where each file is used, hide and remove; and "Choose from gallery" in photo lists, Add pages, attractions and texts. 423 test files, 3,292 tests; lint, typecheck, format check and build clean.
 
-**Next:** the M9-04 code.
+**Owner's steps for M9-04 and M9-02 (web):**
+
+- [ ] Check that the API's M9-02 and M9-04 are live on Render before merging.
+- [ ] Check that the storage bucket's CORS rule allows `PUT` from the website's address: videos use the same upload as photos.
+- [ ] Open one pull request from `M9-04-Gallery` to `main`; it holds M9-02 and M9-04, so none is needed from `M9-02-ReadableIds`. Merge it when CI passes.
+- [ ] Before using it on your computer: run `npx prisma migrate dev` once in the API repo.
+- [ ] When it is live: do steps 2.15 to 2.17 and 12.8 to 12.13 of `docs/reference/full-test-flow.md`. Step 2.15 is the first real video upload.
+
+**Next:** the owner's steps above; then the next M9 item in `docs/milestones/M9-owner-requests.md`.
 
 The owner's own steps to close the milestones (both repos) are in one list in the API repo: `turaco-ventures-api/docs/OWNER-CHECKLIST.md`. Keep it current at the end of every slice.
 

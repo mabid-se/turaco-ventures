@@ -31,6 +31,9 @@ export const NEW_HOTEL_PAGE_LINK = '/admin/hotels/new'
 export const TRANSPORT_PAGE_LINK = '/admin/transport'
 export const NEW_TRANSPORT_PAGE_LINK = '/admin/transport/new'
 
+/** Every photo and video of the website; one file opens in its side sheet with `?id=` (spec M9-04). */
+export const GALLERY_PAGE_LINK = '/admin/gallery'
+
 /** What names an item in its address: the readable number, never the long id (spec M9-02 AC-1). */
 type Lead = { leadNumber: string }
 type Numbered = { number: string }
@@ -121,7 +124,9 @@ export const ADMIN_RAIL_COOKIE = 'turaco_admin_rail'
  * archives payments (spec M6-05 AC-1, AC-4; API M6-03). `reports` reads the trip runs report and its CSV (spec M6-06
  * AC-1; API M6-06 AC-10). `visitors` reads the visitor log (spec M7-08 AC-1; API M7-08 `visits:read`). `ip-blocks` reads
  * refused requests and blocks, and blocks and unblocks addresses (spec M7-09 AC-1; API M7-09 `ip-blocks:read`, `:update`).
- * `trip-costs` opens a trip's cost page (spec M9-01 AC-10; API M9-01 `trip-costs:*`).
+ * `trip-costs` opens a trip's cost page (spec M9-01 AC-10; API M9-01 `trip-costs:*`). `gallery` sees, uploads, captions
+ * and chooses files; `gallery-hiding` hides and shows them; `gallery-removing` removes them for good (spec M9-04 AC-6,
+ * AC-7, AC-10; API M9-04 `media:*`).
  */
 const AREA_ROLES = {
   dashboard: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
@@ -137,6 +142,9 @@ const AREA_ROLES = {
   content: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'content-editing': ['super_admin', 'admin', 'operations'],
   'trip-costs': ['super_admin'],
+  gallery: ['super_admin', 'admin', 'operations'],
+  'gallery-hiding': ['super_admin', 'admin'],
+  'gallery-removing': ['super_admin'],
   vendors: ['super_admin', 'admin', 'sales', 'operations', 'accounts'],
   'vendor-editing': ['super_admin', 'operations'],
   'vendor-bank-accounts': ['super_admin', 'operations', 'accounts'],
@@ -180,6 +188,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'Trips', link: TRIPS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Hotels', link: HOTELS_PAGE_LINK, area: 'content', section: 'Content' },
   { name: 'Transport', link: TRANSPORT_PAGE_LINK, area: 'content', section: 'Content' },
+  { name: 'Gallery', link: GALLERY_PAGE_LINK, area: 'gallery', section: 'Content' },
   { name: 'Vendors', link: VENDORS_PAGE_LINK, area: 'vendors', section: 'Content' },
   { name: 'Trip runs', link: TRIP_RUNS_PAGE_LINK, area: 'trip-runs', section: 'Operations' },
   { name: 'Reports', link: '/admin/reports', area: 'reports', section: 'Operations' },

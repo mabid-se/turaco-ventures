@@ -1535,6 +1535,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Photos and videos, newest first */
+        get: operations["listMedia"];
+        put?: never;
+        /** List a file after its upload */
+        post: operations["saveMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a link to upload one photo (5 minutes) or video (30 minutes) */
+        post: operations["presignMediaUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One file and the pages that use it */
+        get: operations["getMedia"];
+        put?: never;
+        post?: never;
+        /** Delete an unused file for good */
+        delete: operations["removeMedia"];
+        options?: never;
+        head?: never;
+        /** Change the caption */
+        patch: operations["updateMedia"];
+        trace?: never;
+    };
+    "/api/v1/admin/media/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide a file in the gallery; pages keep it */
+        post: operations["hideMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show a hidden file again */
+        post: operations["showMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/trip-runs": {
         parameters: {
             query?: never;
@@ -1693,6 +1781,23 @@ export interface paths {
         head?: never;
         /** Change an expense. Also 403 when operations is not assigned to the run, edits an expense it did not add, or edits after the window */
         patch: operations["updateExpense"];
+        trace?: never;
+    };
+    "/api/v1/admin/expenses/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A 5-minute link that shows the receipt photo, for whoever may open the expense */
+        get: operations["getExpenseReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/trip-runs/{id}/payments": {
@@ -2934,7 +3039,7 @@ export interface components {
             role: "super_admin" | "admin" | "sales" | "operations" | "accounts";
         };
         /** @enum {string} */
-        AuditEntity: "user" | "payment" | "expense" | "quotation" | "ip_block";
+        AuditEntity: "user" | "payment" | "expense" | "quotation" | "ip_block" | "media_file";
         /**
          * @description The role today
          * @enum {string}
@@ -2949,7 +3054,7 @@ export interface components {
             role: components["schemas"]["UserRole"];
         };
         /** @enum {string} */
-        AuditAction: "created" | "updated" | "archived" | "status_changed" | "role_changed" | "deactivated" | "reactivated" | "ended";
+        AuditAction: "created" | "updated" | "archived" | "status_changed" | "role_changed" | "deactivated" | "reactivated" | "ended" | "hidden" | "shown" | "removed";
         AuditEntryDto: {
             /** Format: uuid */
             id: string;
@@ -6571,6 +6676,98 @@ export interface components {
             expiresAt: string;
         };
         /** @enum {string} */
+        MediaType: "photo" | "video";
+        MediaUploaderDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Bilal Ahmed */
+            name: string;
+        };
+        MediaFileDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description The public address; send it to a photo list to use the photo */
+            url: string;
+            type: components["schemas"]["MediaType"];
+            /** @example 812000 */
+            sizeBytes: number;
+            caption: string | null;
+            /** Format: date-time */
+            uploadedAt: string;
+            /** @description Only known for files uploaded in the gallery */
+            uploadedBy: components["schemas"]["MediaUploaderDto"] | null;
+            /** @description Hidden files are listed only for admins */
+            hidden: boolean;
+            /**
+             * @description How many pages use it, archived pages included
+             * @example 2
+             */
+            usedCount: number;
+        };
+        MediaListDto: {
+            data: components["schemas"]["MediaFileDto"][];
+            meta: components["schemas"]["StaffPaginationMetaDto"];
+        };
+        PresignMediaDto: {
+            /**
+             * @example video/mp4
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4";
+            /**
+             * @description The exact size: up to 5 MB for a photo, 50 MB for a video
+             * @example 812000
+             */
+            sizeBytes: number;
+        };
+        SaveMediaDto: {
+            /** @description The fileUrl from POST /admin/media/upload, after the upload */
+            url: string;
+            caption?: string | null;
+        };
+        /** @enum {string} */
+        MediaUseKind: "destination" | "trip" | "hotel" | "vehicle" | "quotation";
+        MediaUseDto: {
+            kind: components["schemas"]["MediaUseKind"];
+            /** @example Hunza Valley */
+            name: string;
+            /**
+             * @description The page in the admin
+             * @example /admin/destinations/hunza
+             */
+            path: string;
+            isArchived: boolean;
+        };
+        MediaFileDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description The public address; send it to a photo list to use the photo */
+            url: string;
+            type: components["schemas"]["MediaType"];
+            /** @example 812000 */
+            sizeBytes: number;
+            caption: string | null;
+            /** Format: date-time */
+            uploadedAt: string;
+            /** @description Only known for files uploaded in the gallery */
+            uploadedBy: components["schemas"]["MediaUploaderDto"] | null;
+            /** @description Hidden files are listed only for admins */
+            hidden: boolean;
+            /**
+             * @description How many pages use it, archived pages included
+             * @example 2
+             */
+            usedCount: number;
+            uses: components["schemas"]["MediaUseDto"][];
+        };
+        UpdateMediaDto: {
+            /**
+             * @description null or an empty text clears it
+             * @example Sunrise over Hunza
+             */
+            caption: string | null;
+        };
+        /** @enum {string} */
         TripRunStatus: "planned" | "ongoing" | "completed" | "cancelled";
         TripRunTripDto: {
             /** Format: uuid */
@@ -6832,6 +7029,15 @@ export interface components {
             contentType: "image/jpeg" | "image/png" | "image/webp";
             /** @example 812000 */
             sizeBytes: number;
+        };
+        FileLinkDto: {
+            /** @description Opens the file until `expiresAt`, without signing in */
+            url: string;
+            /**
+             * Format: date-time
+             * @description UTC ISO time, 5 minutes from now
+             */
+            expiresAt: string;
         };
         UpdateExpenseDto: {
             /** @example 4500 */
@@ -16420,6 +16626,604 @@ export interface operations {
             };
         };
     };
+    listMedia: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Rows per page */
+                pageSize?: number;
+                /** @description Part of a caption, or of the name of a page that uses the file */
+                search?: string;
+                type?: components["schemas"]["MediaType"];
+                /** @description true: used on a page; false: used nowhere */
+                used?: boolean;
+                /** @description true lists only hidden files (admins only) */
+                hidden?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaListDto"];
+                };
+            };
+            /** @description Invalid query parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    saveMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMediaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileDto"];
+                };
+            };
+            /** @description Upload the file first */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    presignMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignMediaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignUploadResponseDto"];
+                };
+            };
+            /** @description Another type, or over 5 MB (photo) or 50 MB (video) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File storage is not set up on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileDetailDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed; this cannot be undone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A page uses the file; the message names the pages */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file was not removed. Try again later */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMediaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hideMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    showMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaFileDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description File not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listTripRuns: {
         parameters: {
             query?: {
@@ -17665,6 +18469,83 @@ export interface operations {
             };
             /** @description Expense not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getExpenseReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLinkDto"];
+                };
+            };
+            /** @description Not signed in, or the account is deactivated (Please sign in to continue) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description You do not have permission to do this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 403 */
+                        statusCode: number;
+                        /** @example You do not have permission to do this */
+                        message: string;
+                        /** @example [] */
+                        errors: {
+                            /** @example email */
+                            field?: string;
+                            /** @example email must be an email */
+                            message?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Expense not found, or: This expense has no receipt photo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File storage is not set up on this server */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -40,6 +40,7 @@ This file is the same in both repos (`docs/reference/full-test-flow.md`). Change
 | Vendors, Trip runs                      | ✓     | ✓     | ✓     | ✓          | ✓        |
 | Leads                                   | ✓     | ✓     | ✓     | -          | -        |
 | Reviews                                 | ✓     | ✓     | ✓     | ✓          | -        |
+| Gallery                                 | ✓     | ✓     | -     | ✓          | -        |
 | Reports                                 | ✓     | ✓     | -     | -          | ✓        |
 | Visitors, Blocked addresses             | ✓     | ✓     | -     | -          | -        |
 | Staff                                   | ✓     | -     | -     | -          | -        |
@@ -70,6 +71,12 @@ This file is the same in both repos (`docs/reference/full-test-flow.md`). Change
 - [ ] **2.13 Publish the trip.** **Edit details** → turn on **Published** and **Show price publicly** → **Save**.
       **Pass:** "Details saved".
 - [ ] **2.14 Added by.** In the Trips list, filter **Added by** with this person's name. **Pass:** `TEST Trip` shows.
+- [ ] **2.15 Gallery upload.** Gallery → **Upload**: one photo and one short MP4 video together. **Pass:** "2 files added", and
+      both show first in the list.
+- [ ] **2.16 Gallery caption.** Open the new photo → Caption `TEST Lake` → **Save caption**. Search `TEST Lake`. **Pass:** the
+      photo is found. Open the video: it plays.
+- [ ] **2.17 Choose from gallery.** Open `TEST Valley` → **Edit photos** → **Choose from gallery** → tick `TEST Lake` → **Add 1
+      photo** → **Save photos**. **Pass:** the photo shows with its caption, and the Gallery says "Used on 1 page" for it.
 
 ## Part 3. Prices and rules between roles
 
@@ -219,6 +226,11 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
       such as `/admin/leads/TV-2611-58`, and still opens after a reload.
 - [ ] **12.9** Admin: search Trip runs for its `TR-` number and Booking requests for its `BR-` number. **Pass:** both are found.
 - [ ] **12.10** Open an address with a long id that you saved before this change. **Pass:** the page opens and the address becomes short.
+- [ ] **12.11** Admin: Gallery → open the test video → **Hide**. **Pass:** it leaves the list, and shows under **Hidden**. There is
+      no "Remove for good".
+- [ ] **12.12** Owner: Gallery → open `TEST Lake`. **Pass:** "Remove for good" is off while a page uses it. Open the hidden test
+      video → **Remove for good** → **Yes, remove it**. **Pass:** "File removed".
+- [ ] **12.13** Sales: type `/admin/gallery` in the address. **Pass:** access is refused.
 
 There is no Audit log page yet, so it is not in this test.
 

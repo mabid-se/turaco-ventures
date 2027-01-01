@@ -120,7 +120,7 @@ How the sheet works out a trip:
 - **Decided (owner, December 31st, 2026):** hiding never changes a page; videos stay in the gallery for now; sales and accounts do not
   open it; receipts are never in it.
 - **API part:** merged (`api: docs/specs/M9-04-gallery.spec.md`, pull request #113).
-- **Web part:** spec approved January 1st, 2027 (`web: docs/specs/M9-04-gallery.spec.md`). A mockup comes before the code.
+- **Web part:** built January 1st, 2027 on branch `M9-04-Gallery` (`web: docs/specs/M9-04-gallery.spec.md`).
 
 ## M9-05 Lists show old data after a change (web)
 

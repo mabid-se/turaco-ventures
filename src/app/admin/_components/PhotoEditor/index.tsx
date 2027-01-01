@@ -3,7 +3,9 @@
 import ConfirmDialog from '@/app/_components/shared/ConfirmDialog'
 import FormAlert from '@/app/_components/shared/FormAlert'
 import PhotoList, { type PhotoListActions } from '@/app/_components/shared/PhotoList'
-import { Dialog, DialogContent, DialogTitle } from '@/app/_components/ui/dialog'
+import { Dialog, DialogTitle } from '@/app/_components/ui/dialog'
+import GalleryButton from '@/app/admin/_components/GalleryPicker/GalleryButton'
+import { PickerDialogContent } from '@/app/admin/_components/GalleryPicker/PickerHost'
 import { type SavedImage, usePhotoEditor } from '@/hooks/use-photo-editor'
 import { type PhotoKind, usePhotoUploads } from '@/hooks/use-photo-uploads'
 import { ApiError } from '@/lib/api'
@@ -61,8 +63,9 @@ const EditorBody = ({ kind, itemId, itemName, images, onOpenChange, onSaved }: E
       },
     })
   }
+  const room = PHOTO_LIMIT - editor.photos.length - uploads.uploads.length
   const actions: PhotoListActions = {
-    pick: (files) => uploads.add(files, PHOTO_LIMIT - editor.photos.length - uploads.uploads.length),
+    pick: (files) => uploads.add(files, room),
     caption: editor.caption,
     cover: editor.cover,
     move: editor.move,
@@ -74,7 +77,7 @@ const EditorBody = ({ kind, itemId, itemName, images, onOpenChange, onSaved }: E
 
   return (
     <Dialog open onOpenChange={(next) => !next && requestClose()}>
-      <DialogContent
+      <PickerDialogContent
         aria-describedby={undefined}
         className="top-4 bottom-4 max-w-3xl translate-y-0 content-start gap-5 overflow-y-auto rounded-2xl border bg-card p-5 text-base text-card-foreground shadow-lg ring-0 duration-300 ease-out motion-reduce:animate-none sm:top-8 sm:bottom-8 sm:p-6"
       >
@@ -87,6 +90,16 @@ const EditorBody = ({ kind, itemId, itemName, images, onOpenChange, onSaved }: E
           rejected={uploads.rejected}
           notSetUp={uploads.notSetUp}
           actions={actions}
+          galleryButton={
+            <GalleryButton
+              place={itemName}
+              backLabel="Back to Edit photos"
+              added={editor.photos.map((photo) => photo.url)}
+              room={room}
+              limit={PHOTO_LIMIT}
+              onPick={(files) => files.forEach((file) => editor.append(file.url, file.caption ?? ''))}
+            />
+          }
         />
         {failure && <FormAlert>{failure}</FormAlert>}
         <EditorFooter state={state} onSave={submit} />
@@ -100,7 +113,7 @@ const EditorBody = ({ kind, itemId, itemName, images, onOpenChange, onSaved }: E
           destructive
           onConfirm={close}
         />
-      </DialogContent>
+      </PickerDialogContent>
     </Dialog>
   )
 }

@@ -6,6 +6,7 @@ import { customerUser, meHandler, meUnauthorized, STAFF_ROLES, staffUser } from 
 import { server } from '@/test/msw/server'
 import { renderWithQuery } from '@/test/render'
 import { redirectTarget, SESSION_COOKIE, setRequestCookie, setRequestPath } from '@/test/server-request'
+import GalleryButton from './_components/GalleryPicker/GalleryButton'
 import AdminLayout, { metadata } from './layout'
 
 vi.mock('next/headers', () => import('@/test/server-request'))
@@ -78,5 +79,17 @@ describe('/admin layout (spec M2-03)', () => {
     )
 
     await expect(open()).rejects.toThrow()
+  })
+
+  it.each([
+    ['operations', 1],
+    ['sales', 0],
+  ] as const)('offers "Choose from gallery" by role: %s (spec M9-04 AC-9, AC-10)', async (role, count) => {
+    signedInAs(staffUser(role))
+    const button = <GalleryButton place="Naran" backLabel="Back" added={[]} room={1} limit={20} onPick={vi.fn()} />
+
+    renderWithQuery(await AdminLayout({ children: button }))
+
+    expect(screen.queryAllByRole('button', { name: 'Choose from gallery' })).toHaveLength(count)
   })
 })

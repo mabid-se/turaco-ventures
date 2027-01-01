@@ -448,7 +448,7 @@ const AcceptStaffInviteResponseDto = z
   .passthrough()
 const UserRole = z.enum(['super_admin', 'admin', 'sales', 'operations', 'accounts', 'customer'])
 const AuditActorDto = z.object({ id: z.string().uuid(), name: z.string(), role: UserRole }).strict().passthrough()
-const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block'])
+const AuditEntity = z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block', 'media_file'])
 const AuditAction = z.enum([
   'created',
   'updated',
@@ -458,6 +458,9 @@ const AuditAction = z.enum([
   'deactivated',
   'reactivated',
   'ended',
+  'hidden',
+  'shown',
+  'removed',
 ])
 const AuditEntryDto = z
   .object({
@@ -2273,6 +2276,61 @@ const PresignUploadResponseDto = z
   .object({ uploadUrl: z.string(), fileUrl: z.string(), expiresAt: z.string().datetime({ offset: true }) })
   .strict()
   .passthrough()
+const MediaType = z.enum(['photo', 'video'])
+const MediaUploaderDto = z.object({ id: z.string().uuid(), name: z.string() }).strict().passthrough()
+const MediaFileDto = z
+  .object({
+    id: z.string().uuid(),
+    url: z.string(),
+    type: MediaType,
+    sizeBytes: z.number(),
+    caption: z.string().nullable(),
+    uploadedAt: z.string().datetime({ offset: true }),
+    uploadedBy: MediaUploaderDto.nullable(),
+    hidden: z.boolean(),
+    usedCount: z.number(),
+  })
+  .strict()
+  .passthrough()
+const MediaListDto = z
+  .object({ data: z.array(MediaFileDto), meta: StaffPaginationMetaDto })
+  .strict()
+  .passthrough()
+const SaveMediaDto = z
+  .object({ url: z.string(), caption: z.string().max(200).nullish() })
+  .strict()
+  .passthrough()
+const PresignMediaDto = z
+  .object({
+    contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4']),
+    sizeBytes: z.number().gte(1).lte(52428800),
+  })
+  .strict()
+  .passthrough()
+const MediaUseKind = z.enum(['destination', 'trip', 'hotel', 'vehicle', 'quotation'])
+const MediaUseDto = z
+  .object({ kind: MediaUseKind, name: z.string(), path: z.string(), isArchived: z.boolean() })
+  .strict()
+  .passthrough()
+const MediaFileDetailDto = z
+  .object({
+    id: z.string().uuid(),
+    url: z.string(),
+    type: MediaType,
+    sizeBytes: z.number(),
+    caption: z.string().nullable(),
+    uploadedAt: z.string().datetime({ offset: true }),
+    uploadedBy: MediaUploaderDto.nullable(),
+    hidden: z.boolean(),
+    usedCount: z.number(),
+    uses: z.array(MediaUseDto),
+  })
+  .strict()
+  .passthrough()
+const UpdateMediaDto = z
+  .object({ caption: z.string().max(200).nullable() })
+  .strict()
+  .passthrough()
 const TripRunStatus = z.enum(['planned', 'ongoing', 'completed', 'cancelled'])
 const TripRunTripDto = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }).strict().passthrough()
 const TripRunDepartureDto = z.object({ id: z.string().uuid(), startDate: z.string() }).strict().passthrough()
@@ -2414,6 +2472,10 @@ const UpdateExpenseDto = z
     receiptUrl: z.string().nullable(),
   })
   .partial()
+  .strict()
+  .passthrough()
+const FileLinkDto = z
+  .object({ url: z.string(), expiresAt: z.string().datetime({ offset: true }) })
   .strict()
   .passthrough()
 const PaymentMethod = z.enum(['cash', 'bank_transfer', 'mobile_wallet', 'cheque', 'other'])
@@ -2922,6 +2984,16 @@ export const schemas = {
   UpdateVehicleRateDto,
   PresignUploadDto,
   PresignUploadResponseDto,
+  MediaType,
+  MediaUploaderDto,
+  MediaFileDto,
+  MediaListDto,
+  SaveMediaDto,
+  PresignMediaDto,
+  MediaUseKind,
+  MediaUseDto,
+  MediaFileDetailDto,
+  UpdateMediaDto,
   TripRunStatus,
   TripRunTripDto,
   TripRunDepartureDto,
@@ -2947,6 +3019,7 @@ export const schemas = {
   CreateExpenseDto,
   PresignReceiptDto,
   UpdateExpenseDto,
+  FileLinkDto,
   PaymentMethod,
   PaymentReceiverDto,
   PaymentDto,
@@ -3004,7 +3077,7 @@ export const endpoints = [
       {
         name: 'entity',
         type: 'Query',
-        schema: z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block']).optional(),
+        schema: z.enum(['user', 'payment', 'expense', 'quotation', 'ip_block', 'media_file']).optional(),
       },
       {
         name: 'entityId',
@@ -4120,6 +4193,56 @@ export const endpoints = [
       {
         status: 404,
         description: `Expense not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/expenses/:id/receipt',
+    alias: 'getExpenseReceipt',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: FileLinkDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `Expense not found, or: This expense has no receipt photo`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `File storage is not set up on this server`,
         schema: z.void(),
       },
     ],
@@ -5564,6 +5687,414 @@ You do not have permission to do this`,
       {
         status: 404,
         description: `Lead not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/media',
+    alias: 'listMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'page',
+        type: 'Query',
+        schema: z.number().gte(1).optional(),
+      },
+      {
+        name: 'pageSize',
+        type: 'Query',
+        schema: z.number().gte(1).lte(50).optional(),
+      },
+      {
+        name: 'search',
+        type: 'Query',
+        schema: z.string().max(100).optional(),
+      },
+      {
+        name: 'type',
+        type: 'Query',
+        schema: z.enum(['photo', 'video']).optional(),
+      },
+      {
+        name: 'used',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+      {
+        name: 'hidden',
+        type: 'Query',
+        schema: z.boolean().optional(),
+      },
+    ],
+    response: MediaListDto,
+    errors: [
+      {
+        status: 400,
+        description: `Invalid query parameter`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media',
+    alias: 'saveMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: SaveMediaDto,
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 400,
+        description: `Upload the file first`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/media/:id',
+    alias: 'getMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDetailDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/media/:id',
+    alias: 'updateMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: z
+          .object({ caption: z.string().max(200).nullable() })
+          .strict()
+          .passthrough(),
+      },
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/media/:id',
+    alias: 'removeMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: z.void(),
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+      {
+        status: 409,
+        description: `A page uses the file; the message names the pages`,
+        schema: z.void(),
+      },
+      {
+        status: 503,
+        description: `The file was not removed. Try again later`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media/:id/hide',
+    alias: 'hideMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media/:id/show',
+    alias: 'showMedia',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'id',
+        type: 'Path',
+        schema: z.string(),
+      },
+    ],
+    response: MediaFileDto,
+    errors: [
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 404,
+        description: `File not found`,
+        schema: z.void(),
+      },
+    ],
+  },
+  {
+    method: 'post',
+    path: '/api/v1/admin/media/upload',
+    alias: 'presignMediaUpload',
+    requestFormat: 'json',
+    parameters: [
+      {
+        name: 'body',
+        type: 'Body',
+        schema: PresignMediaDto,
+      },
+    ],
+    response: PresignUploadResponseDto,
+    errors: [
+      {
+        status: 400,
+        description: `Another type, or over 5 MB (photo) or 50 MB (video)`,
+        schema: z.void(),
+      },
+      {
+        status: 401,
+        description: `Not signed in, or the account is deactivated (Please sign in to continue)`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 403,
+        description: `You do not have permission to do this`,
+        schema: z
+          .object({
+            statusCode: z.number().int(),
+            message: z.string(),
+            errors: z.array(z.object({ field: z.string(), message: z.string() }).partial().strict().passthrough()),
+          })
+          .strict()
+          .passthrough(),
+      },
+      {
+        status: 503,
+        description: `File storage is not set up on this server`,
         schema: z.void(),
       },
     ],

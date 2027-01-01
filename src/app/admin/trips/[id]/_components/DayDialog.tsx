@@ -7,7 +7,8 @@ import { Controller, type FieldErrors, useFieldArray, useForm, type UseFormRetur
 
 import TextField from '@/app/_components/shared/form/TextField'
 import { Button } from '@/app/_components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { Dialog, DialogDescription, DialogTitle } from '@/app/_components/ui/dialog'
+import { PickerDialogContent } from '@/app/admin/_components/GalleryPicker/PickerHost'
 import { Input } from '@/app/_components/ui/input'
 import TicksField from '@/app/admin/trips/_components/TicksField'
 import { type DayDraft, daySchema, type DayValues, MAX_STOPS, MEAL_OPTIONS } from '@/lib/trip-content'
@@ -27,9 +28,9 @@ type DayDialogProps = {
 /** One day's title, details, timed stops, meals, night and travel time (spec M3-07 AC-3, mockup `m3-06` "Day"). */
 const DayDialog = ({ draft, ...form }: DayDialogProps) => (
   <Dialog open={draft !== undefined} onOpenChange={(open) => !open && form.onClose()}>
-    <DialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+    <PickerDialogContent className="max-h-viewport-lg gap-0 overflow-y-auto p-0 sm:max-w-2xl">
       {draft && <DayForm draft={draft} {...form} />}
-    </DialogContent>
+    </PickerDialogContent>
   </Dialog>
 )
 

@@ -298,6 +298,14 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(rolesFor('reports')).toEqual(['super_admin', 'admin', 'accounts'])
   })
 
+  it('opens the gallery for operations and admins, hides files for admins, removes them for the super admin (spec M9-04 AC-6, AC-7, AC-10)', () => {
+    const rolesFor = (area: AdminArea) => STAFF_ROLE_LIST.filter((role) => canSee(role, area))
+
+    expect(rolesFor('gallery')).toEqual(['super_admin', 'admin', 'operations'])
+    expect(rolesFor('gallery-hiding')).toEqual(['super_admin', 'admin'])
+    expect(rolesFor('gallery-removing')).toEqual(['super_admin'])
+  })
+
   it('links a quotation, and a new one for a lead (spec M4-03 AC-1, AC-9)', () => {
     expect(quotationPageLink({ number: 'QT-2026-0014' })).toBe('/admin/quotations/QT-2026-0014')
     expect(newQuotationLink({ leadNumber: 'TV 2611.58' })).toBe('/admin/quotations/new?leadId=TV-2611-58')
@@ -318,6 +326,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
       ['Trips', '/admin/trips', 'Content'],
       ['Hotels', '/admin/hotels', 'Content'],
       ['Transport', '/admin/transport', 'Content'],
+      ['Gallery', '/admin/gallery', 'Content'],
       ['Vendors', '/admin/vendors', 'Content'],
       ['Trip runs', '/admin/trip-runs', 'Operations'],
       ['Reports', '/admin/reports', 'Operations'],
@@ -344,8 +353,11 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     const navOf = (role: Role) => adminNavFor(role).map((item) => [item.name, item.link, item.section])
     expect(navOf('sales')).toEqual([...salesItems, ['Reviews', '/admin/reviews', 'Admin']])
     // Spec M6-06 AC-1: Reports after Trip runs for admin and accounts, never for sales or operations.
+    // Spec M9-04 AC-10: Gallery after Transport for admin and operations, never for sales or accounts.
     expect(navOf('admin')).toEqual([
-      ...salesItems,
+      ...salesItems.slice(0, 8),
+      ['Gallery', '/admin/gallery', 'Content'],
+      ...salesItems.slice(8),
       ['Reports', '/admin/reports', 'Operations'],
       ['Reviews', '/admin/reviews', 'Admin'],
       ['Visitors', '/admin/visitors', 'Admin'],
@@ -355,6 +367,7 @@ describe('role areas and the admin menu (spec M2-03 AC-4, AC-7, AC-10)', () => {
     expect(adminNavFor('operations').map((item) => item.name)).toEqual([
       ...contentAndSales,
       'Transport',
+      'Gallery',
       'Vendors',
       'Trip runs',
       'Reviews',

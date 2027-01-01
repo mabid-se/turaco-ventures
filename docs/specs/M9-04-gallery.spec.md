@@ -1,6 +1,6 @@
 # M9-04 Gallery of photos and videos
 
-Status: approved
+Status: implemented (January 1st, 2027)
 Approved: January 1st, 2027 (owner, in chat: "keep suggestions approved", the recommended answer to every question)
 Repo: web
 Related spec: API `M9-04-gallery` (merged, API pull request #113)
@@ -121,7 +121,9 @@ Mockup `m9-04-gallery`, approved by the owner January 1st, 2027:
 
 ## Test evidence
 
-Mockup: `Tests: n/a (HTML mockup)`. Plan for the code; test files sit beside the new files.
+Mockup: `Tests: n/a (HTML mockup)`. Test files sit beside the new files: `src/app/admin/gallery`,
+`src/app/admin/_components/GalleryPicker` (`places.test.tsx` holds each place), `src/hooks/use-gallery-uploads.test.ts`,
+`src/lib/gallery.test.ts`, `src/lib/photos.test.ts`.
 
 | AC | Level | Test |
 | --- | --- | --- |
@@ -132,3 +134,10 @@ Mockup: `Tests: n/a (HTML mockup)`. Plan for the code; test files sit beside the
 | AC-9 | component | each place in Q1; no videos; limit; saved with the same address |
 | AC-10, roles | unit, page | menu, buttons and 403 for all five staff roles |
 | all | browser | 375 and 1280 px looked at |
+
+Red: the 10 new or changed test files failed first, because the page, picker, upload hook, rules and menu item did not exist.
+Green: see `docs/PROGRESS.md` for the full run.
+
+Browser: the dev site with a stand-in API. Gallery, file sheet, "Edit photos" and the picker in both widths match the mockup.
+It showed one fault the tests could not see, fixed here: the photo covered the caption form in the file sheet. Not tried: a real
+upload to Cloudflare, a playing video, and "Choose from gallery" inside a text in a real browser.
