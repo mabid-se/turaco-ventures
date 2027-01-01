@@ -44,7 +44,7 @@ const ContactDetails = () => (
         {CONTACT_NUMBERS.map((contact) => (
           <li key={contact.display} className="rounded-xl border p-4">
             <p className="text-sm text-muted-foreground">{contact.label}</p>
-            <p className="mt-0.5 font-heading text-xl font-semibold tabular-nums">{contact.display}</p>
+            <p className="mt-0.5 font-heading text-xl font-semibold tabular-nums select-text">{contact.display}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button asChild variant="whatsapp">
                 <a href={whatsappLink(contact.display)} aria-label={`WhatsApp ${contact.display}`}>
@@ -85,7 +85,7 @@ const ContactDetails = () => (
       <h2 className="text-h3">Office</h2>
       <p className="mt-3 flex items-start gap-3 font-semibold">
         <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-        <span>{OFFICE_ADDRESS}</span>
+        <span className="select-text">{OFFICE_ADDRESS}</span>
       </p>
     </div>
     <div className="rounded-xl border bg-muted p-5 shadow-sm">

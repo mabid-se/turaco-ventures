@@ -3,7 +3,7 @@
 // 1,000 KB (M7-02 Q1 A), raised to 1,250 KB (owner, December 13th, 2026), then 1,150 KB once zod and Sentry left the
 // first load (spec M7-12 AC-7, December 14th, 2026: `/request-quote`, the largest, at 1,118 KB, rounded up).
 // Node runs this file as it is (type stripping), so it uses no TypeScript-only syntax and no path aliases.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 export const BUDGET_KB = 1150
@@ -52,6 +52,21 @@ export function checkBundles(stats: RouteStat[], prerender: PrerenderManifest) {
   return { rows, failures }
 }
 
+/** The browser files that hold one of the API's addresses: none may (spec M9-09 AC-10). */
+export const filesNaming = (files: { name: string; text: string }[], addresses: string[]) =>
+  files.flatMap(({ name, text }) => {
+    const found = addresses.find((address) => text.includes(address))
+    return found ? [`${name} holds the API's address (${found})`] : []
+  })
+
+/** The live API, a local one, and whatever this build was given. */
+const API_ADDRESSES = ['onrender.com', 'localhost:4000', process.env.NEXT_PUBLIC_API_URL ?? ''].filter(Boolean)
+
+const browserFiles = () =>
+  readdirSync('.next/static', { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => ({ name, text: readFileSync(path.join('.next/static', name), 'utf8') }))
+
 const readJson = (file: string) => JSON.parse(readFileSync(path.join('.next', file), 'utf8'))
 
 if (process.argv[1]?.endsWith('check-bundles.ts')) {
@@ -59,11 +74,14 @@ if (process.argv[1]?.endsWith('check-bundles.ts')) {
     readJson('diagnostics/route-bundle-stats.json'),
     readJson('prerender-manifest.json'),
   )
+  failures.push(...filesNaming(browserFiles(), API_ADDRESSES))
   for (const row of rows)
     console.log(`${kbText(row.kb).padStart(9)}  ${row.route}${row.limited ? '' : '  (not limited)'}`)
   if (failures.length > 0) {
-    console.error(`\nBuild check failed (spec M7-02):\n- ${failures.join('\n- ')}`)
+    console.error(`\nBuild check failed (spec M7-02, M9-09):\n- ${failures.join('\n- ')}`)
     process.exit(1)
   }
-  console.log(`\nBuild check passed: every public page is at most ${kbText(BUDGET_KB)} and served from cache.`)
+  console.log(
+    `\nBuild check passed: every public page is at most ${kbText(BUDGET_KB)} and served from cache, and no file names the API.`,
+  )
 }

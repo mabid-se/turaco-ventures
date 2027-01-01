@@ -144,7 +144,7 @@ const TripRunExpenses = ({ run, role, userId, totals, filters, onFiltersChange, 
         <ReceiptViewer
           title={`Receipt: ${expenseName(viewing)}`}
           details={receiptDetails(viewing)}
-          url={viewing.receiptUrl}
+          source={{ expenseId: viewing.id }}
           open
           onClose={() => setViewing(null)}
         />

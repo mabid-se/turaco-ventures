@@ -51,10 +51,26 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     )
   })
 
-  it('shows the day the owner approved the privacy text (spec M1-07, December 18th, 2026)', () => {
+  it('shows the day the owner approved the privacy text (spec M9-03 AC-10, January 1st, 2027)', () => {
     render(<PrivacyPage />)
 
-    expect(screen.getByText('Last updated: December 18th, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: January 1st, 2027')).toBeInTheDocument()
+  })
+
+  it('says staff may save a person in Google Contacts, and for how long (spec M9-03 AC-10)', () => {
+    render(<PrivacyPage />)
+
+    const region = (name: string) => within(screen.getByRole('region', { name }))
+    expect(
+      region('Who sees your details').getByText(
+        'Google Contacts, in our company account, where our team may save your name, phone number and email so we know who is calling or writing, and to keep track of our leads for the follow-up.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      region('How long we keep your details').getByText(
+        'your entry in our Google Contacts: until you ask us to delete it;',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('explains the privacy choice and the Privacy choices link (spec M7-10 AC-9, Q1 B)', () => {
@@ -118,7 +134,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
     const sees = screen.getByRole('region', { name: 'Who sees your details' })
     expect(
       within(sees).getByText(
-        'WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your account, such as confirming your email or resetting your password.',
+        'WhatsApp (Meta) and Gmail (Google), when you message or email us, and for the emails we send about your account, such as confirming your email or resetting your password;',
       ),
     ).toBeInTheDocument()
     expect(within(sees).queryByText('WhatsApp (Meta) and Gmail (Google), when you message or email us.')).toBeNull()
@@ -192,6 +208,7 @@ describe('Privacy page (spec M1-07 AC-9)', () => {
       'a request that does not become a booking: up to 2 years, then we delete it;',
       'a booking, its payments and the signed undertaking form with the ID copy: as long as our accounts and the law need them;',
       'your account and its sign-in records: until you ask us to delete it;',
+      'your entry in our Google Contacts: until you ask us to delete it;',
       'records of visits and of refused requests: kept permanently, for long-term visitor numbers and security;',
       'sooner if you ask us, where the law allows.',
     ])

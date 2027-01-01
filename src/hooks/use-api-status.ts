@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { apiClient, apiRequest } from '@/lib/api'
+import { apiRequest, sessionApiClient } from '@/lib/api'
 
 export const HEALTH_QUERY_KEY = ['health'] as const
 
@@ -8,7 +8,7 @@ export const HEALTH_QUERY_KEY = ['health'] as const
 export function useApiStatus() {
   const { data, error, isPending, refetch } = useQuery({
     queryKey: HEALTH_QUERY_KEY,
-    queryFn: () => apiRequest(() => apiClient.GET('/api/v1/health')),
+    queryFn: () => apiRequest(() => sessionApiClient.GET('/api/v1/health')),
   })
 
   return {

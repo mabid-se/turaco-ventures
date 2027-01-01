@@ -51,7 +51,7 @@ const EditExpenseForm = ({ expense, role }: EditExpenseFormProps) => {
       noValidate
       aria-label="Edit expense"
       onSubmit={edit.submit}
-      className="mt-6 grid gap-5 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-opacity duration-300 motion-reduce:transition-none sm:p-6 starting:opacity-0"
+      className="mt-6 grid grid-cols-1 gap-5 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-opacity duration-300 motion-reduce:transition-none sm:p-6 starting:opacity-0"
     >
       {role === 'operations' && <WindowNote expense={expense} />}
       {edit.failure && (
@@ -69,6 +69,7 @@ const EditExpenseForm = ({ expense, role }: EditExpenseFormProps) => {
       <ReceiptPhoto
         upload={receipt}
         takeLabel="New photo"
+        expenseId={expense.id}
         savedLine={`Added ${formatDateTime(expense.createdAt)}`}
         error={form.formState.errors.receiptUrl?.message}
       />

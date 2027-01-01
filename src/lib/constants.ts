@@ -14,7 +14,6 @@ export const SITE_NAME = 'Turaco Ventures'
  * The public settings browser code reads (spec M7-12 AC-3). `src/env.js` checks the same values at build time; reading
  * them here keeps its zod out of every page. Next.js writes `NEXT_PUBLIC_*` values into the browser code at build.
  */
-export const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 export const PUBLIC_SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN || undefined
 export const PUBLIC_VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV || undefined
 export const SITE_TAGLINE = 'Mountains are calling you'

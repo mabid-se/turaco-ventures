@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 
-import { apiClient, apiRequest } from '@/lib/api'
+import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { TRIPS_API_PAGE_SIZE } from '@/lib/constants'
 import type { TripFilterState } from '@/lib/trips'
@@ -22,7 +22,7 @@ export function useTripPages(filter: TripFilterState, firstPage: TripListPage) {
     queryKey: ['public-trips', { category, type, sort }],
     queryFn: ({ pageParam }) =>
       apiRequest(() =>
-        apiClient.GET('/api/v1/public/trips', {
+        sessionApiClient.GET('/api/v1/public/trips', {
           params: {
             query: {
               category: category ?? undefined,

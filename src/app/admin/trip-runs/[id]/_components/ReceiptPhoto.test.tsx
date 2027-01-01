@@ -65,14 +65,14 @@ describe('ReceiptPhoto (spec M6-03 AC-7)', () => {
     expect(photo().getByLabelText('Take photo')).toBeInTheDocument()
   })
 
-  it('reads "Receipt added" with the thumbnail and a remove button', async () => {
+  it('reads "Receipt added" with View receipt and a remove button', async () => {
     showPhoto()
 
     await userEvent.upload(photo().getByLabelText('From gallery'), receiptFile())
 
     expect(await photo().findByText('Receipt added')).toBeInTheDocument()
     expect(photo().getByText('IMG_20261210_1518.jpg · 812 KB')).toBeInTheDocument()
-    expect(photo().getByRole('button', { name: 'View the receipt photo' })).toBeInTheDocument()
+    expect(photo().getByRole('button', { name: 'View receipt' })).toBeInTheDocument()
     expect(onChange).toHaveBeenLastCalledWith(RECEIPT_URL)
     await userEvent.click(photo().getByRole('button', { name: 'Remove the receipt photo' }))
     expect(photo().getByLabelText('Take photo')).toBeInTheDocument()
@@ -89,13 +89,14 @@ describe('ReceiptPhoto (spec M6-03 AC-7)', () => {
     expect(photo().getByRole('alert')).toHaveTextContent('Use a JPEG, PNG or WebP photo of up to 5 MB.')
   })
 
-  it('opens the receipt viewer from the thumbnail (AC-9)', async () => {
+  it('opens the added photo from the device, not from its private address (AC-9, spec M9-09 AC-5)', async () => {
     showPhoto()
     await userEvent.upload(photo().getByLabelText('From gallery'), receiptFile())
 
-    await userEvent.click(await photo().findByRole('button', { name: 'View the receipt photo' }))
+    await userEvent.click(await photo().findByRole('button', { name: 'View receipt' }))
 
     expect(await screen.findByRole('dialog', { name: 'Receipt photo' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Receipt photo' })).toHaveAttribute('src', expect.stringMatching(/^blob:/))
   })
 
   it("shows the API's photo error under the block", () => {

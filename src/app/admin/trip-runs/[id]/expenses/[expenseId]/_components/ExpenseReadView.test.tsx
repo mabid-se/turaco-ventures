@@ -1,13 +1,19 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useRouter } from 'next/navigation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Role } from '@/lib/auth'
-import { fuelExpense, USMAN_ID } from '@/test/handlers/expenses'
+import { fuelExpense, openReceiptHandler, PRIVATE_RECEIPT_LINK, USMAN_ID } from '@/test/handlers/expenses'
+import { server } from '@/test/msw/server'
+import { renderWithQuery } from '@/test/render'
 
 import ExpenseReadView from './ExpenseReadView'
 
+vi.mock('next/navigation', () => ({ useRouter: vi.fn() }))
+
 beforeEach(() => {
+  vi.mocked(useRouter).mockReturnValue({ replace: vi.fn() } as unknown as ReturnType<typeof useRouter>)
   vi.useFakeTimers({ toFake: ['Date'] })
   // Thursday, December 10th, 2026, 3:20 PM in Pakistan, as the mockup.
   vi.setSystemTime(new Date('2026-12-10T10:20:00.000Z'))
@@ -18,7 +24,7 @@ const CLOSED = 'Expenses can be edited until 24 hours after the trip ends'
 const ALWAYS = 'Super admins and accounts can always change an expense.'
 
 function show(role: Role, expense = fuelExpense()) {
-  render(<ExpenseReadView expense={expense} role={role} userId={USMAN_ID} />)
+  renderWithQuery(<ExpenseReadView expense={expense} role={role} userId={USMAN_ID} />)
 }
 
 describe('ExpenseReadView, the details (spec M6-04b AC-2)', () => {
@@ -33,7 +39,7 @@ describe('ExpenseReadView, the details (spec M6-04b AC-2)', () => {
       ['When', 'December 10th, 2026, 7:50 AM'],
       ['Added by', 'Usman Tariq'],
       ['Note', 'Diesel, Skardu'],
-      ['Receipt', ''],
+      ['Receipt', 'View receipt'],
     ])
     expect(screen.getByRole('link', { name: 'Back to the trip run' })).toHaveAttribute(
       'href',
@@ -76,7 +82,7 @@ describe('ExpenseReadView, by role (spec M6-04b AC-3)', () => {
     ['admin', USMAN_ID],
     ['operations', 'hina'],
   ] as const)('shows %s the details only', (role, userId) => {
-    render(<ExpenseReadView expense={fuelExpense()} role={role} userId={userId} />)
+    renderWithQuery(<ExpenseReadView expense={fuelExpense()} role={role} userId={userId} />)
 
     expect(screen.queryByText(ALWAYS)).not.toBeInTheDocument()
     expect(screen.queryByText(CLOSED)).not.toBeInTheDocument()
@@ -85,20 +91,28 @@ describe('ExpenseReadView, by role (spec M6-04b AC-3)', () => {
 })
 
 describe('ExpenseReadView, the receipt (spec M6-04b AC-4)', () => {
-  it('opens the photo full screen from its thumbnail', async () => {
+  it('shows a button, no photo, and opens the receipt full screen (spec M9-09 AC-4)', async () => {
     vi.useRealTimers()
+    const link = openReceiptHandler()
+    server.use(link.handler)
     show('admin')
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(link.requests).toHaveLength(0)
 
-    await userEvent.click(screen.getByRole('button', { name: 'View the receipt photo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'View receipt' }))
 
     const viewer = await screen.findByRole('dialog', { name: 'Receipt: Fuel, PKR 5,400' })
     expect(viewer).toHaveTextContent('December 10th, 2026, 7:50 AM · Cash · Usman Tariq')
+    expect(await screen.findByRole('img', { name: 'Receipt: Fuel, PKR 5,400' })).toHaveAttribute(
+      'src',
+      PRIVATE_RECEIPT_LINK,
+    )
   })
 
   it('says when there is no receipt photo', () => {
     show('admin', fuelExpense({ receiptUrl: null }))
 
     expect(screen.getByText('No receipt photo')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'View the receipt photo' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'View receipt' })).not.toBeInTheDocument()
   })
 })

@@ -71,7 +71,7 @@ const MobileMenu = ({ currentPath, isOpen, onOpenChange, signInLink }: MobileMen
           <Button asChild variant="outline" size="lg" className="w-full">
             <a href={WHATSAPP_LINK}>
               <WhatsAppIcon />
-              WhatsApp {WHATSAPP_NUMBER}
+              <span className="select-text">WhatsApp {WHATSAPP_NUMBER}</span>
             </a>
           </Button>
         </div>

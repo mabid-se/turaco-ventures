@@ -14,6 +14,8 @@ import {
   archiveExpenseHandler,
   expenseListHandler,
   expenseRows,
+  openReceiptHandler,
+  PRIVATE_RECEIPT_LINK,
   USMAN_ID,
 } from '@/test/handlers/expenses'
 import { apiFailure, tripRun } from '@/test/handlers/trip-runs'
@@ -140,11 +142,15 @@ describe('TripRunExpenses, filters and pages (spec M6-04 AC-4, AC-5)', () => {
 describe('TripRunExpenses, the receipt viewer (spec M6-04 AC-6)', () => {
   it('opens the photo full screen from the row; a row without a photo has no icon', async () => {
     showExpenses()
+    server.use(openReceiptHandler().handler)
 
     await userEvent.click(await screen.findByRole('button', { name: 'View the receipt: Fuel, PKR 5,400' }))
     const viewer = within(await screen.findByRole('dialog', { name: 'Receipt: Fuel, PKR 5,400' }))
     expect(viewer.getByText('December 10th, 2026, 7:50 AM · Cash · Usman Tariq')).toBeInTheDocument()
-    expect(viewer.getByRole('img', { name: 'Receipt: Fuel, PKR 5,400' })).toBeInTheDocument()
+    expect(await viewer.findByRole('img', { name: 'Receipt: Fuel, PKR 5,400' })).toHaveAttribute(
+      'src',
+      PRIVATE_RECEIPT_LINK,
+    )
     expect(screen.queryByRole('button', { name: 'View the receipt: Meals, PKR 3,200' })).not.toBeInTheDocument()
   })
 })

@@ -107,6 +107,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
       **Pass:** each page opens with no error.
 - [ ] **4.2** Open `TEST Valley` and `TEST Trip`. **Pass:** photo, price PKR 20,000, 5 days, included list and both
       departures show.
+- [ ] **4.2b** On `TEST Trip`, try to select a paragraph, drag a photo, and right-click a big photo. **Pass:** none of them works;
+      the phone number at the bottom can still be selected.
 - [ ] **4.3** Try one filter on Trips and one on Destinations. **Pass:** the list changes to match.
 - [ ] **4.4 Quote.** On `TEST Trip` ask for a quote: 2 adults, first departure, name `TEST Customer`, a phone, the
       customer's email, city, WhatsApp. Send. **Pass:** "Thank you, we have your request".
@@ -134,6 +136,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **6.7** Sales: **Add lead** by hand: `TEST Walk-in`, a phone, source Walk-in. **Pass:** it is saved and assigned to them.
 - [ ] **6.8** Sales: switch the leads page to **Board** and move `TEST Walk-in` to another status.
       **Pass:** the new status is still there after a reload.
+- [ ] **6.9** (Once Google Contacts is set up) Admin: open `TEST Customer` and press **Add to Google Contacts**. **Pass:** the card
+      shows the contact, and the person is in Google Contacts. Delete the contact there when you clean up.
 - [ ] **6.9** Sales: open `TEST Customer` → **Edit details** → Profession `Teacher`, save.
       **Pass:** the Contact card shows Profession: Teacher (the receipt in 10.2 prints it too).
 
@@ -177,7 +181,8 @@ Do not sign in. No waiting is needed: the website shows a saved change the next 
 - [ ] **9.1** Trip runs → **New trip run** → **An accepted quotation** → pick the number from 7.2 → **Create trip run**.
       **Pass:** "Trip run created", status Planned, this person is on the staff list.
 - [ ] **9.2** **Change status** → **Mark as ongoing**. **Pass:** the status is Ongoing.
-- [ ] **9.3** **Add expense**: `4500`, **Fuel**, with a receipt photo. **Pass:** "Expense saved" and the photo opens.
+- [ ] **9.3** **Add expense**: `4500`, **Fuel**, with a receipt photo. **Pass:** "Expense saved".
+      Open its receipt from the Expenses list, wait 6 minutes and open it again. **Pass:** the photo shows both times.
 - [ ] **9.4** **Add expense**: `6000`, **Meals**. **Pass:** spent is PKR 10,500.
 - [ ] **9.5** Look for a **Payments** tab. **Pass:** there is none (operations never sees payments).
 - [ ] **9.6** On your phone, open the trip run and add an expense of `500`. **Pass:** spent is PKR 11,000.

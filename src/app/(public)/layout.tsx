@@ -1,5 +1,6 @@
 import QuoteDialog from '@/app/(public)/_components/quick-quote/QuoteDialog'
 import ConsentBanner from '@/app/_components/layout/ConsentBanner'
+import CopyGuard from '@/app/_components/layout/CopyGuard'
 import SiteFooter from '@/app/_components/layout/SiteFooter'
 import SiteHeader from '@/app/_components/layout/SiteHeader'
 import SkipLink from '@/app/_components/layout/SkipLink'
@@ -20,6 +21,7 @@ const PublicLayout = async ({ children }: { children: React.ReactNode }) => (
     isProduction={process.env.NODE_ENV === 'production'}
   >
     <SkipLink />
+    <CopyGuard />
     {/* Right after the skip link, before the footer that makes room for it (spec M7-10 AC-8). */}
     <ConsentBanner />
     <SiteHeader />

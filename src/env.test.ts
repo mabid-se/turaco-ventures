@@ -88,27 +88,20 @@ describe('public settings in the browser (spec M7-12 AC-3)', () => {
   }
 
   it('reads the same values the build checks in src/env.js', async () => {
-    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.example.com')
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@o1.ingest.sentry.io/2')
     vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview')
 
     const constants = await loadConstants()
 
-    expect(constants.PUBLIC_API_URL).toBe('https://api.example.com')
     expect(constants.PUBLIC_SENTRY_DSN).toBe('https://public@o1.ingest.sentry.io/2')
     expect(constants.PUBLIC_VERCEL_ENV).toBe('preview')
   })
 
-  it('uses the API default of src/env.js and treats empty values as unset', async () => {
-    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
+  it('treats empty values as unset', async () => {
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '')
 
     const constants = await loadConstants()
 
-    expect(readFileSync('src/env.js', 'utf8')).toContain(
-      `NEXT_PUBLIC_API_URL: z.string().url().default('${constants.PUBLIC_API_URL}')`,
-    )
-    expect(constants.PUBLIC_API_URL).toBe('http://localhost:4000')
     expect(constants.PUBLIC_SENTRY_DSN).toBeUndefined()
   })
 })

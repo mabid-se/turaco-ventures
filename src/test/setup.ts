@@ -1,8 +1,12 @@
 import '@testing-library/jest-dom/vitest'
+import { configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
 import { connectReporter } from '@/lib/error-reporting'
 import { server } from './msw/server'
+
+// findBy and waitFor give up after 1 s by default, too soon when the whole suite runs at once. Passing tests take no longer.
+configure({ asyncUtilTimeout: 5_000 })
 
 // jsdom has no layout observers and no matchMedia; Embla (the Carousel primitive) needs them (spec M1-01).
 // Tests that need a media query to match stub matchMedia themselves with vi.stubGlobal.
@@ -45,3 +49,7 @@ afterEach(() => {
   connectReporter(null)
 })
 afterAll(() => server.close())
+
+// jsdom has no object URLs; a receipt photo is shown from the device until it is saved (spec M9-09 AC-5).
+URL.createObjectURL ??= () => 'blob:preview'
+URL.revokeObjectURL ??= () => {}

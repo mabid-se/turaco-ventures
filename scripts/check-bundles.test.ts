@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { BUDGET_KB, checkBundles } from './check-bundles'
+import { BUDGET_KB, checkBundles, filesNaming } from './check-bundles'
 
 const KB = 1024
 const stat = (route: string, kb: number) => ({ route, firstLoadUncompressedJsBytes: kb * KB })
@@ -44,5 +44,22 @@ describe('build check (spec M7-02 AC-4, AC-5)', () => {
 
   it('lets the shared quote link page render on each request', () => {
     expect(checkBundles([stat('/q/[token]', 900)], cached()).failures).toEqual([])
+  })
+})
+
+describe("build check, the API's address (spec M9-09 AC-10)", () => {
+  const files = [
+    { name: 'chunks/one.js', text: 'fetch(location.origin+"/api/v1/me")' },
+    { name: 'chunks/two.js', text: 'const a="https://api.example.test"' },
+  ]
+
+  it('names each browser file that holds an API address', () => {
+    expect(filesNaming(files, ['https://api.example.test', 'localhost:4000'])).toEqual([
+      "chunks/two.js holds the API's address (https://api.example.test)",
+    ])
+  })
+
+  it('passes when no file holds one', () => {
+    expect(filesNaming(files.slice(0, 1), ['https://api.example.test'])).toEqual([])
   })
 })

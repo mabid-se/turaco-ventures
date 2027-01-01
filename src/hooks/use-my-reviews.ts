@@ -1,7 +1,7 @@
 'use client'
 
 import { useSignInOn } from '@/hooks/use-vendors'
-import { apiClient, apiRequest, sessionApiClient } from '@/lib/api'
+import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { components } from '@/lib/api/generated/schema'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -56,7 +56,8 @@ export function useDeleteReview(id: string) {
 export function useTripChoices(enabled: boolean) {
   return useQuery({
     queryKey: ['public-trips', 'review-choices'],
-    queryFn: () => apiRequest(() => apiClient.GET('/api/v1/public/trips', { params: { query: { pageSize: 50 } } })),
+    queryFn: () =>
+      apiRequest(() => sessionApiClient.GET('/api/v1/public/trips', { params: { query: { pageSize: 50 } } })),
     select: (answer) => answer.data.map((trip) => ({ value: trip.id, label: trip.title })),
     enabled,
     staleTime: 5 * 60 * 1000,

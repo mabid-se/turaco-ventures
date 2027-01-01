@@ -77,7 +77,7 @@ How the sheet works out a trip:
 - Public destination and trip pages already use slugs. Old addresses with the long id must keep working.
 - Readable ids are easy to guess, so the ownership checks stay on every request.
 - **API part:** merged December 31st, 2026 (pull request #112). **Web part:** built December 31st, 2026
-  (`web: docs/specs/M9-02-readable-ids.spec.md`) on web branch `M9-02-ReadableIds`; not merged yet.
+  (`web: docs/specs/M9-02-readable-ids.spec.md`), merged January 1st, 2027 in web pull request #103.
 
 ## M9-03 Add a lead to Google Contacts
 
@@ -102,6 +102,7 @@ How the sheet works out a trip:
 - **Setup guide:** `docs/reference/google-contacts-setup.md` (in both repos).
 - **Needs:** the owner's one-time permission on that account; a check so the same phone is not added twice; a line in the
   privacy policy. If Google fails, the lead is still saved.
+- **Built (web, January 1st, 2027):** the card on the lead page (`docs/specs/M9-03-google-contacts.spec.md`). It stays hidden until Google Contacts is set up.
 
 ## M9-04 Gallery
 
@@ -120,7 +121,7 @@ How the sheet works out a trip:
 - **Decided (owner, December 31st, 2026):** hiding never changes a page; videos stay in the gallery for now; sales and accounts do not
   open it; receipts are never in it.
 - **API part:** merged (`api: docs/specs/M9-04-gallery.spec.md`, pull request #113).
-- **Web part:** built January 1st, 2027 on branch `M9-04-Gallery` (`web: docs/specs/M9-04-gallery.spec.md`).
+- **Web part:** merged January 1st, 2027, pull request #103 (`web: docs/specs/M9-04-gallery.spec.md`).
 
 ## M9-05 Lists show old data after a change (web)
 
@@ -164,6 +165,7 @@ How the sheet works out a trip:
 - **Must keep working:** typing and selecting in form fields, the text editor, the Copy buttons, and screen readers.
 - **Decided (owner, December 27th, 2026):** public website only. Not in the admin area, and not on phone numbers, emails or quotations,
   because staff and customers need to copy those.
+- **Built (web, January 1st, 2027):** `docs/specs/M9-07-block-copying.spec.md`. The office address, Terms, Privacy and My account stay copyable too.
 
 ## M9-08 Block scripts in the browser console (web)
 
@@ -186,6 +188,9 @@ How the sheet works out a trip:
   address; serve photos from our own domain once there is one.
 - **To check:** receipt photos are in publicly readable storage, protected only by a long random address. Decide whether they
   should need a sign-in.
+- **Decided (owner, December 31st, 2026):** yes. Receipts move to a private bucket and open with a 5-minute link for staff who may see
+  the expense. API part built the same day (`api: docs/specs/M9-09-private-receipts.spec.md`).
+- **Built (web, January 1st, 2027):** the web part (`docs/specs/M9-09-private-receipts.spec.md`). Every browser call now uses the website's address too.
 
 ## M9-10 New quotation PDF design
 

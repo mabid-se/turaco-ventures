@@ -10,12 +10,13 @@ import { ArrowLeft, SearchX } from 'lucide-react'
 import Link from 'next/link'
 
 import AccountMatches from './AccountMatches'
+import GoogleContact from './GoogleContact'
 import { ContactCard, LeadHeader, RequestCard } from './LeadFacts'
 import LeadNotes from './LeadNotes'
 import LeadQuotations from './LeadQuotations'
 import LeadUpdateCard, { type Me } from './LeadUpdateCard'
 
-/** Who links a lead to a customer account (spec M5-06b AC-7); the API checks it again. */
+/** Who links a lead to a customer account (spec M5-06b AC-7) and uses Google Contacts (M9-03); the API checks it again. */
 const LINKERS = new Set<Me['role']>(['super_admin', 'admin', 'sales'])
 
 /**
@@ -52,6 +53,7 @@ const LeadDetail = ({ id, me }: { id: string; me: Me }) => {
         <div className="flex flex-col gap-6">
           <LeadUpdateCard lead={lead} me={me} />
           <ContactCard lead={lead} />
+          {LINKERS.has(me.role) && <GoogleContact key={`google-${lead.id}`} lead={lead} />}
           {!lead.account && LINKERS.has(me.role) && <AccountMatches key={lead.id} lead={lead} />}
         </div>
       </div>

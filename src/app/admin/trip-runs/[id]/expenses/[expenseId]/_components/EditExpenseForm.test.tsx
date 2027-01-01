@@ -12,6 +12,8 @@ import {
   archiveExpenseHandler,
   expenseCategoriesHandler,
   fuelExpense,
+  openReceiptHandler,
+  PRIVATE_RECEIPT_LINK,
   updateExpenseHandler,
 } from '@/test/handlers/expenses'
 import { apiFailure, RUN_ID } from '@/test/handlers/trip-runs'
@@ -78,6 +80,29 @@ describe('EditExpenseForm, filled in (spec M6-04b AC-5)', () => {
     await userEvent.click(form().getByRole('button', { name: 'Remove the receipt photo' }))
     expect(form().getByText('New photo')).toBeInTheDocument()
     expect(form().getByText('From gallery')).toBeInTheDocument()
+  })
+})
+
+describe('EditExpenseForm, the saved receipt (spec M9-09 AC-6)', () => {
+  it('opens the saved photo through a fresh link', async () => {
+    vi.useRealTimers()
+    const link = openReceiptHandler()
+    show()
+    server.use(link.handler)
+
+    await userEvent.click(form().getByRole('button', { name: 'View receipt' }))
+
+    expect(await screen.findByRole('img', { name: 'Receipt photo' })).toHaveAttribute('src', PRIVATE_RECEIPT_LINK)
+    expect(link.requests).toHaveLength(1)
+  })
+
+  it('sends the saved address back as the API gave it when the photo is not touched', async () => {
+    const { update } = show()
+
+    await saveChanges()
+
+    await screen.findByText('Expense updated')
+    expect((await bodyOf(update.requests)).receiptUrl).toBe(fuelExpense().receiptUrl)
   })
 })
 

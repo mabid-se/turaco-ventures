@@ -1,6 +1,6 @@
 'use client'
 
-import { apiClient, apiRequest } from '@/lib/api'
+import { apiRequest, sessionApiClient } from '@/lib/api'
 import type { PublicReviewList } from '@/lib/api/public'
 import { TRIP_REVIEWS_PAGE_SIZE } from '@/lib/review'
 import { useInfiniteQuery } from '@tanstack/react-query'
@@ -16,7 +16,7 @@ export function useTripReviews(slug: string, first: PublicReviewList | null) {
     queryKey: ['public', 'reviews', slug],
     queryFn: ({ pageParam }) =>
       apiRequest(() =>
-        apiClient.GET('/api/v1/public/reviews', {
+        sessionApiClient.GET('/api/v1/public/reviews', {
           params: { query: { trip: slug, page: pageParam, pageSize: TRIP_REVIEWS_PAGE_SIZE } },
         }),
       ),

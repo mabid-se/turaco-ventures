@@ -43,7 +43,7 @@ const ExpenseForm = ({ run }: { run: { id: string; number: string } }) => {
       noValidate
       aria-label="Add expense"
       onSubmit={add.submit}
-      className="mt-6 grid gap-5 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-opacity duration-300 motion-reduce:transition-none sm:p-6 starting:opacity-0"
+      className="mt-6 grid grid-cols-1 gap-5 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-opacity duration-300 motion-reduce:transition-none sm:p-6 starting:opacity-0"
     >
       {add.failure && (
         <div className="grid gap-2">
